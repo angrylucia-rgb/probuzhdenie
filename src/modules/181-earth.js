@@ -12,7 +12,7 @@ const EARTH = (() => {
   // v195: настоящая Земля (139-earth-surface.js) — там, где слой смотрит на саму планету: Гея, магнитосфера, ноосфера, ионосфера,
   // атмосфера. «Тонкие» слои — тяжесть и сетка — говорят языком точек. RK — сколько настоящей Земли видно сейчас (0…1)
   const REAL = earthBody({ sun: new THREE.Vector3(-.9186, .2297, .3215) }); REAL.scale.setScalar(RG); globe.add(REAL);
-  const NSUN = new THREE.Vector3(-.74, .30, -.60);
+  const DSUN = new THREE.Vector3(.62, .42, .66), NSUN = new THREE.Vector3(-.74, .30, -.60);
   const RW = [1, 0, 1, 1, .85, 0, 1, 1]; let RK = 0;
   const realAt = D => { const i = Math.min(6, Math.max(0, Math.floor(D))), f = D - i; return (RW[i] + (RW[i + 1] - RW[i])*smooth(.2, .8, f))*(1 - smooth(6.12, 6.32, D)); };
   const bw = (D, c, a = .85, b = .85) => smooth(c - a, c - a*.35, D)*(1 - smooth(c + b*.35, c + b, D));
@@ -730,7 +730,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       const rotY = T*.12; globe.rotation.y = rotY; cloudG.rotation.y = T*.135; UN.uRot.value = rotY;
       UN.uShade.value = smooth(.4, 1.6, D);
       // ноосфера и ионосфера: Солнце уходит за планету — видна ночная сторона с огнями городов
-      REAL.userData.dir.set(-.9186, .2297, .3215).lerp(NSUN, smooth(2.3, 2.9, D)*(1 - smooth(4.2, 5.0, D)));
+      REAL.userData.dir.set(-.9186, .2297, .3215).lerp(NSUN, smooth(2.3, 2.9, D)*(1 - smooth(4.2, 5.0, D))).lerp(DSUN, smooth(5.2, 5.9, D));   // «Атмосфера» — дневная сторона
       REAL.userData.u.uLt.value = 1 + 1.3*smooth(2.4, 3, D)*(1 - smooth(4.2, 5, D));
       { const a = macro.visible ? realAt(D) : 0, k = REAL.userData.show(a*M); RK = a*k; }
       const szM = dist*.055;

@@ -152,9 +152,9 @@ void main(){
   if (r < 0.992) col = vec3(0.0);
   // затмение: корону закрывает диск Луны (uMoon: сдвиг и радиус), а последний луч между лунными горами —
   // «бриллиант» (uDia: точка края и сила) — слепит поверх всего; глаз при этом видит корону слабее
-  if (uMoon.z > 0.0){ col *= smoothstep(uMoon.z - 0.012, uMoon.z + 0.004, length(vP - uMoon.xy))*(1.0 - 0.45*min(uDia.z, 1.0)); }
+  if (uMoon.z > 0.0){ col *= smoothstep(uMoon.z - 0.012, uMoon.z + 0.004, length(vP - uMoon.xy))*(1.0 - 0.62*min(uDia.z, 1.0)); }
   if (uDia.z > 0.001){ vec2 q = vP - uDia.xy; float d2 = dot(q, q), l = abs(dot(q, uDia.xy)), t = abs(q.x*uDia.y - q.y*uDia.x), z2 = uDia.z*uDia.z;
-    col += z2*vec3(1.0, 0.94, 0.84)*(16.0*exp(-d2/0.0035) + 1.5*exp(-d2/0.045) + 0.22*exp(-d2/0.42) + 1.1*exp(-l/0.012 - t/0.30) + 0.8*exp(-t/0.010 - l/0.38)); }
+    col += z2*vec3(1.0, 0.94, 0.84)*(26.0*exp(-d2/0.0045) + 2.6*exp(-d2/0.045) + 0.45*exp(-d2/0.42) + 1.6*exp(-l/0.014 - t/0.34) + 1.2*exp(-t/0.012 - l/0.42)); }
   gl_FragColor = vec4(col*uA*uOpacity, 1.0);
 }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = -1;

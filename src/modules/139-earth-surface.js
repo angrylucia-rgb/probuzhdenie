@@ -35,8 +35,8 @@ void main(){
   vec3 n = normalize(vObj), N = normalize(vNv), V = normalize(-vPv), L = uSun; float ndl = dot(N, L);
   vec3 lo = normalize(n + 0.0*V);
   vec3 c = texture2D(uDay, uvOf(n)).rgb;
-  float water = smoothstep(0.03, 0.14, c.b - c.r)*(1.0 - smoothstep(0.50, 0.75, c.r));
-  vec3 land = pow(c, vec3(1.12))*1.10, sea = vec3(0.010, 0.034, 0.085) + c*vec3(0.22, 0.42, 0.52);
+  float water = smoothstep(0.18, 0.46, (c.b - c.r)/(c.b + 0.02))*(1.0 - smoothstep(0.50, 0.75, c.r));
+  vec3 land = pow(c, vec3(1.12))*1.10, sea = vec3(0.012, 0.044, 0.110) + c*vec3(0.12, 0.30, 0.36);
   vec3 s = mix(land, sea, water);
   // облака и их тень: вторая выборка сдвинута к Солнцу
   vec3 cn = turn(n, uDr), Lo = turn(normalize(L*mat3(normalMatrixF)), uDr);
@@ -47,7 +47,7 @@ void main(){
   vec3 col = s*warm*d*1.25*(1.0 - 0.50*cs*(1.0 - cl));
   // блик на воде: узкое ядро и широкая дорожка
   vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), rip = 0.85 + 0.30*vn(n*180.0);
-  col += water*(1.0 - cl)*(1.0 - 0.6*cs)*smoothstep(0.0, 0.25, ndl)*vec3(1.0, 0.86, 0.64)*(1.10*pow(nh, 220.0*rip) + 0.22*pow(nh, 34.0) + 0.05*pow(nh, 7.0));
+  col += water*(1.0 - cl)*(1.0 - 0.6*cs)*smoothstep(0.0, 0.25, ndl)*vec3(1.0, 0.86, 0.64)*(0.85*pow(nh, 220.0*rip) + 0.16*pow(nh, 34.0) + 0.05*pow(nh, 7.0));
   col = mix(col, warm*d*1.12*(0.86 + 0.5*clamp(cl - cs, -0.35, 0.35)), cl*0.94);
   // ночь: огни городов сквозь облака приглушены
   float nt = 1.0 - smoothstep(-0.16, 0.06, ndl), ci = texture2D(uNight, uvOf(n)).r;
