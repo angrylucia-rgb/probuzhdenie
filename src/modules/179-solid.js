@@ -32,15 +32,20 @@ const SOLID = (() => {
   }
   /* o: { vs — вставка в вершинный шейдер (p, n, x), fs — во фрагментный (c — цвет, x — данные, em — свечение, wet — блик, sss — просвечивание,
           n — нормаль, H — высота фактуры), decl — объявления, u — uniforms, main — камера основной сцены (станция VIII), side, bump, al } */
+  const FO = { value: 0 };      // сдвиг дымки: в вертикальном кадре сцены микромира стоят дальше (−17 вместо −10)
   function mat(o){
     o = o || {};
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: o.dw !== false, side: o.side || THREE.FrontSide, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: Object.assign({ uOp: { value: 1 }, uOpacity: { value: 1 }, uTime: U.time, uLk: U.lampK, uRay: o.main ? U.ray : U.rayM, uFog: { value: new THREE.Vector4(...(o.fog || [0, 0, 0, 0])) }, uFogZ: { value: new THREE.Vector2(...(o.fogZ || [-1e5, -1e4])) } }, o.u),
-      vertexShader: `attribute vec3 aCol; attribute vec4 aX; uniform float uTime; varying vec3 vP, vN, vC, vO; varying vec4 vX; ${o.decl || ""}
+      uniforms: Object.assign({ uOp: { value: 1 }, uOpacity: { value: 1 }, uTime: U.time, uFo: FO, uLk: U.lampK, uRay: o.main ? U.ray : U.rayM, uFog: { value: new THREE.Vector4(...(o.fog || [0, 0, 0, 0])) }, uFogZ: { value: new THREE.Vector2(...(o.fogZ || [-1e5, -1e4])) } }, o.u),
+      vertexShader: `attribute vec3 aCol; attribute vec4 aX; ${o.attr || ""} uniform float uTime; varying vec3 vP, vN, vC, vO; varying vec4 vX; ${o.decl || ""}
 ${S_DECL}
 void main(){ vec3 p = position, n = normal; vec4 x = aX; vC = aCol; { ${o.vs || ""} }
+  #ifdef USE_INSTANCING
+    p = (instanceMatrix*vec4(p, 1.0)).xyz; n = mat3(instanceMatrix)*n;
+  #endif
+ 
   vO = position; vX = x; vec4 mv = modelViewMatrix*vec4(p, 1.0); vP = mv.xyz; vN = normalMatrix*n; gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: `uniform float uOp, uOpacity, uTime, uLk; uniform vec3 uRay; uniform vec4 uFog; uniform vec2 uFogZ; varying vec3 vP, vN, vC, vO; varying vec4 vX; ${o.decl || ""}
+      fragmentShader: `uniform float uOp, uOpacity, uTime, uLk; uniform vec3 uRay; uniform vec4 uFog; uniform vec2 uFogZ; uniform float uFo; varying vec3 vP, vN, vC, vO; varying vec4 vX; ${o.decl || ""}
 ${S_DECL}
 vec3 bumpN(vec3 n, float h, float k){ vec3 sx = dFdx(vP), sy = dFdy(vP), r1 = cross(sy, n), r2 = cross(n, sx); float d = dot(sx, r1); vec3 g = sign(d)*(dFdx(h)*r1 + dFdy(h)*r2); return normalize(abs(d)*n - k*g + n*1e-9); }
 void main(){
@@ -57,10 +62,10 @@ void main(){
   vec3 h1 = normalize(L1 + V); float sp = pow(max(dot(n, h1), 0.0), 54.0)*0.9 + pow(max(dot(n, h1), 0.0), 12.0)*0.10; col += vec3(1.0, 0.97, 0.92)*sp*wet;
   if (uLk > 0.003){ vec3 q = uRay*(dot(uRay, vP) - 0.9) - vP; float d2 = dot(q, q); q *= inversesqrt(d2); float a = 1.0/(1.0 + d2*0.85);
     col += uLk*a*(c*vec3(1.0, 0.80, 0.55)*max(dot(n, q)*0.8 + 0.2, 0.0)*1.15 + vec3(1.0, 0.84, 0.62)*pow(max(dot(n, normalize(q + V)), 0.0), 40.0)*wet*0.8); }
-  col *= ao; col = mix(uFog.rgb, col, mix(1.0, smoothstep(uFogZ.x, uFogZ.y, vP.z), uFog.a));
+  col *= ao; col = mix(uFog.rgb, col, mix(1.0, smoothstep(uFogZ.x, uFogZ.y, vP.z - uFo), uFog.a));
   gl_FragColor = vec4(col + em, al*uOp*uOpacity);
 }` });
-    m.extensions.derivatives = true; return m;
+    m.extensions.derivatives = true; m.userData.dw = o.dw !== false; return m;
   }
   const mesh = (g, m, ro) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = ro == null ? -2 : ro; return q; };
 
@@ -96,13 +101,13 @@ void main(){
       for (let q = 0; q < nb; q++){ const k = (q - (nb - 1)/2)*.135, p1 = mad(e1, w, k), p2 = mad(e2, w, k); m.tube([p1, mad(p1, sub(p2, p1), .5), p2], .017, [1, .84, .52], [0, 0, 1, 0], { sides: 5, cap: false }); }
     }
     const cu = o.cur || { uCur: { value: new THREE.Vector3(999, 999, 999) }, uHov: { value: 0 } };
-    const M = mat({ main: o.main, u: { uCur: cu.uCur, uHov: cu.uHov, uK: { value: 1 } }, decl: "uniform vec3 uCur; uniform float uHov, uK;",
-      vs: `float yy = p.y - uCur.y, op = uHov*exp(-yy*yy/0.55); float ca = cos(x.y), sa = sin(x.y);
+    const M = mat({ main: o.main, u: Object.assign({ uCur: cu.uCur, uHov: cu.uHov, uK: { value: 1 } }, o.bend ? { uBd: o.bend } : {}), decl: "uniform vec3 uCur; uniform float uHov, uK;" + (o.bend ? " uniform vec2 uBd;" : ""),
+      vs: (o.bend ? `{ float q = max(abs(p.y) - 1.7, 0.0); p.xz -= uBd*q*q; }` : "") + `float yy = p.y - uCur.y, op = uHov*exp(-yy*yy/0.55); float ca = cos(x.y), sa = sin(x.y);
         p.xz += vec2(ca, -sa)*abs(x.x)*op*0.62; p.y += abs(x.x)*op*yy*0.10; x.w = op;
         float br = sin(uTime*0.55 + p.y*0.9)*0.02; p.xz *= 1.0 + br;`,
       fs: `wet = 0.55; sss = 0.7; if (x.z > 0.5){ float pu = 0.5 + 0.5*sin(uTime*1.7 - vO.y*3.0); em = c*(0.35 + 0.75*pu)*(1.0 - x.w); al *= 1.0 - x.w; }
         ao = mix(1.0, smoothstep(0.0, 1.0, length(vO.xz)), 0.45);` });
     const g = mesh(m.geo(), M, 0); g.userData.h = (n - 1)*RISE; return g;
   }
-  return { OUT: THREE.FrontSide, IN: THREE.BackSide, mb, mat, mesh, dna, nz, cr, sub, mad, dt };
+  return { OUT: THREE.FrontSide, IN: THREE.BackSide, mb, mat, mesh, dna, FO, nz, cr, sub, mad, dt };
 })();

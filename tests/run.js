@@ -153,6 +153,18 @@ test('moon-flight', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v198: сквозное погружение нейроны → … → ДНК и обратно: без вспышки, без ошибок шейдеров ---------- */
+test('micro-dive', async () => {
+  const p = await page(); await p.goto(B + '/#/j/human/10'); await ready(p); await until(p, s => s.h === '#/j/human/10', 60000);
+  await p.evaluate(() => { window.__fx = 0; const fx = document.getElementById('loopFx'); (function f(){ window.__fx = Math.max(window.__fx, +getComputedStyle(fx).opacity || 0); requestAnimationFrame(f); })(); });
+  await p.mouse.move(800, 400); let s;
+  for (const h of ['#/j/human/11', '#/j/human/12', '#/j/human/13', '#/j/human/14', '#/j/g7/0']){ await p.evaluate(() => document.getElementById('hdDown').click()); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'вниз, ждали ' + h + ': ' + s.h); }
+  await sleep(6000);
+  for (const h of ['#/j/human/14', '#/j/human/13']){ await p.evaluate(() => document.getElementById('hdUp').click()); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'вверх, ждали ' + h + ': ' + s.h); await sleep(5000); }
+  const fx = await p.evaluate(() => window.__fx); ok(fx < .05, 'была вспышка: ' + fx);
+  clean(p); await p.done();
+});
+
 /* ---------- «Глубокий космос»: полёт (адрес, расчёт, смена цели), «Свет из прошлого», «Звезда рождения», выход; английская версия ---------- */
 test('fly', async () => {
   const p = await page(); await p.goto(B + '/#/fly/prox?v=g1'); await ready(p);

@@ -753,7 +753,7 @@ g => {
     `p *= 1.0 + 0.03*sin(uTime + position.y*2.0); a = (0.1 + 0.08*sin(uTime*2.0 + aSeed*40.0))*uSharp;`);
   const hxGl = glow(0xd060a0, 7, .1);
   const hxD = SOLID.dna({ main: true, bp: 22, cur: hxC.material.uniforms }), dnaU = hxD.material.uniforms; hxC.material.uniforms.uPush.value = 0;
-  hx.add(hxD, hxC, hxGl);
+  hx.add(hxD, hxC, hxGl); SOLID.HX = hx;
   g.rotation.z = .28;
 
   // --- второй слой: одна молекула из этой спирали. Схема азотистого основания: шестичленное и

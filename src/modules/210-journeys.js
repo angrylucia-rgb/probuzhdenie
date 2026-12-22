@@ -476,12 +476,15 @@ function flashTo(to, dir){
   if (triTr && typeof ABS !== "undefined") ABS.noFlash();
   // v183: Земля ↔ Луна — полёт без вспышки (213-moon-flight.js): назад — только со слоя «Луна», где она в кадре
   const mf = (jId === "earth" && to === "moon" && dir > 0) || (jId === "moon" && to === "earth" && dir < 0 && depth < .5);
-  tr = { t:0, dir, to, from:jId, jumped:false, morph: morphPair(jId, to), soft, dreamTr, tri: triTr, mf, d0: Math.min(0, depth),
+  // v198: Хромосома ↔ ДНК — одна и та же спираль, без вспышки (214-dna-transit.js)
+  const dna = dir !== 0 && DNT.pair(jId, to);
+  tr = { t:0, dir, to, from:jId, jumped:false, morph: morphPair(jId, to), soft, dna, dreamTr, tri: triTr, mf, d0: Math.min(0, depth),
          // глубина, на которой сцену Земли держат во время растворения. Назад мы приходим со стороны
          // «Атома», и depth там уже ушёл в минус — брать его нельзя, иначе Земля проступит глобусом
          eD: dir < 0 ? 15.2 : Math.min(Math.max(0, depth), 15.9), fe: dir > 0 ? 1 : 0, fg: dir > 0 ? 0 : 1, dip: 1 };
   if (mf) MF.begin();
-  if (!soft && !dreamTr && !triTr && !mf){
+  if (dna) DNT.begin();
+  if (!soft && !dreamTr && !triTr && !mf && !dna){
     const c = FXC[JOURNEYS[to].st], fx = $("loopFx"), at = W < 760 ? "50% 28%" : "62% 50%";
     fx.style.background = to === "abs" ? "#fffdf8" : `radial-gradient(circle at ${at},rgba(255,250,240,.97),${c} 32%,rgba(20,18,40,.55) 70%,rgba(5,6,12,.35) 100%)`;
   }
@@ -495,7 +498,7 @@ function jumpRing(st, dir){
 function transitTick(dt, now){
   if (!tr) return;
   tr.t += dt;
-  const TJ = tr.mf ? MF.TJ(tr.dir) : tr.tri ? (tr.dir > 0 ? .2 : 1.85) : tr.dreamTr ? .05 : tr.soft ? .45 : .6;
+  const TJ = tr.mf ? MF.TJ(tr.dir) : tr.dna ? DNT.TJ(tr.dir) : tr.tri ? (tr.dir > 0 ? .2 : 1.85) : tr.dreamTr ? .05 : tr.soft ? .45 : .6;
   if (!tr.jumped && tr.t > TJ){
     tr.jumped = true;
     if (tr.dir > 0) jHist.push(jId); else if (tr.dir < 0) jHist.pop(); else jHist = [];
@@ -511,10 +514,11 @@ function transitTick(dt, now){
     depth = depthT = tr.dir < 0 ? (tr.from === "moon" || tr.from === "jup" || tr.from === "dream" ? Math.min(DMAX - 1, JRET[tr.to] || 0) : DMAX - 1) : tr.dir > 0 ? 0 : (JOURNEYS[tr.to].start || 0);
     // полёт к Луне: она ещё вдали (слой 0 «на подходе»), дальше подлёт доводит глубину до 0 (MF.tick)
     if (tr.mf && tr.dir > 0){ depth = -MF.D_FAR; depthT = 0; }
+    if (tr.dna && tr.dir < 0) depth = DMAX - .02;      // из ДНК отдаляемся к хромосоме, а не появляемся перед ней
     shownLevel = -1; hSel = -1; lastDepthInput = now;
     stations[6].api.focus("c", -1);
     jumpRing(jSt, tr.dir || 1);
-    drawDepth(); renderLevel(Math.max(0, Math.round(depth))); depthMark(); syncBtns();
+    drawDepth(); renderLevel(clamp(Math.round(depth), 0, DMAX - 1)); depthMark(); syncBtns();
     if (tr.mf) MF.jumped();
     Music.end();
   }
@@ -526,7 +530,7 @@ function transitTick(dt, now){
     tr.dip = 1 - .94*smooth(0, .28, tr.t)*(1 - smooth(1.6, 2.3, tr.t));
   }
   if (tr.mf) MF.tick();
-  const lo = tr.soft || tr.dreamTr || tr.tri || tr.mf ? 0 : (tr.t < .6 ? smooth(0, .6, tr.t) : 1 - smooth(.75, 2.2, tr.t));
+  const lo = tr.soft || tr.dreamTr || tr.tri || tr.mf || tr.dna ? 0 : (tr.t < .6 ? smooth(0, .6, tr.t) : 1 - smooth(.75, 2.2, tr.t));
   $("loopFx").style.opacity = String(lo);
-  if (tr.t > (tr.mf ? MF.DUR : tr.tri ? (tr.dir > 0 ? 3.1 : 2.1) : tr.dreamTr ? .4 : tr.soft ? 2.4 : 2.2)){ if (tr.soft) softEnd(); if (tr.mf) MF.end(); tr = null; $("loopFx").style.opacity = "0"; }
+  if (tr.t > (tr.mf ? MF.DUR : tr.dna ? DNT.DUR(tr.dir) : tr.tri ? (tr.dir > 0 ? 3.1 : 2.1) : tr.dreamTr ? .4 : tr.soft ? 2.4 : 2.2)){ if (tr.soft) softEnd(); if (tr.mf) MF.end(); tr = null; $("loopFx").style.opacity = "0"; }
 }

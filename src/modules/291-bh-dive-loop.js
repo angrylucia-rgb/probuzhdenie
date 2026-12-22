@@ -462,7 +462,8 @@ function loop(now){
   // просадке до 30 кадров в секунду кольцо отставало вдвое сильнее)
   if (!coarse){ const kc = 1 - Math.exp(-dt*20); cx += (mx - cx)*kc; cy += (my - cy)*kc; cur.style.transform = `translate(${cx}px,${cy}px)`; }
 
-  const Mh = hH > .001 ? MICRO.update(dPos, hH, T, px, py, portrait) : (MICRO.update(0, 0, T, px, py, portrait), 0);
+  const dnS = DNT.state(hE), hM = dnS ? dnS.o : hH;      // v198: на переходе к станции VIII микромир ведёт 214-dna-transit.js
+  const Mh = hM > .001 ? MICRO.update(dnS ? dnS.d : dPos, hM, T, px, py, portrait, dnS) : (MICRO.update(0, 0, T, px, py, portrait), 0);
   // на мягком переходе «Железо → Атом» сцена Земли не гаснет в один кадр: глубину замораживаем
   // на последнем слое, а видимость уводим плавно — ровно пока разгорается станция «Атом»
   const softTr = tr && tr.soft;
@@ -497,7 +498,7 @@ function loop(now){
   bhBloomCut = bC;
   if (bRes.disk && !bhHotWas) Music.hover();
   bhHotWas = bRes.disk;
-  mscene.visible = Mh > .003 || Me > .003 || Ma > .003 || (hH > .001) || bV > .003;
+  mscene.visible = Mh > .003 || Me > .003 || Ma > .003 || (hH > .001) || hM > .001 || bV > .003;
   const Mv = Math.max(Mh, Me, Ma, bC);
   { const mb = $("moonBtn"), on = humanOpen && jKind === "e" && dPos < 6.3 && !tr && !zm && !menuOpen && hE > .5;
     if (on !== mb.classList.contains("on")){ mb.classList.toggle("on", on); mb.tabIndex = on ? 0 : -1; } }

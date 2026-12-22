@@ -30,6 +30,13 @@ const MICRO = (() => {
       RIM(pw) + `a = ${a0.toFixed(3)} + ${a1.toFixed(3)}*rim; ${extra || ""}`);
   }
 
+  /* v198: сквозное погружение. Соседние сцены — части одного мира: следующая лежит внутри предыдущей в точке f, в ZIN раз мельче
+     и повёрнута вместе с ней. Сосуд у нейронов и сосуд слоя «Кровь» — один и тот же предмет; клетка слоя «Клетка» — чешуйка его
+     стенки; её ядро — сцена «Ядро»; нить из ядра сворачивается в хромосому; из хромосомы выходит петля ДНК. */
+  const ZIN = [5, 5, 2.1/.22, 5, 2.93, 5, 5];
+  // ось сосуда в координатах слоя «Нейроны»
+  const VX = 1.6, vAx = x => [x, -2.35 + .22*x + .3*Math.sin(.6*x), .42*Math.sin(.42*(x - VX))];
+
   /* 1 · ткани: кость (остеоны) | надкостница | мышца */
   function tissue(){
     const g = new THREE.Group();
@@ -154,16 +161,7 @@ const MICRO = (() => {
     const ast = [];
     for (let k = 0; k < 16; k++){ const c = [rn()*5.5, rn()*3.8, rn()*1.2]; for (let r = 0; r < 7; r++){ const d = dir(); for (let q = 0; q < 8; q++) ast.push(add(c, d, q*.035 + rn()*.01)); } }
     g.add(fromArr(ast, o => { o.c = C(0x5fe0c0); o.s = .5; }, `${WOB} a = 0.22;`));
-    // капилляр
-    const cy = x => -2.35 + .22*x + .3*Math.sin(.6*x);
-    { const cp = [], mbC = SOLID.mb(), mbR = SOLID.mb(); for (let i = 0; i <= 90; i++){ const x = -6.6 + 13.2*i/90; cp.push([x, cy(x), 0]); }
-      mbC.tube(cp, .24, [.86, .30, .36], t => [t, 0, 0, 0], { sides: 26, cap: false });
-      g.add(SOLID.mesh(mbC.geo(), SOLID.mat({ dw: false, side: THREE.DoubleSide, fs: `float e = 1.0 - smoothstep(0.38, 0.5, abs(x.x - 0.5)); wet = 0.7; sss = 1.3; al = e*(0.10 + 0.75*pow(1.0 - max(dot(n, V), 0.0), 2.2)); c *= 0.8 + 0.4*vn(vO*vec3(5.0, 16.0, 16.0));` }), 1));
-      // эритроциты в капилляре идут гуськом
-      for (let k = 0; k < 26; k++) mbR.ball([0, 0, 0], [.055, .15, .15], [.80, .10, .12], [k/26*13.2, rn()*.6, .8 + Math.random()*.3, 0], { u: 12, v: 8, bump: q => .72 + .28*Math.min(1, Math.hypot(q[1], q[2])*1.25) });
-      g.add(SOLID.mesh(mbR.geo(), SOLID.mat({ vs: `float xx = mod(x.x + uTime*0.55, 13.2) - 6.6, sl = 0.22 + 0.18*cos(0.6*xx), ca = cos(atan(sl) + x.y), sa = sin(atan(sl) + x.y); p.xy = mat2(ca, sa, -sa, ca)*p.xy; n.xy = mat2(ca, sa, -sa, ca)*n.xy; p += vec3(xx, -2.35 + 0.22*xx + 0.3*sin(0.6*xx), 0.0); x.w = 1.0 - smoothstep(5.0, 6.4, abs(xx));`, fs: `al = x.w; wet = 0.4; sss = 0.9;` }))); }
-    const fx = 1.6;
-    return { g, f: V3(fx, cy(fx), 0), som: SOM, upd(t, vis){
+    return { g, f: V3(...vAx(VX)), som: SOM, upd(t, vis){
       g.rotation.y = Math.sin(t*.07)*.12;
       const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
       const hN = vis ? NH.nid : -1;
@@ -195,86 +193,81 @@ const MICRO = (() => {
   /* 3 · кровь: сосуд и эритроциты */
   function blood(){
     const g = new THREE.Group(), v = new THREE.Group(); g.add(v);
-    v.rotation.set(0, .3, .313);
-    const R = 2.1, HL = 8.5;
-    v.add(pts(9000*Q, (i, o) => { const th = Math.random()*TAU; o.p = [rn()*HL, th, rn()*.05]; o.rnd = [0, Math.cos(th), Math.sin(th)]; o.c = C(0xf09aaa); o.s = .55; },
-      `float th = position.y; p = vec3(position.x, cos(th)*(${R.toFixed(2)} + position.z), sin(th)*(${R.toFixed(2)} + position.z));
-       ${RIM(2.2)} a = (0.07 + 0.9*rim)*(1.0 - smoothstep(6.3, 8.5, position.x))*(1.0 - smoothstep(2.5, 4.5, -position.x));
-       col = mix(col, vec3(1.0, 0.86, 0.86), rim*0.6);`));
-    const NU = []; for (let k = 0; k < 18; k++) NU.push([rn()*6.5, Math.random()*TAU]);
-    NU[0] = [.9, 1.15];
-    v.add(pts(18*90, (i, o) => { const k = Math.floor(i/90), nn = NU[k]; const th = nn[1] + gauss()*.06; o.p = [nn[0] + gauss()*.22, th, .02]; o.rnd = [0, Math.cos(th), Math.sin(th)]; o.c = k === 0 ? C(0xc6b6ff) : C(0x9d8cff); o.s = .85; o.seed = k === 0 ? 1 : 0; },
-      `float th = position.y; p = vec3(position.x, cos(th)*(${R.toFixed(2)} + position.z), sin(th)*(${R.toFixed(2)} + position.z));
-       ${RIM(1.5)} a = (0.25 + 0.7*rim)*(1.0 + aSeed*0.8)*(1.0 - smoothstep(6.3, 8.5, position.x))*(1.0 - smoothstep(2.5, 4.5, -position.x));`));
+    const R = 2.1, K = ZIN[2], HL = 8.5;
+    // v — оси сосуда у точки входа: x — вдоль потока, z — к зрителю. Ось AX(s) идёт далеко в обе стороны: весь сосуд, видный среди нейронов
+    const c0 = vAx(VX), T0 = nrm(SOLID.sub(vAx(VX + .01), vAx(VX - .01))), N0 = nrm(SOLID.cr([0, 0, 1], T0)), B0 = SOLID.cr(T0, N0);
+    v.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(...T0), V3(...N0), V3(...B0)));
+    const loc = p => { const d = SOLID.sub(p, c0).map(q => q*K); return [SOLID.dt(d, T0), SOLID.dt(d, N0), SOLID.dt(d, B0)]; };
+    const NA = 560, X0 = -7.6, X1 = 7.9, AP = [], AS = []; for (let i = 0; i <= NA; i++) AP.push(loc(vAx(X0 + (X1 - X0)*i/NA)));
+    let sL = 0, s0 = 0; AP.forEach((p, i) => { if (i) sL += Math.hypot(...SOLID.sub(p, AP[i - 1])); AS.push(sL); if (i && AP[i - 1][0] < 0 && p[0] >= 0) s0 = sL; });
+    const AN = AP.map((p, i) => { const T = nrm(SOLID.sub(AP[Math.min(NA, i + 1)], AP[Math.max(0, i - 1)])), N = nrm(SOLID.cr([0, 0, 1], T)); return [T, N, SOLID.cr(T, N)]; });
+    // точка оси по длине s (0 — точка входа); рамка — в ax
+    const ax = { p:[0, 0, 0], N:[0, 1, 0], B:[0, 0, 1] };
+    const axis = s => { const q = clamp((s + s0)/sL, 0, .99999)*NA; let i = Math.floor(q); while (i > 0 && AS[i] > s + s0) i--; while (i < NA - 1 && AS[i + 1] < s + s0) i++; const f = (s + s0 - AS[i])/(AS[i + 1] - AS[i]), a = AP[i], b = AP[i + 1]; for (let j = 0; j < 3; j++) ax.p[j] = a[j] + (b[j] - a[j])*f; ax.N = AN[i][1]; ax.B = AN[i][2]; return ax; };
+    // стенка — мозаика вытянутых по потоку клеток эндотелия, у каждой бугорок-ядро; спереди она прозрачнее, по краю плотная
+    { const m = SOLID.mb(); m.grid(NA, 44, (a, b) => { const i = Math.round(a*NA), th = b*TAU, [, N, B] = AN[i], d = [0, 1, 2].map(j => N[j]*Math.cos(th) + B[j]*Math.sin(th)); return [add(AP[i], d, R), d, [.84, .30, .33], [AS[i] - s0, th, 0, 0]]; });
+      const geo = m.geo(), WD = `
+        // клетка мозаики: 2,9 вдоль потока, 6 штук по окружности, ряды со сдвигом
+        vec4 endo(vec2 u){ u = vec2(u.x/2.9, u.y*0.95493); float rw = floor(u.y); u.x += 0.5*mod(rw, 2.0) + 0.17*sin(rw*4.1); float d1 = 9.0, d2 = 9.0; vec2 q = vec2(0.0);
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++){ vec2 c = vec2(floor(u.x) + 0.5 + float(i), rw + 0.5 + float(j)); float sh = 0.5*(mod(c.y - 0.5, 2.0) - mod(rw, 2.0)) + 0.17*(sin((c.y - 0.5)*4.1) - sin(rw*4.1)); vec2 e = vec2(u.x + sh - c.x, u.y - c.y); if (abs(e.x) > 0.5) e.x -= sign(e.x)*floor(abs(e.x) + 0.5); vec2 z = e*vec2(1.0, 0.92); z.x *= 1.0 + 0.35*z.y*z.y; float d = dot(z, z); if (d < d1){ d2 = d1; d1 = d; q = e; } else if (d < d2) d2 = d; }
+          return vec4(sqrt(d2) - sqrt(d1), length(q*vec2(1.55, 1.9)), q); }`;
+      const wall = (side, a0, a1, ro) => { const q = SOLID.mesh(geo, SOLID.mat({ side, dw: false, decl: WD, fs: `vec4 e = endo(x.xy); float px = fwidth(x.x), fine = 1.0 - smoothstep(0.12, 0.45, px), bd = (1.0 - smoothstep(0.02, 0.10, e.x))*fine, nu = (1.0 - smoothstep(0.20, 0.34, e.y))*fine;
+          float edge = 1.0 - smoothstep(${(sL - s0 - 30).toFixed(1)}, ${(sL - s0 - 2).toFixed(1)}, x.x), rm = pow(1.0 - max(dot(n, V), 0.0), 2.0); edge *= smoothstep(${(-s0 + 2).toFixed(1)}, ${(-s0 + 30).toFixed(1)}, x.x);
+          n = bumpN(n, nu*0.10 + smoothstep(0.0, 0.30, e.x)*0.09*fine, 1.0); c = mix(c, vec3(0.62, 0.42, 0.86), nu*0.55); c = mix(c, vec3(1.0, 0.62, 0.60), bd*0.6); wet = 0.75; sss = 1.2;
+          al = edge*min(1.0, ${a0.toFixed(2)} + ${a1.toFixed(2)}*rm + bd*0.14 + nu*0.20);` }), ro); v.add(q); };
+      wall(SOLID.IN, .34, .40, -1.9); wall(SOLID.OUT, .09, .78, 1); }
     v.add(pts(1600*Q, (i, o) => { const r = Math.sqrt(Math.random())*1.9, t = Math.random()*TAU; o.p = [Math.random()*17, Math.cos(t)*r, Math.sin(t)*r]; o.c = C(0xffd0c8); o.s = .4; },
-      `p.x = mod(position.x + uTime*0.9, 17.0) - 8.5; a = 0.22*(1.0 - smoothstep(6.3, 8.5, p.x))*(1.0 - smoothstep(2.5, 4.5, -p.x));` + BAV, 1, BDECL));
+      `p.x = mod(position.x + uTime*0.9, 17.0) - 8.5; a = 0.22*(1.0 - smoothstep(6.3, 8.5, abs(p.x)));` + BAV, 1, BDECL));
     v.add(pts(140*Q, (i, o) => { const r = Math.sqrt(Math.random())*1.7, t = Math.random()*TAU; o.p = [Math.random()*17, Math.cos(t)*r, Math.sin(t)*r]; o.c = GOLD; o.s = 1.0; },
-      `p.x = mod(position.x + uTime*1.0, 17.0) - 8.5; a = 0.6*(1.0 - smoothstep(6.3, 8.5, p.x))*(1.0 - smoothstep(2.5, 4.5, -p.x));` + BAV, 1, BDECL));
+      `p.x = mod(position.x + uTime*1.0, 17.0) - 8.5; a = 0.6*(1.0 - smoothstep(6.3, 8.5, abs(p.x)));` + BAV, 1, BDECL));
     v.children.forEach(o => { if (o.isPoints && o.material.vertexShader.indexOf("uRon") >= 0) Object.assign(o.material.uniforms, { uRon:BH.on, uRo:BH.ro, uRd:BH.rd }); });
     // лейкоциты катятся по стенке
-    v.add(pts(2*700, (i, o) => { const k = i < 700 ? 0 : 1, d = dir(), r = Math.cbrt(Math.random())*.42, lobe = Math.random() < .35;
-        o.p = lobe ? [Math.cos(i)*.14 + d[0]*.08, Math.sin(i*1.7)*.12 + d[1]*.08, d[2]*.08] : d.map(x => x*r); o.rnd = [k*8.5, 0, 0]; o.c = lobe ? C(0xb49cff) : C(0xf2eeff); o.s = lobe ? .8 : .6; },
-      `float x = mod(aRnd.x + uTime*0.22, 17.0) - 8.5; float rl = -uTime*0.22/0.45;
-       vec3 q = position; q.xy = mat2(cos(rl), -sin(rl), sin(rl), cos(rl))*q.xy;
-       p = q + vec3(x, -1.55, -0.6); a = 0.45*(1.0 - smoothstep(6.3, 8.5, x))*(1.0 - smoothstep(2.5, 4.5, -x));`));
+    { const mW = SOLID.mb(), mN = SOLID.mb(); [0, 1].forEach(k => { mW.ball([0, 0, 0], .52, [.88, .86, .96], [k*8.5, 0, 0, 0], { u: 30, v: 20, bump: d => 1 + .05*Math.sin(d[0]*9 + k)*Math.sin(d[1]*8) + .04*Math.sin(d[2]*13) });
+        [[-.17, .06, .03], [.03, -.12, .08], [.19, .07, -.05]].forEach((c, j) => mN.ball(c, .17, [.56, .42, .90], [k*8.5, 0, 0, 0], { u: 16, v: 12, bump: d => 1 + .08*Math.sin(d[0]*5 + j) })); });
+      const ROLL = `float xx = mod(x.x + uTime*0.22, 17.0) - 8.5, rl = -uTime*0.22/0.52; mat2 mr = mat2(cos(rl), sin(rl), -sin(rl), cos(rl)); p.xy = mr*p.xy; n.xy = mr*n.xy; p += vec3(xx, -1.46, -0.55); x.w = (1.0 - smoothstep(6.3, 8.5, xx))*(1.0 - smoothstep(6.3, 8.5, -xx));`;
+      v.add(SOLID.mesh(mN.geo(), SOLID.mat({ vs: ROLL, fs: `al = x.w; wet = 0.3; sss = 0.8;` }), -1.7), SOLID.mesh(mW.geo(), SOLID.mat({ dw: false, vs: ROLL, bump: [6, .03], fs: `al = x.w*(0.34 + 0.60*pow(1.0 - max(dot(n, V), 0.0), 1.6)); wet = 0.7; sss = 1.0;` }), -1.6)); }
     // эритроциты — двояковогнутые диски (форма Эванса–Фунга)
     const prof = [], NP = 18;
     const hz = r => .5*Math.sqrt(Math.max(0, 1 - r*r))*(.207 + 2.003*r*r - 1.123*r*r*r*r);
     for (let i = 0; i <= NP; i++){ const r = Math.sin(i/NP*Math.PI/2); prof.push(new THREE.Vector2(Math.max(r, 1e-3), hz(r) + (i === NP ? 0 : 0))); }
     for (let i = NP - 1; i >= 0; i--){ const r = Math.sin(i/NP*Math.PI/2); prof.push(new THREE.Vector2(Math.max(r, 1e-3), -hz(r))); }
-    const rbcG = new THREE.LatheGeometry(prof, mobile ? 20 : 28);
-    const rbcM = new THREE.ShaderMaterial({
-      uniforms:{ uOp:{value:1} },
-      vertexShader:`varying vec3 vN; varying float vPal;
-void main(){ vec4 wp = vec4(position, 1.0); vec3 n = normal;
-#ifdef USE_INSTANCING
-  wp = instanceMatrix*wp; n = mat3(instanceMatrix)*n;
-#endif
-  vN = normalize(normalMatrix*n); vPal = 1.0 - smoothstep(0.0, 0.62, length(position.xz));
-  gl_Position = projectionMatrix*modelViewMatrix*wp; }`,
-      fragmentShader:`uniform float uOp; varying vec3 vN; varying float vPal;
-void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float lam = 0.35 + 0.65*abs(n.z);
-  vec3 col = vec3(0.6, 0.05, 0.1)*lam; col = mix(col, vec3(0.95, 0.36, 0.4), vPal*0.35);
-  col += vec3(1.0, 0.42, 0.45)*fr*0.85;
-  gl_FragColor = vec4(col, uOp); }`,
-      transparent:true, depthWrite:true, side:THREE.DoubleSide });
-    const NR = Math.round(70*Q);
-    const rbc = new THREE.InstancedMesh(rbcG, rbcM, NR); rbc.frustumCulled = false; v.add(rbc);
-    const RB = [];
-    for (let i = 0; i < NR; i++){ const r = Math.sqrt(Math.random())*1.45, t = Math.random()*TAU;
-      RB.push({ x0:Math.random()*17, y:Math.cos(t)*r, z:Math.sin(t)*r, v:.5 + 1.1*(1 - r*r/4), ax:new THREE.Vector3(rn(), rn(), rn()).normalize(), w:.2 + Math.random()*.5, ph:Math.random()*TAU,
-        q0:new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*TAU, Math.random()*TAU, 0)) }); }
+    const lathe = (pr, seg) => { const q = new THREE.LatheGeometry(pr, seg), n = q.attributes.position.count, c = new Float32Array(n*3); for (let i = 0; i < n; i++) c.set([.80, .085, .11], i*3); q.setAttribute("aCol", new THREE.BufferAttribute(c, 3)); q.setAttribute("aX", new THREE.BufferAttribute(new Float32Array(n*4), 4)); return q; };
+    const rbcM = SOLID.mat({ side: THREE.DoubleSide, fs: `float pal = 1.0 - smoothstep(0.0, 0.62, length(vO.xz)); c = mix(c, vec3(0.96, 0.34, 0.36), pal*0.42); wet = 0.45; sss = 0.95;` });
+    // ближние (вокруг точки входа) — подробные, дальние видны только среди нейронов и проще
+    const NEAR = 10.5, NRn = Math.round((mobile ? 120 : 180)*Math.min(1, Q + .2)), NRf = Math.round((mobile ? 480 : 940)*Math.min(1, Q + .2));
+    const rbc = new THREE.InstancedMesh(lathe(prof, mobile ? 18 : 26), rbcM, NRn), rbcF = new THREE.InstancedMesh(lathe(prof.filter((q, i) => i % 4 === 0 || i === prof.length - 1), 10), rbcM, NRf);
+    for (const q of [rbc, rbcF]){ q.frustumCulled = false; q.renderOrder = -1.8; v.add(q); }
+    const RB = [], mkR = (L, near) => { const r = Math.sqrt(Math.random())*1.48, t = Math.random()*TAU; return { near, x0: Math.random()*L, y: Math.cos(t)*r, z: Math.sin(t)*r, v: .5 + 1.1*(1 - r*r/4), ax: new THREE.Vector3(rn(), rn(), rn()).normalize(), w: .2 + Math.random()*.5, ph: Math.random()*TAU, q0: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*TAU, Math.random()*TAU, 0)), off: new THREE.Vector3(), sp: 0 }; };
+    for (let i = 0; i < NRn; i++) RB.push(mkR(NEAR*2, true));
+    const RF = []; for (let i = 0; i < NRf; i++) RF.push(mkR(sL - NEAR*2, false));
     const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3(), wv = new THREE.Vector3(), tg = new THREE.Vector3();
-    const f = V3(.9, R*Math.cos(1.15), R*Math.sin(1.15));
-    RB.forEach(b => { b.off = new THREE.Vector3(); b.sp = 0; });
-    let lastT = 0;
-    return { g, f, fObj: v, v, upd(t, vis){
+    // точка погружения — клетка стенки, обращённая к зрителю: центр той клетки мозаики, что лежит в ряду 1 (см. endo)
+    const FA = axis(2.9*.139), fv = V3(...add(FA.p, FA.B, R)), f = fv.applyQuaternion(v.quaternion);
+    // клетка лежит в стенке: x — вдоль потока, z — наружу сосуда
+    const fq = v.quaternion.clone().multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(...SOLID.cr(FA.N, FA.B)), V3(...FA.N), V3(...FA.B))));
+    let lastT = 0, run = 0;
+    const put = (m, i, b, s, sc, dt, on) => { const A = axis(s), y = b.y + Math.sin(run*.6 + b.ph)*.05; pp.set(A.p[0] + A.N[0]*y + A.B[0]*b.z, A.p[1] + A.N[1]*y + A.B[1]*b.z, A.p[2] + A.N[2]*y + A.B[2]*b.z);
+      if (b.near){ const ro = BH.ro.value, rd = BH.rd.value; tg.set(0, 0, 0);
+        if (on){ wv.copy(pp).sub(ro); const tp = wv.dot(rd); wv.addScaledVector(rd, -tp); const d = wv.length(), RAD = 1.25;
+          if (tp > 0 && d < RAD){ const k = 1 - d/RAD; if (d > 1e-4) wv.multiplyScalar(1/d); else wv.set(0, 1, 0); tg.copy(wv).multiplyScalar(1.05*k*k*BH.on.value); tg.x *= .35; } }
+        b.off.lerp(tg, Math.min(1, dt*3.4)); pp.add(b.off); wv.set(...A.p); wv.subVectors(pp, wv); const rr = Math.hypot(wv.y, wv.z); if (rr > 1.72){ const k = 1.72/rr; pp.y = A.p[1] + wv.y*k; pp.z = A.p[2] + wv.z*k; } b.sp += b.off.length()*dt*2.2; }
+      qq.setFromAxisAngle(b.ax, run*b.w + b.ph + b.sp).multiply(b.q0); ss.setScalar(Math.max(sc, 1e-3)); mm.compose(pp, qq, ss); m.setMatrixAt(i, mm); };
+    return { g, f, fq, v, pk: 1, upd(t, vis, D){
       if (!vis) return;
-      const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
-      const on = BH.on.value > .01, ro = BH.ro.value, rd = BH.rd.value;
-      RB.forEach((b, i) => {
-        const x = ((b.x0 + t*b.v) % 17) - 8.5, sc = .5*(1 - smooth(6.6, 8.4, x))*(1 - smooth(2.6, 4.4, -x));
-        pp.set(x, b.y + Math.sin(t*.6 + b.ph)*.05, b.z);
-        tg.set(0, 0, 0);
-        if (on){
-          wv.copy(pp).sub(ro); const tp = wv.dot(rd);
-          wv.addScaledVector(rd, -tp); const d = wv.length(), RAD = 1.25;
-          if (tp > 0 && d < RAD){ const k = 1 - d/RAD; if (d > 1e-4) wv.multiplyScalar(1/d); else wv.set(0, 1, 0); tg.copy(wv).multiplyScalar(1.05*k*k*BH.on.value); tg.x *= .35; }
-        }
-        b.off.lerp(tg, Math.min(1, dt*3.4));
-        pp.add(b.off);
-        const rr = Math.hypot(pp.y, pp.z); if (rr > 1.8){ pp.y *= 1.8/rr; pp.z *= 1.8/rr; }
-        b.sp += b.off.length()*dt*2.2;
-        qq.setFromAxisAngle(b.ax, t*b.w + b.ph + b.sp).multiply(b.q0); ss.setScalar(Math.max(sc, 1e-3));
-        mm.compose(pp, qq, ss); rbc.setMatrixAt(i, mm);
-      });
-      rbc.instanceMatrix.needsUpdate = true;
-    }, mats:[rbcM] };
+      const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t; run += dt*(1 + 1.9*(1 - smooth(10.05, 10.8, D)));       // издали поток кажется медленнее — слегка ускоряем
+      const on = BH.on.value > .01, far = D < 10.95; rbcF.visible = far; this.pk = smooth(10.1, 10.75, D);
+      const mod2 = (a, L) => ((a % L) + L) % L;
+      RB.forEach((b, i) => { const s = mod2(b.x0 + run*b.v, NEAR*2) - NEAR; put(rbc, i, b, s, .5*(far ? smooth(NEAR, NEAR - .5, Math.abs(s)) : 1), dt, on); });
+      // дальние обходят ближний участок: s бежит по остальной длине сосуда
+      if (far) RF.forEach((b, i) => { const q = mod2(b.x0 + run*b.v, sL - NEAR*2), a = q - s0, s = a < -NEAR ? a : a + NEAR*2; put(rbcF, i, b, s, .5*smooth(NEAR, NEAR + .5, Math.abs(s))*smooth(2, 28, s + s0)*smooth(2, 28, sL - s0 - s), dt, false); });
+      rbc.instanceMatrix.needsUpdate = true; if (far) rbcF.instanceMatrix.needsUpdate = true;
+    } };
   }
 
   /* 4 · клетка */
   function cell(){
-    const g = new THREE.Group();
+    const g = new THREE.Group(), IN = new THREE.Group(); g.add(IN);      // IN — всё, что внутри мембраны: пока клетка закрыта, не рисуем
+    const CX = { uZ:{ value:.55 }, uUn:{ value:1 }, uAl:{ value:1 } };             // срез, превращение чешуйки стенки в клетку, плотность
     const NUC = [.35, .15, 0], RN = 1.2, EL = [3.9, 3.1, 2.9];
     const inCell = (p, k) => (p[0]/EL[0])**2 + (p[1]/EL[1])**2 + (p[2]/EL[2])**2 < k;
     const dN = p => Math.hypot(p[0] - NUC[0], p[1] - NUC[1], p[2] - NUC[2]);
@@ -290,7 +283,7 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     const cp = (e, n, fill, chunk, detail) => {
       const o = pts(n, fill, chunk + (detail ? DSUF : ESUF), 1, EDECL);
       Object.assign(o.material.uniforms, { uEC:e.uc, uEA:e.ea, uES:e.es, uCDim:CU.uCDim });
-      (detail ? e.det : e.objs).push(o); if (detail) o.visible = false; g.add(o); return o;
+      (detail ? e.det : e.objs).push(o); if (detail) o.visible = false; IN.add(o); return o;
     };
     const ca = (e, arr, fill, chunk, detail) => cp(e, arr.length, (i, o) => { const v = arr[i]; o.p = [v[0], v[1], v[2]]; fill(o, v, i); }, chunk, detail);
     const cs = (e, n, R, c, col, a0, a1, pw, size, extra, detail) => cp(e, n, (i, o) => { const d = dir(); o.rnd = d; o.p = [c[0] + d[0]*R[0], c[1] + d[1]*R[1], c[2] + d[2]*R[2]]; o.c = col; o.s = size*(.7 + Math.random()*.6); },
@@ -299,20 +292,20 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     // v197: сплошные органоиды — сетки SOLID; клетка разрезана спереди, видно внутренность
     const ZC = .55, FOGC = { fog:[.012, .055, .060, 1], fogZ:[-13.2, -9.9] };
     const cm = (e, m, fs, o) => { o = o || {}; const q = SOLID.mesh(m.geo(o.norm), SOLID.mat(Object.assign({ side:o.side, dw:o.dw, u:Object.assign({ uEC:e.uc, uEA:e.ea, uES:e.es, uCDim:CU.uCDim }, o.u || {}), decl:EDECL + (o.decl || ""), bump:o.bump,
-        vs:(o.vs || "") + ` p = uEC + (p - uEC)*(1.0 + uES*uEA);`, fs:(fs || "") + ` ao *= (1.0 + uEA*0.35)*(1.0 - uCDim*(1.0 - uEA)*0.55); em += c*uEA*0.10;` }, o.nofog ? {} : FOGC)), o.ro); e.objs.push(q); g.add(q); return q; };
+        vs:(o.vs || "") + ` p = uEC + (p - uEC)*(1.0 + uES*uEA);`, fs:(fs || "") + ` ao *= (1.0 + uEA*0.35)*(1.0 - uCDim*(1.0 - uEA)*0.55); em += c*uEA*0.10;` }, o.nofog ? {} : FOGC)), o.ro); e.objs.push(q); (o.out ? g : IN).add(q); return q; };
     // мембрана
     const eM = E("mem", "Клеточная мембрана", "Двойной слой липидов толщиной 5–10 нм с белками-каналами: решает, что войдёт в клетку, а что выйдет.", "Жидкая мозаика — молекулы мембраны постоянно движутся.", [0,0,0], 3.5, .03, 0, false);
     const WAVE = `p += aRnd*0.06*sin(atan(aRnd.y, aRnd.x)*5.0 + uTime*0.3);`;
-    { const WV = `{ vec3 dq = normalize(position/vec3(3.9, 3.1, 2.9)); p += dq*0.06*sin(atan(dq.y, dq.x)*5.0 + uTime*0.3); }`, hz = Math.sqrt(1 - (ZC/EL[2])**2);
+    { const CD = "uniform float uZ, uUn, uAl;", WV = `{ vec3 dq = normalize(position/vec3(3.9, 3.1, 2.9)); p += dq*0.06*sin(atan(dq.y, dq.x)*5.0 + uTime*0.3); }`, hz = Math.sqrt(1 - (ZC/EL[2])**2);
       const mO = SOLID.mb(), mI = SOLID.mb(); mO.ball([0, 0, 0], EL, [.20, .56, .52], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], EL.map(x => x*.962), [.10, .36, .36], [0, 0, 0, 0], { u: 110, v: 70 });
       // порядок рисования — от ближнего к дальнему: большие стенки последними, видеокарта не считает закрытое
-      cm(eM, mO, `if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.8 + 0.4*vn(vO*2.6); wet = 0.45; sss = 1.1;`, { side:SOLID.OUT, vs:WV, ro:-1.2 });
-      cm(eM, mI, `if (vO.z > ${ZC.toFixed(2)}) discard; float m1 = fbm(vO*3.4); c *= 0.55 + 0.75*m1; n = bumpN(n, m1*0.10, 1.0); wet = 0.20; sss = 0.15;`, { side:SOLID.IN, vs:WV, ro:-1.2 });
+      cm(eM, mO, `if (vO.z > uZ) discard; float nu = 1.0 - smoothstep(0.20, 0.42, length(vO.xy/vec2(3.9, 3.1))); vec3 w = mix(vec3(0.84, 0.30, 0.33), vec3(0.62, 0.42, 0.86), nu*0.55); c = mix(mix(w, vec3(0.60, 0.36, 0.50), smoothstep(0.0, 0.55, uUn)), c, smoothstep(0.40, 1.0, uUn))*(0.8 + 0.4*vn(vO*2.6)); wet = mix(0.75, 0.45, uUn); sss = 1.1; al = mix(0.30 + 0.60*pow(1.0 - max(dot(n, V), 0.0), 1.5) + nu*0.20, 1.0, uAl);`, { side:SOLID.OUT, vs:WV, ro:-1.2, out:1, u:CX, decl:CD });
+      cm(eM, mI, `if (vO.z > uZ) discard; float m1 = fbm(vO*3.4); c *= 0.55 + 0.75*m1; n = bumpN(n, m1*0.10, 1.0); wet = 0.20; sss = 0.15;`, { side:SOLID.IN, vs:WV, ro:-1.2, u:CX, decl:CD });
       // срез: двойной слой липидов — головки снаружи и внутри, хвосты между ними; поперёк — белки-каналы
       const mR = SOLID.mb(); mR.grid(260, 6, (u, v) => { const a = u*TAU, k = hz*(.956 + .052*v), b = Math.sin(v*Math.PI); return [[Math.cos(a)*EL[0]*k, Math.sin(a)*EL[1]*k, ZC + .035*b], nrm([Math.cos(a)*(v - .5)*1.3, Math.sin(a)*(v - .5)*1.3, 1]), [.55, .90, .84], [v, u, 0, 0]]; });
-      cm(eM, mR, `float hd = min(abs(x.x - 0.10), abs(x.x - 0.90)), k = 1.0 - smoothstep(0.05, 0.13, hd), dots = 0.5 + 0.5*cos(x.y*6.28318*230.0); c = mix(vec3(0.95, 0.84, 0.52)*(0.34 + 0.22*cos(x.y*6.28318*460.0)), vec3(0.50, 0.94, 0.86)*(0.55 + 0.45*dots), k); wet = 0.5*k; sss = 0.5; em = vec3(0.25, 0.75, 0.65)*k*0.12;`, { side:THREE.DoubleSide, vs:WV });
+      cm(eM, mR, `float hd = min(abs(x.x - 0.10), abs(x.x - 0.90)), k = 1.0 - smoothstep(0.05, 0.13, hd), dots = 0.5 + 0.5*cos(x.y*6.28318*230.0); c = mix(vec3(0.95, 0.84, 0.52)*(0.34 + 0.22*cos(x.y*6.28318*460.0)), vec3(0.50, 0.94, 0.86)*(0.55 + 0.45*dots), k); wet = 0.5*k; sss = 0.5; em = vec3(0.25, 0.75, 0.65)*k*0.12;`, { side:THREE.DoubleSide, vs:WV + `{ float h0 = sqrt(max(0.0, 1.0 - uZ*uZ/8.41)); p.xy *= h0/0.98185; p.z += uZ - 0.55; }`, u:CX, decl:CD });
       const mP = SOLID.mb(); for (let k = 0; k < 46; k++){ const a = (k + rn()*.3)/46*TAU, q = hz*.982, c0 = [Math.cos(a)*EL[0]*q, Math.sin(a)*EL[1]*q, ZC + .03], u = nrm([Math.cos(a)/EL[0], Math.sin(a)/EL[1], 0]), w = .055 + Math.random()*.035; for (const s of [-1, 1]) mP.ball(add(c0, [-u[1], u[0], 0], s*w*.55), [w*.75, w*1.0, w], [.96, .72, .36], [0, 0, 0, 0], { u: 10, v: 7, bump: d => 1 + .8*Math.abs(d[0]*u[0] + d[1]*u[1]) }); }
-      cm(eM, mP, `wet = 0.6; sss = 0.7;`, { vs:WV }); }
+      cm(eM, mP, `wet = 0.6; sss = 0.7;`, { vs:WV + `{ float h0 = sqrt(max(0.0, 1.0 - uZ*uZ/8.41)); p.xy *= h0/0.98185; p.z += uZ - 0.55; }`, u:CX, decl:CD }); }
     cs(eM, 7000*Q, EL.map(x => x*.975), [0,0,0], C(0xc8fff0), .02, .8, 3.2, .7, WAVE, true);
     cp(eM, 900, (i, o) => { const d = dir(); o.rnd = d; const k = i % 3; o.p = [d[0]*EL[0]*(1.005 - k*.012), d[1]*EL[1]*(1.005 - k*.012), d[2]*EL[2]*(1.005 - k*.012)]; o.c = k === 1 ? C(0xfff2b0) : C(0x7ee0d0); o.s = 1.1; },
       RIM(1.3) + `a = 0.15 + 0.9*rim; ${WAVE}`, true);
@@ -333,39 +326,10 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
 
     // ядро
     const eN = E("nuc", "Ядро", "Хранит ДНК и управляет жизнью клетки: здесь гены переписываются в РНК.", "Двойная оболочка ядра пронизана тысячами пор — через них идут РНК и белки.", NUC, RN*1.08, .16, 1);
-    const ZN = NUC[2] + .46, FP = [];
-    { const m = SOLID.mb(), mI = SOLID.mb(); m.ball(NUC, RN + .045, [.50, .42, .86], [1, 0, 0, 0], { u: 72, v: 46 }); mI.ball(NUC, RN - .015, [.24, .19, .50], [0, 0, 0, 0], { u: 72, v: 46 });
-      cm(eN, m, `if (vO.z > ${ZN.toFixed(3)}) discard; float q = fbm(vO*6.0); c *= 0.72 + 0.5*q; n = bumpN(n, q*0.035, 1.0); wet = 0.45; sss = 0.9;`, { side:SOLID.OUT, ro:-1.6 });
-      cm(eN, mI, `if (vO.z > ${ZN.toFixed(3)}) discard; float q = fbm(vO*6.0); c *= 0.72 + 0.5*q; n = bumpN(n, q*0.035, 1.0); wet = 0.15; sss = 0.1;`, { side:SOLID.IN, ro:-1.5 });
-      // край двойной оболочки на срезе и поры — кольца с тёмным устьем
-      const mR = SOLID.mb(), rz = r => Math.sqrt(r*r - .46*.46); for (const [r, c1] of [[RN + .040, [.74, .66, 1.0]], [RN - .010, [.62, .54, .94]]]){ const R = rz(r), p = []; for (let i = 0; i < 90; i++){ const a = i/90*TAU; p.push([NUC[0] + Math.cos(a)*R, NUC[1] + Math.sin(a)*R, ZN]); } mR.tube(p, .017, c1, [0, 0, 0, 0], { sides: 8, loop: true }); }
-      for (let k = 0; k < 120; k++){ const d = fib(k, 120); if (NUC[2] + d[2]*RN > ZN - .06) continue; const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = add(NUC, d, RN + .046), p = []; for (let i = 0; i < 12; i++){ const a = i/12*TAU; p.push(add(add(c0, e1, Math.cos(a)*.046), e2, Math.sin(a)*.046)); } mR.tube(p, .015, [.84, .78, 1.0], [0, 0, 0, 0], { sides: 5, loop: true }); }
-      cm(eN, mR, `wet = 0.6; sss = 0.7;`);
-      // хроматин: рыхлые нити в глубине среза
-      const mH = SOLID.mb(), HC = [[.62, .46, .96], [.40, .60, .98], [.42, .80, .78], [.80, .52, .92]];
-      for (let k = 0; k < 11; k++){ let p = add(NUC, dir(), .35 + Math.random()*.35), d = dir(); const pt = []; p[2] = Math.min(p[2], NUC[2] + .2);
-        for (let i = 0; i < 130; i++){ d = nrm(add(d, [rn(), rn(), rn()], .55)); if (dN(p) > RN*.82) d = nrm(add(d, [NUC[0] - p[0], NUC[1] - p[1], NUC[2] - p[2]], .9)); if (p[2] > ZN - .12) d[2] -= .7; p = add(p, nrm(d), .055); pt.push(p); }
-        mH.tube(pt, t => .024 + .007*Math.sin(t*160), HC[k % 4], t => [t, k, 0, 0], { sides: 6 }); }
-      cm(eN, mH, `wet = 0.35; sss = 0.8; float sp = step(0.992, fract(sin(floor(uTime*0.6 + x.x*7.0)*12.9898 + floor(x.x*46.0)*78.233 + x.y)*43758.5453)); em = vec3(1.0, 0.90, 0.66)*sp*0.8;`, { bump:[34, .006] }); }
-    // детали ядра: кольца пор и нити хроматина
-    const por = [];
-    for (let k = 0; k < 70; k++){ const d = dir(), e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c = add(NUC, d, RN + .04);
-      for (let j = 0; j < 8; j++){ const a = j/8*TAU; por.push([...add(add(c, e1, Math.cos(a)*.05), e2, Math.sin(a)*.05), d]); } }
-    ca(eN, por, (o, v) => { o.rnd = v[3]; o.c = C(0xf4f0ff); o.s = .75; }, RIM(1.0) + `a = 0.3 + 0.9*rim;`, true);
-    const chr = [];
-    for (let k = 0; k < 6; k++){ let p = add(NUC, dir(), .4), d = dir(); for (let i = 0; i < 260*Q; i++){ d = nrm(add(d, [rn(), rn(), rn()], .7)); if (dN(p) > RN*.8) d = nrm(add(d, [NUC[0]-p[0], NUC[1]-p[1], NUC[2]-p[2]], 1.2)); p = add(p, d, .03); chr.push([...p, k]); } }
-    ca(eN, chr, (o, v) => { o.rnd = [v[3], 0, 0]; o.c = [C(0xb18cff), C(0x6fb0ff), C(0x7ee0d0)][v[3] % 3]; o.s = .7; }, `a = 0.55 + 0.25*sin(uTime*1.3 + aSeed*20.0);`, true);
-
+    // v198: само ядро рисует сцена «Ядро», вложенная сюда же, — одно и то же ядро на обоих слоях
     // ядрышко
-    const NO = add(NUC, [.25, .3, .1], 1);
-    const eO = E("nol", "Ядрышко", "Участок внутри ядра, где собираются части рибосом — будущих фабрик белка.", "У ядрышка нет своей мембраны: это плотное скопление РНК и белков.", NO, .3, .55, 3);
-    { const m = SOLID.mb(); m.ball(NO, .27, [.92, .36, .62], [0, 0, 0, 0], { u: 40, v: 28, bump: d => 1 + .10*Math.sin(d[0]*7 + 1)*Math.sin(d[1]*8 + 2) + .07*Math.sin(d[2]*13 + d[0]*9) });
-      cm(eO, m, `float q = fbm(vO*9.0); c *= 0.62 + 0.75*q; wet = 0.5; sss = 1.1; em = vec3(1.0, 0.36, 0.62)*0.10;`, { bump:[17, .030, 1] }); }
-    const ng = glow(0xff6fb0, .9, .16); ng.position.set(...NO); g.add(ng); eO.spr.push([ng, .9, .16]);
-    const FC = [0, 1, 2].map(() => add(NO, dir(), .08));
-    cp(eO, 360, (i, o) => { const c = FC[i % 3]; o.p = [c[0] + gauss()*.03, c[1] + gauss()*.03, c[2] + gauss()*.03]; o.c = [1, .95, .98]; o.s = .9; }, `a = 0.9;`, true);
-    cp(eO, 500, (i, o) => { const d = dir(), r = .16 + Math.random()*.06; o.p = add(NO, d, r); o.c = C(0xff9fd0); o.s = .6; }, `a = 0.55 + 0.3*sin(uTime*2.0 + aSeed*30.0);`, true);
-
+    const NO = add(NUC, [-.8/ZIN[4], .6/ZIN[4], .2/ZIN[4]], 1);
+    const eO = E("nol", "Ядрышко", "Участок внутри ядра, где собираются части рибосом — будущих фабрик белка.", "У ядрышка нет своей мембраны: это плотное скопление РНК и белков.", NO, .24, .55, 3);
     // шероховатая ЭПС + рибосомы
     const eR = E("er", "Шероховатая ЭПС", "Сеть мембранных каналов, усыпанных рибосомами: здесь собираются и складываются белки.", "Мембрана ЭПС переходит прямо в оболочку ядра.", NUC, RN + .9, .07, 0, false);
     const er = [], rib = [];
@@ -478,7 +442,7 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     const scr = (c, r) => { pc.set(c[0], c[1], c[2]).applyMatrix4(g.matrixWorld).project(mcam); pr.set(c[0] + r, c[1], c[2]).applyMatrix4(g.matrixWorld).project(mcam);
       const x = (pc.x + 1)/2*W, y = (1 - pc.y)/2*H; return [x, y, Math.hypot((pr.x + 1)/2*W - x, (1 - pr.y)/2*H - y)]; };
     let hovE = null, lastT = 0;
-    return { g, f: V3(...NUC),
+    return { g, f: V3(...NUC), CX, IN, eN, eO, dim:CU.uCDim,
       dbg(){ return ELS.filter(e => e.pick).map(e => { const [x, y, r] = scr(e.c, e.r); return { key:e.key, x, y, r }; }); },
       pick(mx, my, on){
         const prev = hovE; hovE = null; if (!on) return null;
@@ -509,8 +473,12 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
         else { const [x, y, r] = scr(best.c, best.r*(1 + best.es.value)); box = { x, y, r:r + 6 }; }
         return { e:best, box };
       },
-      upd(t, vis){
-        g.rotation.y = Math.sin(t*.09)*.35; g.rotation.x = Math.sin(t*.07)*.12;
+      upd(t, vis, D){
+        const x = D - 12, w = smooth(-.55, .05, x);
+        g.rotation.y = Math.sin(t*.09)*.35*w; g.rotation.x = Math.sin(t*.07)*.12*w;
+        // чешуйка стенки сосуда → объёмная клетка → срез открывает внутренность
+        const un = smooth(-.82, -.30, x), op = smooth(-.60, -.06, x), fl = 1.8 + (1 - 1.8)*un; g.scale.set(fl, fl, .16 + .84*un);
+        CX.uUn.value = smooth(-.72, -.26, x); CX.uAl.value = smooth(-.90, -.62, x); CX.uZ.value = 2.95 + (ZC - 2.95)*op; IN.visible = op > .001;
         const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
         const hv = vis ? hovE : null;
         CU.uCDim.value += ((hv ? 1 : 0) - CU.uCDim.value)*Math.min(1, dt*3);
@@ -524,57 +492,78 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
       } };
   }
 
+  // форма метафазной хромосомы: оси двух хроматид и их толщина
+  const tcC = .36, CHAX = (side, t) => {
+      const top = [.62*side, 2.35], cm = [.17*side, .3], bot = [.8*side, -3.05];
+      if (t < tcC){ const u = t/tcC; return [top[0] + (cm[0] - top[0])*u + Math.sin(u*Math.PI)*.1*side, top[1] + (cm[1] - top[1])*u]; }
+      const u = (t - tcC)/(1 - tcC); return [cm[0] + (bot[0] - cm[0])*u + Math.sin(u*Math.PI)*.16*side, cm[1] + (bot[1] - cm[1])*u];
+    };
+  const CHW = t => .375*(.46 + .54*smooth(0, .11, Math.abs(t - tcC)))*Math.sqrt(Math.max(0, 1 - (Math.max(0, .055 - Math.min(t, 1 - t))/.055)**2));
+
   /* 5 · ядро изнутри */
   function nucleus(){
     const g = new THREE.Group(), RE = [3.8, 3.4, 3.3];
     // v197: чаша двойной оболочки, вскрытая спереди; изнутри на ней — кольца ядерных пор
-    const ZC = .9, NF = { fog:[.030, .018, .085, 1], fogZ:[-13.8, -9.4] };
+    const uDm = { value: 1 }, ZC = .9, NF = { fog:[.030, .018, .085, 1], fogZ:[-13.8, -9.4], u:{ uDm }, decl:"uniform float uDm;" };
     { const m = SOLID.mb(), mI = SOLID.mb(); m.ball([0, 0, 0], RE.map(x => x + .13), [.44, .36, .78], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], RE, [.24, .18, .50], [0, 0, 0, 0], { u: 110, v: 70 });
-      g.add(SOLID.mesh(m.geo(), SOLID.mat({ side:SOLID.OUT, ...NF, fs:`if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.62 + 0.62*vn(vO*2.4); wet = 0.4; sss = 1.0;` }), -1.2));
-      g.add(SOLID.mesh(mI.geo(), SOLID.mat({ side:SOLID.IN, ...NF, fs:`if (vO.z > ${ZC.toFixed(2)}) discard; float q = fbm(vO*2.4); c *= 0.62 + 0.62*q; n = bumpN(n, q*0.11, 1.0); wet = 0.18; sss = 0.12;` }), -1.2));
+      g.add(SOLID.mesh(m.geo(), SOLID.mat({ side:SOLID.OUT, ...NF, fs:`c *= uDm; if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.62 + 0.62*vn(vO*2.4); wet = 0.4; sss = 1.0;` }), -1.2));
+      g.add(SOLID.mesh(mI.geo(), SOLID.mat({ side:SOLID.IN, ...NF, fs:`c *= uDm; if (vO.z > ${ZC.toFixed(2)}) discard; float q = fbm(vO*2.4); c *= 0.62 + 0.62*q; n = bumpN(n, q*0.11, 1.0); wet = 0.18; sss = 0.12;` }), -1.2));
       const mR = SOLID.mb(), hz = (r, k) => r*Math.sqrt(1 - (ZC/(RE[2] + k))**2); for (const [k, col] of [[.125, [.72, .64, 1.0]], [.005, [.60, .50, .94]]]){ const pt = []; for (let j = 0; j < 150; j++){ const a = j/150*TAU; pt.push([Math.cos(a)*hz(RE[0] + k, k), Math.sin(a)*hz(RE[1] + k, k), ZC]); } mR.tube(pt, .042, col, [0, 0, 0, 0], { sides: 9, loop: true }); }
       for (let k = 0; k < 210; k++){ const d = fib(k, 210); if (d[2]*RE[2] > ZC - .15) continue; const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = [d[0]*(RE[0] - .02), d[1]*(RE[1] - .02), d[2]*(RE[2] - .02)];
         // пора: кольцо из восьми одинаковых частей ●
         for (let j = 0; j < 8; j++){ const a = j/8*TAU; mR.ball(add(add(c0, e1, Math.cos(a)*.105), e2, Math.sin(a)*.105), .044, [.84, .78, 1.0], [0, 0, 0, 0], { u: 7, v: 5 }); } }
-      g.add(SOLID.mesh(mR.geo(), SOLID.mat({ ...NF, fs:`wet = 0.55; sss = 0.8;` }))); }
+      g.add(SOLID.mesh(mR.geo(), SOLID.mat({ ...NF, fs:`c *= uDm; wet = 0.55; sss = 0.8;` }))); }
     const TER = [[-1.4,1.3,.4],[.2,1.9,-.6],[1.9,1.0,.2],[-2.1,-.4,-.3],[-.3,-.2,-1.1],[1.15,-.75,.6],[-1.0,-1.9,.5],[1.3,-2.0,-.8],[2.4,-.2,-1.0],[-.4,.9,1.2]];
     const TC = [C(0xb18cff), C(0x6fb0ff), C(0x7ee0d0), C(0xc79cff), C(0x8f9dff), null, C(0xa6b8ff), C(0xd59cff), C(0x78c8ff), C(0x9f8cff)];
-    const FT = 5, chr = [], mbH = SOLID.mb();
+    const FT = 5, chr = [], mbH = SOLID.mb(), mbF = SOLID.mb(), mbT = SOLID.mb(), uMo = { value: 0 }, uTo = { value: 1 };
     TER.forEach((c, tid) => {
-      let p = add(c, dir(), .3), d = dir(); const f = tid === FT, n = Math.round((f ? 420 : 330)*Math.min(1.15, Math.max(.6, Q))), pt = [];
+      let p = add(c, dir(), .3), d = dir(); const f = tid === FT, n = f ? 900 : Math.round(330*Math.min(1.15, Math.max(.6, Q))), stp = f ? .05 : .082, pt = [];
       for (let i = 0; i < n; i++){
         d = nrm(add(d, [rn(), rn(), rn()], .62));
         const off = [c[0] - p[0], c[1] - p[1], c[2] - p[2]], ol = Math.hypot(...off);
         if (ol > .80) d = nrm(add(d, off, .8/ol));
         if (p[2] > ZC + .5) d[2] -= .5;
-        p = add(p, nrm(d), .082); pt.push(p); if (Math.random() < .12) chr.push([p[0], p[1], p[2], i*.08, tid]);
+        p = add(p, nrm(d), stp); pt.push(p); if (!f && Math.random() < .12) chr.push([p[0], p[1], p[2], i*.08, tid]);
       }
       // хроматин — «бусины на нити»: утолщения-нуклеосомы вдоль волокна
       const cA = [.98, .38, .72], cB = [.32, .86, .92], k = f ? [1, 1, 1] : TC[tid].map(v => v*.86);
+      if (f){ // v198: эта нить на пути к следующему слою сворачивается в хромосому: вторая форма — спираль по обеим хроматидам (CHAX)
+        const X2 = [], N1 = pt.length, Zc = ZIN[5]; for (let i = 0; i < N1; i++){ const u = i/(N1 - 1), side = u < .5 ? -1 : 1, t = .02 + .96*(u < .5 ? u*2 : 2 - u*2), A = CHAX(side, t), B = CHAX(side, Math.min(1, t + .004)), A0 = CHAX(side, Math.max(0, t - .004)), T = nrm([B[0] - A0[0], B[1] - A0[1], 0]), a = u*2*24*TAU, w = CHW(t)*.74;
+          X2.push([c[0] + (A[0] - T[1]*Math.cos(a)*w)/Zc, c[1] + (A[1] + T[0]*Math.cos(a)*w)/Zc, c[2] + Math.sin(a)*w/Zc]); }
+        const col = t => { const h = t < .5 ? t*2 : 2 - t*2; return mixc(cA, cB, h); };
+        mbF.tube(pt, t => .033 + .009*Math.sin(t*n*1.35), col, t => [t*n*.08, tid, 1, t], { sides: 6 }); mbT.tube(X2, .026, col, [0, 0, 0, 0], { sides: 6 });
+        return; }
       mbH.tube(pt, t => (f ? .036 : .030) + .010*Math.sin(t*n*1.35), f ? t => mixc(cA, cB, (Math.sin(t*n*.075) + 1)/2) : k, t => [t*n*.08, tid, f ? 1 : 0, 0], { sides: 6 });
     });
     g.add(SOLID.mesh(mbH.geo(), SOLID.mat({ ...NF, bump:[22, .010], vs:`p += vec3(sin(uTime*0.5 + x.x*0.8 + x.y), cos(uTime*0.43 + x.x*0.7), sin(uTime*0.37 + x.x*0.6))*0.03;`,
-      fs:`wet = 0.38; sss = 0.9; c *= 0.72 + 0.28*x.z; float sg = floor(x.x*3.0), sp = step(0.988, fract(sin(floor(uTime*0.7 + sg*0.37)*12.9898 + sg*78.233 + x.y*3.1)*43758.5453)); em = vec3(1.0, 0.90, 0.66)*sp*1.1 + c*x.z*0.10;` })));
+      fs:`c *= uDm; wet = 0.38; sss = 0.9; c *= 0.72 + 0.28*x.z; float sg = floor(x.x*3.0), sp = step(0.988, fract(sin(floor(uTime*0.7 + sg*0.37)*12.9898 + sg*78.233 + x.y*3.1)*43758.5453)); em = vec3(1.0, 0.90, 0.66)*sp*1.1 + c*x.z*0.10;` })));
+    { const gF = mbF.geo(), gT = mbT.geo(); gF.setAttribute("aP2", gT.attributes.position); gF.setAttribute("aN2", gT.attributes.normal);
+      g.add(SOLID.mesh(gF, SOLID.mat({ ...NF, u:{ uDm, uMo, uTo }, attr:"attribute vec3 aP2, aN2;", decl:"uniform float uDm, uMo, uTo;", bump:[22, .010],
+        vs:`float lm = smoothstep(0.0, 1.0, clamp(uMo*1.6 - 0.6*abs(x.w*2.0 - 1.0), 0.0, 1.0)); p = mix(p, aP2, lm); n = normalize(mix(n, aN2, lm) + 1e-4); p += vec3(sin(uTime*0.5 + x.x*0.8 + x.y), cos(uTime*0.43 + x.x*0.7), sin(uTime*0.37 + x.x*0.6))*0.03*(1.0 - lm);`,
+        fs:`if (abs(x.w - 0.5) < 0.000565) discard; c *= uDm; wet = 0.38; sss = 0.9; em = c*0.10; al *= uTo;` }), -2)); }
     g.add(fromArr(chr, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = [1, .95, .8]; o.s = .7; },
       `p += vec3(sin(uTime*0.5 + aRnd.x*0.8 + aRnd.y), cos(uTime*0.43 + aRnd.x*0.7), sin(uTime*0.37 + aRnd.x*0.6))*0.03; p += normalize(position)*0.06; float sp = step(0.93, fract(sin(floor(uTime*0.7 + aSeed*7.0)*12.9898 + aSeed*78.233)*43758.5453)); a = sp*0.9; s *= 1.0 + sp;`));
     const NO = [-.8, .6, .2];
-    { const m = SOLID.mb(); m.ball(NO, .56, [.92, .34, .60], [0, 0, 0, 0], { u: 56, v: 38, bump: d => 1 + .11*Math.sin(d[0]*6 + 1)*Math.sin(d[1]*7 + 2) + .06*Math.sin(d[2]*12 + d[0]*8) });
-      g.add(SOLID.mesh(m.geo(), SOLID.mat({ ...NF, bump:[8, .06, 1], fs:`c *= 0.58 + 0.80*fbm(vO*4.5); wet = 0.45; sss = 1.1; em = vec3(1.0, 0.34, 0.60)*0.08;` }))); }
+    const gNO = new THREE.Group(); gNO.position.set(...NO); g.add(gNO);
+    { const m = SOLID.mb(); m.ball([0, 0, 0], .56, [.92, .34, .60], [0, 0, 0, 0], { u: 56, v: 38, bump: d => 1 + .11*Math.sin(d[0]*6 + 1)*Math.sin(d[1]*7 + 2) + .06*Math.sin(d[2]*12 + d[0]*8) });
+      gNO.add(SOLID.mesh(m.geo(), SOLID.mat({ ...NF, bump:[8, .06, 1], fs:`c *= uDm; c *= 0.58 + 0.80*fbm(vO*4.5); wet = 0.45; sss = 1.1; em = vec3(1.0, 0.34, 0.60)*0.08;` }))); }
     const ng = glow(0xff6fb0, 1.8, .14); ng.position.set(...NO); g.add(ng);
     g.add(pts(2400*Q, (i, o) => { const d = dir(), r = Math.cbrt(Math.random())*3.1; o.p = d.map(x => x*r); o.c = CREAM; o.s = .4; },
       `p += vec3(sin(uTime*0.2 + aSeed*30.0), cos(uTime*0.17 + aSeed*20.0), 0.0)*0.06; a = 0.1;`));
     const fg = glow(0xff8fcf, 1.4, .3); fg.position.set(...TER[FT]); g.add(fg);
-    return { g, f: V3(...TER[FT]), upd(t){ g.rotation.y = Math.sin(t*.08)*.3; g.rotation.x = Math.sin(t*.06)*.1; } };
+    return { g, f: V3(...TER[FT]), upd(t, vis, D){
+      const x = D - 13, w = smooth(-.35, .1, x); g.rotation.y = Math.sin(t*.08)*.3*w; g.rotation.x = Math.sin(t*.06)*.1*w;
+      uMo.value = smooth(.08, .74, x); uTo.value = 1 - smooth(.84, .98, x); fg.material.opacity *= 1 - smooth(.2, .7, x);
+      // на слое «Клетка» ядро откликается на курсор вместе с остальными органоидами
+      const C1 = SC[3], a = C1.eN.ea.value, b = C1.eO.ea.value, k = 1 - smooth(0, .3, x);
+      g.scale.setScalar(1 + .16*a*k); gNO.scale.setScalar(1 + .55*b*k); uDm.value = 1 - .55*C1.dim.value*(1 - Math.max(a, b))*k;
+    } };
   }
 
   /* 6 · метафазная хромосома — спираль спиралей */
   function chromosome(){
     const g = new THREE.Group(), tc = .36;
-    const axis = (side, t) => {
-      const top = [.62*side, 2.35], cm = [.17*side, .3], bot = [.8*side, -3.05];
-      if (t < tc){ const u = t/tc; return [top[0] + (cm[0] - top[0])*u + Math.sin(u*Math.PI)*.1*side, top[1] + (cm[1] - top[1])*u]; }
-      const u = (t - tc)/(1 - tc); return [cm[0] + (bot[0] - cm[0])*u + Math.sin(u*Math.PI)*.16*side, cm[1] + (bot[1] - cm[1])*u];
-    };
+    const axis = CHAX;
     const hash = x => { const s = Math.sin(x*127.1)*43758.5453; return s - Math.floor(s); };
     const arr = [];
     [-1, 1].forEach(side => {
@@ -617,15 +606,17 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     g.add(fromArr(sp, (o, v) => { o.rnd = [v[3], 0, 0]; o.c = C(0x7ee0d0); o.s = .45; }, `a = 0.18*(1.0 - smoothstep(0.55, 1.0, aRnd.x)) + 0.25*step(0.96, fract(aRnd.x*6.0 - uTime*0.2));`));
     const kg = glow(0xffc070, .8, .6); kg.position.set(0, .3, 0); g.add(kg);
     const fa = axis(1, .72);
-    return { g, f: V3(fa[0], fa[1], 0), upd(t){ g.rotation.y = Math.sin(t*.12)*.4; } };
+    return { g, f: V3(fa[0], fa[1], .36), upd(t, vis, D){ g.rotation.y = Math.sin(t*.12)*.4*smooth(-.12, .3, D - 14); } };
   }
 
   /* 7 · двойная спираль — мост к станции VIII */
   function helix(){
-    const g = new THREE.Group(), h = new THREE.Group(); g.add(h); h.rotation.z = .28;
-    const D = SOLID.dna({ bp: 22 }); h.add(D);      // та же спираль, что на станции VIII, — переход бесшовный
-    h.add(glow(0xd060a0, 7, .12));
-    return { g, f: V3(0, 0, 0), upd(t){ D.rotation.y = t*.16; } };
+    const g = new THREE.Group(), h = new THREE.Group(); g.add(h);
+    // v198: издали это петля, торчащая из хроматиды: концы загнуты внутрь неё; вблизи петля распрямляется в ту же спираль, что на станции VIII
+    const uBd = { value: new THREE.Vector2() }, D0 = SOLID.dna({ bp: 22, bend: uBd }); h.add(D0);
+    const gl = glow(0xd060a0, 7, .12); h.add(gl); 
+    return { g, f: V3(0, 0, 0), upd(t, vis, D){ const x = D - 15, a = t*.16; D0.rotation.y = a;      // фаза общая со станцией VIII
+      const b = 1.5*(1 - smooth(-.55, -.02, x)); uBd.value.set(-Math.sin(a)*b, Math.cos(a)*b); h.rotation.z = .28*smooth(-.6, 0, x); h.position.z = -2.4*(1 - smooth(-.98, -.5, x)); } };
   }
 
   const SC = [tissue(), neurons(), blood(), cell(), nucleus(), chromosome(), helix()];
@@ -674,9 +665,9 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     sc.h = new THREE.Group(); sc.h.add(sc.g); mscene.add(sc.h); sc.h.visible = false;
     sc.pm = []; sc.om = [];
     sc.g.traverse(o => { if (!o.material) return; if (o.isPoints) sc.pm.push(o.material); else if (o.material.uniforms && o.material.uniforms.uOp) sc.om.push([o.material, 1, true]); else sc.om.push([o.material, o.material.opacity ?? 1, false]); });
-    sc.fw = new THREE.Vector3();
+    sc.a = new THREE.Vector3(); sc.s = 1;
   });
-  const anchor = new THREE.Vector3(), tmp = new THREE.Vector3(), ZIN = [5, 5, 2.1/.22, 5, 5, 5, 5], pv = new THREE.Vector3();
+  const tmp = new THREE.Vector3(), qR = new THREE.Quaternion(), qI = new THREE.Quaternion(), qP = new THREE.Quaternion(), qT = new THREE.Quaternion(), eP = new THREE.Euler(), pv = new THREE.Vector3();
   const rcM = new THREE.Raycaster(), nd = new THREE.Vector2(), inv = new THREE.Matrix4();
   let CHIT = null; const ekeys = new Map(); const ELKEY = e => { if (!ekeys.has(e)) ekeys.set(e, ekeys.size + 1); return ekeys.get(e); };
   return {
@@ -713,7 +704,7 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
       if (NH.nid >= 0){ const c = sc.som[NH.nid]; pv.set(c[0], c[1], c[2]).applyMatrix4(sc.g.matrixWorld).project(mcam); NH.box = { x:(pv.x + 1)/2*W, y:(1 - pv.y)/2*H, r:30 + 30*sc.h.scale.x }; } else NH.box = null;
       return NH.nid;
     },
-    update(D, hE, T, px, py, portrait){
+    update(D, hE, T, px, py, portrait, dn){
       // микромир закрыт: один проход, чтобы всё скрыть, — и дальше ничего не считаем каждый кадр
       const off = !(hE > 0); if (off && microIdle) return 0; microIdle = off;
       const M = hE*smooth(8.4, 8.62, D);
@@ -722,28 +713,36 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
       bgM.uniforms.uTint.value.copy(TINTS[i0]).lerp(TINTS[i1], smooth(0, 1, ti - i0));
       bgM.uniforms.uC.value.set(portrait ? .5 : .69, portrait ? .79 : .5); bgM.uniforms.uAsp.value = W/H;
       const Z0 = portrait ? -17 : -10;
-      TUN.upd(D, hE, Z0);
+      TUN.upd(D, hE, Z0); SOLID.FO.value = Z0 + 10;
       let any = M > .003;
-      anchor.set(0, 0, 0);
+      eP.set(-py*.06, px*.1, 0); qP.setFromEuler(eP); if (D > 8.8) qP.premultiply(GRAB.q);     // v197: микромир тоже можно повернуть рукой
       SC.forEach((sc, k) => {
         const L = LV[k], x = D - L;
-        const inn = k === 0 ? smooth(8.66, 8.97, D) : smooth(L - .98, L - .45, D);
-        const out = k === 6 ? 1 : 1 - smooth(.3, .82, x);
-        const o = hE*inn*out, vis = o > .003;
+        // появление: сосуд виден уже среди нейронов, ядро — как только открылся срез клетки, хромосома проступает на свёрнутой нити
+        const inn = k === 0 ? smooth(8.66, 8.97, D) : k === 2 ? smooth(9.02, 9.55, D) : k === 3 ? smooth(11, 11.2, D) : k === 4 ? smooth(11.36, 11.46, D) : k === 5 ? smooth(13.62, 13.86, D) : k === 6 ? smooth(14.02, 14.2, D) : smooth(L - .98, L - .45, D);
+        const out = k === 6 ? 1 : 1 - smooth(.3, k === 1 ? .66 : .82, x);
+        const o = hE*inn*out, fT = k === 4 && x > .3 && x < 1, vis = o > .003 || (hE > .003 && fT);
         sc.h.visible = vis; any = any || vis;
-        sc.upd(T, vis);
-        const xc = clamp(x, -1.4, 1.1), s = Math.pow(xc < 0 ? ZIN[k] : ZIN[Math.min(6, k + 1)], xc);
-        sc.g.updateMatrixWorld(true);
-        tmp.copy(sc.f); if (sc.fObj) tmp.applyMatrix4(sc.fObj.matrix); tmp.applyMatrix4(sc.g.matrix);
-        // сцена k: пока глубже не зашли — стоит в точке фокуса предыдущей; дальше её фокус уезжает в центр
-        if (x >= 0){ const w = smooth(0, 1, x); sc.h.position.set(-tmp.x*s*w, -tmp.y*s*w, Z0); }
-        else sc.h.position.set(anchor.x, anchor.y, Z0);
-        anchor.set(sc.h.position.x + tmp.x*s, sc.h.position.y + tmp.y*s, 0);
-        sc.h.scale.setScalar(s);
-        sc.h.rotation.set(-py*.06, px*.1, 0); if (k && D > 8.8) sc.h.quaternion.premultiply(GRAB.q);     // v197: микромир тоже можно повернуть рукой
+        sc.upd(T, vis, D);
+        /* v198: один мир. Пока глубже не зашли (x < 0), сцена лежит в точке f предыдущей — в ZIN раз мельче и повёрнута вместе с ней.
+           Дальше сцена растёт, её точка f приходит в центр, а весь мир плавно доворачивается так, чтобы следующая сцена встала прямо. */
+        const P = k ? SC[k - 1] : null;
+        if (x < 0 && P){ sc.s = P.s/ZIN[k]; sc.h.quaternion.copy(P.h.quaternion).multiply(P.g.quaternion); if (P.fq) sc.h.quaternion.multiply(P.fq); sc.h.position.copy(P.a); }
+        else {
+          sc.s = Math.pow(x < 0 ? 5 : ZIN[Math.min(6, k + 1)], clamp(x, -1.4, 1.1));
+          qR.copy(sc.g.quaternion); if (sc.fq) qR.multiply(sc.fq); qR.conjugate(); qT.copy(qI).slerp(qR, smooth(0, 1, x)); sc.h.quaternion.copy(qP).multiply(qT);
+        }
+        sc.g.updateMatrixWorld(true); sc.g.updateMatrix();
+        tmp.copy(sc.f).applyMatrix4(sc.g.matrix).multiplyScalar(sc.s).applyQuaternion(sc.h.quaternion);
+        if (x >= 0 || !P) sc.h.position.set(0, 0, Z0).addScaledVector(tmp, -smooth(0, 1, x));
+        sc.a.copy(sc.h.position).add(tmp);
+        // переход к станции VIII: спираль переезжает туда, где её рисует станция
+        if (dn && k === 6 && dn.w > 0){ pv.set(dn.x, dn.y, .5).unproject(mcam); pv.multiplyScalar(Z0/pv.z); sc.h.position.lerp(pv, dn.w); sc.h.quaternion.slerp(dn.q, dn.w);
+          sc.s *= Math.pow(dn.k*Math.abs(Z0)*Math.tan(mcam.fov*Math.PI/360)/sc.s, dn.w); }
+        const s = sc.s; sc.h.scale.setScalar(s);
         if (vis){
-          for (const m of sc.pm){ m.uniforms.uOpacity.value = o; m.uniforms.uSize.value = s; }
-          for (const [m, b, u] of sc.om){ if (u) m.uniforms.uOp.value = o; else m.opacity = b*o; }
+          for (const m of sc.pm){ m.uniforms.uOpacity.value = o*(sc.pk ?? 1); m.uniforms.uSize.value = s; }
+          for (const [m, b, u] of sc.om){ if (u){ m.uniforms.uOp.value = m.uniforms.uMo ? hE*inn : o; m.depthWrite = m.userData.dw && (o > .7 || k === 2 || k >= 5 || !!m.uniforms.uMo || x < 0); } else m.opacity = b*o; }
         }
       });
       mscene.visible = any || TUN.g.visible;
