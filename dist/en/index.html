@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-xSpGHXpzQmDLxPuRe4T+YNXXXt1Q4DzGuK1IYI7AFjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-i69ZlToqOVUD1Unv0wt3XS/Sk4yavXKJl9d8XSw8yAQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -6625,7 +6625,9 @@ function updatePortal(pi, k, q, T, speed){
    и блик превращается в расходящиеся лучи, как на тарелке или часах. Каждую станцию латунь под ней отражает её цветом.
    Прибор рисуется первым, до станций; затем глубина сбрасывается (BRASS.cut) — объекты станций всегда перед металлом. */
 const BRASS = (() => {
-  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null } };
+  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null }, uNz:{ value:null } };
+  // шум — готовой картинкой 128×128: одна выборка вместо восьми вычислений
+  { const n = 128, d = new Uint8Array(n*n*4); for (let i = 0; i < d.length; i++) d[i] = Math.random()*256; const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; U0.uNz.value = t; }
   const VS = `varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
   void main(){ vP = position; vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; vN = mat3(modelMatrix)*normal;
     #if BRUSH == 1
@@ -6635,20 +6637,17 @@ const BRASS = (() => {
     #endif
     gl_Position = projectionMatrix*viewMatrix*w; }`;
   const FS = `
-  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone; uniform sampler2D uSC, uTx, uTz;
+  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone; uniform sampler2D uSC, uTx, uTz, uNz;
   varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
   const float PI = 3.14159265;
-  float h1(float x){ return fract(sin(x*127.1)*43758.5453); }
-  float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f); return mix(h1(i), h1(i + 1.0), f); }
-  float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
-  float n2(vec2 x){ vec2 i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f); return mix(mix(h2(i), h2(i + vec2(1.0,0.0)), f.x), mix(h2(i + vec2(0.0,1.0)), h2(i + vec2(1.0,1.0)), f.x), f.y); }
+  float n2(vec2 x){ return texture2D(uNz, x/128.0).r; }
   // ночь, которую отражает латунь: тёплое окно (ходит за курсором), холодный край неба, полоса у горизонта
   vec3 env(vec3 d){
     vec3 c = mix(vec3(0.016, 0.014, 0.030), vec3(0.075, 0.065, 0.095), smoothstep(-0.3, 1.0, d.y));
     vec3 k = normalize(vec3(-0.42 + uMs.x*0.55, 0.86, -0.34 + uMs.y*0.45)); float a = max(dot(d, k), 0.0), a2 = a*a, a4 = a2*a2, a8 = a4*a4;
     c += vec3(1.00, 0.86, 0.64)*(a8*a8*a4*2.3 + a4*0.26);
     vec3 q = normalize(vec3(0.62, 0.52, 0.58)); a = max(dot(d, q), 0.0); a2 = a*a; a4 = a2*a2; a8 = a4*a4; c += vec3(0.42, 0.52, 1.00)*(a8*a4*0.75);
-    float s = (d.y - 0.30)/0.17; c += vec3(1.00, 0.76, 0.48)*exp(-s*s)*(0.34 + 0.16*sin(atan(d.z, d.x)*3.0 + 0.7));
+    float s = (d.y - 0.30)/0.17; c += vec3(1.00, 0.76, 0.48)*exp(-s*s)*(0.34 + 0.22*d.x*d.z);
     c += vec3(0.150, 0.100, 0.060)*smoothstep(0.15, -0.55, d.y);                     // снизу — отсвет самого прибора, иначе боковины проваливаются в чёрное
     return c; }
   // черта гравировки: d — расстояние до оси в мировых единицах, w — полуширина
@@ -6689,14 +6688,12 @@ const BRASS = (() => {
       float u = r*26.0, along = atan(vP.x, -vP.z)*r;
     #endif
     float lod = clamp(1.0 - fwidth(u)*0.55, 0.0, 1.0);
-    float gr = (n1(u) + 0.5*n1(u*2.7 + 9.0) - 0.75)*lod;
+    vec2 gn = texture2D(uNz, vec2(u, 7.3)/128.0).rg; float gr = (gn.r*0.9 + gn.g*0.6 - 0.75)*lod;
     float pat = n2(vP.xz*0.42 + 3.0)*0.6 + n2(vP.xz*1.7)*0.4;                       // патина пятнами
     N = normalize(N + B*gr*0.10*top + T*(n2(vec2(along*0.35, u*0.02)) - 0.5)*0.05);
-    // анизотропное отражение: пять проб вдоль радиуса
-    vec3 I = -V, ref = vec3(0.0); float spr = mix(0.10, 0.30, top);
-    ref += env(reflect(I, N))*0.30;
-    ref += env(reflect(I, normalize(N + B*spr*0.55)))*0.22 + env(reflect(I, normalize(N - B*spr*0.55)))*0.22;
-    ref += env(reflect(I, normalize(N + B*spr*1.30)))*0.13 + env(reflect(I, normalize(N - B*spr*1.30)))*0.13;
+    // анизотропное отражение: три пробы вдоль радиуса
+    vec3 I = -V; float spr = mix(0.10, 0.30, top);
+    vec3 ref = env(reflect(I, N))*0.40 + env(reflect(I, normalize(N + B*spr*0.95)))*0.30 + env(reflect(I, normalize(N - B*spr*0.95)))*0.30;
     float fr = pow(1.0 - max(dot(N, V), 0.0), 5.0);
     vec3 tone = uTone*mix(1.0, 0.62, smoothstep(0.42, 0.85, pat)*0.8);
     tone = mix(tone, vec3(1.0, 0.92, 0.80), fr*0.6);
@@ -6713,9 +6710,8 @@ const BRASS = (() => {
     #if ENG > 0
       float deg = atan(vP.x, -vP.z)*180.0/PI; deg = mod(deg + 360.0, 360.0);
       float g = eng(deg, r)*top;
-      float g2 = eng(deg, r + 0.05)*top;                                              // та же черта чуть дальше — тень и блик кромки
       col *= 1.0 - 0.90*g;
-      col += tone*max(g2 - g, 0.0)*0.22*(0.4 + ref);
+      col += tone*clamp(dFdy(g), 0.0, 1.0)*0.10*(0.4 + ref);                            // блик на дальней кромке черты
       #if STL == 1
         float dg = abs(mod(deg + 15.0, 30.0) - 15.0);
         col += lc*g*uSL*0.95*exp(-dg*dg/40.0);                                        // гравировка под станцией светится её цветом
@@ -6773,7 +6769,7 @@ const BRASS = (() => {
   const limb = mesh(ring(LIMB, seg), mat({ eng:1, st:1 }));
   const gear = mesh(gearRing(), mat({ st:1, tone:[.98,.70,.42], dim:.92 }));
   const cogs = new THREE.Group(), cogZ = 14, cogR = MOD*cogZ/TAU, cogG = cog(cogZ), cogM = mat({ st:1, tone:[.96,.62,.40] });
-  for (let k = 0; k < 12; k++){ const h = new THREE.Group(), a = (k + .5)/12*TAU; h.position.set(Math.sin(a)*(46.2 - cogR), -.16, -Math.cos(a)*(46.2 - cogR)); h.userData.a = a; h.add(mesh(cogG, cogM));
+  for (let k = 0; k < 12; k++){ const h = new THREE.Group(), a = (k + .5)/12*TAU; h.position.set(Math.sin(a)*(46.2 - cogR), -.16, -Math.cos(a)*(46.2 - cogR)); h.userData.a = a; { const m = mesh(cogG, cogM); m.frustumCulled = true; h.add(m); }
     const pin = mesh(ring([[.34,-.1],[.34,.30],[.26,.36],[.001,.36]], 24), limb.material.clone()); pin.material = cogM; h.add(pin); cogs.add(h); }
   // “паук”: эклиптика смещена к верхнему краю, как у настоящих приборов
   const rete = new THREE.Group(), eclG = new THREE.Group(); eclG.position.z = -14.6; rete.add(eclG);
@@ -10481,8 +10477,12 @@ const KADR = (() => {
     C.addPass(D); D.uniforms.tGlow.value = B.renderTargetsHorizontal[0].texture;
     // проходы 0… — сцены; пустые выключаем: каждый стоит сведения сглаженного буфера
     const show = (i, on) => { C.passes[i].enabled = on; };
-    const size = (w, h, pr) => { C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); };
-    const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ t.samples = m; t.dispose(); } };
+    // three сводит после каждого прохода не только цвет, но и глубину; она никому не нужна, а на встроенных картах
+    // это миллисекунды. Поэтому буфер создаём с глубиной сами, сразу после смены размера, и снимаем пометки
+    const mark = on => { if (hdr) for (const t of [C.renderTarget1, C.renderTarget2]) t.depthBuffer = t.stencilBuffer = on; };
+    const setup = () => { if (!hdr) return; const p = R.getRenderTarget(); R.setRenderTarget(C.readBuffer); R.setRenderTarget(p); mark(false); };
+    const size = (w, h, pr) => { mark(true); C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); setup(); };
+    const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ mark(true); t.samples = m; t.dispose(); } };
     const free = () => { B.dispose(); C.renderTarget1.dispose(); C.renderTarget2.dispose(); };
     return { C, B, D, hdr, samples, free, show, size };
   }

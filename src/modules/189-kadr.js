@@ -121,8 +121,12 @@ const KADR = (() => {
     C.addPass(D); D.uniforms.tGlow.value = B.renderTargetsHorizontal[0].texture;
     // проходы 0… — сцены; пустые выключаем: каждый стоит сведения сглаженного буфера
     const show = (i, on) => { C.passes[i].enabled = on; };
-    const size = (w, h, pr) => { C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); };
-    const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ t.samples = m; t.dispose(); } };
+    // three сводит после каждого прохода не только цвет, но и глубину; она никому не нужна, а на встроенных картах
+    // это миллисекунды. Поэтому буфер создаём с глубиной сами, сразу после смены размера, и снимаем пометки
+    const mark = on => { if (hdr) for (const t of [C.renderTarget1, C.renderTarget2]) t.depthBuffer = t.stencilBuffer = on; };
+    const setup = () => { if (!hdr) return; const p = R.getRenderTarget(); R.setRenderTarget(C.readBuffer); R.setRenderTarget(p); mark(false); };
+    const size = (w, h, pr) => { mark(true); C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); setup(); };
+    const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ mark(true); t.samples = m; t.dispose(); } };
     const free = () => { B.dispose(); C.renderTarget1.dispose(); C.renderTarget2.dispose(); };
     return { C, B, D, hdr, samples, free, show, size };
   }
