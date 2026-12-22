@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-Z/0j9vwzHyydgUlmy6d2cgC+YeN/LPfxYjXk8Fiquh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-yJPPX0tLWFHr+dzC4pPnvFMrZONRV+USr7e530w0e1U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -7672,7 +7672,7 @@ const MICRO = (() => {
     { const CD = "uniform float uZ, uUn, uAl;", WV = `{ vec3 dq = normalize(position/vec3(3.9, 3.1, 2.9)); p += dq*0.06*sin(atan(dq.y, dq.x)*5.0 + uTime*0.3); }`, hz = Math.sqrt(1 - (ZC/EL[2])**2);
       const mO = SOLID.mb(), mI = SOLID.mb(); mO.ball([0, 0, 0], EL, [.20, .56, .52], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], EL.map(x => x*.962), [.10, .36, .36], [0, 0, 0, 0], { u: 110, v: 70 });
       // порядок рисования — от ближнего к дальнему: большие стенки последними, видеокарта не считает закрытое
-      cm(eM, mO, `if (vO.z > uZ) discard; float nu = 1.0 - smoothstep(0.20, 0.42, length(vO.xy/vec2(3.9, 3.1))); vec3 w = mix(vec3(0.84, 0.30, 0.33), vec3(0.62, 0.42, 0.86), nu*0.55); c = mix(mix(w, vec3(0.60, 0.36, 0.50), smoothstep(0.0, 0.55, uUn)), c, smoothstep(0.40, 1.0, uUn))*(0.8 + 0.4*vn(vO*2.6)); wet = mix(0.75, 0.45, uUn); sss = 1.1; al = mix(0.30 + 0.60*pow(1.0 - max(dot(n, V), 0.0), 1.5) + nu*0.20, 1.0, uAl);`, { side:SOLID.OUT, vs:WV, ro:-1.2, out:1, u:CX, decl:CD });
+      cm(eM, mO, `if (vO.z > uZ) discard; float nu = 1.0 - smoothstep(0.20, 0.42, length(vO.xy/vec2(3.9, 3.1))); vec3 w = mix(vec3(0.84, 0.30, 0.33), vec3(0.62, 0.42, 0.86), nu*0.55); c = mix(mix(mix(w, vec3(0.60, 0.30, 0.52), smoothstep(0.0, 0.42, uUn)), vec3(0.30, 0.42, 0.66), smoothstep(0.34, 0.74, uUn)), c, smoothstep(0.66, 1.0, uUn))*(0.8 + 0.4*vn(vO*2.6)); wet = mix(0.75, 0.45, uUn); sss = 1.1; al = mix(0.30 + 0.60*pow(1.0 - max(dot(n, V), 0.0), 1.5) + nu*0.20, 1.0, uAl);`, { side:SOLID.OUT, vs:WV, ro:-1.2, out:1, u:CX, decl:CD });
       cm(eM, mI, `if (vO.z > uZ) discard; float m1 = fbm(vO*3.4); c *= 0.55 + 0.75*m1; n = bumpN(n, m1*0.10, 1.0); wet = 0.20; sss = 0.15;`, { side:SOLID.IN, vs:WV, ro:-1.2, u:CX, decl:CD });
       // срез: двойной слой липидов — головки снаружи и внутри, хвосты между ними; поперёк — белки-каналы
       const mR = SOLID.mb(); mR.grid(260, 6, (u, v) => { const a = u*TAU, k = hz*(.956 + .052*v), b = Math.sin(v*Math.PI); return [[Math.cos(a)*EL[0]*k, Math.sin(a)*EL[1]*k, ZC + .035*b], nrm([Math.cos(a)*(v - .5)*1.3, Math.sin(a)*(v - .5)*1.3, 1]), [.55, .90, .84], [v, u, 0, 0]]; });
