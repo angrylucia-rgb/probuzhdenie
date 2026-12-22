@@ -686,6 +686,7 @@ const MICRO = (() => {
       const sc = SC[3];
       CHIT = onCell && sc.h.visible ? sc.pick((nx + 1)/2*W, (1 - ny)/2*H, true) : (sc.pick(0, 0, false), null);
     },
+    roots(){ return SC.slice(1).map(q => q.h); },
     cellDbg(){ return SC[3].dbg(); },
     cellHit(){ const c = CHIT; if (!c) return null; return { kind:"cell", h:Math.max(.35, c.e.ea.value), box:c.box, m:{ id:ELKEY(c.e), name:c.e.name, desc:c.e.desc, note:c.e.note } }; },
     neuronBox(){ return NH.box; },

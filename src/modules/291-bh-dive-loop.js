@@ -500,6 +500,7 @@ function loop(now){
   bhHotWas = bRes.disk;
   mscene.visible = Mh > .003 || Me > .003 || Ma > .003 || (hH > .001) || hM > .001 || bV > .003;
   const Mv = Math.max(Mh, Me, Ma, bC);
+  PREWARM.tick(dt, now);
   { const mb = $("moonBtn"), on = humanOpen && jKind === "e" && dPos < 6.3 && !tr && !zm && !menuOpen && hE > .5;
     if (on !== mb.classList.contains("on")){ mb.classList.toggle("on", on); mb.tabIndex = on ? 0 : -1; } }
   { const eb = EARTH.boundary(dPos, earthBranch === "bio"), el = $("eBound"); if (eb.o > .01 && el.dataset.t !== eb.text){ el.dataset.t = eb.text; el.textContent = eb.text; } el.style.opacity = String(jKind === "e" && humanOpen && !(typeof BSC !== "undefined" && BSC.active) ? eb.o : 0); }
