@@ -451,7 +451,7 @@ const SOLAR_BUILD = g => {
       if (BODY_COL[k] && (hv > .3 || on) && HD_MAP[k]) BMAP.want(HD_MAP[k]);
       const hdk = on ? smooth(.25, .8, ap) : 0;
       if (hdk > 0 && !bd.hd && BODY_COL[k]){ const tx = HD_MAP[k] ? BMAP.get(HD_MAP[k]) : true;
-        if (tx){ bd.hd = k === "ear" ? earthBody({}) : bodyMesh(k, tx); bd.pg.add(bd.hd); bd.hdK = 0; } }
+        if (tx){ bd.hd = k === "ear" ? earthBody({}) : bodyMesh(k, tx); if (bd.hd.material) bd.hd.material.uniforms.uLk = U.lampK; bd.pg.add(bd.hd); bd.hdK = 0; } }
       if (bd.hd){
         bd.hdK += ((hdk > 0 ? 1 : 0) - bd.hdK)*Math.min(1, dt*2.5);
         const x = Math.min(bd.hdK, hdk), ea = bd.hd.userData.show; let x1 = x;

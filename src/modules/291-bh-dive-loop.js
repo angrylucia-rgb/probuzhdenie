@@ -277,12 +277,15 @@ function loop(now){
     ptip.classList.toggle("top", !!(portrait && hv && hv.box && hv.box.y > H*.22));
   }
 
+  LAMP.step(dt); GRAB.step(dt, now);
   alid.rotation.y = -s/N*TAU;
+  FLOW.step(s, e*(1 - Math.max(hE, dE)), k);
   BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py });
   for (let i = 0; i < N; i++){
     const st = stations[i];
     let d = Math.abs(mod(s - i, N)); d = Math.min(d, N - d);
     let v = 1 - smooth(1.4, 3.0, d);
+    if (!reduce) v *= 1 - .62*smooth(.10, .60, d);     // v196: уходя, станция отдаёт материю потоку (FLOW)
     v = v*e + (1 - e);
     if (hE > .01 && i !== jSt) v *= 1 - hE*.8;
     // во время пролёта обе станции пары рисуются по своим правилам, а не по правилу «не текущая — тусклее»
@@ -301,6 +304,7 @@ function loop(now){
     if (dE > .001 && i !== diveSt) v *= 1 - dE*.94;
     if (INTRO.on) v *= INTRO.st(i);
     const jHovHere = jHovOn && jKind === "g" && i === jSt;
+    { const mine = humanOpen ? i === jSt && jKind === "g" && jId !== "bh" : i === stNow; if (mine) st.turn.quaternion.copy(GRAB.q); else if (st.turn.quaternion.w !== 1) st.turn.quaternion.set(0, 0, 0, 1); }
     st.hov += ((i === hoverI || jHovHere ? 1 : 0) - st.hov)*Math.min(1, dt*(i === hoverI || jHovHere ? 1.4 : .9));
     if (st.hov < .002) st.hov = 0;
     if (Math.abs(v - st.vis) > .001){
@@ -477,7 +481,7 @@ function loop(now){
   if (zm && zm.bh){ const z = zProg(); zIn = z; bV = smooth(.30, .85, z); bC = smooth(.50, .96, z); }
   else if (bhDv && !bhDv.done){ bV = bC = 1; }
   else if (humanOpen && jId === "bh"){ bV = hE; bC = hE; }
-  let bR = 34*Math.exp(-.48*clamp(dPos, 0, DMAX - 1))*Math.exp(2.6*(1 - zIn)), bEl = .14 - .018*clamp(dPos, 0, 3), bRoll = -.17, bTan = portrait ? .5 : .36, bDark = 0;
+  let bR = 34*Math.exp(-.48*clamp(dPos, 0, DMAX - 1))*Math.exp(2.6*(1 - zIn)), bEl = clamp(.14 - .018*clamp(dPos, 0, 3) + (bhDv ? 0 : GRAB.p*1.1), -1.35, 1.35), bRoll = -.17, bTan = portrait ? .5 : .36, bDark = 0;
   if (bhDv){
     // до 4,2 с падаем от слоя «Горизонт» до трёх с половиной радиусов: здесь тень уже почти заполняет
     // широкий кадр, а свет неба и диска сжимается в кольцо у краёв. Последние полсекунды — сам горизонт,
@@ -488,7 +492,7 @@ function loop(now){
     bEl = bEl*(1 - p) + .015*p; bRoll = bRoll*(1 - p) + (reduce ? 0 : .025*Math.sin(bhDv.t*7.3)*p*p); bTan += .42*p*p;
     bDark = smooth(4.0, 4.55, bhDv.t);
   } else bhR = bR;
-  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl + (coarse ? 0 : py*.02), az:(coarse ? 0 : px*.05), roll:bRoll, aim:0, tan:bTan, dark:bDark,
+  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl + (coarse ? 0 : py*.02), az:(coarse ? 0 : px*.05) - GRAB.y*(jId === "bh" ? 1 : 0), roll:bRoll, aim:0, tan:bTan, dark:bDark,
     off:[-2*vox/W, 2*voy/H], ndc:[ndc.x, ndc.y], pointer: pointerIn && bhCanPoint(), dt, T });
   bhBloomCut = bC;
   if (bRes.disk && !bhHotWas) Music.hover();
@@ -509,7 +513,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); filmQ.begin(); composer.render(dt); filmQ.end(); }
+  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

@@ -24,7 +24,7 @@ function earthBody(o){
   o = o || {}; const g = new THREE.Group(), sun = o.sun || new THREE.Vector3(-.72, .34, .60), sv = new THREE.Vector3();
   const U0 = { uSun: { value: sv }, uA: { value: 0 }, uOpacity: { value: 1 }, uTime: U.time };
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true,
-    uniforms: Object.assign({ uDay: { value: MAP0 }, uNight: { value: MAP0 }, uCloud: { value: MAP0 }, uDr: { value: 0 }, uCl: { value: 1 }, uLt: { value: o.lights || 1 } }, U0),
+    uniforms: Object.assign({ uRay: U.ray, uDay: { value: MAP0 }, uNight: { value: MAP0 }, uCloud: { value: MAP0 }, uDr: { value: 0 }, uCl: { value: 1 }, uLt: { value: o.lights || 1 } }, U0),
     vertexShader: BODY_VS,
     fragmentShader: `uniform sampler2D uDay, uNight, uCloud; uniform vec3 uSun; uniform float uA, uOpacity, uTime, uDr, uCl, uLt; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}

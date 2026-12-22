@@ -20,7 +20,7 @@ function nudge(d){ lastInput = performance.now(); travel = false; target = Math.
 addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); const k = e.deltaMode === 1 ? .04 : .0011; nudge(clamp(e.deltaY*k, -.6, .6)); }, {passive:false});
 let ty = null;
 addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; }, {passive:true});
-addEventListener("touchmove", e => { if (ty === null || locked()) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
+addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
 addEventListener("touchend", () => { ty = null; });
 addEventListener("keydown", e => {
   if (IZ.active || bhDv) return;                        // в Изнанке клавиатурой правит она сама (Esc — выход)

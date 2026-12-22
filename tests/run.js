@@ -21,6 +21,7 @@ async function page(opt = {}){
   await ctx.addInitScript(() => { try { localStorage.setItem('cosmo-terms', '1.0'); localStorage.setItem('cosmo-lang', 'x'); } catch(e){} });
   const p = await ctx.newPage(); p.errs = []; p.csp = []; p.fails = []; p.refimg = 0;
   p.on('pageerror', e => p.errs.push(e.message));
+  p.on('console', m => { if (/shader error|not compiled|INVALID_(OPERATION|ENUM|VALUE|FRAMEBUFFER)/i.test(m.text())) p.errs.push('WebGL: ' + m.text().slice(0, 300)); });   // шейдер, который не собрался, — тоже ошибка
   p.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) p.csp.push(m.text().slice(0, 200)); });
   p.on('response', r => { if (r.status() >= 400) p.fails.push(r.status() + ' ' + r.url()); if (/\/refimg\//.test(r.url()) && r.status() === 200) p.refimg++; });
   p.done = () => ctx.close();
@@ -282,6 +283,27 @@ test('mobile', async () => {
     w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(w[0] <= w[1], dev + ' меню: ширина ' + w);
     clean(p); await p.done();
   }
+});
+
+/* ---------- касание (v196): след, поворот рукой, лампа, поток между станциями ---------- */
+test('touch', async () => {
+  const p = await page(); await p.goto(B + '/#/s/3'); await ready(p); await until(p, s => s.h === '#/s/3'); await sleep(5000);
+  for (let i = 0; i < 12; i++) await p.mouse.move(560 + i*18, 330 + Math.sin(i)*40);
+  await p.mouse.move(700, 330); await p.mouse.down(); for (let i = 1; i <= 12; i++) await p.mouse.move(700 + i*14, 330 + i*3);
+  ok(await p.evaluate(() => document.body.classList.contains('grab')), 'объект не берётся рукой'); await p.mouse.up(); await sleep(1500);
+  let s = await st(p); ok(!s.open.length && s.h === '#/s/3', 'после поворота открылась станция: ' + JSON.stringify(s)); ok(await p.evaluate(() => localStorage.getItem('cosmo-grab') === '1'), 'поворот не запомнен');
+  ok(!(await p.evaluate(() => document.body.classList.contains('grab'))), 'объект не отпущен');
+  await p.mouse.wheel(0, 500); await sleep(2500);                                             // поток материи к следующей станции
+  for (const h of ['#/j/moon/0', '#/j/bh/0', '#/j/human/7']){ await p.evaluate(h => { location.hash = h; }, h); await until(p, s => s.h === h); await sleep(5000);
+    await p.mouse.move(800, 380); await sleep(1200); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(800 + i*12, 380 - i*8); await p.mouse.up(); await sleep(1500); s = await st(p); ok(s.h === h && s.open.includes('chHuman'), 'поворот увёл со слоя ' + h + ': ' + s.h); }
+  clean(p); await p.done();
+  // палец: вбок — поворот, вверх — листание слоёв
+  const q = await page({ device: 'Pixel 7' }); await q.goto(B + '/#/j/earth/2'); await ready(q); await until(q, s => s.open.includes('chHuman')); await sleep(5000);
+  const c = await q.context().newCDPSession(q), T = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await T('touchStart', 120, 200); for (let i = 1; i <= 10; i++) await T('touchMove', 120 + i*16, 200 + i); const g = await q.evaluate(() => document.body.classList.contains('grab')); await T('touchEnd');
+  ok(g, 'палец вбок не поворачивает'); await sleep(1500); s = await st(q); ok(s.h === '#/j/earth/2', 'поворот пальцем сменил слой: ' + s.h);
+  await T('touchStart', 200, 260); for (let i = 1; i <= 12; i++) await T('touchMove', 200, 260 - i*18); await T('touchEnd');
+  s = await until(q, s => s.h !== '#/j/earth/2', 15000); ok(s.h !== '#/j/earth/2', 'палец вверх не листает слои'); clean(q); await q.done();
 });
 
 /* ---------- запуск ---------- */

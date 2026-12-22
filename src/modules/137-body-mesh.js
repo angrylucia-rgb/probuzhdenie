@@ -47,12 +47,15 @@ const BODY_COL = {
         c = mix(c, vec3(0.88,0.78,0.55), smoothstep(0.72, 0.95, abs(y))*0.45);
         rough = 0.25; atm = vec3(1.0,0.90,0.65)*0.55;`
 };
-const BODY_VS = `varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
-void main(){ vObj = normalize(position); vNv = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position, 1.0); vPv = mv.xyz; gl_Position = projectionMatrix*mv; }`;
+// vLp — лампа-курсор в осях шара: точка поверхности под лучом курсора, приподнятая над грунтом (v196)
+const BODY_VS = `uniform vec3 uRay; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv; varying vec3 vLp;
+void main(){ { vec3 c = modelViewMatrix[3].xyz; mat3 m3 = mat3(modelViewMatrix); float R2 = dot(m3[0], m3[0]), b = dot(uRay, c), D = b*b - dot(c, c) + R2;
+    vec3 q = uRay*(D > 0.0 ? b - sqrt(D) : b); q = ((q - c)*m3)/R2; vLp = q*(1.0 + 0.16/max(length(q), 0.2)); }
+  vObj = normalize(position); vNv = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position, 1.0); vPv = mv.xyz; gl_Position = projectionMatrix*mv; }`;
 function bodyMesh(k, tex){
   if (tex && tex.userData && tex.userData.nasa) return moonMesh();     // v195: Луна по картам NASA
   const fs = `
-uniform sampler2D uMap; uniform float uTime; uniform float uSolid; uniform float uSpin; uniform float uA; uniform vec2 uTx; uniform float uTurb;
+uniform sampler2D uMap; uniform float uTime; uniform float uSolid; uniform float uSpin; uniform float uA; uniform vec2 uTx; uniform float uTurb, uLk; uniform mat3 uDq; varying vec3 vLp;
 varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}
 vec2 uvOf(vec3 n){ return vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); }
@@ -60,7 +63,7 @@ mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1
 void main(){
   // ns — точка поверхности в системе карты (повернута на uSpin), L — направление на Солнце в той же системе
   mat3 R = rotY(uSpin);
-  vec3 ns = normalize(R*vObj), L = normalize(R*vec3(cos(uSolid), 0.0, sin(uSolid)));
+  vec3 ns = normalize(R*vObj), L = normalize(R*(uDq*vec3(cos(uSolid), 0.0, sin(uSolid))));
   vec2 uv = uvOf(ns);
   // газовые гиганты: вихри на краях полос — слегка сбиваем широту и долготу шумом, иначе полосы как по линейке
   if (uTurb > 0.0){ uv.y += uTurb*0.010*(fbm(ns*vec3(5.0, 26.0, 5.0) + vec3(uTime*0.01, 0.0, 0.0)) - 0.5);
@@ -87,6 +90,7 @@ void main(){
   float lam = max(mu, 0.0), ls = lam/(lam + 0.35)*1.12;
   float lit = mix(lam, ls, rough)*smoothstep(-0.10, 0.06, mu0);
   vec3 col = c*(0.05 + 1.2*lit);    // v193: буфер HDR держит светлое сам, запас на свечение больше не нужен
+  if (uLk > 0.003){ vec3 q = R*vLp - ns; float d2 = dot(q, q), a = max(dot(n, q)*inversesqrt(d2), 0.0); col += c*vec3(1.0, 0.76, 0.46)*uLk*a/(a + 0.3)*1.1/(1.0 + d2*16.0); }
   // атмосфера: свечение у края освещённой стороны
   vec3 V = normalize(-vPv); float fr = pow(1.0 - max(dot(normalize(vNv), V), 0.0), 3.0);
   col += atm*fr*smoothstep(-0.3, 0.4, mu0)*1.4;
@@ -96,7 +100,7 @@ void main(){
 }`;
   const W = tex && tex.image ? tex.image.width : 1024, H = tex && tex.image ? tex.image.height : 512;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: tex && tex !== true ? tex : MAP0 }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uTurb: { value: BODY_TURB[k] || 0 }, uTx: { value: new THREE.Vector2(1/W, 1/H) } },
+    uniforms: { uMap: { value: tex && tex !== true ? tex : MAP0 }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uRay: U.ray, uLk: { value: 0 }, uDq: { value: new THREE.Matrix3() }, uTurb: { value: BODY_TURB[k] || 0 }, uTx: { value: new THREE.Vector2(1/W, 1/H) } },
     vertexShader: BODY_VS, fragmentShader: fs, transparent: true, depthWrite: true
   });
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), mat);

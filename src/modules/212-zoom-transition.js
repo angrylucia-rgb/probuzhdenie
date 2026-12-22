@@ -227,7 +227,7 @@ addEventListener("wheel", e => {
 }, {passive:false});
 let hty = null;
 addEventListener("touchstart", e => { hty = humanOpen && !(e.target.closest && e.target.closest("#hdBody, button")) ? e.touches[0].clientY : null; }, {passive:true});
-addEventListener("touchmove", e => { if (hty === null || !humanOpen) return; const y = e.touches[0].clientY; if (zm || tr){ const st_ = clamp(Math.abs(hty - y)/70, .05, 1)*.25; if (zm){ if (((hty - y) > 0) === zm.inward) zm.push = Math.min(zm.push + st_, 1.2); } else tr.t += Math.min(st_, .1); hty = y; lastDepthInput = performance.now(); return; } if (solarOn() && SOLAR.sel >= 0){ if (Math.abs(hty - y) > 18){ solarSelect(-1); hty = y; } lastDepthInput = performance.now(); return; }
+addEventListener("touchmove", e => { if (hty === null || !humanOpen || GRAB.on) return; const y = e.touches[0].clientY; if (zm || tr){ const st_ = clamp(Math.abs(hty - y)/70, .05, 1)*.25; if (zm){ if (((hty - y) > 0) === zm.inward) zm.push = Math.min(zm.push + st_, 1.2); } else tr.t += Math.min(st_, .1); hty = y; lastDepthInput = performance.now(); return; } if (solarOn() && SOLAR.sel >= 0){ if (Math.abs(hty - y) > 18){ solarSelect(-1); hty = y; } lastDepthInput = performance.now(); return; }
   if (!tr && !zm) depthT = clamp(depthT + (hty - y)*.006, -1, DMAX); hty = y; lastDepthInput = performance.now(); }, {passive:true});
 
 // глава: путь

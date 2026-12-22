@@ -3,7 +3,7 @@ const REF_FRAG = `
 uniform sampler2D uTex; uniform sampler2D uDat; uniform sampler2D uSoft; uniform float uOp; uniform float uT; uniform float uKind;
 uniform float uId0; uniform float uH0; uniform float uFx0; uniform vec3 uP0;
 uniform float uId1; uniform float uH1; uniform float uFx1; uniform vec3 uP1;
-uniform vec2 uCur; uniform vec2 uTx; uniform float uLens;
+uniform vec2 uCur; uniform vec2 uTx; uniform float uLens; uniform float uLk;
 varying vec2 vUv;
 const vec2 HEART = vec2(0.522, 0.585);
 float idAt(vec2 p){ return floor(texture2D(uDat, p).r*25.5 + 0.5); }
@@ -115,6 +115,17 @@ void main(){
   vec3 col = base.rgb; float al = base.a; float hit = 0.0;
   apply(uId0, uH0, uFx0, uP0, col, al, hit);
   apply(uId1, uH1, uFx1, uP1, col, al, hit);
+  // v196: лампа-курсор. Рельеф — из самой картинки: крупная форма (яркость на широком шаге и край силуэта) и мелкие волокна
+  if (uLk > 0.003){
+    vec3 lw = vec3(0.3333); vec2 k = uTx*7.0, q = uTx*1.6;
+    vec4 l = texture2D(uTex, vUv - vec2(k.x, 0.0)), r = texture2D(uTex, vUv + vec2(k.x, 0.0)), d = texture2D(uTex, vUv - vec2(0.0, k.y)), t = texture2D(uTex, vUv + vec2(0.0, k.y));
+    vec2 g = vec2(dot(r.rgb*r.a - l.rgb*l.a, lw) + 0.5*(r.a - l.a), dot(t.rgb*t.a - d.rgb*d.a, lw) + 0.5*(t.a - d.a));
+    g += 0.8*vec2(dot(texture2D(uTex, vUv + vec2(q.x, 0.0)).rgb - texture2D(uTex, vUv - vec2(q.x, 0.0)).rgb, lw), dot(texture2D(uTex, vUv + vec2(0.0, q.y)).rgb - texture2D(uTex, vUv - vec2(0.0, q.y)).rgb, lw));
+    vec3 n = normalize(vec3(-g*2.2, 1.0)), L = vec3(uCur - vUv, 0.055); float d2 = dot(L, L); L *= inversesqrt(d2);
+    float df = max(dot(n, L), 0.0), at = 1.0/(1.0 + d2*70.0), sp = pow(max(dot(normalize(L + vec3(0.0, 0.0, 1.0)), n), 0.0), 26.0);
+    col *= 1.0 + uLk*(vec3(1.35, 1.02, 0.66)*df*at*1.05 - 0.22);                    // вокруг чуть темнее — свет читается
+    col += vec3(1.0, 0.82, 0.58)*sp*at*uLk*(uKind < 1.5 ? 0.20 : 0.10);
+  }
   float hm = max(uH0, uH1);
   col *= 1.0 - 0.34*hm*(1.0 - clamp(hit*1.3, 0.0, 1.0));
   if (uKind < 0.5) col *= 0.8;
@@ -144,7 +155,7 @@ function makeRefs(g, plx, SZ){
   const RSZ = SZ*1.2, TL = new THREE.TextureLoader();
   return ["mus", "org", "bone"].map((kind, ki) => {
     const mat = new THREE.ShaderMaterial({
-      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uLens:{value:.075},
+      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uLens:{value:.075}, uLk:{value:0},
         uId0:{value:0}, uH0:{value:0}, uFx0:{value:0}, uP0:{value:new THREE.Vector3(.5, .5, .1)},
         uId1:{value:0}, uH1:{value:0}, uFx1:{value:0}, uP1:{value:new THREE.Vector3(.5, .5, .1)},
         uCur:{value:new THREE.Vector2(-1, -1)}, uTx:{value:new THREE.Vector2(1/1024, 1/1024)} },
@@ -181,7 +192,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
   let out = null;
   dive = dive || 0;
   refs.forEach((R, ki) => {
-    let key = -1, id = 0, part = null;
+    let key = -1, id = 0, part = null, lit = 0;
     const diving = ki === 2 && dive > .003 && R.ready;
     if (diving){
       // погружение в позвонок: «линза» сама раскрывается на поясничном позвонке и растёт
@@ -194,7 +205,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
       if (hit && hit.uv){
         const x = Math.floor(hit.uv.x*R.W), y = Math.floor((1 - hit.uv.y)*R.W);
         if (x >= 0 && y >= 0 && x < R.W && y < R.W) id = R.ids[y*R.W + x];
-        R.curT.set(hit.uv.x, hit.uv.y);
+        R.curT.set(hit.uv.x, hit.uv.y); lit = 1; if (R.lk < .02) R.cur.copy(R.curT);
         const m = id ? R.byId[id] : null;
         if (m){
           let bi = 0, bd = 9;
@@ -227,7 +238,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
       I.value = s.id; Hh.value = s.h; F.value = s.fx || 0;
       if (s.part) P.value.set(s.part[0], 1 - s.part[1], s.part[2]);
     });
-    u.uCur.value.copy(R.cur);
+    u.uCur.value.copy(R.cur); R.lk = (R.lk || 0) + (lit - (R.lk || 0))*Math.min(1, dt*2.2); u.uLk.value = R.lk;
     if (ki === act && R.s1.id && !diving) out = { kind:R.kind, m:R.byId[R.s1.id], h:R.s1.h };
   });
   return out;

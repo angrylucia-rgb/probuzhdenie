@@ -78,6 +78,7 @@ function bSphere(n, R, chunk){
 }
 
 let B_DBG_PH = null;   // для проверки: зафиксировать фазу сцены «Тейя» (только preview)
+const touchBody = o => { const u = o.material.uniforms; u.uLk = U.lampK; u.uDq = U.dq; return o; };   // v196: лампа-курсор и свет, который не крутится вместе с шаром
 const makeBodyDive = g => {
   const root = new THREE.Group(); root.visible = false; g.add(root);
   const PT = [], SP = [];                       // все точки и все спрайты/линии — для общего затухания
@@ -271,7 +272,7 @@ const makeBodyDive = g => {
       if (kind === "moon"){
         // подробная Луна (v184–185): карта строится при первом входе на страницу (кусками, без подвисания), затем проявляется сплошной шар
         const mt = BMAP.get("moon");
-        if (mt && !moonHD){ moonHD = bodyMesh("moon", mt); moonHD.scale.setScalar(2.3); moonHD.material.uniforms.uSolid.value = .7; m0.add(moonHD); moonDots && moonDots.remap && moonDots.remap(); }
+        if (mt && !moonHD){ moonHD = touchBody(bodyMesh("moon", mt)); moonHD.scale.setScalar(2.3); moonHD.material.uniforms.uSolid.value = .7; m0.add(moonHD); moonDots && moonDots.remap && moonDots.remap(); }
         if (moonHD){ hdK = Math.min(1, hdK + dt*1.6);
           bodyA(moonHD, (m0.userData.w || 0)*hdK); moonHD.visible = m0.visible;
           moon0.material.uniforms.uSharp.value *= 1 - hdK; moon0.visible = hdK < 1; }
@@ -297,8 +298,8 @@ const makeBodyDive = g => {
       if (kind === "jup"){
         // v184–185: подробные Юпитер (слой 0) и Европа (слой 2) — карты строятся при входе в ветку
         const jt = BMAP.get("jup"), et = BMAP.get("eur");
-        if (jt && !jupHD){ jupHD = bodyMesh("jup", jt); jupHD.scale.setScalar(2.0); jupHD.material.uniforms.uSolid.value = B_SA; j0.add(jupHD); }
-        if (et && !eurHD){ eurHD = bodyMesh("eur", et); eurHD.scale.setScalar(2.15); eurHD.material.uniforms.uSolid.value = B_SA; j2.add(eurHD); }
+        if (jt && !jupHD){ jupHD = touchBody(bodyMesh("jup", jt)); jupHD.scale.setScalar(2.0); jupHD.material.uniforms.uSolid.value = B_SA; j0.add(jupHD); }
+        if (et && !eurHD){ eurHD = touchBody(bodyMesh("eur", et)); eurHD.scale.setScalar(2.15); eurHD.material.uniforms.uSolid.value = B_SA; j2.add(eurHD); }
         for (const [hd, lo, G, sp] of [[jupHD, jup0, j0, BODY_SPIN.jup], [eurHD, eur, j2, BODY_SPIN.eur]]) if (hd){ hd.userData.k = Math.min(1, (hd.userData.k || 0) + dt*1.6);
           const k2 = hd.userData.k; bodyA(hd, (G.userData.w || 0)*k2); hd.material.uniforms.uSpin.value = t*sp;
           lo.material.uniforms.uSharp.value *= 1 - k2; lo.visible = k2 < 1; }

@@ -11,7 +11,7 @@
    и блик превращается в расходящиеся лучи, как на тарелке или часах. Каждую станцию латунь под ней отражает её цветом.
    Прибор рисуется первым, до станций; затем глубина сбрасывается (BRASS.cut) — объекты станций всегда перед металлом. */
 const BRASS = (() => {
-  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null }, uNz:{ value:null } };
+  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null }, uNz:{ value:null }, uLp:{ value:new THREE.Vector3(0, 1e3, 0) }, uLk:{ value:0 } };
   // шум — готовой картинкой 128×128: одна выборка вместо восьми вычислений
   { const n = 128, d = new Uint8Array(n*n*4); for (let i = 0; i < d.length; i++) d[i] = Math.random()*256; const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; U0.uNz.value = t; }
   const VS = `varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
@@ -23,7 +23,7 @@ const BRASS = (() => {
     #endif
     gl_Position = projectionMatrix*viewMatrix*w; }`;
   const FS = `
-  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone; uniform sampler2D uSC, uTx, uTz, uNz;
+  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone, uLp; uniform float uLk; uniform sampler2D uSC, uTx, uTz, uNz;
   varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
   const float PI = 3.14159265;
   float n2(vec2 x){ return texture2D(uNz, x/128.0).r; }
@@ -51,7 +51,14 @@ const BRASS = (() => {
     g = max(g, ln(abs(r - 42.56), 0.022)); g = max(g, ln(abs(r - 41.98), 0.012));
     g = max(g, ln(abs(r - 40.74), 0.020)); g = max(g, ln(abs(r - 38.56), 0.030)); g = max(g, ln(abs(r - 38.72), 0.012));
     float s = deg/30.0 + 0.5, k = mod(floor(s), 12.0), fu = fract(s), fv = (r - 38.8)/2.72;
-    if (fv > 0.0 && fv < 1.0) g = max(g, texture2D(uTx, vec2(fu, (k + 1.0 - fv)/12.0)).r);
+    if (fv > 0.0 && fv < 1.0) {
+      #if GL2 == 1
+        // стык двух полос гравировки: уровень детализации берём по непрерывной координате, иначе по стыку идёт пунктир
+        g = max(g, texture2DGradEXT(uTx, vec2(fu, (k + 1.0 - fv)/12.0), vec2(dFdx(s), -dFdx(fv)/12.0), vec2(dFdy(s), -dFdy(fv)/12.0)).r);
+      #else
+        g = max(g, texture2D(uTx, vec2(fu, (k + 1.0 - fv)/12.0)).r);
+      #endif
+    }
     return g; }
   #endif
   #if ENG == 2
@@ -93,6 +100,13 @@ const BRASS = (() => {
       float sp = exp(-(tH*tH + bH*bH)/(nh*nh)), att = 1.0/(1.0 + d2*0.030);
       col += tone*lc*(sp*1.5 + 0.10*max(dot(N, L), 0.0))*att*uSL;
     #endif
+    // v196: курсор — тёплая лампа над металлом: блик тянется вдоль бороздок, гравировка под ней читается
+    float lm = 0.0;
+    if (uLk > 0.003){
+      vec3 L = uLp - vW; float d2 = dot(L, L); L *= inversesqrt(d2); vec3 H = normalize(L + V);
+      float nh = max(dot(N, H), 0.02), tH = dot(T, H)/0.20, bH = dot(B, H)/0.46; lm = uLk/(1.0 + d2*0.055);
+      col += tone*vec3(1.0, 0.80, 0.52)*(exp(-(tH*tH + bH*bH)/(nh*nh))*1.35 + 0.34*max(dot(N, L), 0.0))*lm;
+    }
     #if ENG > 0
       float deg = atan(vP.x, -vP.z)*180.0/PI; deg = mod(deg + 360.0, 360.0);
       float g = eng(deg, r)*top;
@@ -111,7 +125,7 @@ const BRASS = (() => {
     gl_FragColor = vec4(col*uLum*uDim, uOpacity); }`;
   const mats = [];
   function mat(o){
-    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0 },
+    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
       uniforms:{ ...U0, uOpacity:{ value:1 }, uDim:{ value:o.dim || 1 }, uTone:{ value:new THREE.Color(...(o.tone || [1.0, .79, .45])) } },
       vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:true, side:THREE.DoubleSide });
     m.extensions = { derivatives:true }; mats.push(m); return m;
@@ -227,5 +241,6 @@ const BRASS = (() => {
   }
   const aldMs = []; ald.traverse(o => { if (o.material) aldMs.push(o.material); });
   const aldFade = f => { ald.visible = f > .01; for (const m of aldMs) m.uniforms.uOpacity.value = f; };
-  return { G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
+  const lamp = (o, d, t, k) => { U0.uLp.value.copy(o).addScaledVector(d, t); U0.uLp.value.y += 1.5; U0.uLk.value = k; };
+  return { lamp, G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
 })();

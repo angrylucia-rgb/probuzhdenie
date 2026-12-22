@@ -114,7 +114,10 @@ const glc = $("gl");
 addEventListener("pointermove", e => { pointerIn = e.target === glc && e.pointerType !== "touch"; ndc.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); });
 document.addEventListener("pointerleave", () => { pointerIn = false; });
 glc.addEventListener("pointerdown", e => { ndc.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); glc._down = [e.clientX, e.clientY, e.pointerType]; });
-glc.addEventListener("pointerup", e => { const d = glc._down; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return;
+// v196: палец по сцене тоже оставляет след; касание — всплеск
+let touchOn = false; addEventListener("pointerup", e => { if (e.pointerType === "touch") touchOn = false; }); addEventListener("pointercancel", () => { touchOn = false; });
+glc.addEventListener("pointerdown", e => { if (e.pointerType === "touch"){ touchOn = true; mx = e.clientX; my = e.clientY; } WAKE.burst(e.clientX/innerWidth, 1 - e.clientY/innerHeight, .55); });
+glc.addEventListener("pointerup", e => { const d = glc._down; if (!d || GRAB.moved || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return;
   if (bhCanPoint() && (d[2] === "touch" ? BH.holeAt(ndc.x, ndc.y) : BH.hole)){ bhDiveStart(); return; }
   if (humanOpen && jKind === "a" && depthT < .5 && !tr){ depthT = 1; lastDepthInput = performance.now(); return; }
   if (solarOn() && !tr && !zm && !menuOpen){

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-mmg4+m85I+bwjidneZqczOaydPTIi0l4v5Nohf57d9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-tjrjG4oe6M3D2B0S7Q5r2Avq8JIoiz31XbSf5sMIUoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -1013,7 +1013,14 @@ table.rtable th[scope="row"]{color:#FBEFD2;font-weight:500;position:sticky;left:
 .cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(239,231,212,.5);border-radius:50%;pointer-events:none;z-index:50;transition:width .35s,height .35s,margin .35s,border-color .35s,background .35s}
 .cur.big{width:64px;height:64px;margin:-32px 0 0 -32px;border-color:var(--brass);background:rgba(214,172,94,.08)}
 .dot{position:fixed;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--brass);pointer-events:none;z-index:51}
+body.grab .cur{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:var(--brass);background:rgba(214,172,94,.16)}
+body.grab .cur::after{opacity:0!important}
+body.grab{user-select:none}
+#gl{touch-action:none}
+.grab-tip{position:fixed;left:0;top:0;z-index:49;pointer-events:none;font:500 11px var(--mono);letter-spacing:.12em;color:#EFE7D4;opacity:0;transition:opacity .8s;text-shadow:0 0 8px #05060C,0 0 14px #05060C;white-space:nowrap}
+.grab-tip.on{opacity:.85}
 @media (pointer:coarse){.cur,.dot{display:none}}
+@media (pointer:coarse){.grab-tip{display:none}}
 
 /* загрузка */
 .loader{position:fixed;inset:0;background:var(--night);display:grid;place-content:center;justify-items:center;gap:22px;z-index:60;transition:opacity 1s,visibility 1s}
@@ -1943,7 +1950,9 @@ const LAND_TEX = (() => { const t = new THREE.DataTexture(EARTH_LAND, 360, 180, 
 // то же правило, что в шейдере: направление → долгота/широта → значение поля (−0,82…1,18; берег — 0,18)
 function landAt(d){ const l = Math.hypot(d[0], d[1], d[2]) || 1, lon = Math.atan2(d[0]/l, d[2]/l), lat = Math.asin(clamp(d[1]/l, -1, 1));
   const x = clamp(Math.floor((lon/TAU + .5)*360), 0, 359), y = clamp(Math.floor((lat/Math.PI + .5)*180), 0, 179); return (EARTH_LAND[y*360 + x]/255 - .5)*2 + .18; }
-const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX} };
+// v196 (285-touch.js): wake — смещение от течения под рукой, dq — обратный поворот взятого объекта, ray и lampK — лампа-курсор
+const WAKE0 = (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
+const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX}, wake:{value:WAKE0}, dq:{value:new THREE.Matrix3()}, ray:{value:new THREE.Vector3(0, 0, -1)}, lampK:{value:0} };
 // v184: карта поверхности тела (136-body-maps.js) — у каждого материала своя; по умолчанию серый пиксель
 const MAP0 = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 0, 0]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
 
@@ -1953,7 +1962,7 @@ uniform float uTime; uniform float uPR; uniform float uOpacity; uniform float uS
 attribute float aSeed; attribute vec3 aRnd; attribute vec3 aColor; attribute float aSize;
 varying vec3 vColor; varying float vAlpha;
 uniform vec3 uCur; uniform float uHov; uniform float uPush; uniform float uRad; uniform float uDive; uniform float uSharp; uniform float uSolid;
-uniform sampler2D uLand; uniform sampler2D uMap;
+uniform sampler2D uLand; uniform sampler2D uMap; uniform sampler2D uWake; uniform float uWk; uniform mat3 uDq;
 float landT(vec3 q){ vec3 n = normalize(q); vec2 uv = vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); return (texture2D(uLand, uv).r - 0.5)*2.0 + 0.18; }
 vec4 mapT(vec3 q){ vec3 n = normalize(q); return texture2D(uMap, vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5)); }
 float iceT(vec3 q, float land){ vec3 n = normalize(q); float la = asin(clamp(n.y, -1.0, 1.0))*57.29578, lo = atan(n.x, n.z)*57.29578;
@@ -1966,7 +1975,7 @@ const FRAG = `varying vec3 vColor; varying float vAlpha;
 void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; float al = g * vAlpha; if (al < 0.002) discard; gl_FragColor = vec4(vColor, al); }`;
 function pmat(chunk, size, decl){
   return new THREE.ShaderMaterial({
-    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uSharp:{value:1}, uSolid:{value:0} },
+    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uWake:U.wake, uWk:{value:1}, uDq:U.dq, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uSharp:{value:1}, uSolid:{value:0} },
     vertexShader: HEAD + (decl || "") + `void main(){
       vec3 p = position; vec3 col = aColor; float a = 1.0; float s = aSize;
       ${chunk}
@@ -1981,6 +1990,10 @@ function pmat(chunk, size, decl){
       float d = -mv.z;
       gl_PointSize = min(s * uSize * uPR * (40.0 / max(d, 0.6)), 40.0 * uPR);
       gl_Position = projectionMatrix * mv;
+      // память движения: течение под рукой уносит точку, потом она возвращается (U.wake — смещение в долях высоты кадра)
+      vec3 wk = texture2D(uWake, clamp(gl_Position.xy/gl_Position.w*0.5 + 0.5, 0.0, 1.0)).rgb*uWk;
+      gl_Position.xy += wk.xy*vec2(projectionMatrix[0][0]/projectionMatrix[1][1], 1.0)*2.0*gl_Position.w;
+      a *= 1.0 + wk.z*0.9; gl_PointSize *= 1.0 + wk.z*0.35;
       vColor = col;
       vAlpha = a * uOpacity * smoothstep(0.3, 2.5, d) * (0.4 + 0.6 * smoothstep(190.0, 30.0, d));
     }`,
@@ -2273,7 +2286,7 @@ const REF_FRAG = `
 uniform sampler2D uTex; uniform sampler2D uDat; uniform sampler2D uSoft; uniform float uOp; uniform float uT; uniform float uKind;
 uniform float uId0; uniform float uH0; uniform float uFx0; uniform vec3 uP0;
 uniform float uId1; uniform float uH1; uniform float uFx1; uniform vec3 uP1;
-uniform vec2 uCur; uniform vec2 uTx; uniform float uLens;
+uniform vec2 uCur; uniform vec2 uTx; uniform float uLens; uniform float uLk;
 varying vec2 vUv;
 const vec2 HEART = vec2(0.522, 0.585);
 float idAt(vec2 p){ return floor(texture2D(uDat, p).r*25.5 + 0.5); }
@@ -2385,6 +2398,17 @@ void main(){
   vec3 col = base.rgb; float al = base.a; float hit = 0.0;
   apply(uId0, uH0, uFx0, uP0, col, al, hit);
   apply(uId1, uH1, uFx1, uP1, col, al, hit);
+  // v196: лампа-курсор. Рельеф — из самой картинки: крупная форма (яркость на широком шаге и край силуэта) и мелкие волокна
+  if (uLk > 0.003){
+    vec3 lw = vec3(0.3333); vec2 k = uTx*7.0, q = uTx*1.6;
+    vec4 l = texture2D(uTex, vUv - vec2(k.x, 0.0)), r = texture2D(uTex, vUv + vec2(k.x, 0.0)), d = texture2D(uTex, vUv - vec2(0.0, k.y)), t = texture2D(uTex, vUv + vec2(0.0, k.y));
+    vec2 g = vec2(dot(r.rgb*r.a - l.rgb*l.a, lw) + 0.5*(r.a - l.a), dot(t.rgb*t.a - d.rgb*d.a, lw) + 0.5*(t.a - d.a));
+    g += 0.8*vec2(dot(texture2D(uTex, vUv + vec2(q.x, 0.0)).rgb - texture2D(uTex, vUv - vec2(q.x, 0.0)).rgb, lw), dot(texture2D(uTex, vUv + vec2(0.0, q.y)).rgb - texture2D(uTex, vUv - vec2(0.0, q.y)).rgb, lw));
+    vec3 n = normalize(vec3(-g*2.2, 1.0)), L = vec3(uCur - vUv, 0.055); float d2 = dot(L, L); L *= inversesqrt(d2);
+    float df = max(dot(n, L), 0.0), at = 1.0/(1.0 + d2*70.0), sp = pow(max(dot(normalize(L + vec3(0.0, 0.0, 1.0)), n), 0.0), 26.0);
+    col *= 1.0 + uLk*(vec3(1.35, 1.02, 0.66)*df*at*1.05 - 0.22);                    // вокруг чуть темнее — свет читается
+    col += vec3(1.0, 0.82, 0.58)*sp*at*uLk*(uKind < 1.5 ? 0.20 : 0.10);
+  }
   float hm = max(uH0, uH1);
   col *= 1.0 - 0.34*hm*(1.0 - clamp(hit*1.3, 0.0, 1.0));
   if (uKind < 0.5) col *= 0.8;
@@ -2414,7 +2438,7 @@ function makeRefs(g, plx, SZ){
   const RSZ = SZ*1.2, TL = new THREE.TextureLoader();
   return ["mus", "org", "bone"].map((kind, ki) => {
     const mat = new THREE.ShaderMaterial({
-      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uLens:{value:.075},
+      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uLens:{value:.075}, uLk:{value:0},
         uId0:{value:0}, uH0:{value:0}, uFx0:{value:0}, uP0:{value:new THREE.Vector3(.5, .5, .1)},
         uId1:{value:0}, uH1:{value:0}, uFx1:{value:0}, uP1:{value:new THREE.Vector3(.5, .5, .1)},
         uCur:{value:new THREE.Vector2(-1, -1)}, uTx:{value:new THREE.Vector2(1/1024, 1/1024)} },
@@ -2451,7 +2475,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
   let out = null;
   dive = dive || 0;
   refs.forEach((R, ki) => {
-    let key = -1, id = 0, part = null;
+    let key = -1, id = 0, part = null, lit = 0;
     const diving = ki === 2 && dive > .003 && R.ready;
     if (diving){
       // погружение в позвонок: «линза» сама раскрывается на поясничном позвонке и растёт
@@ -2464,7 +2488,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
       if (hit && hit.uv){
         const x = Math.floor(hit.uv.x*R.W), y = Math.floor((1 - hit.uv.y)*R.W);
         if (x >= 0 && y >= 0 && x < R.W && y < R.W) id = R.ids[y*R.W + x];
-        R.curT.set(hit.uv.x, hit.uv.y);
+        R.curT.set(hit.uv.x, hit.uv.y); lit = 1; if (R.lk < .02) R.cur.copy(R.curT);
         const m = id ? R.byId[id] : null;
         if (m){
           let bi = 0, bd = 9;
@@ -2497,7 +2521,7 @@ function refsTick(refs, dt, rc, act, probe, dive){
       I.value = s.id; Hh.value = s.h; F.value = s.fx || 0;
       if (s.part) P.value.set(s.part[0], 1 - s.part[1], s.part[2]);
     });
-    u.uCur.value.copy(R.cur);
+    u.uCur.value.copy(R.cur); R.lk = (R.lk || 0) + (lit - (R.lk || 0))*Math.min(1, dt*2.2); u.uLk.value = R.lk;
     if (ki === act && R.s1.id && !diving) out = { kind:R.kind, m:R.byId[R.s1.id], h:R.s1.h };
   });
   return out;
@@ -3186,6 +3210,7 @@ function bSphere(n, R, chunk){
 }
 
 let B_DBG_PH = null;   // для проверки: зафиксировать фазу сцены «Тейя» (только preview)
+const touchBody = o => { const u = o.material.uniforms; u.uLk = U.lampK; u.uDq = U.dq; return o; };   // v196: лампа-курсор и свет, который не крутится вместе с шаром
 const makeBodyDive = g => {
   const root = new THREE.Group(); root.visible = false; g.add(root);
   const PT = [], SP = [];                       // все точки и все спрайты/линии — для общего затухания
@@ -3379,7 +3404,7 @@ const makeBodyDive = g => {
       if (kind === "moon"){
         // подробная Луна (v184–185): карта строится при первом входе на страницу (кусками, без подвисания), затем проявляется сплошной шар
         const mt = BMAP.get("moon");
-        if (mt && !moonHD){ moonHD = bodyMesh("moon", mt); moonHD.scale.setScalar(2.3); moonHD.material.uniforms.uSolid.value = .7; m0.add(moonHD); moonDots && moonDots.remap && moonDots.remap(); }
+        if (mt && !moonHD){ moonHD = touchBody(bodyMesh("moon", mt)); moonHD.scale.setScalar(2.3); moonHD.material.uniforms.uSolid.value = .7; m0.add(moonHD); moonDots && moonDots.remap && moonDots.remap(); }
         if (moonHD){ hdK = Math.min(1, hdK + dt*1.6);
           bodyA(moonHD, (m0.userData.w || 0)*hdK); moonHD.visible = m0.visible;
           moon0.material.uniforms.uSharp.value *= 1 - hdK; moon0.visible = hdK < 1; }
@@ -3405,8 +3430,8 @@ const makeBodyDive = g => {
       if (kind === "jup"){
         // v184–185: подробные Юпитер (слой 0) и Европа (слой 2) — карты строятся при входе в ветку
         const jt = BMAP.get("jup"), et = BMAP.get("eur");
-        if (jt && !jupHD){ jupHD = bodyMesh("jup", jt); jupHD.scale.setScalar(2.0); jupHD.material.uniforms.uSolid.value = B_SA; j0.add(jupHD); }
-        if (et && !eurHD){ eurHD = bodyMesh("eur", et); eurHD.scale.setScalar(2.15); eurHD.material.uniforms.uSolid.value = B_SA; j2.add(eurHD); }
+        if (jt && !jupHD){ jupHD = touchBody(bodyMesh("jup", jt)); jupHD.scale.setScalar(2.0); jupHD.material.uniforms.uSolid.value = B_SA; j0.add(jupHD); }
+        if (et && !eurHD){ eurHD = touchBody(bodyMesh("eur", et)); eurHD.scale.setScalar(2.15); eurHD.material.uniforms.uSolid.value = B_SA; j2.add(eurHD); }
         for (const [hd, lo, G, sp] of [[jupHD, jup0, j0, BODY_SPIN.jup], [eurHD, eur, j2, BODY_SPIN.eur]]) if (hd){ hd.userData.k = Math.min(1, (hd.userData.k || 0) + dt*1.6);
           const k2 = hd.userData.k; bodyA(hd, (G.userData.w || 0)*k2); hd.material.uniforms.uSpin.value = t*sp;
           lo.material.uniforms.uSharp.value *= 1 - k2; lo.visible = k2 < 1; }
@@ -3962,12 +3987,15 @@ const BODY_COL = {
         c = mix(c, vec3(0.88,0.78,0.55), smoothstep(0.72, 0.95, abs(y))*0.45);
         rough = 0.25; atm = vec3(1.0,0.90,0.65)*0.55;`
 };
-const BODY_VS = `varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
-void main(){ vObj = normalize(position); vNv = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position, 1.0); vPv = mv.xyz; gl_Position = projectionMatrix*mv; }`;
+// vLp — лампа-курсор в осях шара: точка поверхности под лучом курсора, приподнятая над грунтом (v196)
+const BODY_VS = `uniform vec3 uRay; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv; varying vec3 vLp;
+void main(){ { vec3 c = modelViewMatrix[3].xyz; mat3 m3 = mat3(modelViewMatrix); float R2 = dot(m3[0], m3[0]), b = dot(uRay, c), D = b*b - dot(c, c) + R2;
+    vec3 q = uRay*(D > 0.0 ? b - sqrt(D) : b); q = ((q - c)*m3)/R2; vLp = q*(1.0 + 0.16/max(length(q), 0.2)); }
+  vObj = normalize(position); vNv = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position, 1.0); vPv = mv.xyz; gl_Position = projectionMatrix*mv; }`;
 function bodyMesh(k, tex){
   if (tex && tex.userData && tex.userData.nasa) return moonMesh();     // v195: Луна по картам NASA
   const fs = `
-uniform sampler2D uMap; uniform float uTime; uniform float uSolid; uniform float uSpin; uniform float uA; uniform vec2 uTx; uniform float uTurb;
+uniform sampler2D uMap; uniform float uTime; uniform float uSolid; uniform float uSpin; uniform float uA; uniform vec2 uTx; uniform float uTurb, uLk; uniform mat3 uDq; varying vec3 vLp;
 varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}
 vec2 uvOf(vec3 n){ return vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); }
@@ -3975,7 +4003,7 @@ mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1
 void main(){
   // ns — точка поверхности в системе карты (повернута на uSpin), L — направление на Солнце в той же системе
   mat3 R = rotY(uSpin);
-  vec3 ns = normalize(R*vObj), L = normalize(R*vec3(cos(uSolid), 0.0, sin(uSolid)));
+  vec3 ns = normalize(R*vObj), L = normalize(R*(uDq*vec3(cos(uSolid), 0.0, sin(uSolid))));
   vec2 uv = uvOf(ns);
   // газовые гиганты: вихри на краях полос — слегка сбиваем широту и долготу шумом, иначе полосы как по линейке
   if (uTurb > 0.0){ uv.y += uTurb*0.010*(fbm(ns*vec3(5.0, 26.0, 5.0) + vec3(uTime*0.01, 0.0, 0.0)) - 0.5);
@@ -4002,6 +4030,7 @@ void main(){
   float lam = max(mu, 0.0), ls = lam/(lam + 0.35)*1.12;
   float lit = mix(lam, ls, rough)*smoothstep(-0.10, 0.06, mu0);
   vec3 col = c*(0.05 + 1.2*lit);    // v193: буфер HDR держит светлое сам, запас на свечение больше не нужен
+  if (uLk > 0.003){ vec3 q = R*vLp - ns; float d2 = dot(q, q), a = max(dot(n, q)*inversesqrt(d2), 0.0); col += c*vec3(1.0, 0.76, 0.46)*uLk*a/(a + 0.3)*1.1/(1.0 + d2*16.0); }
   // атмосфера: свечение у края освещённой стороны
   vec3 V = normalize(-vPv); float fr = pow(1.0 - max(dot(normalize(vNv), V), 0.0), 3.0);
   col += atm*fr*smoothstep(-0.3, 0.4, mu0)*1.4;
@@ -4011,7 +4040,7 @@ void main(){
 }`;
   const W = tex && tex.image ? tex.image.width : 1024, H = tex && tex.image ? tex.image.height : 512;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: tex && tex !== true ? tex : MAP0 }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uTurb: { value: BODY_TURB[k] || 0 }, uTx: { value: new THREE.Vector2(1/W, 1/H) } },
+    uniforms: { uMap: { value: tex && tex !== true ? tex : MAP0 }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uRay: U.ray, uLk: { value: 0 }, uDq: { value: new THREE.Matrix3() }, uTurb: { value: BODY_TURB[k] || 0 }, uTx: { value: new THREE.Vector2(1/W, 1/H) } },
     vertexShader: BODY_VS, fragmentShader: fs, transparent: true, depthWrite: true
   });
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), mat);
@@ -4270,7 +4299,7 @@ function earthBody(o){
   o = o || {}; const g = new THREE.Group(), sun = o.sun || new THREE.Vector3(-.72, .34, .60), sv = new THREE.Vector3();
   const U0 = { uSun: { value: sv }, uA: { value: 0 }, uOpacity: { value: 1 }, uTime: U.time };
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true,
-    uniforms: Object.assign({ uDay: { value: MAP0 }, uNight: { value: MAP0 }, uCloud: { value: MAP0 }, uDr: { value: 0 }, uCl: { value: 1 }, uLt: { value: o.lights || 1 } }, U0),
+    uniforms: Object.assign({ uRay: U.ray, uDay: { value: MAP0 }, uNight: { value: MAP0 }, uCloud: { value: MAP0 }, uDr: { value: 0 }, uCl: { value: 1 }, uLt: { value: o.lights || 1 } }, U0),
     vertexShader: BODY_VS,
     fragmentShader: `uniform sampler2D uDay, uNight, uCloud; uniform vec3 uSun; uniform float uA, uOpacity, uTime, uDr, uCl, uLt; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}
@@ -4370,14 +4399,14 @@ const MMAP = (() => {
 const MOON_L = [Math.cos(.7), 0, Math.sin(.7)], MOON_B = .55;     // свет на странице Луны (uSolid = 0,7) и сила рельефа
 function moonMesh(){
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true,
-    uniforms: { uMap: { value: MMAP.T.color }, uE: { value: MMAP.T.e }, uN: { value: MMAP.T.n }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uB: { value: MOON_B }, uTx: { value: new THREE.Vector2() }, uTurb: { value: 0 } },
+    uniforms: { uMap: { value: MMAP.T.color }, uE: { value: MMAP.T.e }, uN: { value: MMAP.T.n }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uRay: U.ray, uLk: { value: 0 }, uDq: { value: new THREE.Matrix3() }, uB: { value: MOON_B }, uTx: { value: new THREE.Vector2() }, uTurb: { value: 0 } },
     vertexShader: BODY_VS,
-    fragmentShader: `uniform sampler2D uMap, uE, uN; uniform float uSolid, uSpin, uA, uB; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
+    fragmentShader: `uniform sampler2D uMap, uE, uN; uniform float uSolid, uSpin, uA, uB, uLk; uniform mat3 uDq; varying vec3 vLp; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}
 vec2 uvOf(vec3 n){ float a = atan(n.x, n.z)/6.2831853 + 0.5, b = fract(a + 0.5) - 0.5; return vec2(fwidth(a) < fwidth(b) + 0.0005 ? a : b, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); }
 mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 void main(){
-  mat3 R = rotY(uSpin); vec3 ns = normalize(R*vObj), L = normalize(R*vec3(cos(uSolid), 0.0, sin(uSolid))); vec2 uv = uvOf(ns);
+  mat3 R = rotY(uSpin); vec3 ns = normalize(R*vObj), L = normalize(R*(uDq*vec3(cos(uSolid), 0.0, sin(uSolid)))); vec2 uv = uvOf(ns);
   vec3 c = texture2D(uMap, uv).rgb; float lum = dot(c, vec3(0.3333)); c = mix(vec3(lum), c, 1.35)*pow(lum, 0.98)*1.02;   // моря и материки контрастнее, цвет чуть насыщеннее
   float px = length(fwidth(ns))*60.0;                                         // мелкие кратеры и реголит — шум, только вблизи: карта их уже не различает
   float near = 1.0 - smoothstep(0.35, 1.2, px);
@@ -4387,7 +4416,10 @@ void main(){
   vec3 nn = normalize(ns - e*E - n*N);
   float mu = max(dot(nn, L), 0.0), mu0 = dot(ns, L);
   float lit = mu/(mu + 0.35)*1.12*smoothstep(-0.05, 0.08, mu0);                 // закон Ломмеля — Зеелигера: диск почти не темнеет к краю
-  gl_FragColor = vec4(c*(vec3(0.014, 0.018, 0.026) + 1.65*lit), uA);
+  vec3 col = c*(vec3(0.014, 0.018, 0.026) + 1.65*lit);
+  // лампа-курсор: свет низко над грунтом — на ночной стороне из темноты проступают кратеры
+  if (uLk > 0.003){ vec3 q = R*vLp - ns; float d2 = dot(q, q), a = max(dot(nn, q)*inversesqrt(d2), 0.0); col += c*vec3(1.0, 0.74, 0.42)*uLk*a/(a + 0.35)*1.7/(1.0 + d2*15.0); }
+  gl_FragColor = vec4(col, uA);
 }` });
   m.extensions.derivatives = true;
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), m); o.renderOrder = 2; return o;
@@ -5313,7 +5345,7 @@ const SOLAR_BUILD = g => {
       if (BODY_COL[k] && (hv > .3 || on) && HD_MAP[k]) BMAP.want(HD_MAP[k]);
       const hdk = on ? smooth(.25, .8, ap) : 0;
       if (hdk > 0 && !bd.hd && BODY_COL[k]){ const tx = HD_MAP[k] ? BMAP.get(HD_MAP[k]) : true;
-        if (tx){ bd.hd = k === "ear" ? earthBody({}) : bodyMesh(k, tx); bd.pg.add(bd.hd); bd.hdK = 0; } }
+        if (tx){ bd.hd = k === "ear" ? earthBody({}) : bodyMesh(k, tx); if (bd.hd.material) bd.hd.material.uniforms.uLk = U.lampK; bd.pg.add(bd.hd); bd.hdK = 0; } }
       if (bd.hd){
         bd.hdK += ((hdk > 0 ? 1 : 0) - bd.hdK)*Math.min(1, dt*2.5);
         const x = Math.min(bd.hdK, hdk), ea = bd.hd.userData.show; let x1 = x;
@@ -7005,7 +7037,7 @@ function updatePortal(pi, k, q, T, speed){
    и блик превращается в расходящиеся лучи, как на тарелке или часах. Каждую станцию латунь под ней отражает её цветом.
    Прибор рисуется первым, до станций; затем глубина сбрасывается (BRASS.cut) — объекты станций всегда перед металлом. */
 const BRASS = (() => {
-  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null }, uNz:{ value:null } };
+  const U0 = { uTime:U.time, uMs:{ value:new THREE.Vector2() }, uLum:{ value:1 }, uTi:{ value:0 }, uSw:{ value:99 }, uSwK:{ value:0 }, uSL:{ value:1 }, uSC:{ value:null }, uTx:{ value:null }, uTz:{ value:null }, uNz:{ value:null }, uLp:{ value:new THREE.Vector3(0, 1e3, 0) }, uLk:{ value:0 } };
   // шум — готовой картинкой 128×128: одна выборка вместо восьми вычислений
   { const n = 128, d = new Uint8Array(n*n*4); for (let i = 0; i < d.length; i++) d[i] = Math.random()*256; const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; U0.uNz.value = t; }
   const VS = `varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
@@ -7017,7 +7049,7 @@ const BRASS = (() => {
     #endif
     gl_Position = projectionMatrix*viewMatrix*w; }`;
   const FS = `
-  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone; uniform sampler2D uSC, uTx, uTz, uNz;
+  uniform float uTime, uOpacity, uLum, uTi, uSw, uSwK, uSL, uDim; uniform vec2 uMs; uniform vec3 uTone, uLp; uniform float uLk; uniform sampler2D uSC, uTx, uTz, uNz;
   varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
   const float PI = 3.14159265;
   float n2(vec2 x){ return texture2D(uNz, x/128.0).r; }
@@ -7045,7 +7077,14 @@ const BRASS = (() => {
     g = max(g, ln(abs(r - 42.56), 0.022)); g = max(g, ln(abs(r - 41.98), 0.012));
     g = max(g, ln(abs(r - 40.74), 0.020)); g = max(g, ln(abs(r - 38.56), 0.030)); g = max(g, ln(abs(r - 38.72), 0.012));
     float s = deg/30.0 + 0.5, k = mod(floor(s), 12.0), fu = fract(s), fv = (r - 38.8)/2.72;
-    if (fv > 0.0 && fv < 1.0) g = max(g, texture2D(uTx, vec2(fu, (k + 1.0 - fv)/12.0)).r);
+    if (fv > 0.0 && fv < 1.0) {
+      #if GL2 == 1
+        // стык двух полос гравировки: уровень детализации берём по непрерывной координате, иначе по стыку идёт пунктир
+        g = max(g, texture2DGradEXT(uTx, vec2(fu, (k + 1.0 - fv)/12.0), vec2(dFdx(s), -dFdx(fv)/12.0), vec2(dFdy(s), -dFdy(fv)/12.0)).r);
+      #else
+        g = max(g, texture2D(uTx, vec2(fu, (k + 1.0 - fv)/12.0)).r);
+      #endif
+    }
     return g; }
   #endif
   #if ENG == 2
@@ -7087,6 +7126,13 @@ const BRASS = (() => {
       float sp = exp(-(tH*tH + bH*bH)/(nh*nh)), att = 1.0/(1.0 + d2*0.030);
       col += tone*lc*(sp*1.5 + 0.10*max(dot(N, L), 0.0))*att*uSL;
     #endif
+    // v196: курсор — тёплая лампа над металлом: блик тянется вдоль бороздок, гравировка под ней читается
+    float lm = 0.0;
+    if (uLk > 0.003){
+      vec3 L = uLp - vW; float d2 = dot(L, L); L *= inversesqrt(d2); vec3 H = normalize(L + V);
+      float nh = max(dot(N, H), 0.02), tH = dot(T, H)/0.20, bH = dot(B, H)/0.46; lm = uLk/(1.0 + d2*0.055);
+      col += tone*vec3(1.0, 0.80, 0.52)*(exp(-(tH*tH + bH*bH)/(nh*nh))*1.35 + 0.34*max(dot(N, L), 0.0))*lm;
+    }
     #if ENG > 0
       float deg = atan(vP.x, -vP.z)*180.0/PI; deg = mod(deg + 360.0, 360.0);
       float g = eng(deg, r)*top;
@@ -7105,7 +7151,7 @@ const BRASS = (() => {
     gl_FragColor = vec4(col*uLum*uDim, uOpacity); }`;
   const mats = [];
   function mat(o){
-    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0 },
+    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
       uniforms:{ ...U0, uOpacity:{ value:1 }, uDim:{ value:o.dim || 1 }, uTone:{ value:new THREE.Color(...(o.tone || [1.0, .79, .45])) } },
       vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:true, side:THREE.DoubleSide });
     m.extensions = { derivatives:true }; mats.push(m); return m;
@@ -7221,7 +7267,8 @@ const BRASS = (() => {
   }
   const aldMs = []; ald.traverse(o => { if (o.material) aldMs.push(o.material); });
   const aldFade = f => { ald.visible = f > .01; for (const m of aldMs) m.uniforms.uOpacity.value = f; };
-  return { G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
+  const lamp = (o, d, t, k) => { U0.uLp.value.copy(o).addScaledVector(d, t); U0.uLp.value.y += 1.5; U0.uLk.value = k; };
+  return { lamp, G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
 })();
 /* ---------- микромир: глубина 9–15 (ткани → нейроны → кровь → клетка → ядро → хромосома → ДНК) ---------- */
 const mscene = new THREE.Scene();
@@ -8000,8 +8047,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
     `${RIMC} a = 0.55*rim*rim*rim; a *= mix(1.0, 0.3 + 0.7*shadeK(aRnd), uShade);`),
     D => (1 - smooth(6.1, 6.3, D))*(1 - RK), { macro:true });
   // детализированная шапка, обращённая к камере: фрактальный берег
-  add(macro, P(36000*Q, (i, o) => { let d; do { d = dir(); } while (d[2] < .5); o.p = sc3(d, RG*1.002); o.rnd = d; o.s = .7 + Math.random()*.4; },
-    `vec3 ug = aRnd; ug.xz = rot(-uRot)*ug.xz; vec3 q = ug*2.3; float land = landD(q);
+  const CAP = add(macro, P(36000*Q, (i, o) => { let d; do { d = dir(); } while (d[2] < .5); o.p = sc3(d, RG*1.002); o.rnd = d; o.s = .7 + Math.random()*.4; },
+    `vec3 ug = uDq*aRnd; ug.xz = rot(-uRot)*ug.xz; vec3 q = ug*2.3; float land = landD(q);
      float Lm = smoothstep(0.16, 0.2, land); float ice = iceT(q, land);
      float dry = dryT(q);
      float relief = fbm(q*6.0);
@@ -8654,6 +8701,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       const dist = distAt(D)*pf;
       macro.position.set(0, 0, -dist);
       macro.visible = D < 6.6;
+      // v196: планету можно повернуть рукой; шапка с берегами (CAP) всегда смотрит на зрителя и поворачивает только рисунок
+      macro.quaternion.copy(GRAB.q); if (CAP) CAP.quaternion.copy(GRAB.iq);
       const rotY = T*.12; globe.rotation.y = rotY; cloudG.rotation.y = T*.135; UN.uRot.value = rotY;
       UN.uShade.value = smooth(.4, 1.6, D);
       // ноосфера и ионосфера: Солнце уходит за планету — видна ночная сторона с огнями городов
@@ -10912,13 +10961,13 @@ for (let i = 0; i < N; i++){
   g.position.set(Math.sin(th)*R, 3.4, -Math.cos(th)*R);
   g.lookAt(0, 3.4, 0);
   scene.add(g);
-  const inner = new THREE.Group(); g.add(inner);
+  const turn = new THREE.Group(), inner = new THREE.Group(); g.add(turn); turn.add(inner);   // turn — поворот рукой (GRAB, v196)
   const upd = BUILD[i](inner);
   const num = label(ST[i].n, "400 72px Forum, Georgia, serif", "#D6AC5E", 1.9); num.position.set(0, -5.4, 0); g.add(num);
   const nm = label(ST[i].short.toUpperCase(), "500 30px 'JetBrains Mono', monospace", "#A9A7BD", .72); nm.position.set(0, -6.7, 0); g.add(nm);
   const mats = [], pts_ = [];
   g.traverse(o => { if (o.material && o !== nm && o !== num && !o.userData.self) mats.push([o.material, o.material.opacity ?? 1]); if (o.isPoints){ pts_.push(o); o.material.uniforms.uPush.value = PUSH[i]; o.material.uniforms.uRad.value = RAD[i]; } });
-  stations.push({g, inner, upd, mats, pts:pts_, vis:1, nm, num, api:upd.api, hov:0, hit:new THREE.Vector3(), H:{h:0, x:0, y:0}, dv:0, fit:1});
+  stations.push({g, turn, inner, upd, mats, pts:pts_, vis:1, nm, num, api:upd.api, hov:0, hit:new THREE.Vector3(), H:{h:0, x:0, y:0}, dv:0, fit:1});
   progress(.1 + .8*(i+1)/N);
   await frame();
 }
@@ -12688,7 +12737,7 @@ addEventListener("wheel", e => {
 }, {passive:false});
 let hty = null;
 addEventListener("touchstart", e => { hty = humanOpen && !(e.target.closest && e.target.closest("#hdBody, button")) ? e.touches[0].clientY : null; }, {passive:true});
-addEventListener("touchmove", e => { if (hty === null || !humanOpen) return; const y = e.touches[0].clientY; if (zm || tr){ const st_ = clamp(Math.abs(hty - y)/70, .05, 1)*.25; if (zm){ if (((hty - y) > 0) === zm.inward) zm.push = Math.min(zm.push + st_, 1.2); } else tr.t += Math.min(st_, .1); hty = y; lastDepthInput = performance.now(); return; } if (solarOn() && SOLAR.sel >= 0){ if (Math.abs(hty - y) > 18){ solarSelect(-1); hty = y; } lastDepthInput = performance.now(); return; }
+addEventListener("touchmove", e => { if (hty === null || !humanOpen || GRAB.on) return; const y = e.touches[0].clientY; if (zm || tr){ const st_ = clamp(Math.abs(hty - y)/70, .05, 1)*.25; if (zm){ if (((hty - y) > 0) === zm.inward) zm.push = Math.min(zm.push + st_, 1.2); } else tr.t += Math.min(st_, .1); hty = y; lastDepthInput = performance.now(); return; } if (solarOn() && SOLAR.sel >= 0){ if (Math.abs(hty - y) > 18){ solarSelect(-1); hty = y; } lastDepthInput = performance.now(); return; }
   if (!tr && !zm) depthT = clamp(depthT + (hty - y)*.006, -1, DMAX); hty = y; lastDepthInput = performance.now(); }, {passive:true});
 
 // глава: путь
@@ -23630,7 +23679,10 @@ const glc = $("gl");
 addEventListener("pointermove", e => { pointerIn = e.target === glc && e.pointerType !== "touch"; ndc.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); });
 document.addEventListener("pointerleave", () => { pointerIn = false; });
 glc.addEventListener("pointerdown", e => { ndc.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); glc._down = [e.clientX, e.clientY, e.pointerType]; });
-glc.addEventListener("pointerup", e => { const d = glc._down; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return;
+// v196: палец по сцене тоже оставляет след; касание — всплеск
+let touchOn = false; addEventListener("pointerup", e => { if (e.pointerType === "touch") touchOn = false; }); addEventListener("pointercancel", () => { touchOn = false; });
+glc.addEventListener("pointerdown", e => { if (e.pointerType === "touch"){ touchOn = true; mx = e.clientX; my = e.clientY; } WAKE.burst(e.clientX/innerWidth, 1 - e.clientY/innerHeight, .55); });
+glc.addEventListener("pointerup", e => { const d = glc._down; if (!d || GRAB.moved || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return;
   if (bhCanPoint() && (d[2] === "touch" ? BH.holeAt(ndc.x, ndc.y) : BH.hole)){ bhDiveStart(); return; }
   if (humanOpen && jKind === "a" && depthT < .5 && !tr){ depthT = 1; lastDepthInput = performance.now(); return; }
   if (solarOn() && !tr && !zm && !menuOpen){
@@ -23645,6 +23697,147 @@ addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; nx = mx/i
 document.addEventListener("pointerover", e => { cur.classList.toggle("big", !!e.target.closest("button,[data-hover],.seg-t,textarea")); });
 cur.dataset.label = "Погрузиться";
 
+/* ---------- v196: касание ----------
+   WAKE — память движения. Невидимая жидкость во весь кадр (сетка ≈160×90, расчёт на видеокарте): курсор или палец
+   толкает её, в ней закручиваются вихри. Из скорости копится смещение D — на него сдвигаются все частицы сайта
+   (общий вершинный шейдер pts, текстура U.wake). Рука прошла — остаётся вихрь, потом форма собирается снова.
+   D: rg — смещение в долях высоты кадра, b — «разогрев» следа (частицы ярче).
+   GRAB — объект можно взять, повернуть и отпустить: инерция, затем медленный возврат к исходному виду.
+   LAMP — курсор как тёплая лампа: латунь, Луна и планеты, анатомия.                                              */
+const WAKE = (() => {
+  const NOP = { step(){}, move(){}, burst(){}, on: false };
+  if (reduce || !film || !film.hdr || renderer.capabilities.maxVertexTextures < 1) return NOP;
+  const scn = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scn.add(quad);
+  const VS = `varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const S = { px:{ value:new THREE.Vector2() }, asp:{ value:1 }, dt:{ value:0 }, a:{ value:new THREE.Vector2(9, 9) }, b:{ value:new THREE.Vector2(9, 9) }, f:{ value:new THREE.Vector2() }, bu:{ value:new THREE.Vector3(9, 9, 0) } };
+  const mk = (fs, u) => new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, blending:THREE.NoBlending, vertexShader:VS, uniforms:Object.assign({}, S, u),
+    fragmentShader:`varying vec2 v; uniform vec2 px, a, b, f; uniform vec3 bu; uniform float asp, dt; uniform sampler2D V, P, C, D; ${fs}` });
+  const T1 = () => ({ value:null });
+  const seg = `float sg(vec2 x){ vec2 k = vec2(asp, 1.0), p = (x - a)*k, d = (b - a)*k; float h = clamp(dot(p, d)/max(dot(d, d), 1e-7), 0.0, 1.0); p -= d*h; return dot(p, p); }`;
+  const M = {
+    // перенос скорости и толчок вдоль пути курсора; bu — всплеск от касания
+    adv: mk(`${seg} void main(){ vec2 u = texture2D(V, v - dt*texture2D(V, v).xy*vec2(1.0/asp, 1.0)).xy*exp(-dt*0.85);
+      float s = exp(-sg(v)/0.0030); u += (f - u)*s*min(1.0, dt*22.0)*step(1e-4, dot(f, f));
+      vec2 q = (v - bu.xy)*vec2(asp, 1.0); float r2 = dot(q, q); u += q/sqrt(r2 + 1e-4)*bu.z*exp(-r2/0.012)*(1.0 - exp(-r2/0.0008));
+      vec2 e = smoothstep(vec2(0.0), vec2(0.03), v)*smoothstep(vec2(0.0), vec2(0.03), 1.0 - v); gl_FragColor = vec4(u*e.x*e.y, 0.0, 1.0); }`, { V:T1() }),
+    curl: mk(`void main(){ float l = texture2D(V, v - vec2(px.x, 0.0)).y, r = texture2D(V, v + vec2(px.x, 0.0)).y, d = texture2D(V, v - vec2(0.0, px.y)).x, t = texture2D(V, v + vec2(0.0, px.y)).x; gl_FragColor = vec4(0.5*(r - l - t + d), 0.0, 0.0, 1.0); }`, { V:T1() }),
+    // подкрутка: не даёт мелким вихрям размазаться по сетке
+    vort: mk(`void main(){ float l = abs(texture2D(C, v - vec2(px.x, 0.0)).r), r = abs(texture2D(C, v + vec2(px.x, 0.0)).r), d = abs(texture2D(C, v - vec2(0.0, px.y)).r), t = abs(texture2D(C, v + vec2(0.0, px.y)).r), c = texture2D(C, v).r;
+      vec2 g = vec2(t - d, l - r); g /= length(g) + 1e-4; gl_FragColor = vec4(texture2D(V, v).xy + g*c*dt*11.0, 0.0, 1.0); }`, { V:T1(), C:T1() }),
+    div: mk(`void main(){ float l = texture2D(V, v - vec2(px.x, 0.0)).x, r = texture2D(V, v + vec2(px.x, 0.0)).x, d = texture2D(V, v - vec2(0.0, px.y)).y, t = texture2D(V, v + vec2(0.0, px.y)).y; gl_FragColor = vec4(0.5*(r - l + t - d), 0.0, 0.0, 1.0); }`, { V:T1() }),
+    jac: mk(`void main(){ float l = texture2D(P, v - vec2(px.x, 0.0)).r, r = texture2D(P, v + vec2(px.x, 0.0)).r, d = texture2D(P, v - vec2(0.0, px.y)).r, t = texture2D(P, v + vec2(0.0, px.y)).r; gl_FragColor = vec4((l + r + d + t - texture2D(C, v).r)*0.25, 0.0, 0.0, 1.0); }`, { P:T1(), C:T1() }),
+    grad: mk(`void main(){ float l = texture2D(P, v - vec2(px.x, 0.0)).r, r = texture2D(P, v + vec2(px.x, 0.0)).r, d = texture2D(P, v - vec2(0.0, px.y)).r, t = texture2D(P, v + vec2(0.0, px.y)).r; gl_FragColor = vec4(texture2D(V, v).xy - 0.5*vec2(r - l, t - d), 0.0, 1.0); }`, { V:T1(), P:T1() }),
+    // смещение: растёт вдоль течения и пружиной возвращается к нулю
+    disp: mk(`${seg} void main(){ vec2 u = texture2D(V, v).xy; vec3 q = texture2D(D, v - dt*u*vec2(1.0/asp, 1.0)*0.6).rgb;
+      q.xy = q.xy*exp(-dt*0.95) + u*dt*0.62; float m = length(q.xy); q.xy *= 0.20*(1.0 - exp(-m/0.20))/max(m, 1e-4);
+      q.z = max(q.z*exp(-dt*1.35), exp(-sg(v)/0.0036)*min(1.0, length(f)*0.9)); gl_FragColor = vec4(q, 1.0); }`, { V:T1(), D:T1() })
+  };
+  let R = null, w = 0, h = 0, last = -1e9, quiet = true;
+  const rt = () => new THREE.WebGLRenderTarget(w, h, { type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, stencilBuffer:false, generateMipmaps:false });
+  function alloc(){ const nh = mobile ? 64 : 90, nw = Math.round(clamp(nh*innerWidth/innerHeight, 40, 230)); S.asp.value = innerWidth/innerHeight; if (nw === w && nh === h) return; w = nw; h = nh; S.px.value.set(1/w, 1/h);
+    if (R) for (const k in R) R[k].dispose(); R = { v0:rt(), v1:rt(), p0:rt(), p1:rt(), c:rt(), d0:rt(), d1:rt() }; clear(); }
+  function clear(){ const o = renderer.getRenderTarget(), c = new THREE.Color(), a = renderer.getClearAlpha(); renderer.getClearColor(c); renderer.setClearColor(0, 0); for (const k in R){ renderer.setRenderTarget(R[k]); renderer.clear(true, false, false); } renderer.setRenderTarget(o); renderer.setClearColor(c, a); U.wake.value = R.d0.texture; }
+  const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(scn, cam); };
+  const sw = (x, y) => { const t = R[x]; R[x] = R[y]; R[y] = t; };
+  const P0 = { x:9, y:9, on:false }, P1 = { x:9, y:9 }; let bz = 0, has = false;
+  addEventListener("resize", () => { if (R) alloc(); });
+  return { on: true,
+    // положение указателя в долях кадра (0…1, y вверх); on — указатель над сценой
+    move(x, y, on){ if (!on){ has = false; return; } if (!has){ P0.x = P1.x = x; P0.y = P1.y = y; has = true; return; } P1.x = x; P1.y = y; },
+    burst(x, y, k){ S.bu.value.set(x, y, k); bz = 1; last = performance.now(); quiet = false; },
+    step(dt, now){
+      if (!R) alloc();
+      const asp = S.asp.value, dx = (P1.x - P0.x)*asp, dy = P1.y - P0.y, l = Math.hypot(dx, dy), sp = l/Math.max(dt, .008);
+      if (has && l > .0008){ last = now; quiet = false; }
+      if (now - last > 7000){ if (!quiet){ quiet = true; clear(); } P0.x = P1.x; P0.y = P1.y; return; }
+      const k = has && l > .0004 ? Math.min(1, 1.9/Math.max(sp, 1e-3)) : 0; S.a.value.set(P0.x, P0.y); S.b.value.set(P1.x, P1.y); S.f.value.set(dx/Math.max(dt, .008)*k, dy/Math.max(dt, .008)*k); S.dt.value = Math.min(dt, .034);
+      if (!bz) S.bu.value.z = 0; bz = 0; P0.x = P1.x; P0.y = P1.y;
+      const o = renderer.getRenderTarget(), ac = renderer.autoClear; renderer.autoClear = false;
+      M.adv.uniforms.V.value = R.v0.texture; pass(M.adv, R.v1); sw("v0", "v1");
+      M.curl.uniforms.V.value = R.v0.texture; pass(M.curl, R.c); M.vort.uniforms.V.value = R.v0.texture; M.vort.uniforms.C.value = R.c.texture; pass(M.vort, R.v1); sw("v0", "v1");
+      M.div.uniforms.V.value = R.v0.texture; pass(M.div, R.c); M.jac.uniforms.C.value = R.c.texture;
+      for (let i = 0, n = mobile ? 6 : 10; i < n; i++){ M.jac.uniforms.P.value = R.p0.texture; pass(M.jac, R.p1); sw("p0", "p1"); }
+      M.grad.uniforms.V.value = R.v0.texture; M.grad.uniforms.P.value = R.p0.texture; pass(M.grad, R.v1); sw("v0", "v1");
+      M.disp.uniforms.V.value = R.v0.texture; M.disp.uniforms.D.value = R.d0.texture; pass(M.disp, R.d1); sw("d0", "d1");
+      U.wake.value = R.d0.texture; renderer.setRenderTarget(o); renderer.autoClear = ac;
+    } };
+})();
+
+const GRAB = (() => {
+  const S = { q:new THREE.Quaternion(), iq:new THREE.Quaternion(), yaw:0, pit:0, vy:0, vp:0, on:false, moved:false, t0:-1e9, k:1 };
+  const qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
+  let d = null, lim = 0, lx = 0, ly = 0, lt = 0;
+  const FLAT = new Set([0, 6, 9, 10, 11]);         // плоские рисунки поворачиваем лишь слегка
+  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
+  const down = e => { if (e.button > 0 || !S.can()) return; d = { id:e.pointerId, x:e.clientX, y:e.clientY, touch:e.pointerType === "touch" }; lx = e.clientX; ly = e.clientY; lt = performance.now(); S.moved = false; };
+  const move = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const ox = e.clientX - d.x, oy = e.clientY - d.y;
+    if (!S.on){ if (Math.hypot(ox, oy) < 8) return; if (d.touch && Math.abs(oy) > Math.abs(ox)*.9){ d = null; return; }   // палец вверх-вниз — листание, как раньше
+      S.on = S.moved = true; lx = e.clientX; ly = e.clientY; S.vy = S.vp = 0; document.body.classList.add("grab"); tip(false); try { glc.setPointerCapture(e.pointerId); } catch(_){} }
+    const now = performance.now(), dt = Math.max(.008, (now - lt)/1000), k = Math.PI/Math.min(innerWidth, innerHeight)*1.15, dx = (e.clientX - lx)*k, dy = (e.clientY - ly)*k*(d.touch ? .35 : .8);
+    S.yaw += dx; S.pit += dy; const a = Math.min(1, dt*18); S.vy += (dx/dt - S.vy)*a; S.vp += (dy/dt - S.vp)*a; lx = e.clientX; ly = e.clientY; lt = now; S.t0 = now;
+  };
+  const up = e => { if (!d || (e.pointerId !== undefined && e.pointerId !== d.id)) return; d = null; if (!S.on) return; S.on = false; S.t0 = performance.now(); if (S.t0 - lt > 90) S.vy = S.vp = 0; S.vy = clamp(S.vy, -7, 7); S.vp = clamp(S.vp, -4, 4); document.body.classList.remove("grab"); };
+  glc.addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("blur", () => up({}));
+  // подсказка у курсора — один раз, пока объект ни разу не повернули
+  let seen = false; try { seen = localStorage.getItem("cosmo-grab") === "1"; } catch(_){}
+  const el = document.createElement("span"); el.className = "grab-tip mono"; el.textContent = "Потяните — повернётся"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el);
+  let tk = 0, still = 0;
+  function tip(on){ if (!on && !seen && S.moved){ seen = true; try { localStorage.setItem("cosmo-grab", "1"); } catch(_){} } el.classList.toggle("on", on && !seen); }
+  let key = "";
+  S.step = (dt, now) => {
+    const st = humanOpen ? jId + Math.round(depth) : "r" + Math.round(pos), can = S.can() || S.on;
+    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    if (!S.on){
+      S.yaw += S.vy*dt; S.pit += S.vp*dt; const f = Math.exp(-dt*1.15); S.vy *= f; S.vp *= Math.exp(-dt*2.4);
+      // ушли с места — вернуть вид быстро; остались — через несколько секунд, очень мягко
+      const idle = smooth(2.6, 5.5, (now - S.t0)/1000), r = !can || st !== key ? 3.2 : .42*idle;
+      if (r > 0){ S.yaw -= Math.round(S.yaw/TAU)*TAU; S.yaw *= Math.exp(-dt*r); if (r > 1) S.vy *= Math.exp(-dt*4); }
+      S.pit *= Math.exp(-dt*(r > 1 ? r : .30 + .5*idle));
+      if (st !== key && Math.abs(S.yaw) + Math.abs(S.pit) < .02) key = st;
+      if (Math.abs(S.yaw) + Math.abs(S.pit) + Math.abs(S.vy) < 1e-4){ S.yaw = S.pit = 0; key = st; }
+    } else key = st;
+    const p = 1.15*Math.tanh(S.pit/1.15), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
+    S.q.copy(qx.setFromAxisAngle(X, p)).multiply(qy.setFromAxisAngle(Y, y)); S.iq.copy(S.q).invert(); U.dq.value.setFromMatrix4(m4.makeRotationFromQuaternion(S.iq));
+    if (!seen && !coarse){ still = can && pointerIn && !INTRO.on && (humanOpen ? hm > .95 : hoverI >= 0) ? still + dt : 0; tk = still > 1.6 ? 1 : 0; tip(!!tk); if (tk) el.style.transform = `translate(${mx + 26}px,${my + 14}px)`; }
+  };
+  return S;
+})();
+
+const LAMP = { x:0, y:0, k:0, w:new THREE.Vector3(), step(dt){
+  const on = pointerIn && !menuOpen && !coarse ? 1 : 0; this.k += (on - this.k)*Math.min(1, dt*(on ? 3 : 1.6)); const f = 1 - Math.exp(-dt*7); this.x += (ndc.x - this.x)*f; this.y += (ndc.y - this.y)*f;
+  U.lampK.value = this.k; U.ray.value.set(this.x, this.y, .5).applyMatrix4(camera.projectionMatrixInverse).normalize();
+  // точка на латуни под курсором: луч из камеры до плоскости прибора
+  this.w.copy(U.ray.value).transformDirection(camera.matrixWorld); const t = this.w.y < -.01 ? Math.min(260, camera.position.y/-this.w.y) : 1e4; BRASS.lamp(camera.position, this.w, t, this.k*(t < 1e4 ? 1 : 0)); } };
+/* ---------- v196: перетекание станций ----------
+   Между соседними станциями на кольце летит материя: частицы одной снимаются с неё, текут по дуге над лимбом
+   и собираются в следующую. Ход f — доля пути между станциями, поэтому поток слушается колеса в обе стороны и
+   останавливается вместе с рукой. Точек 12000, путь каждой считает вершинный шейдер. */
+const FLOW = (() => {
+  if (reduce) return { step(){} };
+  const u = { uF:{ value:0 }, uTh:{ value:new THREE.Vector2() }, uC1:{ value:new THREE.Vector3() }, uC2:{ value:new THREE.Vector3() }, uK:{ value:0 } };
+  const o = pts((mobile ? 5000 : 12000)*Q, (i, p, n) => { const v = fib(i, n), r = 1.2 + 1.5*Math.pow(Math.random(), .6); p.p = [v[0]*r, v[1]*r, v[2]*r]; p.rnd = [Math.random(), rn(), rn()]; p.s = .45 + Math.random()*.75; },
+    `// у каждой точки свой старт: облако вытягивается в поток, а не едет целиком
+     float t = clamp((uF - aRnd.x*0.42)/0.58, 0.0, 1.0); t = t*t*(3.0 - 2.0*t); float b = sin(t*3.14159);
+     vec3 q = p; float w = uTime*0.35 + aSeed*6.28;
+     // в пути облако сплетается в косу из пяти прядей, а у станции снова расходится в шар
+     float k = floor((aRnd.y*0.5 + 0.5)*4.999), ph = k*1.25664 + t*8.5 + uTime*0.22, rs = 0.62 + 0.22*sin(k*2.1 + t*5.0);
+     vec3 br = vec3(q.x*0.45, sin(ph)*rs, cos(ph)*rs) + q*0.085 + 0.10*vec3(0.0, sin(w + t*14.0), cos(w*1.3 + t*11.0));
+     float bb = smoothstep(0.0, 0.62, b); q = mix(q, br, bb);
+     float th = mix(uTh.x, uTh.y, t), r = ${R.toFixed(1)} - 1.4*b + q.z;
+     float cs = cos(th), sn = sin(th);
+     p = vec3(sn*r + cs*q.x, 3.4 + 1.5*b + q.y, -cs*r + sn*q.x);
+     col = mix(uC1, uC2, smoothstep(0.25, 0.75, t)); col = mix(col, vec3(1.0, 0.95, 0.86), 0.55*b*aSeed*aSeed);
+     a = uK*smoothstep(0.0, 0.35, b)*(0.45 + 0.85*aSeed); s *= 1.0 + 0.5*bb*aSeed;`, 1, "uniform float uF, uK; uniform vec2 uTh; uniform vec3 uC1, uC2;\n");
+  Object.assign(o.material.uniforms, u); o.material.uniforms.uPush.value = 0; o.visible = false; scene.add(o);
+  const col = (i, v) => { const c = new THREE.Color(TINT[mod(i, 12)]), m = Math.max(c.r, c.g, c.b, .01); v.set(.28 + .72*c.r/m, .28 + .72*c.g/m, .28 + .72*c.b/m); };
+  let last = -1;
+  return { step(s, e, k){                             // s — место на кольце в станциях, e — «мы на кольце», k — портал
+    const i = Math.floor(s), f = s - i, v = e*(1 - k)*Math.min(1, Math.sin(f*Math.PI)*3); o.visible = v > .01; if (!o.visible) return;
+    if (i !== last){ last = i; col(i, u.uC1.value); col(i + 1, u.uC2.value); }
+    u.uF.value = f; u.uTh.value.set(i/N*TAU, (i + 1)/N*TAU); u.uK.value = v*.9; } };
+})();
 /* ---------- v194: вступление — астролябия собирается из темноты ----------
    Камера скользит вдоль лимба, свет бежит по гравировке и зажигает её; у имени первой станции камера поднимается,
    на места встают внешнее кольцо, шестерни, «паук» и алидада, по кругу загораются станции, проступает заголовок.
@@ -23733,7 +23926,7 @@ function nudge(d){ lastInput = performance.now(); travel = false; target = Math.
 addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); const k = e.deltaMode === 1 ? .04 : .0011; nudge(clamp(e.deltaY*k, -.6, .6)); }, {passive:false});
 let ty = null;
 addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; }, {passive:true});
-addEventListener("touchmove", e => { if (ty === null || locked()) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
+addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
 addEventListener("touchend", () => { ty = null; });
 addEventListener("keydown", e => {
   if (IZ.active || bhDv) return;                        // в Изнанке клавиатурой правит она сама (Esc — выход)
@@ -24066,12 +24259,15 @@ function loop(now){
     ptip.classList.toggle("top", !!(portrait && hv && hv.box && hv.box.y > H*.22));
   }
 
+  LAMP.step(dt); GRAB.step(dt, now);
   alid.rotation.y = -s/N*TAU;
+  FLOW.step(s, e*(1 - Math.max(hE, dE)), k);
   BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py });
   for (let i = 0; i < N; i++){
     const st = stations[i];
     let d = Math.abs(mod(s - i, N)); d = Math.min(d, N - d);
     let v = 1 - smooth(1.4, 3.0, d);
+    if (!reduce) v *= 1 - .62*smooth(.10, .60, d);     // v196: уходя, станция отдаёт материю потоку (FLOW)
     v = v*e + (1 - e);
     if (hE > .01 && i !== jSt) v *= 1 - hE*.8;
     // во время пролёта обе станции пары рисуются по своим правилам, а не по правилу «не текущая — тусклее»
@@ -24090,6 +24286,7 @@ function loop(now){
     if (dE > .001 && i !== diveSt) v *= 1 - dE*.94;
     if (INTRO.on) v *= INTRO.st(i);
     const jHovHere = jHovOn && jKind === "g" && i === jSt;
+    { const mine = humanOpen ? i === jSt && jKind === "g" && jId !== "bh" : i === stNow; if (mine) st.turn.quaternion.copy(GRAB.q); else if (st.turn.quaternion.w !== 1) st.turn.quaternion.set(0, 0, 0, 1); }
     st.hov += ((i === hoverI || jHovHere ? 1 : 0) - st.hov)*Math.min(1, dt*(i === hoverI || jHovHere ? 1.4 : .9));
     if (st.hov < .002) st.hov = 0;
     if (Math.abs(v - st.vis) > .001){
@@ -24266,7 +24463,7 @@ function loop(now){
   if (zm && zm.bh){ const z = zProg(); zIn = z; bV = smooth(.30, .85, z); bC = smooth(.50, .96, z); }
   else if (bhDv && !bhDv.done){ bV = bC = 1; }
   else if (humanOpen && jId === "bh"){ bV = hE; bC = hE; }
-  let bR = 34*Math.exp(-.48*clamp(dPos, 0, DMAX - 1))*Math.exp(2.6*(1 - zIn)), bEl = .14 - .018*clamp(dPos, 0, 3), bRoll = -.17, bTan = portrait ? .5 : .36, bDark = 0;
+  let bR = 34*Math.exp(-.48*clamp(dPos, 0, DMAX - 1))*Math.exp(2.6*(1 - zIn)), bEl = clamp(.14 - .018*clamp(dPos, 0, 3) + (bhDv ? 0 : GRAB.p*1.1), -1.35, 1.35), bRoll = -.17, bTan = portrait ? .5 : .36, bDark = 0;
   if (bhDv){
     // до 4,2 с падаем от слоя «Горизонт» до трёх с половиной радиусов: здесь тень уже почти заполняет
     // широкий кадр, а свет неба и диска сжимается в кольцо у краёв. Последние полсекунды — сам горизонт,
@@ -24277,7 +24474,7 @@ function loop(now){
     bEl = bEl*(1 - p) + .015*p; bRoll = bRoll*(1 - p) + (reduce ? 0 : .025*Math.sin(bhDv.t*7.3)*p*p); bTan += .42*p*p;
     bDark = smooth(4.0, 4.55, bhDv.t);
   } else bhR = bR;
-  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl + (coarse ? 0 : py*.02), az:(coarse ? 0 : px*.05), roll:bRoll, aim:0, tan:bTan, dark:bDark,
+  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl + (coarse ? 0 : py*.02), az:(coarse ? 0 : px*.05) - GRAB.y*(jId === "bh" ? 1 : 0), roll:bRoll, aim:0, tan:bTan, dark:bDark,
     off:[-2*vox/W, 2*voy/H], ndc:[ndc.x, ndc.y], pointer: pointerIn && bhCanPoint(), dt, T });
   bhBloomCut = bC;
   if (bRes.disk && !bhHotWas) Music.hover();
@@ -24298,7 +24495,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); filmQ.begin(); composer.render(dt); filmQ.end(); }
+  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

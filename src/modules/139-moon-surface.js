@@ -38,14 +38,14 @@ const MMAP = (() => {
 const MOON_L = [Math.cos(.7), 0, Math.sin(.7)], MOON_B = .55;     // свет на странице Луны (uSolid = 0,7) и сила рельефа
 function moonMesh(){
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true,
-    uniforms: { uMap: { value: MMAP.T.color }, uE: { value: MMAP.T.e }, uN: { value: MMAP.T.n }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uB: { value: MOON_B }, uTx: { value: new THREE.Vector2() }, uTurb: { value: 0 } },
+    uniforms: { uMap: { value: MMAP.T.color }, uE: { value: MMAP.T.e }, uN: { value: MMAP.T.n }, uTime: U.time, uSolid: { value: 0 }, uSpin: { value: 0 }, uA: { value: 0 }, uRay: U.ray, uLk: { value: 0 }, uDq: { value: new THREE.Matrix3() }, uB: { value: MOON_B }, uTx: { value: new THREE.Vector2() }, uTurb: { value: 0 } },
     vertexShader: BODY_VS,
-    fragmentShader: `uniform sampler2D uMap, uE, uN; uniform float uSolid, uSpin, uA, uB; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
+    fragmentShader: `uniform sampler2D uMap, uE, uN; uniform float uSolid, uSpin, uA, uB, uLk; uniform mat3 uDq; varying vec3 vLp; varying vec3 vObj; varying vec3 vNv; varying vec3 vPv;
 ${S_DECL}
 vec2 uvOf(vec3 n){ float a = atan(n.x, n.z)/6.2831853 + 0.5, b = fract(a + 0.5) - 0.5; return vec2(fwidth(a) < fwidth(b) + 0.0005 ? a : b, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); }
 mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 void main(){
-  mat3 R = rotY(uSpin); vec3 ns = normalize(R*vObj), L = normalize(R*vec3(cos(uSolid), 0.0, sin(uSolid))); vec2 uv = uvOf(ns);
+  mat3 R = rotY(uSpin); vec3 ns = normalize(R*vObj), L = normalize(R*(uDq*vec3(cos(uSolid), 0.0, sin(uSolid)))); vec2 uv = uvOf(ns);
   vec3 c = texture2D(uMap, uv).rgb; float lum = dot(c, vec3(0.3333)); c = mix(vec3(lum), c, 1.35)*pow(lum, 0.98)*1.02;   // моря и материки контрастнее, цвет чуть насыщеннее
   float px = length(fwidth(ns))*60.0;                                         // мелкие кратеры и реголит — шум, только вблизи: карта их уже не различает
   float near = 1.0 - smoothstep(0.35, 1.2, px);
@@ -55,7 +55,10 @@ void main(){
   vec3 nn = normalize(ns - e*E - n*N);
   float mu = max(dot(nn, L), 0.0), mu0 = dot(ns, L);
   float lit = mu/(mu + 0.35)*1.12*smoothstep(-0.05, 0.08, mu0);                 // закон Ломмеля — Зеелигера: диск почти не темнеет к краю
-  gl_FragColor = vec4(c*(vec3(0.014, 0.018, 0.026) + 1.65*lit), uA);
+  vec3 col = c*(vec3(0.014, 0.018, 0.026) + 1.65*lit);
+  // лампа-курсор: свет низко над грунтом — на ночной стороне из темноты проступают кратеры
+  if (uLk > 0.003){ vec3 q = R*vLp - ns; float d2 = dot(q, q), a = max(dot(nn, q)*inversesqrt(d2), 0.0); col += c*vec3(1.0, 0.74, 0.42)*uLk*a/(a + 0.35)*1.7/(1.0 + d2*15.0); }
+  gl_FragColor = vec4(col, uA);
 }` });
   m.extensions.derivatives = true;
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), m); o.renderOrder = 2; return o;

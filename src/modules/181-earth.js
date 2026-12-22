@@ -73,8 +73,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
     `${RIMC} a = 0.55*rim*rim*rim; a *= mix(1.0, 0.3 + 0.7*shadeK(aRnd), uShade);`),
     D => (1 - smooth(6.1, 6.3, D))*(1 - RK), { macro:true });
   // детализированная шапка, обращённая к камере: фрактальный берег
-  add(macro, P(36000*Q, (i, o) => { let d; do { d = dir(); } while (d[2] < .5); o.p = sc3(d, RG*1.002); o.rnd = d; o.s = .7 + Math.random()*.4; },
-    `vec3 ug = aRnd; ug.xz = rot(-uRot)*ug.xz; vec3 q = ug*2.3; float land = landD(q);
+  const CAP = add(macro, P(36000*Q, (i, o) => { let d; do { d = dir(); } while (d[2] < .5); o.p = sc3(d, RG*1.002); o.rnd = d; o.s = .7 + Math.random()*.4; },
+    `vec3 ug = uDq*aRnd; ug.xz = rot(-uRot)*ug.xz; vec3 q = ug*2.3; float land = landD(q);
      float Lm = smoothstep(0.16, 0.2, land); float ice = iceT(q, land);
      float dry = dryT(q);
      float relief = fbm(q*6.0);
@@ -727,6 +727,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       const dist = distAt(D)*pf;
       macro.position.set(0, 0, -dist);
       macro.visible = D < 6.6;
+      // v196: планету можно повернуть рукой; шапка с берегами (CAP) всегда смотрит на зрителя и поворачивает только рисунок
+      macro.quaternion.copy(GRAB.q); if (CAP) CAP.quaternion.copy(GRAB.iq);
       const rotY = T*.12; globe.rotation.y = rotY; cloudG.rotation.y = T*.135; UN.uRot.value = rotY;
       UN.uShade.value = smooth(.4, 1.6, D);
       // ноосфера и ионосфера: Солнце уходит за планету — видна ночная сторона с огнями городов
