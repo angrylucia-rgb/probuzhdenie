@@ -506,7 +506,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer){ filmQ.begin(bV > .003 ? bhMs : 0); composer.render(dt); filmQ.end(); }
+  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

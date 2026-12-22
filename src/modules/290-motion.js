@@ -67,7 +67,7 @@ function stationFit(i){
 let px = 0, py = 0, roll = 0, fov = 48, W = 0, H = 0, fy = 0, lastStop = -99;
 function resize(){
   W = innerWidth; H = innerHeight;
-  renderer.setSize(W, H, false); if (composer) composer.setSize(W, H);
+  renderer.setSize(W, H, false); if (film) film.size(W, H, film.k);
   camera.aspect = W/H; camera.updateProjectionMatrix(); tcam.aspect = W/H; tcam.updateProjectionMatrix(); mcam.aspect = W/H; mcam.updateProjectionMatrix();
   bgMat.uniforms.uAspect.value = W/H;
 }

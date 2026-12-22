@@ -51,12 +51,12 @@ const KADR = (() => {
   // лестница качества: вниз — когда кадр дольше 15 мс, вверх — когда по расчёту на ступень выше уложимся в 11
   function ladder(R, apply){
     const px = innerWidth*innerHeight*PR*PR, T = timer(R);
-    let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], extra = 0, n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
+    let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
     const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
     apply(LV[l]);
     return { T, get level(){ return l; }, get ms(){ return ms.length ? med(ms) : 0; }, set, hold(v){ off = v; },
-      // extra — время, потраченное до сборки кадра (чёрная дыра считается отдельным проходом)
-      begin(e){ extra = e || 0; T.poll(); if (T.ok && n++ % 5 === 0) T.begin(v => { ms.push(v + extra); if (ms.length > 9) ms.shift(); }); },
+      // время меряем раз в пять кадров
+      begin(){ T.poll(); if (T.ok && n++ % 5 === 0) T.begin(v => { ms.push(v); if (ms.length > 9) ms.shift(); }); },
       end(){ T.end();
         const now = performance.now(), d = now - last; last = now;
         if (forced >= 0 || off) return;
@@ -79,11 +79,11 @@ const KADR = (() => {
       if (!(m > 0.0)) { gl_FragColor = vec4(0.0); return; }                // пусто или не число: иначе размытие разнесёт сбой по всему кадру
       c = m < 1.0e4 ? max(c, 0.0)*min(1.0, 3.0/m) : vec3(3.0);
       gl_FragColor = vec4(c*smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, m), 1.0); }`;
-  const DEV = { uniforms: { tDiffuse:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 } },
+  const DEV = { uniforms: { tDiffuse:{ value:null }, tGlow:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uK; uniform float uWh; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uK; uniform float uWh; varying vec2 vUv;
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
-    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float m = max(c.r, max(c.g, c.b));
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb + texture2D(tGlow, vUv).rgb; float m = max(c.r, max(c.g, c.b));
       if (!(m > 0.0)) c = vec3(0.0); else if (m > 1.0e4) c = vec3(1.0);
       else { c = max(c, 0.0); float n = m < uK ? m : uK + (1.0 - uK)*(1.0 - exp(-(m - uK)/(1.0 - uK)));
         c = mix(c*(n/m), vec3(n), uWh*smoothstep(1.05, 3.4, m)); }
@@ -102,12 +102,29 @@ const KADR = (() => {
       [B.renderTargetBright, ...B.renderTargetsHorizontal, ...B.renderTargetsVertical].forEach(t => { t.texture.type = THREE.HalfFloatType; });
       B.materialHighPassFilter.fragmentShader = HP_F; B.highPassUniforms.smoothWidth.value = o.wid;
     }
+    // свечение считаем как UnrealBloomPass, но не подмешиваем в сглаженный буфер (лишний полный проход и сведение
+    // выборок), а отдаём последнему проходу отдельной картинкой
+    B.render = (r, wb, rb) => {
+      const ac = r.autoClear, q = B.fsQuad; r.autoClear = false;
+      const put = (m, t) => { q.material = m; r.setRenderTarget(t); q.render(r); };
+      B.highPassUniforms.tDiffuse.value = rb.texture; B.highPassUniforms.luminosityThreshold.value = B.threshold; put(B.materialHighPassFilter, B.renderTargetBright);
+      let src = B.renderTargetBright;
+      for (let i = 0; i < B.nMips; i++){ const m = B.separableBlurMaterials[i], u = m.uniforms;
+        u.colorTexture.value = src.texture; u.direction.value = THREE.UnrealBloomPass.BlurDirectionX; put(m, B.renderTargetsHorizontal[i]);
+        u.colorTexture.value = B.renderTargetsHorizontal[i].texture; u.direction.value = THREE.UnrealBloomPass.BlurDirectionY; put(m, B.renderTargetsVertical[i]);
+        src = B.renderTargetsVertical[i]; }
+      const cu = B.compositeMaterial.uniforms; cu.bloomStrength.value = B.strength; cu.bloomRadius.value = B.radius; cu.bloomTintColors.value = B.bloomTintColors; put(B.compositeMaterial, B.renderTargetsHorizontal[0]);
+      r.autoClear = ac;
+    };
     C.addPass(B);
     const D = new THREE.ShaderPass(DEV); if (!hdr) D.uniforms.uK.value = 2;      // без HDR сжимать нечего: кадр проходит как есть
-    C.addPass(D);
+    C.addPass(D); D.uniforms.tGlow.value = B.renderTargetsHorizontal[0].texture;
+    // проходы 0… — сцены; пустые выключаем: каждый стоит сведения сглаженного буфера
+    const show = (i, on) => { C.passes[i].enabled = on; };
+    const size = (w, h, pr) => { C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); };
     const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ t.samples = m; t.dispose(); } };
     const free = () => { B.dispose(); C.renderTarget1.dispose(); C.renderTarget2.dispose(); };
-    return { C, B, D, hdr, samples, free };
+    return { C, B, D, hdr, samples, free, show, size };
   }
 
   // для глав со своим холстом (Полёт, Атлас, Масштабы, Опыты): та же обработка и своя лестница качества.
@@ -115,7 +132,7 @@ const KADR = (() => {
   function chapter(R, scn, cam, o, setPR){
     const P = make(R, [[scn, cam]], { str:.34, rad:.5, thr:.55, wid:.8, ...o }); let w = 4, h = 4, pr = 1, k = 1, L = null;
     if (!P) return { size(a, b){ setPR && setPR(R.getPixelRatio()); }, render(){ R.render(scn, cam); }, free(){}, bloom:null };
-    const fit = () => { P.C.setPixelRatio(pr*k); P.C.setSize(w, h); setPR && setPR(pr*k); };
+    const fit = () => { P.size(w, h, pr*k); setPR && setPR(pr*k); };
     L = ladder(R, v => { k = v.s; P.samples(v.m); fit(); });
     return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, render(){ L.begin(); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
   }

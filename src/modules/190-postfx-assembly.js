@@ -5,9 +5,9 @@ let film = null, filmQ = null, bhMs = 0;       // film — проходы кад
 try {
   film = KADR.make(renderer, [[scene, camera], [mscene, mcam], [tscene, tcam]], { str: mobile ? .65 : .8, rad:.55, thr:.35, wid:.75 });
   if (film){ composer = film.C; bloom = film.B;
-    filmQ = KADR.ladder(renderer, v => { film.samples(v.m); composer.setPixelRatio(PR*v.s); composer.setSize(innerWidth, innerHeight); U.pr.value = PR*v.s; }); }
+    filmQ = KADR.ladder(renderer, v => { film.samples(v.m); film.k = PR*v.s; film.size(innerWidth, innerHeight, film.k); U.pr.value = film.k; }); }
 } catch(e){ composer = null; bloom = null; film = null; filmQ = null; }
-const BLOOM_K = film && film.hdr ? .6 : 1;
+const BLOOM_K = film && film.hdr ? .5 : 1;
 if (!composer) renderer.autoClear = false;
 
 /* ---------- сборка станций ---------- */
