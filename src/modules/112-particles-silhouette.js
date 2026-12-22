@@ -85,6 +85,8 @@ function label(text, font, color, h){
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, opacity:.95}));
   s.scale.set(h*w/96, h, 1); return s;
 }
+// v193: подпись, которая заходит на текстовую панель слева, гаснет целиком (LAB_EDGE — край панели в долях экрана, −1…1)
+const LAB_EDGE = { value:-3 };
 // подпись в 3D шрифтом основного текста (Forum), тёплым золотом и с тёмной подложкой: на ярких точках
 // белые буквы без обводки сливаются (их ещё и добеливает bloom). Рисуется поверх всего (renderOrder);
 // прозрачностью управляет сама сцена — потому userData.self (общий фейд станции её не трогает)
@@ -97,6 +99,10 @@ function haloLabel(txt, h, color){
   x.shadowBlur = 0; x.fillStyle = color || "#FFD88A"; x.fillText(txt, w/2, 52);
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, depthTest:false, opacity:0}));
+  s.material.onBeforeCompile = sh => { sh.uniforms.uEdge = LAB_EDGE;
+    sh.vertexShader = sh.vertexShader.replace("void main() {", "uniform float uEdge; varying float vLab;\nvoid main() {").replace("#include <fog_vertex>",
+      "#include <fog_vertex>\n{ vec4 cl = projectionMatrix*(modelViewMatrix*vec4(0.0, 0.0, 0.0, 1.0)); float hx = projectionMatrix[0][0]*length(modelMatrix[0].xyz)*0.5; vLab = smoothstep(uEdge - 0.02, uEdge + 0.08, (cl.x - hx)/max(cl.w, 0.001)); }");
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying float vLab;\nvoid main() {").replace("#include <tonemapping_fragment>", "gl_FragColor.a *= vLab;\n#include <tonemapping_fragment>"); };
   s.scale.set(h*w/96, h, 1); s.renderOrder = 20; s.userData.self = true; return s;
 }
 const GOLD = C(0xD6AC5E), CREAM = C(0xF6EBCF);

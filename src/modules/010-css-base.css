@@ -1,6 +1,6 @@
 /* Один мир — ночное небо и латунь астролябии. Тема намеренно одна. */
 :root{
-  --night:#05060C; --ink:#EFE7D4; --muted:#A9A7BD; --faint:#6D6F90; --line:rgba(214,172,94,.28);
+  --night:#05060C; --ink:#EFE7D4; --muted:#A9A7BD; --faint:#8587A9; --line:rgba(214,172,94,.28);
   --brass:#D6AC5E; --sci:#6CC2B0; --hyp:#B79BE0; --trad:#D6AC5E;
   --glass:rgba(10,11,22,.78);
   --display:"Forum","Cormorant Garamond",Georgia,"Times New Roman",serif;
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .grain{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 .vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
-.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,12,.7),rgba(5,6,12,.22) 38%,transparent 55%);transition:opacity .6s}
+.shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(56% 62% at 6% 82%,rgba(5,6,12,.86),rgba(5,6,12,.62) 45%,transparent 78%),linear-gradient(90deg,rgba(5,6,12,.62),rgba(5,6,12,.2) 38%,transparent 55%);transition:opacity .6s}
 .ui{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + var(--pad)) var(--pad) calc(env(safe-area-inset-bottom,0px) + var(--pad))}
 .ui button{pointer-events:auto}
 .mono{font:500 11px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase}
@@ -29,7 +29,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 /* верх */
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .brand{font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
-.brand small{display:block;font:500 9px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
+body:has(#chHuman.open) .brand{opacity:0;pointer-events:none}
+.brand small{display:block;font:500 10px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
 .acts{display:flex;gap:22px;align-items:center}
 .act{display:inline-flex;align-items:center;gap:10px;color:var(--muted);transition:color .3s}
 .act:hover,.act[aria-pressed="true"]{color:var(--ink)}

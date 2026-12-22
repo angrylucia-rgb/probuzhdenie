@@ -633,11 +633,12 @@ g => {
   kosha.material.uniforms.uProg.value = 1;
   g.add(kosha);
   // светящиеся оболочки (кошi): мягкий эллипс с живой кромкой
-  const KC = [[.9,.75,.6],[.62,.86,1],[.92,.7,.96],[1,.86,.55],[1,1,1]];
+  // v193: оболочки светятся сами — цвета насыщеннее, яркость выше единицы (буфер HDR), край плоскости не виден
+  const KC = [[1,.68,.48],[.45,.76,1],[.82,.58,1],[1,.78,.42],[.76,1,.90]], KG = film && film.hdr ? 1.25 : 1;
   const shells = [0,1,2,3,4].map(k => {
-    const rx = 2.5 + k*.42, ry = 3.15 + k*.42, pad = 1.6;
+    const rx = 2.5 + k*.42, ry = 3.15 + k*.42;
     const m = new THREE.ShaderMaterial({
-      uniforms:{ uA:{value:0}, uC:{value:new THREE.Color(KC[k][0], KC[k][1], KC[k][2])}, uT:U.time, uR:{value:new THREE.Vector2(rx, ry)}, uBl:{value:k === 4 ? 1 : k === 3 ? .6 : k === 2 ? .3 : 0} },
+      uniforms:{ uA:{value:0}, uC:{value:new THREE.Color(KC[k][0]*KG, KC[k][1]*KG, KC[k][2]*KG)}, uT:U.time, uR:{value:new THREE.Vector2(rx, ry)}, uBl:{value:k === 4 ? 1 : k === 3 ? .6 : k === 2 ? .3 : 0} },
       vertexShader:`varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
       fragmentShader:`uniform float uA; uniform vec3 uC; uniform float uT; uniform vec2 uR; uniform float uBl; varying vec2 vP;
         void main(){ vec2 q = vP/uR; float d = length(q); float an = atan(q.y, q.x);
@@ -650,7 +651,7 @@ g => {
           if (a < 0.002) discard;
           gl_FragColor = vec4(uC, a); }`,
       transparent:true, depthWrite:false, blending:THREE.AdditiveBlending });
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2*(rx + pad), 2*(ry + pad)), m);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.3*rx, 3.3*ry), m);
     pl.position.set(0, .1, -.45); pl.renderOrder = -1; pl.userData.self = true; pl.visible = false; g.add(pl);
     return pl;
   });

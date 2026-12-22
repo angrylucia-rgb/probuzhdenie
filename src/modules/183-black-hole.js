@@ -13,7 +13,7 @@ const BH = (() => {
   const FS = `
 precision highp float;
 uniform vec2 uOff; uniform float uTime, uGasT, uTan, uAsp, uHotA, uDark, uExp;
-uniform vec3 uCam, uFwd, uRight, uUp, uHot;
+uniform vec3 uCam, uFwd, uRight, uUp, uHot; uniform vec2 uJit;
 varying vec2 vUv;
 float h31(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f);
@@ -84,7 +84,7 @@ vec4 disk(vec3 p, vec3 dir){
   return vec4(c*al, al);
 }
 void main(){
-  vec2 q = vUv*2.0 - 1.0 - uOff;
+  vec2 q = (vUv + uJit)*2.0 - 1.0 - uOff;
   vec3 dir = normalize(uFwd + q.x*uTan*uAsp*uRight + q.y*uTan*uUp);
   vec3 pos = uCam;
   vec3 acc = vec3(0.0); float trans = 1.0, hole = 0.0;
@@ -134,32 +134,57 @@ void main(){
   gl_FragColor = vec4(col*(1.0 - uDark), 1.0);
 }`.replace(/RIN_/g, RIN.toFixed(2)).replace(/ROUT_/g, ROUT.toFixed(2)).replace(/RB_/g, RB.toFixed(2));
 
-  const U = { uOff:{value:new THREE.Vector2()}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
+  const U = { uOff:{value:new THREE.Vector2()}, uJit:{value:new THREE.Vector2()}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
               uHotA:{value:0}, uDark:{value:0}, uExp:{value:1}, uCam:{value:new THREE.Vector3()}, uFwd:{value:new THREE.Vector3()},
               uRight:{value:new THREE.Vector3()}, uUp:{value:new THREE.Vector3()}, uHot:{value:new THREE.Vector3(9, 0, 0)} };
   const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:FS, depthTest:false, depthWrite:false });
   const bscene = new THREE.Scene(), bcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const bq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); bq.frustumCulled = false; bscene.add(bq);
   // вывод: премультиплицированная альфа — яркое ложится поверх ядра галактики, тёмное гасит её не сразу
-  const OU = { uTex:{value:null}, uVis:{value:0}, uCov:{value:0} };
+  const OU = { uTex:{value:null}, uVis:{value:0}, uCov:{value:0}, uGn:{value:1} };   // uGn — выдержка: в буфере HDR свет диска не упирается в потолок
   const out = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:OU, vertexShader:VS,
-    fragmentShader:`uniform sampler2D uTex; uniform float uVis, uCov; varying vec2 vUv;
-      void main(){ vec3 c = texture2D(uTex, vUv).rgb; gl_FragColor = vec4(c*uVis, uCov); }`,
+    fragmentShader:`uniform sampler2D uTex; uniform float uVis, uCov, uGn; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(uTex, vUv).rgb*uGn; gl_FragColor = vec4(c*uVis, uCov); }`,
     transparent:true, depthTest:false, depthWrite:false, blending:THREE.CustomBlending,
     blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }));
   out.frustumCulled = false; out.renderOrder = 999; out.visible = false; mscene.add(out);
 
-  let rt = null, rw = 0, rh = 0, scale = mobile ? .42 : .6, slow = 0, gasT = 0;
-  const dbs = new THREE.Vector2();
+  // Трассировка дорогая, поэтому считается в уменьшенном буфере (v193: размер подбирается по времени видеокарты),
+  // а чёткость набирается за несколько кадров: луч каждый раз чуть сдвигается внутри пикселя, и кадры
+  // складываются в буфер покрупнее. Пока камера летит, складываем меньше — иначе картинка «поплывёт».
+  const SMAX = mobile ? .42 : .6, SMIN = .2;
+  let rt = null, rw = 0, rh = 0, scale = 0, gasT = 0, hA = null, hB = null, fresh = true, fr = 0, BT = null, ms = [], tCh = 0, forcedScale = 0;
+  const dbs = new THREE.Vector2(), pCam = new THREE.Vector3(), pUp = new THREE.Vector3(); let pTan = 0, pOx = 0, pOy = 0, still = 0;
+  const AU = { uNew:{value:null}, uOld:{value:null}, uJ:{value:new THREE.Vector2()}, uSz:{value:new THREE.Vector2()}, uK:{value:1}, uMv:{value:1} };
+  const ascene = new THREE.Scene(), aq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:AU, vertexShader:VS, depthTest:false, depthWrite:false,
+    fragmentShader:`uniform sampler2D uNew, uOld; uniform vec2 uJ, uSz; uniform float uK, uMv; varying vec2 vUv;
+      void main(){ vec2 p = vUv*uSz - uJ, i = floor(p) + 0.5, d = p - i;
+        vec3 near = texture2D(uNew, i/uSz).rgb, soft = texture2D(uNew, p/uSz).rgb;
+        float k = mix(uK*exp(-dot(d, d)*8.0), uK, uMv);
+        gl_FragColor = vec4(mix(texture2D(uOld, vUv).rgb, mix(near, soft, uMv), k), 1.0); }` }));
+  aq.frustumCulled = false; ascene.add(aq);
+  const halt = (i, b) => { let f = 1, r = 0; while (i > 0){ f /= b; r += f*(i % b); i = Math.floor(i/b); } return r; };
+  const target = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, type: film && film.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType });
   function ensureRT(){
     renderer.getDrawingBufferSize(dbs);
-    const w = Math.max(64, Math.round(dbs.x*scale)), h = Math.max(64, Math.round(dbs.y*scale));
+    const full = dbs.x*dbs.y;
+    if (!scale) scale = Math.min(SMAX, Math.max(SMIN, Math.sqrt(6.4e5/full)));
+    const sc = forcedScale || scale, w = Math.max(64, Math.round(dbs.x*sc)), h = Math.max(64, Math.round(dbs.y*sc));
     if (rt && w === rw && h === rh) return;
-    if (rt) rt.dispose();
-    rw = w; rh = h;
-    rt = new THREE.WebGLRenderTarget(w, h, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false });
-    OU.uTex.value = rt.texture;
+    for (const t of [rt, hA, hB]) if (t) t.dispose();
+    const k2 = Math.min(1, 1.7*sc)/sc;
+    rw = w; rh = h; rt = target(w, h); hA = target(Math.round(w*k2), Math.round(h*k2)); hB = target(Math.round(w*k2), Math.round(h*k2)); fresh = true;
+    AU.uSz.value.set(w, h); OU.uGn.value = film && film.hdr ? 1.45 : 1;
   }
+  // на встроенных видеокартах держим около 20 мс на кадр, на мощных — полный размер
+  function tune(v){
+    ms.push(v); if (ms.length > 7) ms.shift(); const now = performance.now();
+    const g = ms.slice().sort((a, b) => a - b)[ms.length >> 1]; bhMs = g;
+    if (ms.length < 5 || now - tCh < 900 || forcedScale) return;
+    if (g > 24 && scale > SMIN){ scale = Math.max(SMIN, scale*Math.sqrt(19/g)); ms = []; tCh = now; }
+    else if (g < 9 && scale < SMAX){ scale = Math.min(SMAX, scale*Math.min(1.3, Math.sqrt(12/Math.max(1, g)))); ms = []; tCh = now; }
+  }
+  let slow = 0;
   // камера: сферические координаты вокруг дыры, небольшой крен — диск ложится по диагонали кадра
   const cam = { pos:new THREE.Vector3(), fwd:new THREE.Vector3(), right:new THREE.Vector3(), up:new THREE.Vector3() };
   const Y = new THREE.Vector3(0, 1, 0), tq = new THREE.Vector3();
@@ -208,10 +233,10 @@ void main(){
     const on = o.vis > .003;
     out.visible = on;
     hoverHole = false;
-    if (!on){ U.uHotA.value = 0; return { hole:false, disk:false, on:false }; }
-    // адаптивное качество: долгие кадры подряд — снижаем разрешение трассировки
-    slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 50 && scale > .3){ scale *= .82; slow = 0; }
+    if (!on){ U.uHotA.value = 0; fresh = true; return { hole:false, disk:false, on:false }; }
+    if (!BT) BT = KADR.timer(renderer);
+    // где время видеокарты узнать нельзя — судим по долгим кадрам подряд
+    if (!BT.ok){ slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && scale > .3){ scale *= .82; slow = 0; } }
     ensureRT();
     gasT += o.dt;
     setCam(o.R, o.el, o.az, o.roll, o.aim || 0);
@@ -230,12 +255,23 @@ void main(){
     U.uHotA.value += ((disk ? 1 : 0) - U.uHotA.value)*Math.min(1, o.dt*(disk ? 1.6 : .9));
     OU.uVis.value = o.vis; OU.uCov.value = o.cov;
     const prevRT = renderer.getRenderTarget();
-    renderer.setRenderTarget(rt); renderer.render(bscene, bcam); renderer.setRenderTarget(prevRT);
+    // сдвиг внутри пикселя и доля нового кадра: камера стоит — копим, летит — почти сразу показываем новый
+    const mv = pCam.distanceTo(cam.pos)/Math.max(1, o.R)*60 + pUp.distanceTo(cam.up)*60 + Math.abs(pTan - o.tan)*60 + (Math.abs(pOx - o.off[0]) + Math.abs(pOy - o.off[1]))*30;
+    pCam.copy(cam.pos); pUp.copy(cam.up); pTan = o.tan; pOx = o.off[0]; pOy = o.off[1];
+    still += ((mv < .05 ? 1 : 0) - still)*.2; const mvK = 1 - still;
+    fr = (fr + 1) % 16; const jx = halt(fr + 1, 2) - .5, jy = halt(fr + 1, 3) - .5;
+    U.uJit.value.set(jx/rw*(1 - mvK), jy/rh*(1 - mvK)); AU.uJ.value.set(jx*(1 - mvK), jy*(1 - mvK));
+    BT.poll(); if (fr % 3 === 0) BT.begin(tune);
+    renderer.setRenderTarget(rt); renderer.render(bscene, bcam); BT.end();
+    AU.uNew.value = rt.texture; AU.uOld.value = hA.texture; AU.uMv.value = fresh ? 1 : mvK; AU.uK.value = fresh ? 1 : .16 + .6*mvK; fresh = false;
+    renderer.setRenderTarget(hB); renderer.render(ascene, bcam); { const t = hA; hA = hB; hB = t; }
+    OU.uTex.value = hA.texture;
+    renderer.setRenderTarget(prevRT);
     return { hole:hoverHole, disk, on:true };
   }
   // касание на тач-экране: курсора нет, поэтому проверяем точку в момент касания
   const holeAt = (x, y) => pick(x - U.uOff.value.x, y - U.uOff.value.y).hole;
-  const setScale = v => { scale = v; };
-  return { update, holeAt, setScale, get hole(){ return hoverHole; } };
+  const setScale = v => { forcedScale = v; };
+  return { update, holeAt, setScale, get hole(){ return hoverHole; }, get dbg(){ return { scale:+(forcedScale || scale).toFixed(3), w:rw, h:rh, ms:+bhMs.toFixed(1), still:+still.toFixed(2) }; } };
 })();
 

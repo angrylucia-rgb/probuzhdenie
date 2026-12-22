@@ -1,3 +1,4 @@
+const BIO_PR = { value: PR };                // своя плотность пикселей: общую U.pr меняет лестница качества кольца (189-kadr.js)
 const BIO = (() => {
   const box = $("chBio"), sky = $("bioSky"), rcv = $("bioRock"), cvs = $("bioCv"), lab = $("bioLab"), cardEl = $("bioCard"), scr = $("bioScroll"), colEl = $("bioCol");
   const NE = BIO_ERAS.length;
@@ -178,10 +179,10 @@ void main(){
     const P = new Float32Array(RCAP*3), G = new Float32Array(RCAP), TH = new Float32Array(RCAP), DR = new Float32Array(RCAP), SS = new Float32Array(RCAP);
     for (let i = 0; i < RCAP; i++){ P[i*3] = (Math.random()*2 - 1)*12; P[i*3 + 1] = (Math.random()*2 - 1)*7.2; P[i*3 + 2] = -.9 + Math.random()*.7 - Math.random()*Math.random()*1.2;
       G[i] = Math.random(); TH[i] = Math.random(); DR[i] = .3 + Math.random()*.9; SS[i] = Math.random()*.6; }
-    RU = { uPR: U.pr, uOff:{ value:0 }, uBy:{ value:99 }, uTr:{ value:0 }, uLife:{ value:0 }, uPort:{ value:0 }, uIA:{ value:1 }, uIB:{ value:1 },
+    RU = { uPR: BIO_PR, uOff:{ value:0 }, uBy:{ value:99 }, uTr:{ value:0 }, uLife:{ value:0 }, uPort:{ value:0 }, uIA:{ value:1 }, uIB:{ value:1 },
       uCA:{ value:v3(STONE) }, uCB:{ value:v3(STONE) }, uB0:{ value:BAND.map(b => b[0]) }, uB1:{ value:BAND.map(b => b[1]) }, uBC:{ value:ERA_C.map(v3) } };
     pR = new THREE.Points(geo(RCAP, { position:P, aG:G, aTh:TH, aDr:DR, aS:SS }), shMat(RV, RU)); pR.frustumCulled = false; scn.add(pR);
-    EU = { uPR: U.pr, uT:{ value:0 }, uA:{ value:0 }, uPort:{ value:0 } };
+    EU = { uPR: BIO_PR, uT:{ value:0 }, uA:{ value:0 }, uPort:{ value:0 } };
     glowS = glow(0xffe2a8, 1, 0); scn.add(glowS);
     ctx2 = lab.getContext("2d");
   }
@@ -268,7 +269,7 @@ void main(){
       for (let j = 0; j < n; j++){ P[j*3] = sp.u[j]; P[j*3 + 1] = sp.v[j]; P[j*3 + 2] = sp.d[j]; aE[j] = sp.e[j]; aDel[j] = Math.random()*.45 + (sp.v[j] + .5)*.15; aSg[j] = sp.sg[j]; aR[j] = Math.random(); aTh[j] = sp.th[j];
         if (A){ const q = (Math.min(A.h - 1, sp.ny[j]*A.h | 0)*A.w + Math.min(A.w - 1, sp.nx[j]*A.w | 0))*4; aC[j*3] = A.d[q]/255; aC[j*3 + 1] = A.d[q + 1]/255; aC[j*3 + 2] = A.d[q + 2]/255; } }
       const stone = mixc(e >= 0 ? rockCol(e, I.y, .9) : rockCol(eraAtY(I.y), I.y, .9), [1, .95, .85], .45);
-      I.U = { uPR: U.pr, uT:{ value:0 }, uS:{ value:I.h }, uF:{ value:I.F }, uTilt:{ value:0 }, uLife:{ value:0 }, uAnim:{ value:ANIM[anim] || 0 }, uAl:{ value:1 },
+      I.U = { uPR: BIO_PR, uT:{ value:0 }, uS:{ value:I.h }, uF:{ value:I.F }, uTilt:{ value:0 }, uLife:{ value:0 }, uAnim:{ value:ANIM[anim] || 0 }, uAl:{ value:1 },
         uPlant:{ value:plant ? 1 : 0 }, uArt:{ value:A ? 1 : 0 }, uAct:{ value:0 }, uPh:{ value:I.ph }, uFa:{ value:I.fa }, uHov:{ value:0 },
         uC:{ value:new THREE.Vector3(I.x, I.y, I.z) }, uFos:{ value:new THREE.Vector3(I.x, I.y, -.32) }, uCol:{ value:v3(spCol(I.k)) }, uStone:{ value:v3(stone) } };
       I.o = new THREE.Points(geo(n, { position:P, aE, aDel, aSg, aR, aTh, aC }), shMat(CV, I.U)); I.o.frustumCulled = false; scn.add(I.o);

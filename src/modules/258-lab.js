@@ -61,6 +61,8 @@ const LAB_AT = {}; LAB_X.forEach(o => (LAB_AT[o.lv] = LAB_AT[o.lv] || []).push(o
 const LAB = (() => {
   const box = $("chLab"); let cvs = $("labCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, world, sky, cur = null, xI = 0, toyV = 0, toyT = 0, toyB = 0;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   const gs = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); };
@@ -71,7 +73,7 @@ const LAB = (() => {
     for (let i = 0; i < n; i++){ fill(i, o, n); P[i*3] = o[0]; P[i*3 + 1] = o[1]; P[i*3 + 2] = o[2]; C[i*3] = o[3]; C[i*3 + 1] = o[4]; C[i*3 + 2] = o[5]; S[i] = o[6]; }
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3), ca = new THREE.BufferAttribute(C, 3); pa.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("position", pa); g.setAttribute("aC", ca); g.setAttribute("aS", new THREE.BufferAttribute(S, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6; gl_PointSize = uPR*aS*clamp(60.0/max(1.0, -mv.z), 0.8, 10.0); }`, fragmentShader: FRAG });
     const p = new THREE.Points(g, m); p.frustumCulled = false; p.userData.P = P; p.userData.C = C; p.userData.n = n; return p;
@@ -195,6 +197,8 @@ const LAB = (() => {
       const IP = ions.userData.P, IN = ions.userData.n, io = new Float32Array(IN*3); for (let i = 0; i < IN; i++){ io[i*3] = Math.random(); io[i*3 + 1] = Math.random()*TAU; io[i*3 + 2] = Math.random(); }
       let x = -1, fire = 0, myel = 0, last = 0;
       return { g, get pos(){ return x; }, fire(){ x = 0; fire = 1; }, upd(t, dt, v, b){
+        // нейрон длинный: на нешироком экране уменьшаем, чтобы тело клетки не пряталось под панелью
+        const hw = 7.46*cam.aspect; g.scale.setScalar(Math.min(1, cam.aspect < 1 ? hw*.92/6.9 : hw*.5/6.9));
         myel += ((b ? 1 : 0) - myel)*Math.min(1, dt*3); A(mye, .1 + .8*myel);
         if (x >= 0 && x <= 1){
           // без миелина — ровно и медленно; с миелином — прыжками от перехвата к перехвату (на экране замедлено)
@@ -319,18 +323,18 @@ const LAB = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x05040a, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); world = new THREE.Group(); world.position.z = -13; scn.add(world);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x05040a, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; }); world = new THREE.Group(); world.position.z = -13; scn.add(world);
     sky = cloud(1600, (i, o) => { const v = dir(), r = 90; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .8, .75, 1, .5 + Math.pow(Math.random(), 6)*2); }); scn.add(sky);
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
   function frame(now){
@@ -342,7 +346,7 @@ const LAB = (() => {
     if (cur) cur.upd(t, dt, toyV, toyB);
     hT += dt; if (hT > .2){ hT = 0; hint(); }
     aT += dt; if (aT > 1 && LAB_X[xI].id === "age"){ aT = 0; ageTick(); }
-    rend.render(scn, cam);
+    FL.render();
   }
   function openL(i){
     if (!built) build();

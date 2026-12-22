@@ -144,6 +144,7 @@ function loop(now){
   const portrait = W < 760;
   const vox = portrait ? 0 : -W*(.08*e*(1-uiHide) + .19*hE + .2*dE), voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE) : 0;
   camera.setViewOffset(W, H, vox, voy, W, H);
+  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE);
   if (hE > .001){ mcam.setViewOffset(W, H, vox, voy, W, H); mcam.updateProjectionMatrix(); }
   camera.updateProjectionMatrix();
   bgMat.uniforms.uC.value.set(portrait ? .5 : .58 + .1*uiHide, portrait ? .62 + .12*uiHide : .55);
@@ -391,7 +392,8 @@ function loop(now){
   // на глубине Триединства (jKind==="a", dPos≈2) яркие вершины и bloom с низким порогом раньше сливались
   // в одно расплывчатое «пятно»/«цветок» вместо чёткого треугольника — на этом отрезке приглушаем bloom
   const triBloomCut = jKind === "a" ? smooth(1.25, 1.9, dPos)*hEa : 0;
-  if (bloom) bloom.strength = -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut;
+  // v193: буфер HDR — яркие места несут настоящую энергию, поэтому свечения нужно меньше (BLOOM_K)
+  if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut);
 
   // цвет фона
   const sp = stopOf(Math.round(m) % 14);
@@ -504,7 +506,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer) composer.render(dt);
+  else if (composer){ filmQ.begin(bV > .003 ? bhMs : 0); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

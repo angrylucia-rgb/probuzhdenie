@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-x7ro0F/NTUENF2vP+f4MghUtZfWF34wlDygOVhxoDrA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-CMs/fBsZx5pANJS4Sb8PS4V24+EfsUJJaK54h8l9DQo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -29,7 +29,7 @@
 <style>
 /* Один мир — ночное небо и латунь астролябии. Тема намеренно одна. */
 :root{
-  --night:#05060C; --ink:#EFE7D4; --muted:#A9A7BD; --faint:#6D6F90; --line:rgba(214,172,94,.28);
+  --night:#05060C; --ink:#EFE7D4; --muted:#A9A7BD; --faint:#8587A9; --line:rgba(214,172,94,.28);
   --brass:#D6AC5E; --sci:#6CC2B0; --hyp:#B79BE0; --trad:#D6AC5E;
   --glass:rgba(10,11,22,.78);
   --display:"Forum","Cormorant Garamond",Georgia,"Times New Roman",serif;
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .grain{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 .vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
-.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,12,.7),rgba(5,6,12,.22) 38%,transparent 55%);transition:opacity .6s}
+.shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(56% 62% at 6% 82%,rgba(5,6,12,.86),rgba(5,6,12,.62) 45%,transparent 78%),linear-gradient(90deg,rgba(5,6,12,.62),rgba(5,6,12,.2) 38%,transparent 55%);transition:opacity .6s}
 .ui{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + var(--pad)) var(--pad) calc(env(safe-area-inset-bottom,0px) + var(--pad))}
 .ui button{pointer-events:auto}
 .mono{font:500 11px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase}
@@ -58,7 +58,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 /* верх */
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .brand{font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
-.brand small{display:block;font:500 9px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
+body:has(#chHuman.open) .brand{opacity:0;pointer-events:none}
+.brand small{display:block;font:500 10px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
 .acts{display:flex;gap:22px;align-items:center}
 .act{display:inline-flex;align-items:center;gap:10px;color:var(--muted);transition:color .3s}
 .act:hover,.act[aria-pressed="true"]{color:var(--ink)}
@@ -226,20 +227,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 .mp-sb:hover .t small{color:var(--muted)}
 .menu .mp-sb .s{font:10.5px var(--mono);color:var(--faint);white-space:nowrap}
 .mp-sb:hover .t{color:var(--brass)}
-.mp-st.here .mp-sb .t::after{content:"вы здесь";font:9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-left:10px;vertical-align:middle}
+.mp-st.here .mp-sb .t::after{content:"вы здесь";font:10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-left:10px;vertical-align:middle}
 .mp-br{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px 88px;margin-top:-1px}
 /* v179: слои станции — раскрывающийся список */
 .menu .mp-st.haslv .mp-sb{padding-right:112px}
-.mp-lvt{position:absolute;right:8px;top:7px;z-index:2;display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border:1px solid rgba(214,172,94,.2);border-radius:999px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);background:rgba(5,6,12,.6);transition:color .25s,border-color .25s,background .25s}
+.mp-lvt{position:absolute;right:8px;top:7px;z-index:2;display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border:1px solid rgba(214,172,94,.2);border-radius:999px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);background:rgba(5,6,12,.6);transition:color .25s,border-color .25s,background .25s}
 .mp-lvt:hover,.mp-lvt:focus-visible,.mp-st.lvo .mp-lvt{color:var(--brass);border-color:rgba(214,172,94,.55);background:rgba(214,172,94,.08)}
 .mp-lv{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .mp-st.lvo .mp-lv{grid-template-rows:1fr}
 .mp-lvin{overflow:hidden;min-height:0;padding:0 12px 0 88px}
 .mp-st.lvo .mp-lvin{padding-bottom:8px}
-.mp-lv h4{margin:8px 0 5px;font:500 9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.mp-lv h4{margin:8px 0 5px;font:500 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .mp-lvl{display:flex;flex-wrap:wrap;gap:5px;padding-top:2px}
 .mp-lvb{display:inline-flex;gap:7px;align-items:baseline;padding:3px 11px;border:1px solid rgba(214,172,94,.16);border-radius:999px;font-size:13px;color:var(--ink);background:rgba(255,255,255,.02);transition:border-color .2s,background .2s,color .2s}
-.mp-lvb i{font:normal 9.5px var(--mono);color:var(--faint)}
+.mp-lvb i{font:normal 10.5px var(--mono);color:var(--faint)}
 .mp-lvb:hover,.mp-lvb:focus-visible{border-color:var(--brass);background:rgba(214,172,94,.1)}
 .mp-lvb.here{border-color:var(--brass);color:var(--brass)}
 .mp-lvb.here i{color:var(--brass)}
@@ -265,10 +266,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 .mp-it:hover,.mp-it:focus-visible{background:rgba(214,172,94,.06);border-color:rgba(214,172,94,.22)}
 .mp-it:hover b{color:var(--brass)}
 .mp-atl .mp-it:hover b{color:var(--sci)}
-.mp-k{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sci);opacity:.8}
+.mp-k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sci);opacity:.8}
 .mp-first{border-color:rgba(214,172,94,.45);background:rgba(214,172,94,.07);padding:12px 16px}
 .mp-first b{font-size:28px;color:#ffe2a8}
-.mp-badge{justify-self:start;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--night);background:var(--brass);padding:2px 7px;border-radius:3px;margin-bottom:4px}
+.mp-badge{justify-self:start;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--night);background:var(--brass);padding:2px 7px;border-radius:3px;margin-bottom:4px}
 .mp-rng{display:flex;gap:3px;margin-top:6px}
 .mp-rng b{width:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
 .mp-rng b.on{background:var(--sci)}
@@ -307,7 +308,7 @@ sup.pw{font-size:.66em;line-height:0;vertical-align:.45em;letter-spacing:.02em}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rlab{position:absolute;left:50%;top:100%;transform:translate(-50%,14px);white-space:nowrap;color:var(--brass);transition:opacity .3s}
 .cur.dive{width:92px;height:92px;margin:-46px 0 0 -46px;border-color:var(--brass);background:rgba(214,172,94,.1)}
-.cur::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:500 9px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--brass);opacity:0;transition:opacity .3s}
+.cur::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--brass);opacity:0;transition:opacity .3s}
 .cur.dive::after{opacity:1}
 .reveal{position:fixed;left:0;top:0;border:1px solid var(--brass);border-radius:50%;pointer-events:none;z-index:6;opacity:0;box-shadow:0 0 40px rgba(214,172,94,.35),inset 0 0 40px rgba(214,172,94,.2)}
 .ebound{position:fixed;left:31%;top:50%;z-index:6;transform:translate(-50%,-50%);pointer-events:none;opacity:0;color:#fff6e6;font-size:13px;letter-spacing:.24em;text-transform:uppercase;text-align:center;white-space:nowrap;text-shadow:0 0 18px rgba(255,210,150,.8),0 0 2px #000}
@@ -340,7 +341,7 @@ body.mf-on .moonbtn{transition:none}
 .slit-n{color:var(--faint);margin:0}.slit-n b{color:var(--ink);font-weight:500}
 .sm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .sm-c{display:grid;gap:2px;justify-items:center;padding:7px 2px;border:1px solid rgba(214,172,94,.22);border-radius:6px;background:rgba(10,12,24,.4);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
-.sm-c b{font-family:Forum,Georgia,serif;font-size:17px;font-weight:400;line-height:1}.sm-c span{font-size:9.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sm-c b{font-family:Forum,Georgia,serif;font-size:17px;font-weight:400;line-height:1}.sm-c span{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sm-c.sm-q b{color:#d6a8ff}.sm-c.sm-l b{color:#7ff5cf}.sm-c.sm-b b{color:#ffb98a}.sm-c.sm-h b{color:#ffd88a}
 .sm-c[aria-pressed="true"]{border-color:var(--brass);background:rgba(214,172,94,.14)}
 .sm-c:focus-visible{outline:1px solid var(--brass)}
@@ -413,11 +414,11 @@ body.j-white .dot{background:#b09a6a}
 /* главы */
 .chapter{position:fixed;z-index:5;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s,transform .8s cubic-bezier(.7,0,.2,1)}
 .chapter.open{opacity:1;visibility:visible}
-.ch-human{top:0;bottom:0;left:0;width:min(640px,100%);background:linear-gradient(90deg,rgba(5,6,12,.96),rgba(5,6,12,.88) 72%,rgba(5,6,12,0));padding:calc(env(safe-area-inset-top,0px) + 76px) 48px calc(env(safe-area-inset-bottom,0px) + 26px) var(--pad);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);transform:translateX(-30px)}
+.ch-human{top:0;bottom:0;left:0;width:min(640px,100%);background:linear-gradient(90deg,rgba(5,6,12,.97),rgba(5,6,12,.93) 62%,rgba(5,6,12,.74) 84%,rgba(5,6,12,.36) 94%,rgba(5,6,12,0));padding:calc(env(safe-area-inset-top,0px) + 76px) 48px calc(env(safe-area-inset-bottom,0px) + 26px) var(--pad);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);transform:translateX(-30px)}
 .hd-grid{display:grid;grid-template-columns:104px minmax(0,1fr);gap:22px;min-height:0}
 .depth{position:relative;min-height:0}
 .depth svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.depth .dl{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:var(--faint);cursor:none;outline:none;transition:fill .6s,filter .6s}
+.depth .dl{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:var(--faint);cursor:none;outline:none;transition:fill .6s,filter .6s}
 .depth .dl:hover{fill:var(--muted)}
 .depth .dl.on{fill:#FBEFD2;filter:drop-shadow(0 0 5px rgba(214,172,94,.75))}
 .hd-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;min-height:0}
@@ -528,7 +529,7 @@ body.j-white .dot{background:#b09a6a}
 .tr-inh h4{margin:0 0 4px!important;color:#ffd88a!important}
 .tr-inh p{margin:0;font:16px/1.45 var(--display);color:var(--ink)}
 .ch-tree.tm-max .time-in{grid-template-rows:auto minmax(0,1fr)}
-.tr-hint{color:var(--faint);font-size:9.5px;letter-spacing:.14em}
+.tr-hint{color:var(--faint);font-size:10.5px;letter-spacing:.14em}
 .tr-chain{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:12.5px;color:var(--muted)}
 .tr-chain button{color:var(--muted);padding:1px 2px;transition:color .3s}.tr-chain button:hover{color:var(--brass)}
 .tr-chain button[aria-current="true"]{color:var(--ink)}
@@ -537,10 +538,10 @@ body.j-white .dot{background:#b09a6a}
 .tr-kids button{width:100%;display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;text-align:left;padding:6px 8px;border-radius:3px;font:400 18px/1.15 var(--display);color:var(--ink);transition:background .3s}
 .tr-kids button:hover{background:rgba(214,172,94,.08)}
 .tr-kids .dotc{width:9px;height:9px;border-radius:50%}
-.tr-kids .mono{color:var(--faint);font-size:9.5px}
+.tr-kids .mono{color:var(--faint);font-size:10.5px}
 @media (max-width:760px){
   .time-in{left:var(--pad);right:var(--pad);top:47%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:auto;gap:7px}
-  .tm-head .eyebrow{font-size:9.5px;letter-spacing:.14em}.tm-hide-m{display:none}
+  .tm-head .eyebrow{font-size:10.5px;letter-spacing:.14em}.tm-hide-m{display:none}
   .tr-hint{display:none}
   .tm-unit{display:none}
   .tm-now{padding-top:7px}.tm-date{font-size:21px}.tm-ago{font-size:16px}
@@ -558,9 +559,9 @@ body.j-white .dot{background:#b09a6a}
 .th-flow.f1{stroke:rgba(255,220,170,.16);animation-duration:13s;stroke-dasharray:2 14}.th-flow.f2{animation-duration:11s;stroke-dasharray:5 12}
 @keyframes thflow{to{stroke-dashoffset:-120}}
 .th-era-l{fill:none;stroke:rgba(214,172,94,.28);stroke-width:1}
-.th-era-t{font:500 9px var(--mono);letter-spacing:.18em;text-transform:uppercase;fill:rgba(214,172,94,.55)}
+.th-era-t{font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;fill:rgba(214,172,94,.55)}
 .th-ticks line{stroke:rgba(200,210,255,.3);stroke-width:1}
-.th-ticks text{font:9px var(--mono);fill:rgba(205,215,255,.42);letter-spacing:.06em}
+.th-ticks text{font:10px var(--mono);fill:rgba(205,215,255,.42);letter-spacing:.06em}
 .th-th{fill:none;stroke-width:1;transition:stroke .3s,opacity .3s;opacity:.22}
 .th-th.o{stroke:#ffd9a0}.th-th.m{stroke:#9fd8ff}
 .th-ld{stroke-width:.8;opacity:.28}.th-ld.o{stroke:#ffd9a0}.th-ld.m{stroke:#9fd8ff}
@@ -614,11 +615,11 @@ body.j-white .dot{background:#b09a6a}
   .th-nm{font-size:13.5px}
   .ch-thought.tm-max .time-in{height:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
 }
-.st-snd{margin:8px 0 0;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-snd .mono{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.st-snd{margin:8px 0 0;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-snd .mono{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .hd-snd b{font-weight:500;color:var(--ink)}.hd-snd-off{color:var(--faint);font-size:13px}
 .snd-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
 .snd-it{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
-.snd-it .mono{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.snd-it .mono{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .snd-it b{font:400 19px var(--display);color:var(--ink)}.snd-it p{margin:3px 0 0;font-size:14px;line-height:1.55;color:#cfc8b8}
 .snd-play{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);color:var(--brass);font-size:12px;transition:border-color .3s,background .3s}
 .snd-play:hover,.snd-play.on{border-color:var(--brass);background:rgba(214,172,94,.12)}
@@ -636,11 +637,11 @@ body.j-white .dot{background:#b09a6a}
 .dm-ladder{display:flex;gap:4px;flex-wrap:wrap}
 .dm-ladder button{display:grid;justify-items:center;gap:1px;min-width:48px;padding:5px 7px 4px;border:1px solid var(--line);border-radius:4px;color:var(--muted);transition:color .3s,border-color .3s,background .3s}
 .dm-ladder button b{font:400 17px var(--display);color:var(--ink)}
-.dm-ladder button span{font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-ladder button span{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-ladder button:hover{border-color:var(--brass);color:var(--brass)}
 .dm-ladder button.on{border-color:var(--brass);background:rgba(214,172,94,.12);color:var(--brass)}
 .dm-ladder button:disabled{opacity:.32;pointer-events:none;border-style:dashed}
-#dmHint{color:var(--faint);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+#dmHint{color:var(--faint);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
 .dm-tm{color:var(--brass);align-self:center}
 .dm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
 .dm-sep{width:1px;height:18px;background:var(--line);margin:0 4px}
@@ -651,18 +652,18 @@ body.j-white .dot{background:#b09a6a}
 .dm-chip.w[aria-pressed="true"]{border-color:#ff9f8a;background:rgba(255,159,138,.14)}
 .dm-sl{gap:10px;color:var(--muted)}.dm-sl input,#dmFr{flex:1;min-width:120px;accent-color:#d6ac5e}.dm-sl b{min-width:42px;color:var(--brass);font-weight:400}
 .dm-note{margin:2px 0 0;font-size:13px;line-height:1.5;color:#cfc8b8;width:100%}
-.dm-lens{gap:6px 8px}.dm-lens .mono{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.dm-lens{gap:6px 8px}.dm-lens .mono{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .dm-views b{font-weight:500;color:var(--ink)}.dm-lens-box{border:1px solid rgba(214,172,94,.22);border-radius:4px;padding:10px 12px;background:rgba(214,172,94,.035)}.dm-lens-box b{font-weight:500;color:var(--ink)}.dm-lens-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--faint)}.dm-ask{font-style:italic;color:#e6dcc4}
 .dm-note-m{display:none;border-left:2px solid rgba(214,172,94,.5);padding-left:10px}
 .dm-tetr{display:grid;justify-items:center;gap:5px;padding:10px 0 4px;border:1px solid rgba(214,172,94,.25);border-radius:4px;background:rgba(214,172,94,.04)}
 .dm-tetr div{display:flex;gap:9px}.dm-tetr i{width:7px;height:7px;border-radius:50%;background:#ffd88a;box-shadow:0 0 6px rgba(255,216,138,.8)}
-.dm-tetr span{font-size:9.5px;letter-spacing:.12em;color:var(--faint);margin-top:4px;text-align:center}
+.dm-tetr span{font-size:10.5px;letter-spacing:.12em;color:var(--faint);margin-top:4px;text-align:center}
 @media (max-width:760px){
   #dmTools .dm-note{display:none}.dm-note-m{display:block}.dm-sep{display:none}
   .dm-modes .tm-tog{padding:4px 9px;font-size:12px}.dm-chip{padding:3px 6px}
   .ch-dims .time-in{top:auto;height:54vh;background:linear-gradient(rgba(5,6,12,.0),rgba(5,6,12,.94) 22px);padding-top:16px}
   .dm-ladder button{min-width:0;flex:1;padding:4px 2px}.dm-ladder button span{display:none}
-  #dmHint{display:block;font-size:9px}
+  #dmHint{display:block;font-size:10px}
   .ch-dims.tm-max .time-in{height:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
 }
 /* «Биосфера» */
@@ -719,7 +720,7 @@ body.j-white .dot{background:#b09a6a}
 @media (max-width:760px){.ch-bio .time-in::before{top:-40px;bottom:-20px;right:calc(-1*var(--pad));background:linear-gradient(rgba(5,7,9,0),rgba(5,7,9,.9) 46px)}}
 .ch-bio.tm-max .time-in{grid-template-rows:auto minmax(0,1fr)}
 .ch-bio.tm-max #bioHint,.ch-bio.tm-max .bio-col{display:none}
-#bioHint{color:var(--faint);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+#bioHint{color:var(--faint);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
 .bio-col{position:absolute;right:calc(var(--pad) - 6px);top:calc(env(safe-area-inset-top,0px) + 84px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:30px;display:flex;flex-direction:column;gap:2px;pointer-events:auto;z-index:2}
 .ch-bio.bio-bm .bio-col{display:none}
 .bio-col button{position:relative;min-height:6px;border-radius:2px;background:color-mix(in srgb,var(--c) 52%,#2a2620);opacity:.5;transition:opacity .3s,transform .3s,box-shadow .3s}
@@ -747,11 +748,11 @@ body.j-white .dot{background:#b09a6a}
 .bio-gt i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,rgba(214,172,94,.5),#ffd88a)}
 .bio-gt b{position:absolute;top:-4px;width:2px;height:13px;margin-left:-1px;background:#f6ebcf;box-shadow:0 0 6px rgba(246,235,207,.8)}
 .bio-gv{font-size:12.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:5px}
-.bio-gn{margin:2px 0 0;font-size:9.5px;letter-spacing:.08em;color:var(--faint)}
+.bio-gn{margin:2px 0 0;font-size:10.5px;letter-spacing:.08em;color:var(--faint)}
 .bio-cr{margin:4px 0 0;font-size:11.5px;color:var(--faint);line-height:1.5}
 .bio-globe{display:grid;justify-items:center;gap:6px}.bio-globe canvas{width:220px;height:220px;cursor:grab;touch-action:pan-y}
 .bio-flt{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-.bio-flt label{display:grid;gap:3px}.bio-flt label .mono{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.bio-flt label{display:grid;gap:3px}.bio-flt label .mono{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .bio-flt select,.bio-flt input{background:rgba(5,6,12,.7);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 7px;font:13px var(--body,inherit);outline:none;min-width:0}
 .bio-flt select:focus,.bio-flt input:focus{border-color:var(--brass)}
 .bio-flt .bio-q{grid-column:1/-1}.bio-sort{grid-column:1/-1;display:flex;gap:6px}
@@ -768,7 +769,7 @@ body.j-white .dot{background:#b09a6a}
 .bio-mlist span{display:grid;gap:2px}.bio-mlist i{font:400 17px var(--display);font-style:normal;color:var(--ink)}.bio-mlist small{font-size:12.5px;color:var(--muted)}
 .bio-mctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid rgba(214,172,94,.22);border-radius:4px;padding:10px;background:rgba(214,172,94,.035)}
 .bio-seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.bio-rng{display:grid;grid-template-columns:auto 1fr 40px;gap:8px;align-items:center;width:100%}.bio-rng .mono{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.bio-rng{display:grid;grid-template-columns:auto 1fr 40px;gap:8px;align-items:center;width:100%}.bio-rng .mono{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .bio-rng input{accent-color:#d6ac5e}.bio-rng b{font-weight:400;color:var(--brass);font-size:12px}
 .bio-mctl .tm-go{margin-top:0}
 .bio-soon{border-left:2px solid rgba(214,172,94,.5);padding-left:10px}
@@ -777,7 +778,7 @@ body.j-white .dot{background:#b09a6a}
   .ch-bio.tm-max .time-in{height:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
   .bio-col{top:calc(env(safe-area-inset-top,0px) + 70px);bottom:calc(54vh + 14px);width:18px;right:10px}
   .bio-col button span{font-size:11px}.bio-col button.on span{font-size:13px}
-  #bioHint{display:block;font-size:9px}
+  #bioHint{display:block;font-size:10px}
   .bio-sp{width:78px}.bio-sp img{width:70px;height:36px}
   .bio-rock{-webkit-mask-image:linear-gradient(#000 38%,transparent 52%);mask-image:linear-gradient(#000 38%,transparent 52%)}
 }
@@ -800,7 +801,7 @@ body.j-white .dot{background:#b09a6a}
 .cp-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:cps}
 .cp-steps li{display:grid;grid-template-columns:28px 120px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid rgba(214,172,94,.12);counter-increment:cps}
 .cp-steps li::before{content:counter(cps);font:15px var(--display);color:var(--brass)}
-.cp-steps .mono{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.cp-steps .mono{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .cp-steps b{font:400 18px/1.25 var(--display);color:var(--ink)}
 .cp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cp-card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:6px;align-content:start}
@@ -831,8 +832,8 @@ body.j-white .dot{background:#b09a6a}
 .mn-dot{fill:#0b0c18;stroke:rgba(214,172,94,.45);stroke-width:1}
 .mn-st.on .mn-dot{filter:drop-shadow(0 0 6px currentColor)}
 .mn-num{font:12px var(--display);fill:rgba(233,226,208,.55)}.mn-st.on .mn-num{fill:#f1e4c6}
-.mn-c1{font:400 38px var(--display);fill:#ffe2a8}.mn-c2{font:9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;fill:rgba(233,226,208,.5)}
-.mn-leg{display:flex;gap:14px;align-items:center;justify-content:center;color:var(--faint);font-size:9.5px;letter-spacing:.12em;margin:4px 0 0}
+.mn-c1{font:400 38px var(--display);fill:#ffe2a8}.mn-c2{font:10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;fill:rgba(233,226,208,.5)}
+.mn-leg{display:flex;gap:14px;align-items:center;justify-content:center;color:var(--faint);font-size:10.5px;letter-spacing:.12em;margin:4px 0 0}
 .mn-leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:-8px}.mn-leg .l1{background:#7fd0ff}.mn-leg .l2{background:#ffd88a}
 .mn-side{display:grid;gap:12px}
 .mn-side h4,.mn-day-b h4{font:500 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:8px 0 0}
@@ -845,7 +846,7 @@ body.j-white .dot{background:#b09a6a}
 .mn-next{display:grid;gap:8px}
 .mn-next button{display:grid;gap:2px;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:6px;transition:border-color .3s,background .3s}
 .mn-next button:hover{border-color:var(--brass);background:rgba(214,172,94,.06)}
-.mn-next .mono{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}.mn-next b{font:400 18px var(--display);color:var(--ink)}
+.mn-next .mono{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}.mn-next b{font:400 18px var(--display);color:var(--ink)}
 .mn-sm,.mn-empty{color:var(--muted);font-size:14px;margin:0}
 .mn-h3{font:400 28px var(--display);color:var(--ink);margin:18px 0 0;border-top:1px solid var(--line);padding-top:16px}
 .mn-feed{display:grid;gap:10px}
@@ -872,7 +873,7 @@ body.j-white .dot{background:#b09a6a}
 .routebar.open{opacity:1;visibility:visible;transform:none}
 .rb-top{display:flex;align-items:center;gap:10px}
 .rb-name{color:var(--brass);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rb-step{color:var(--faint);font-size:9.5px}
+.rb-step{color:var(--faint);font-size:10.5px}
 .rb-x{color:var(--muted);font-size:12px;transition:color .3s}.rb-x:hover{color:var(--brass)}
 .rb-body h3{margin:0;font:400 24px/1.15 var(--display);color:var(--ink)}
 .rb-body p{margin:4px 0 0;font-size:14px;line-height:1.55;color:#ddd6c6}
@@ -894,16 +895,16 @@ body.j-white .dot{background:#b09a6a}
 .sr-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--brass)}
 .sr-top input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--ink);font:400 22px var(--display)}
 .sr-top input::placeholder{color:var(--faint)}
-.sr-k{color:var(--faint);font-size:9.5px;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+.sr-k{color:var(--faint);font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
 .sr-res{overflow:auto;padding:8px;display:grid;gap:2px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.35) transparent}
 .sr-it{display:grid;grid-template-columns:96px 1fr;gap:2px 12px;text-align:left;padding:9px 10px;border-radius:5px;transition:background .2s}
 .sr-it.on,.sr-it:hover{background:rgba(214,172,94,.1)}
-.sr-ty{grid-row:span 3;color:var(--brass);font-size:9px;letter-spacing:.14em;padding-top:5px}
+.sr-ty{grid-row:span 3;color:var(--brass);font-size:10px;letter-spacing:.14em;padding-top:5px}
 .sr-it b{font:400 19px/1.2 var(--display);color:var(--ink)}
 .sr-ctx{font-size:12px;color:var(--faint)}
 .sr-sn{font-size:13px;color:var(--muted);line-height:1.45}
 .sr-sn mark{background:rgba(255,216,138,.22);color:#ffe7b8;border-radius:2px;padding:0 1px}
-.sr-hint{color:var(--faint);font-size:9.5px;padding:6px 10px 4px;margin:0}
+.sr-hint{color:var(--faint);font-size:10.5px;padding:6px 10px 4px;margin:0}
 .sr-none{color:var(--muted);padding:14px 10px;margin:0}
 @media (max-width:760px){ .srch{padding-top:calc(env(safe-area-inset-top,0px) + 12px)} .sr-box{max-height:86vh} .sr-it{grid-template-columns:1fr} .sr-ty{grid-row:auto;padding-top:0} .sr-top input{font-size:19px} }
 .ch-path{inset:0;background:rgba(5,6,12,.94);backdrop-filter:blur(14px);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 84px) var(--pad) calc(env(safe-area-inset-bottom,0px) + 60px);transform:translateY(20px)}
@@ -1010,6 +1011,8 @@ table.rtable th[scope="row"]{color:#FBEFD2;font-weight:500;position:sticky;left:
 .loader circle{fill:none;stroke-width:1}
 .loader .pct{font:400 44px var(--display);letter-spacing:.06em}
 .loader .mono{color:var(--faint)}
+.lslow{margin:0;max-width:34ch;text-align:center;font:14px/1.5 var(--body);color:var(--muted)}.lslow[hidden]{display:none}
+.lslow button{color:var(--brass);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .nogl{position:fixed;inset:0;display:none;place-content:center;text-align:center;padding:var(--pad);gap:12px;z-index:70;background:var(--night)}
 
 @media (max-width:900px){
@@ -1024,7 +1027,7 @@ table.rtable th[scope="row"]{color:#FBEFD2;font-weight:500;position:sticky;left:
   .in-panel{top:30vh;width:100%;padding:12px var(--pad) calc(env(safe-area-inset-bottom,0px) + 18px);gap:10px}
   .in-head h2{font-size:38px}
   .sec h3{font-size:30px}
-  .shade{background:linear-gradient(0deg,rgba(5,6,12,.85),rgba(5,6,12,.3) 45%,transparent 60%)}
+  .shade{background:linear-gradient(0deg,rgba(5,6,12,.9),rgba(5,6,12,.74) 40%,rgba(5,6,12,.3) 52%,transparent 64%)}
   .gauge,.hint{display:none}
   .st{width:auto;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 88px);gap:10px}
   .st-lede{font-size:14px}
@@ -1058,7 +1061,7 @@ table.rtable th[scope="row"]{color:#FBEFD2;font-weight:500;position:sticky;left:
 .bsc-sun.on.ok{opacity:1;visibility:visible}
 .bsc-sun>.mono{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
 .bsc-sun input{width:100%;accent-color:#d6ac5e;cursor:none}
-.bsc-sun-l{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bsc-sun-l{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .bsc-sun-l i{font-style:normal;cursor:none}
 .bsc-lab{position:fixed;left:0;top:0;z-index:6;pointer-events:none;translate:-50% 0;white-space:nowrap;font:500 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#fff3dc;text-shadow:0 1px 6px rgba(0,0,0,.95);opacity:0;transition:opacity .3s}
 .bsc-lab.on{opacity:.92}
@@ -1093,7 +1096,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 .bsc-co2-bars b{display:block;height:100%;background:linear-gradient(90deg,#7fbf6a,#d6ac5e);transition:width .8s}
 .bsc-co2-bars .bsc-co2-r{background:linear-gradient(90deg,#8a7a9a,#c08a6a)}
 @media (max-width:760px){
-  .bsc-sun{top:calc(42vh - 74px);right:10px;width:150px;padding:6px 9px;gap:3px}.bsc-sun>.mono{font-size:9px}.bsc-sun-l{font-size:8.5px}
+  .bsc-sun{top:calc(42vh - 74px);right:10px;width:150px;padding:6px 9px;gap:3px}.bsc-sun>.mono{font-size:10px}.bsc-sun-l{font-size:8.5px}
   .bsc-dive{left:12px;right:12px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 58px);padding:10px 12px}
   .bsc-dv-t{font-size:18px}.bsc-dv-x{font-size:13px}
 }
@@ -1121,7 +1124,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 .bio-jr-c div{display:flex;gap:6px;flex-wrap:wrap}
 .bio-jr-c div button{font:500 10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border:1px solid rgba(214,172,94,.35);border-radius:999px;color:#f0e2c4}
 .bio-jr-c div button:hover{background:rgba(214,172,94,.15)}
-@media (max-width:760px){.bio-jr{left:12px;right:12px;top:70px;bottom:auto;height:calc(42vh - 80px)}.bio-jr-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.bio-jr-c{flex:0 0 min(44vw,200px);scroll-snap-align:start}.bio-jr-c h5{font-size:15px}.bio-jr-c p{display:none}.bio-jr-c div{flex-wrap:nowrap}.bio-jr-c div button{padding:4px 7px;font-size:9px;letter-spacing:.05em}}
+@media (max-width:760px){.bio-jr{left:12px;right:12px;top:70px;bottom:auto;height:calc(42vh - 80px)}.bio-jr-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.bio-jr-c{flex:0 0 min(44vw,200px);scroll-snap-align:start}.bio-jr-c h5{font-size:15px}.bio-jr-c p{display:none}.bio-jr-c div{flex-wrap:nowrap}.bio-jr-c div button{padding:4px 7px;font-size:10px;letter-spacing:.05em}}
 .ch-bio.bio-rise{filter:brightness(0);transition:filter .6s ease-in}
 .bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/e674cd1cdf/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
 .ch-bio.bio-mech.bio-jr-on .bio-jrbg{display:block}
@@ -1200,13 +1203,13 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
 .ch-atl .time-in{display:flex;flex-direction:column}.ch-atl .time-in>.tm-scroll{flex:1 1 0;min-height:0}
 .at-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid var(--line);padding-top:10px;max-height:min(260px,32vh);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.35) transparent;padding-right:4px}
 .at-c{display:grid;gap:1px;text-align:left;padding:5px 8px;border:1px solid var(--line);border-radius:10px;transition:border-color .3s,background .3s}
-.at-c span{font-size:9px;letter-spacing:.14em;color:var(--faint)}.at-c b{font:400 12.5px/1.12 var(--display);color:var(--ink)}
+.at-c span{font-size:10px;letter-spacing:.14em;color:var(--faint)}.at-c b{font:400 12.5px/1.12 var(--display);color:var(--ink)}
 .at-hit{animation:atHit .5s}@keyframes atHit{0%{transform:scale(.94)}100%{transform:none}}
 #atlB2[aria-pressed="true"]{color:#cfe6ff}
 .at-c:hover{border-color:var(--brass)}.at-c.on{border-color:var(--brass);background:rgba(214,172,94,.1)}
 .at-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
 .at-facts div{border:1px solid var(--line);border-radius:10px;padding:7px 11px;display:grid;gap:2px}
-.at-facts span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}.at-facts b{font:400 15px/1.2 var(--display);color:var(--ink)}
+.at-facts span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}.at-facts b{font:400 15px/1.2 var(--display);color:var(--ink)}
 .at-toy{position:absolute;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:calc(var(--pad) + min(460px,36vw) + 60px);display:grid;justify-items:center;gap:8px;pointer-events:none;text-align:center}
 .at-tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;pointer-events:auto;background:rgba(5,6,12,.55);border:1px solid var(--line);border-radius:999px;padding:8px 16px;backdrop-filter:blur(6px)}
 .at-tl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -1747,16 +1750,17 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
   <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke="rgba(214,172,94,.15)"/><circle id="lring" cx="60" cy="60" r="56" stroke="#D6AC5E" stroke-dasharray="352" stroke-dashoffset="352"/></svg>
   <div class="pct" id="lpct">000</div>
   <span class="mono">Настраиваем астролябию</span>
+  <p class="lslow" id="lslow" hidden>Связь медленная: файлы сайта ещё в пути. Можно подождать или <button type="button" id="lslowB">обновить страницу</button></p>
 </div>
 <div class="nogl" id="nogl"><h2 style="font:400 40px var(--display);margin:0">Нужен WebGL</h2><p style="color:var(--muted)">Этот браузер не показывает трёхмерную сцену. Откройте страницу в Chrome, Safari или Firefox.</p></div>
 
-<script src="/vendor/three.min.js"></script>
-<script src="/vendor/shaders/CopyShader.js"></script>
-<script src="/vendor/shaders/LuminosityHighPassShader.js"></script>
-<script src="/vendor/postprocessing/EffectComposer.js"></script>
-<script src="/vendor/postprocessing/RenderPass.js"></script>
-<script src="/vendor/postprocessing/ShaderPass.js"></script>
-<script src="/vendor/postprocessing/UnrealBloomPass.js"></script>
+<script data-w>
+(function(){
+  document.getElementById("lslowB").onclick = function(){ location.reload(); };
+  setTimeout(function(){ if (document.getElementById("lpct").textContent === "000") document.getElementById("lslow").hidden = false; }, 14000);
+})();
+</script>
+<script>window.__lib = new Promise(function(ok){ var n = 0; (function go(){ var s = document.createElement("script"), t; s.async = true; s.src = "/vendor/lib.75440d1b.js" + (n ? "?r=" + n : ""); function next(){ if (window.THREE || !t) return; clearTimeout(t); t = 0; if (++n < 4) setTimeout(go, 500*n); else ok(); } s.onload = function(){ if (window.THREE) ok(); else next(); }; s.onerror = next; t = setTimeout(next, 9000 + 6000*n); document.head.appendChild(s); })(); });</script>
 <script>
 (async function(){
 "use strict";
@@ -1899,9 +1903,10 @@ const mk = m => `<i class="mk ${m}" role="img" aria-label="${{s:"установ�
 /* ---------- загрузка ---------- */
 const lring = $("lring"), lpct = $("lpct");
 function progress(p){ lring.setAttribute("stroke-dashoffset", String(352*(1-p))); lpct.textContent = String(Math.round(p*100)).padStart(3,"0"); }
+if (!window.THREE && window.__lib) await window.__lib;      // на сайте библиотека грузится одним файлом, с повтором при сбое (build3.py)
 if (!window.THREE){ $("loader").classList.add("done"); $("nogl").style.display = "grid"; return; }
 let renderer;
-try { renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:!mobile, powerPreference:"high-performance"}); }
+try { renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:false, powerPreference:"high-performance"}); }
 catch(e){ $("loader").classList.add("done"); $("nogl").style.display = "grid"; return; }
 const PR = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5);
 renderer.setPixelRatio(PR);
@@ -2003,6 +2008,8 @@ function label(text, font, color, h){
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, opacity:.95}));
   s.scale.set(h*w/96, h, 1); return s;
 }
+// v193: подпись, которая заходит на текстовую панель слева, гаснет целиком (LAB_EDGE — край панели в долях экрана, −1…1)
+const LAB_EDGE = { value:-3 };
 // подпись в 3D шрифтом основного текста (Forum), тёплым золотом и с тёмной подложкой: на ярких точках
 // белые буквы без обводки сливаются (их ещё и добеливает bloom). Рисуется поверх всего (renderOrder);
 // прозрачностью управляет сама сцена — потому userData.self (общий фейд станции её не трогает)
@@ -2015,6 +2022,10 @@ function haloLabel(txt, h, color){
   x.shadowBlur = 0; x.fillStyle = color || "#FFD88A"; x.fillText(txt, w/2, 52);
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, depthTest:false, opacity:0}));
+  s.material.onBeforeCompile = sh => { sh.uniforms.uEdge = LAB_EDGE;
+    sh.vertexShader = sh.vertexShader.replace("void main() {", "uniform float uEdge; varying float vLab;\nvoid main() {").replace("#include <fog_vertex>",
+      "#include <fog_vertex>\n{ vec4 cl = projectionMatrix*(modelViewMatrix*vec4(0.0, 0.0, 0.0, 1.0)); float hx = projectionMatrix[0][0]*length(modelMatrix[0].xyz)*0.5; vLab = smoothstep(uEdge - 0.02, uEdge + 0.08, (cl.x - hx)/max(cl.w, 0.001)); }");
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying float vLab;\nvoid main() {").replace("#include <tonemapping_fragment>", "gl_FragColor.a *= vLab;\n#include <tonemapping_fragment>"); };
   s.scale.set(h*w/96, h, 1); s.renderOrder = 20; s.userData.self = true; return s;
 }
 const GOLD = C(0xD6AC5E), CREAM = C(0xF6EBCF);
@@ -5748,11 +5759,12 @@ g => {
   kosha.material.uniforms.uProg.value = 1;
   g.add(kosha);
   // светящиеся оболочки (кошi): мягкий эллипс с живой кромкой
-  const KC = [[.9,.75,.6],[.62,.86,1],[.92,.7,.96],[1,.86,.55],[1,1,1]];
+  // v193: оболочки светятся сами — цвета насыщеннее, яркость выше единицы (буфер HDR), край плоскости не виден
+  const KC = [[1,.68,.48],[.45,.76,1],[.82,.58,1],[1,.78,.42],[.76,1,.90]], KG = film && film.hdr ? 1.25 : 1;
   const shells = [0,1,2,3,4].map(k => {
-    const rx = 2.5 + k*.42, ry = 3.15 + k*.42, pad = 1.6;
+    const rx = 2.5 + k*.42, ry = 3.15 + k*.42;
     const m = new THREE.ShaderMaterial({
-      uniforms:{ uA:{value:0}, uC:{value:new THREE.Color(KC[k][0], KC[k][1], KC[k][2])}, uT:U.time, uR:{value:new THREE.Vector2(rx, ry)}, uBl:{value:k === 4 ? 1 : k === 3 ? .6 : k === 2 ? .3 : 0} },
+      uniforms:{ uA:{value:0}, uC:{value:new THREE.Color(KC[k][0]*KG, KC[k][1]*KG, KC[k][2]*KG)}, uT:U.time, uR:{value:new THREE.Vector2(rx, ry)}, uBl:{value:k === 4 ? 1 : k === 3 ? .6 : k === 2 ? .3 : 0} },
       vertexShader:`varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
       fragmentShader:`uniform float uA; uniform vec3 uC; uniform float uT; uniform vec2 uR; uniform float uBl; varying vec2 vP;
         void main(){ vec2 q = vP/uR; float d = length(q); float an = atan(q.y, q.x);
@@ -5765,7 +5777,7 @@ g => {
           if (a < 0.002) discard;
           gl_FragColor = vec4(uC, a); }`,
       transparent:true, depthWrite:false, blending:THREE.AdditiveBlending });
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2*(rx + pad), 2*(ry + pad)), m);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.3*rx, 3.3*ry), m);
     pl.position.set(0, .1, -.45); pl.renderOrder = -1; pl.userData.self = true; pl.visible = false; g.add(pl);
     return pl;
   });
@@ -8318,7 +8330,7 @@ const BH = (() => {
   const FS = `
 precision highp float;
 uniform vec2 uOff; uniform float uTime, uGasT, uTan, uAsp, uHotA, uDark, uExp;
-uniform vec3 uCam, uFwd, uRight, uUp, uHot;
+uniform vec3 uCam, uFwd, uRight, uUp, uHot; uniform vec2 uJit;
 varying vec2 vUv;
 float h31(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f);
@@ -8389,7 +8401,7 @@ vec4 disk(vec3 p, vec3 dir){
   return vec4(c*al, al);
 }
 void main(){
-  vec2 q = vUv*2.0 - 1.0 - uOff;
+  vec2 q = (vUv + uJit)*2.0 - 1.0 - uOff;
   vec3 dir = normalize(uFwd + q.x*uTan*uAsp*uRight + q.y*uTan*uUp);
   vec3 pos = uCam;
   vec3 acc = vec3(0.0); float trans = 1.0, hole = 0.0;
@@ -8439,32 +8451,57 @@ void main(){
   gl_FragColor = vec4(col*(1.0 - uDark), 1.0);
 }`.replace(/RIN_/g, RIN.toFixed(2)).replace(/ROUT_/g, ROUT.toFixed(2)).replace(/RB_/g, RB.toFixed(2));
 
-  const U = { uOff:{value:new THREE.Vector2()}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
+  const U = { uOff:{value:new THREE.Vector2()}, uJit:{value:new THREE.Vector2()}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
               uHotA:{value:0}, uDark:{value:0}, uExp:{value:1}, uCam:{value:new THREE.Vector3()}, uFwd:{value:new THREE.Vector3()},
               uRight:{value:new THREE.Vector3()}, uUp:{value:new THREE.Vector3()}, uHot:{value:new THREE.Vector3(9, 0, 0)} };
   const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:FS, depthTest:false, depthWrite:false });
   const bscene = new THREE.Scene(), bcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const bq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); bq.frustumCulled = false; bscene.add(bq);
   // вывод: премультиплицированная альфа — яркое ложится поверх ядра галактики, тёмное гасит её не сразу
-  const OU = { uTex:{value:null}, uVis:{value:0}, uCov:{value:0} };
+  const OU = { uTex:{value:null}, uVis:{value:0}, uCov:{value:0}, uGn:{value:1} };   // uGn — выдержка: в буфере HDR свет диска не упирается в потолок
   const out = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:OU, vertexShader:VS,
-    fragmentShader:`uniform sampler2D uTex; uniform float uVis, uCov; varying vec2 vUv;
-      void main(){ vec3 c = texture2D(uTex, vUv).rgb; gl_FragColor = vec4(c*uVis, uCov); }`,
+    fragmentShader:`uniform sampler2D uTex; uniform float uVis, uCov, uGn; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(uTex, vUv).rgb*uGn; gl_FragColor = vec4(c*uVis, uCov); }`,
     transparent:true, depthTest:false, depthWrite:false, blending:THREE.CustomBlending,
     blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }));
   out.frustumCulled = false; out.renderOrder = 999; out.visible = false; mscene.add(out);
 
-  let rt = null, rw = 0, rh = 0, scale = mobile ? .42 : .6, slow = 0, gasT = 0;
-  const dbs = new THREE.Vector2();
+  // Трассировка дорогая, поэтому считается в уменьшенном буфере (v193: размер подбирается по времени видеокарты),
+  // а чёткость набирается за несколько кадров: луч каждый раз чуть сдвигается внутри пикселя, и кадры
+  // складываются в буфер покрупнее. Пока камера летит, складываем меньше — иначе картинка «поплывёт».
+  const SMAX = mobile ? .42 : .6, SMIN = .2;
+  let rt = null, rw = 0, rh = 0, scale = 0, gasT = 0, hA = null, hB = null, fresh = true, fr = 0, BT = null, ms = [], tCh = 0, forcedScale = 0;
+  const dbs = new THREE.Vector2(), pCam = new THREE.Vector3(), pUp = new THREE.Vector3(); let pTan = 0, pOx = 0, pOy = 0, still = 0;
+  const AU = { uNew:{value:null}, uOld:{value:null}, uJ:{value:new THREE.Vector2()}, uSz:{value:new THREE.Vector2()}, uK:{value:1}, uMv:{value:1} };
+  const ascene = new THREE.Scene(), aq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:AU, vertexShader:VS, depthTest:false, depthWrite:false,
+    fragmentShader:`uniform sampler2D uNew, uOld; uniform vec2 uJ, uSz; uniform float uK, uMv; varying vec2 vUv;
+      void main(){ vec2 p = vUv*uSz - uJ, i = floor(p) + 0.5, d = p - i;
+        vec3 near = texture2D(uNew, i/uSz).rgb, soft = texture2D(uNew, p/uSz).rgb;
+        float k = mix(uK*exp(-dot(d, d)*8.0), uK, uMv);
+        gl_FragColor = vec4(mix(texture2D(uOld, vUv).rgb, mix(near, soft, uMv), k), 1.0); }` }));
+  aq.frustumCulled = false; ascene.add(aq);
+  const halt = (i, b) => { let f = 1, r = 0; while (i > 0){ f /= b; r += f*(i % b); i = Math.floor(i/b); } return r; };
+  const target = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, type: film && film.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType });
   function ensureRT(){
     renderer.getDrawingBufferSize(dbs);
-    const w = Math.max(64, Math.round(dbs.x*scale)), h = Math.max(64, Math.round(dbs.y*scale));
+    const full = dbs.x*dbs.y;
+    if (!scale) scale = Math.min(SMAX, Math.max(SMIN, Math.sqrt(6.4e5/full)));
+    const sc = forcedScale || scale, w = Math.max(64, Math.round(dbs.x*sc)), h = Math.max(64, Math.round(dbs.y*sc));
     if (rt && w === rw && h === rh) return;
-    if (rt) rt.dispose();
-    rw = w; rh = h;
-    rt = new THREE.WebGLRenderTarget(w, h, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false });
-    OU.uTex.value = rt.texture;
+    for (const t of [rt, hA, hB]) if (t) t.dispose();
+    const k2 = Math.min(1, 1.7*sc)/sc;
+    rw = w; rh = h; rt = target(w, h); hA = target(Math.round(w*k2), Math.round(h*k2)); hB = target(Math.round(w*k2), Math.round(h*k2)); fresh = true;
+    AU.uSz.value.set(w, h); OU.uGn.value = film && film.hdr ? 1.45 : 1;
   }
+  // на встроенных видеокартах держим около 20 мс на кадр, на мощных — полный размер
+  function tune(v){
+    ms.push(v); if (ms.length > 7) ms.shift(); const now = performance.now();
+    const g = ms.slice().sort((a, b) => a - b)[ms.length >> 1]; bhMs = g;
+    if (ms.length < 5 || now - tCh < 900 || forcedScale) return;
+    if (g > 24 && scale > SMIN){ scale = Math.max(SMIN, scale*Math.sqrt(19/g)); ms = []; tCh = now; }
+    else if (g < 9 && scale < SMAX){ scale = Math.min(SMAX, scale*Math.min(1.3, Math.sqrt(12/Math.max(1, g)))); ms = []; tCh = now; }
+  }
+  let slow = 0;
   // камера: сферические координаты вокруг дыры, небольшой крен — диск ложится по диагонали кадра
   const cam = { pos:new THREE.Vector3(), fwd:new THREE.Vector3(), right:new THREE.Vector3(), up:new THREE.Vector3() };
   const Y = new THREE.Vector3(0, 1, 0), tq = new THREE.Vector3();
@@ -8513,10 +8550,10 @@ void main(){
     const on = o.vis > .003;
     out.visible = on;
     hoverHole = false;
-    if (!on){ U.uHotA.value = 0; return { hole:false, disk:false, on:false }; }
-    // адаптивное качество: долгие кадры подряд — снижаем разрешение трассировки
-    slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 50 && scale > .3){ scale *= .82; slow = 0; }
+    if (!on){ U.uHotA.value = 0; fresh = true; return { hole:false, disk:false, on:false }; }
+    if (!BT) BT = KADR.timer(renderer);
+    // где время видеокарты узнать нельзя — судим по долгим кадрам подряд
+    if (!BT.ok){ slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && scale > .3){ scale *= .82; slow = 0; } }
     ensureRT();
     gasT += o.dt;
     setCam(o.R, o.el, o.az, o.roll, o.aim || 0);
@@ -8535,13 +8572,24 @@ void main(){
     U.uHotA.value += ((disk ? 1 : 0) - U.uHotA.value)*Math.min(1, o.dt*(disk ? 1.6 : .9));
     OU.uVis.value = o.vis; OU.uCov.value = o.cov;
     const prevRT = renderer.getRenderTarget();
-    renderer.setRenderTarget(rt); renderer.render(bscene, bcam); renderer.setRenderTarget(prevRT);
+    // сдвиг внутри пикселя и доля нового кадра: камера стоит — копим, летит — почти сразу показываем новый
+    const mv = pCam.distanceTo(cam.pos)/Math.max(1, o.R)*60 + pUp.distanceTo(cam.up)*60 + Math.abs(pTan - o.tan)*60 + (Math.abs(pOx - o.off[0]) + Math.abs(pOy - o.off[1]))*30;
+    pCam.copy(cam.pos); pUp.copy(cam.up); pTan = o.tan; pOx = o.off[0]; pOy = o.off[1];
+    still += ((mv < .05 ? 1 : 0) - still)*.2; const mvK = 1 - still;
+    fr = (fr + 1) % 16; const jx = halt(fr + 1, 2) - .5, jy = halt(fr + 1, 3) - .5;
+    U.uJit.value.set(jx/rw*(1 - mvK), jy/rh*(1 - mvK)); AU.uJ.value.set(jx*(1 - mvK), jy*(1 - mvK));
+    BT.poll(); if (fr % 3 === 0) BT.begin(tune);
+    renderer.setRenderTarget(rt); renderer.render(bscene, bcam); BT.end();
+    AU.uNew.value = rt.texture; AU.uOld.value = hA.texture; AU.uMv.value = fresh ? 1 : mvK; AU.uK.value = fresh ? 1 : .16 + .6*mvK; fresh = false;
+    renderer.setRenderTarget(hB); renderer.render(ascene, bcam); { const t = hA; hA = hB; hB = t; }
+    OU.uTex.value = hA.texture;
+    renderer.setRenderTarget(prevRT);
     return { hole:hoverHole, disk, on:true };
   }
   // касание на тач-экране: курсора нет, поэтому проверяем точку в момент касания
   const holeAt = (x, y) => pick(x - U.uOff.value.x, y - U.uOff.value.y).hole;
-  const setScale = v => { scale = v; };
-  return { update, holeAt, setScale, get hole(){ return hoverHole; } };
+  const setScale = v => { forcedScale = v; };
+  return { update, holeAt, setScale, get hole(){ return hoverHole; }, get dbg(){ return { scale:+(forcedScale || scale).toFixed(3), w:rw, h:rh, ms:+bhMs.toFixed(1), still:+still.toFixed(2) }; } };
 })();
 
 /* ---------- слои ветки «Чёрная дыра» (станция IV, ответвление к центру Галактики) ---------- */
@@ -10079,20 +10127,139 @@ return IZAPI;
 })();
 
 
+/* ---------- v193: «проявитель» кадра — общий для кольца и глав ----------
+   Раньше кадр собирался в 8-битном буфере без сглаживания: всё, что ярче единицы, обрезалось ещё до свечения.
+   Плотные места выгорали в белое (Ланиакея, Солнце), золото уходило в лимонный, а дуги шли ступеньками.
+   Теперь:
+   · кадр копится в буфере половинной точности (HDR) со сглаживанием MSAA;
+   · свечение берёт только по-настоящему яркое — с мягким порогом, по самому сильному каналу (цвет не теряется);
+   · последний проход «проявляет» кадр: до uK цвет не меняется, выше — плавно сжимается с сохранением оттенка,
+     и лишь очень яркое белеет, как на плёнке; дизеринг убирает полосы на тёмных градиентах;
+   · разрешение буфера подстраивается под видеокарту: холст и интерфейс всегда в полном размере, меняется
+     только внутренний буфер. Лестница LV: доля разрешения и число выборок сглаживания.
+   Проверка и отладка: localStorage "cosmo-q" = 0…5 закрепляет ступень (0 — лучшая). */
+const KADR = (() => {
+  const LV = [{ s:1, m:4 }, { s:1, m:2 }, { s:.85, m:2 }, { s:.72, m:2 }, { s:.6, m:0 }, { s:.5, m:0 }];
+  const cost = i => LV[i].s*LV[i].s*(1 + .06*LV[i].m) + .12;            // .12 — то, что от размера буфера не зависит
+  const forced = (() => { try { const v = localStorage.getItem("cosmo-q"); return v ? clamp(parseInt(v, 10) || 0, 0, LV.length - 1) : -1; } catch(e){ return -1; } })();
+  const med = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+
+  // умеет ли видеокарта рисовать в RGBA16F (WebGL2 + расширение); проверяем настоящим буфером, а не списком
+  function canHDR(R){
+    try {
+      if (!R.capabilities.isWebGL2 || !THREE.WebGLMultisampleRenderTarget) return false;
+      const gl = R.getContext();
+      if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) return false;
+      const t = gl.createTexture(), f = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 4, 4, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      const good = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteFramebuffer(f); gl.deleteTexture(t);
+      R.state.reset();
+      return good;
+    } catch(e){ return false; }
+  }
+  // отрисовка на процессоре (нет драйвера, виртуальная машина): сразу самая лёгкая ступень
+  function isSoft(R){
+    try { const gl = R.getContext(), x = gl.getExtension("WEBGL_debug_renderer_info");
+      return /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch(e){ return false; }
+  }
+  // время кадра на видеокарте (Chrome, Edge); где расширения нет — судим по частоте кадров
+  function timer(R){
+    let x = null; const gl = R.getContext(), pool = [], wait = []; let cur = null;
+    try { x = R.capabilities.isWebGL2 ? gl.getExtension("EXT_disjoint_timer_query_webgl2") : null; } catch(e){}
+    return { ok: !!x,
+      begin(cb){ if (!x || cur || wait.length > 4) return; cur = { q: pool.pop() || gl.createQuery(), cb }; gl.beginQuery(x.TIME_ELAPSED_EXT, cur.q); },
+      end(){ if (!cur) return; gl.endQuery(x.TIME_ELAPSED_EXT); wait.push(cur); cur = null; },
+      poll(){ if (!x) return;
+        while (wait.length && gl.getQueryParameter(wait[0].q, gl.QUERY_RESULT_AVAILABLE)){
+          const w = wait.shift(), bad = gl.getParameter(x.GPU_DISJOINT_EXT);
+          if (!bad) w.cb(gl.getQueryParameter(w.q, gl.QUERY_RESULT)/1e6);
+          pool.push(w.q); } } };
+  }
+  // лестница качества: вниз — когда кадр дольше 15 мс, вверх — когда по расчёту на ступень выше уложимся в 11
+  function ladder(R, apply){
+    const px = innerWidth*innerHeight*PR*PR, T = timer(R);
+    let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], extra = 0, n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
+    const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
+    apply(LV[l]);
+    return { T, get level(){ return l; }, get ms(){ return ms.length ? med(ms) : 0; }, set, hold(v){ off = v; },
+      // extra — время, потраченное до сборки кадра (чёрная дыра считается отдельным проходом)
+      begin(e){ extra = e || 0; T.poll(); if (T.ok && n++ % 5 === 0) T.begin(v => { ms.push(v + extra); if (ms.length > 9) ms.shift(); }); },
+      end(){ T.end();
+        const now = performance.now(), d = now - last; last = now;
+        if (forced >= 0 || off) return;
+        if (T.ok){
+          if (ms.length < 7 || now - tCh < 1200) return;
+          const g = med(ms);
+          if (g > 15 && l < LV.length - 1){ let j = l + 1; while (j < LV.length - 1 && g*cost(j)/cost(l) > 13) j++; set(j); }
+          else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 11) set(l - 1);
+        } else {
+          if (d > 400){ ms = []; return; }                                // вкладка была скрыта
+          ms.push(d); if (ms.length > 45) ms.shift(); if (ms.length < 45 || now - tCh < 1500) return;
+          const g = med(ms);
+          if (g > 24 && l < LV.length - 1) set(l + 1);
+          else if (g < 17.8 && l > 0 && ups < 2 && now - tCh > 20000){ ups++; set(l - 1); }
+        } } };
+  }
+
+  const HP_F = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; uniform float smoothWidth; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float m = max(c.r, max(c.g, c.b));
+      if (!(m > 0.0)) { gl_FragColor = vec4(0.0); return; }                // пусто или не число: иначе размытие разнесёт сбой по всему кадру
+      c = m < 1.0e4 ? max(c, 0.0)*min(1.0, 3.0/m) : vec3(3.0);
+      gl_FragColor = vec4(c*smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, m), 1.0); }`;
+  const DEV = { uniforms: { tDiffuse:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uK; uniform float uWh; varying vec2 vUv;
+    float h(vec2 p){ vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float m = max(c.r, max(c.g, c.b));
+      if (!(m > 0.0)) c = vec3(0.0); else if (m > 1.0e4) c = vec3(1.0);
+      else { c = max(c, 0.0); float n = m < uK ? m : uK + (1.0 - uK)*(1.0 - exp(-(m - uK)/(1.0 - uK)));
+        c = mix(c*(n/m), vec3(n), uWh*smoothstep(1.05, 3.4, m)); }
+      gl_FragColor = vec4(c + (h(gl_FragCoord.xy) + h(gl_FragCoord.xy + 91.7) - 1.0)/255.0, 1.0); }` };
+
+  // R — рендерер, list — [сцена, камера] по порядку, o — { str, rad, thr, wid }
+  function make(R, list, o){
+    if (!THREE.EffectComposer || !THREE.RenderPass || !THREE.UnrealBloomPass || !THREE.ShaderPass) return null;
+    const hdr = canHDR(R), par = { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, format:THREE.RGBAFormat };
+    const rt = hdr ? new THREE.WebGLMultisampleRenderTarget(4, 4, { ...par, type:THREE.HalfFloatType }) : new THREE.WebGLRenderTarget(4, 4, par);
+    if (hdr) rt.samples = 2;
+    const C = new THREE.EffectComposer(R, rt);
+    list.forEach(([s, c], i) => { const p = new THREE.RenderPass(s, c); if (i){ p.clear = false; p.clearDepth = true; } C.addPass(p); });
+    const B = new THREE.UnrealBloomPass(new THREE.Vector2(8, 8), o.str, o.rad, hdr ? o.thr : .3);
+    if (hdr){
+      [B.renderTargetBright, ...B.renderTargetsHorizontal, ...B.renderTargetsVertical].forEach(t => { t.texture.type = THREE.HalfFloatType; });
+      B.materialHighPassFilter.fragmentShader = HP_F; B.highPassUniforms.smoothWidth.value = o.wid;
+    }
+    C.addPass(B);
+    const D = new THREE.ShaderPass(DEV); if (!hdr) D.uniforms.uK.value = 2;      // без HDR сжимать нечего: кадр проходит как есть
+    C.addPass(D);
+    const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ t.samples = m; t.dispose(); } };
+    const free = () => { B.dispose(); C.renderTarget1.dispose(); C.renderTarget2.dispose(); };
+    return { C, B, D, hdr, samples, free };
+  }
+
+  // для глав со своим холстом (Полёт, Атлас, Масштабы, Опыты): та же обработка и своя лестница качества.
+  // setPR(k) — сообщить сцене плотность пикселей буфера: от неё зависят размеры точек
+  function chapter(R, scn, cam, o, setPR){
+    const P = make(R, [[scn, cam]], { str:.34, rad:.5, thr:.55, wid:.8, ...o }); let w = 4, h = 4, pr = 1, k = 1, L = null;
+    if (!P) return { size(a, b){ setPR && setPR(R.getPixelRatio()); }, render(){ R.render(scn, cam); }, free(){}, bloom:null };
+    const fit = () => { P.C.setPixelRatio(pr*k); P.C.setSize(w, h); setPR && setPR(pr*k); };
+    L = ladder(R, v => { k = v.s; P.samples(v.m); fit(); });
+    return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, render(){ L.begin(); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
+  }
+  return { LV, make, ladder, chapter, timer, forced };
+})();
 /* ---------- постобработка ---------- */
 let composer = null, bloom = null, glowPeak = 0;
 const bloomHook = v => { glowPeak = v; };
-if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass){
-  try {
-    composer = new THREE.EffectComposer(renderer);
-    composer.setPixelRatio(PR);
-    composer.addPass(new THREE.RenderPass(scene, camera));
-    const mpass = new THREE.RenderPass(mscene, mcam); mpass.clear = false; mpass.clearDepth = true; composer.addPass(mpass);
-    const tp = new THREE.RenderPass(tscene, tcam); tp.clear = false; tp.clearDepth = true; composer.addPass(tp);
-    bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), mobile ? .65 : .8, .55, .3);
-    composer.addPass(bloom);
-  } catch(e){ composer = null; bloom = null; }
-}
+let film = null, filmQ = null, bhMs = 0;       // film — проходы кадра, filmQ — лестница качества (см. 189-kadr.js)
+try {
+  film = KADR.make(renderer, [[scene, camera], [mscene, mcam], [tscene, tcam]], { str: mobile ? .65 : .8, rad:.55, thr:.35, wid:.75 });
+  if (film){ composer = film.C; bloom = film.B;
+    filmQ = KADR.ladder(renderer, v => { film.samples(v.m); composer.setPixelRatio(PR*v.s); composer.setSize(innerWidth, innerHeight); U.pr.value = PR*v.s; }); }
+} catch(e){ composer = null; bloom = null; film = null; filmQ = null; }
+const BLOOM_K = film && film.hdr ? .6 : 1;
 if (!composer) renderer.autoClear = false;
 
 /* ---------- сборка станций ---------- */
@@ -15641,6 +15808,8 @@ function skyOfAgo(ago){
 
 const FLY = (() => {
   const box = $("chFly"); let cvs = $("flyCv");
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, stars, dust, cmb, tgt = null, tgtKind = "";
   let dI = 0, vI = 7, u = 0, uT = 0, flying = false, arr = 0;
   const EN = SITE_LANG === "en";
@@ -15700,7 +15869,7 @@ const FLY = (() => {
       const k = Math.random(); TT[i] = k < .55 ? 3000 + Math.random()*2500 : k < .85 ? 5000 + Math.random()*2500 : 7500 + Math.random()*22000;
       M[i] = Math.pow(Math.random(), 4)*1.6 + .12; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aT", new THREE.BufferAttribute(TT, 1)); g.setAttribute("aM", new THREE.BufferAttribute(M, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: { value: 1 }, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: PX, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute float aT; attribute float aM; uniform float uEta; uniform float uPR; uniform float uOp; varying vec3 vC; varying float vA; ${BB}
       void main(){
         vec3 n = normalize(position);
@@ -15723,7 +15892,7 @@ const FLY = (() => {
     const N = Math.round(1800*Q), P = new Float32Array(N*3);
     for (let i = 0; i < N; i++){ const a = Math.random()*TAU, r = 1.2 + Math.pow(Math.random(), .6)*9; P[i*3] = Math.cos(a)*r; P[i*3 + 1] = Math.sin(a)*r; P[i*3 + 2] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-    const m = new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 }, uK: { value: 0 }, uPR: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 }, uK: { value: 0 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `uniform float uF; uniform float uK; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ float z = fract(position.z + uF); float zz = -70.0 + z*72.0;
         vec4 mv = modelViewMatrix*vec4(position.xy, zz, 1.0); gl_Position = projectionMatrix*mv;
@@ -15736,7 +15905,7 @@ const FLY = (() => {
     n = Math.round(n*Q); const P = new Float32Array(n*3), C = new Float32Array(n*3), S = new Float32Array(n), o = [0, 0, 0, 1, 1, 1, 1];
     for (let i = 0; i < n; i++){ fill(i, o, n); P.set(o.slice(0, 3), i*3); C.set(o.slice(3, 6), i*3); S[i] = o[6]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(S, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uPR: { value: 1 }, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uPR: PX, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; uniform float uT; varying vec3 vC; varying float vA;
       void main(){ vec3 p = position; float a = uT*${(spin || 0).toFixed(3)}*(1.0/(0.3 + length(p.xz))); p.xz = mat2(cos(a), -sin(a), sin(a), cos(a))*p.xz;
         vec4 mv = modelViewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.55;
@@ -15798,29 +15967,27 @@ const FLY = (() => {
       // пятна — как на карте «Планка»: перепады температуры в стотысячные доли; здесь — мягкая рябь, точки мелкие и тусклые
       G.add(cloud(14000, (i, o) => { const x = gs()*5.5, y = gs()*3.6, f = .5 + .5*Math.sin(x*1.9 + Math.sin(y*2.3)*2)*Math.cos(y*1.6 - x*.7); o.splice(0, 7, x, y, -4 + gs()*.4, .95, .5*f + .18, .24*f + .04, .5 + Math.random()*.7); }));
     }
-    G.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uPR) o.material.uniforms.uPR.value = Math.min(2, devicePixelRatio || 1); });
     return G;
   }
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" });
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" });
     rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; });
     stars = starField(); scn.add(stars);
     dust = dustTube(); scn.add(dust);
     cmb = glow(0xff9050, 3, 0); cmb.position.set(0, 0, -40); scn.add(cmb);
-    const pr = Math.min(2, devicePixelRatio || 1); stars.material.uniforms.uPR.value = pr; dust.material.uniforms.uPR.value = pr;
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     // освобождаем видеопамять и сам контекст: глава — гость, а не жилец
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });   // текстуры (карты тел, GLOW) общие — их не трогаем
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.18 : 0, w, h); cam.updateProjectionMatrix(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
@@ -16080,7 +16247,7 @@ const FLY = (() => {
       c.setRGB(t <= 66 ? 1 : clamp(1.293*Math.pow(t - 60, -.1332), 0, 1), t <= 66 ? clamp(.39*Math.log(t) - .632, 0, 1) : clamp(1.13*Math.pow(t - 60, -.0755), 0, 1), t >= 66 ? 1 : t <= 19 ? 0 : clamp(.543*Math.log(t - 10) - 1.196, 0, 1));
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
-    rend.render(scn, cam);
+    FL.render();
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
       ret.style.transform = `translate(${((V3.x + 1)/2*w).toFixed(1)}px,${((1 - V3.y)/2*hh).toFixed(1)}px) scale(${(1 + 1.6*(1 - aim)).toFixed(3)})`; ret.style.opacity = (u > 0 ? .35 + .65*aim : .3).toFixed(2); }
@@ -16355,6 +16522,8 @@ ATL_OBJ.forEach(o => { o.km = o.ly*FLY_LY; });
 const ATL = (() => {
   const box = $("chAtl"); let cvs = $("atlCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, world, sky, cur = null, oI = 0, toyV = 1, toyB = 0, toyT = 1, toyTo = 1, seen = 0;
   let drag = null, yaw = 0, pitch = 0, yawT = 0, pitchT = 0, zoom = 1, zoomT = 1;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
@@ -16367,7 +16536,7 @@ const ATL = (() => {
     for (let i = 0; i < n; i++){ o[7] = 1; fill(i, o, n); P[i*3] = o[0]; P[i*3 + 1] = o[1]; P[i*3 + 2] = o[2]; C[i*3] = o[3]; C[i*3 + 1] = o[4]; C[i*3 + 2] = o[5]; S[i] = o[6]; E[i] = o[7]; }
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3); if (dyn) pa.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("position", pa); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(S, 1)); g.setAttribute("aE", new THREE.BufferAttribute(E, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) }, uT: { value: 0 }, uE: { value: 0 } }, transparent: true, depthWrite: false, blending: normal ? THREE.NormalBlending : THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX, uT: { value: 0 }, uE: { value: 0 } }, transparent: true, depthWrite: false, blending: normal ? THREE.NormalBlending : THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; attribute float aE; uniform float uA; uniform float uPR; uniform float uT; uniform float uE; varying vec3 vC; varying float vA;
       void main(){ vec3 p = position; float a = uT*${(spin || 0).toFixed(3)}/(0.3 + length(p.xz)); p.xz = mat2(cos(a), -sin(a), sin(a), cos(a))*p.xz;
         vec4 mv = modelViewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6*smoothstep(uE, uE + 0.06, aE);
@@ -16925,8 +17094,8 @@ const ATL = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); world = new THREE.Group(); world.position.z = -16; scn.add(world);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; }); world = new THREE.Group(); world.position.z = -16; scn.add(world);
     sky = cloud(2600, (i, o) => { const v = dir(), r = 120; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .85, .88, 1, .5 + Math.pow(Math.random(), 6)*2.5); }); scn.add(sky);
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -16941,10 +17110,10 @@ const ATL = (() => {
   function teardown(){
     if (!built) return; pulsarOff();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -16960,7 +17129,7 @@ const ATL = (() => {
     if (cur){ cur.upd(t, dt, toyV, toyB); cur.g.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uT && o !== sky) o.material.uniforms.uT.value = t; }); }
     if (ATL_OBJ[oI].id === "and") hudAnd(); else if (ATL_OBJ[oI].id === "ton") hudTon();
     sky.rotation.y += dt*.002;
-    rend.render(scn, cam);
+    FL.render();
   }
   function openA(i){
     if (!built) build();
@@ -17016,6 +17185,8 @@ const SCL_MSG = [
 const SCL = (() => {
   const box = $("chScl"); let cvs = $("sclCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, sky, md = "size", S = null, R = null, sv = 0, svT = 0, rv = 0, rvT = 0, playing = false;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   const gs = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); };
@@ -17023,7 +17194,7 @@ const SCL = (() => {
     n = Math.max(1, Math.round(n*Q)); const P = new Float32Array(n*3), C = new Float32Array(n*3), Sz = new Float32Array(n), o = [0, 0, 0, 1, 1, 1, 1];
     for (let i = 0; i < n; i++){ fill(i, o); P.set(o.slice(0, 3), i*3); C.set(o.slice(3, 6), i*3); Sz[i] = o[6]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(Sz, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6; gl_PointSize = uPR*aS; }`, fragmentShader: FRAG });
     const p = new THREE.Points(g, m); p.frustumCulled = false; return p;
@@ -17191,8 +17362,8 @@ const SCL = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 4000);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 4000); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; });
     sky = cloud(2600, (i, o) => { const v = dir(), r = 900; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .85, .88, 1, .6 + Math.pow(Math.random(), 6)*2.4); }); scn.add(sky);
     S = buildSize(); S.g.position.z = -14; scn.add(S.g);
     R = buildRadio(); R.g.position.z = -14; scn.add(R.g);
@@ -17205,10 +17376,10 @@ const SCL = (() => {
   function teardown(){
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = sky = S = R = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = sky = S = R = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -17224,7 +17395,7 @@ const SCL = (() => {
     else { const r = R.upd(t, rv), pxU = cvs.clientHeight/(2*14*Math.tan(25*Math.PI/180)), bp = 2*(NOWY() - 1921)*13/r.W*pxU;
       if (hint) hint.textContent = (EN ? "Field of view " : "Поле зрения ") + f().fmtD(r.W*FLY_LY) + (EN ? " · the bubble on screen: " : " · пузырь на экране: ") + (bp >= 10 ? Math.round(bp).toLocaleString(EN ? "en-US" : "ru-RU") : bp.toLocaleString(EN ? "en-US" : "ru-RU", { maximumSignificantDigits: 2 })) + (EN ? " px" : " пикс."); }
     sky.rotation.y += dt*.002;
-    rend.render(scn, cam);
+    FL.render();
   }
   function openS(m){
     if (!built) build();
@@ -17307,6 +17478,8 @@ const LAB_AT = {}; LAB_X.forEach(o => (LAB_AT[o.lv] = LAB_AT[o.lv] || []).push(o
 const LAB = (() => {
   const box = $("chLab"); let cvs = $("labCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, world, sky, cur = null, xI = 0, toyV = 0, toyT = 0, toyB = 0;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   const gs = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); };
@@ -17317,7 +17490,7 @@ const LAB = (() => {
     for (let i = 0; i < n; i++){ fill(i, o, n); P[i*3] = o[0]; P[i*3 + 1] = o[1]; P[i*3 + 2] = o[2]; C[i*3] = o[3]; C[i*3 + 1] = o[4]; C[i*3 + 2] = o[5]; S[i] = o[6]; }
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3), ca = new THREE.BufferAttribute(C, 3); pa.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("position", pa); g.setAttribute("aC", ca); g.setAttribute("aS", new THREE.BufferAttribute(S, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6; gl_PointSize = uPR*aS*clamp(60.0/max(1.0, -mv.z), 0.8, 10.0); }`, fragmentShader: FRAG });
     const p = new THREE.Points(g, m); p.frustumCulled = false; p.userData.P = P; p.userData.C = C; p.userData.n = n; return p;
@@ -17441,6 +17614,8 @@ const LAB = (() => {
       const IP = ions.userData.P, IN = ions.userData.n, io = new Float32Array(IN*3); for (let i = 0; i < IN; i++){ io[i*3] = Math.random(); io[i*3 + 1] = Math.random()*TAU; io[i*3 + 2] = Math.random(); }
       let x = -1, fire = 0, myel = 0, last = 0;
       return { g, get pos(){ return x; }, fire(){ x = 0; fire = 1; }, upd(t, dt, v, b){
+        // нейрон длинный: на нешироком экране уменьшаем, чтобы тело клетки не пряталось под панелью
+        const hw = 7.46*cam.aspect; g.scale.setScalar(Math.min(1, cam.aspect < 1 ? hw*.92/6.9 : hw*.5/6.9));
         myel += ((b ? 1 : 0) - myel)*Math.min(1, dt*3); A(mye, .1 + .8*myel);
         if (x >= 0 && x <= 1){
           // без миелина — ровно и медленно; с миелином — прыжками от перехвата к перехвату (на экране замедлено)
@@ -17565,18 +17740,18 @@ const LAB = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x05040a, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); world = new THREE.Group(); world.position.z = -13; scn.add(world);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x05040a, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; }); world = new THREE.Group(); world.position.z = -13; scn.add(world);
     sky = cloud(1600, (i, o) => { const v = dir(), r = 90; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .8, .75, 1, .5 + Math.pow(Math.random(), 6)*2); }); scn.add(sky);
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
   function frame(now){
@@ -17588,7 +17763,7 @@ const LAB = (() => {
     if (cur) cur.upd(t, dt, toyV, toyB);
     hT += dt; if (hT > .2){ hT = 0; hint(); }
     aT += dt; if (aT > 1 && LAB_X[xI].id === "age"){ aT = 0; ageTick(); }
-    rend.render(scn, cam);
+    FL.render();
   }
   function openL(i){
     if (!built) build();
@@ -21055,6 +21230,7 @@ const FILM = (() => {
   };
 })();
 
+const BIO_PR = { value: PR };                // своя плотность пикселей: общую U.pr меняет лестница качества кольца (189-kadr.js)
 const BIO = (() => {
   const box = $("chBio"), sky = $("bioSky"), rcv = $("bioRock"), cvs = $("bioCv"), lab = $("bioLab"), cardEl = $("bioCard"), scr = $("bioScroll"), colEl = $("bioCol");
   const NE = BIO_ERAS.length;
@@ -21235,10 +21411,10 @@ void main(){
     const P = new Float32Array(RCAP*3), G = new Float32Array(RCAP), TH = new Float32Array(RCAP), DR = new Float32Array(RCAP), SS = new Float32Array(RCAP);
     for (let i = 0; i < RCAP; i++){ P[i*3] = (Math.random()*2 - 1)*12; P[i*3 + 1] = (Math.random()*2 - 1)*7.2; P[i*3 + 2] = -.9 + Math.random()*.7 - Math.random()*Math.random()*1.2;
       G[i] = Math.random(); TH[i] = Math.random(); DR[i] = .3 + Math.random()*.9; SS[i] = Math.random()*.6; }
-    RU = { uPR: U.pr, uOff:{ value:0 }, uBy:{ value:99 }, uTr:{ value:0 }, uLife:{ value:0 }, uPort:{ value:0 }, uIA:{ value:1 }, uIB:{ value:1 },
+    RU = { uPR: BIO_PR, uOff:{ value:0 }, uBy:{ value:99 }, uTr:{ value:0 }, uLife:{ value:0 }, uPort:{ value:0 }, uIA:{ value:1 }, uIB:{ value:1 },
       uCA:{ value:v3(STONE) }, uCB:{ value:v3(STONE) }, uB0:{ value:BAND.map(b => b[0]) }, uB1:{ value:BAND.map(b => b[1]) }, uBC:{ value:ERA_C.map(v3) } };
     pR = new THREE.Points(geo(RCAP, { position:P, aG:G, aTh:TH, aDr:DR, aS:SS }), shMat(RV, RU)); pR.frustumCulled = false; scn.add(pR);
-    EU = { uPR: U.pr, uT:{ value:0 }, uA:{ value:0 }, uPort:{ value:0 } };
+    EU = { uPR: BIO_PR, uT:{ value:0 }, uA:{ value:0 }, uPort:{ value:0 } };
     glowS = glow(0xffe2a8, 1, 0); scn.add(glowS);
     ctx2 = lab.getContext("2d");
   }
@@ -21325,7 +21501,7 @@ void main(){
       for (let j = 0; j < n; j++){ P[j*3] = sp.u[j]; P[j*3 + 1] = sp.v[j]; P[j*3 + 2] = sp.d[j]; aE[j] = sp.e[j]; aDel[j] = Math.random()*.45 + (sp.v[j] + .5)*.15; aSg[j] = sp.sg[j]; aR[j] = Math.random(); aTh[j] = sp.th[j];
         if (A){ const q = (Math.min(A.h - 1, sp.ny[j]*A.h | 0)*A.w + Math.min(A.w - 1, sp.nx[j]*A.w | 0))*4; aC[j*3] = A.d[q]/255; aC[j*3 + 1] = A.d[q + 1]/255; aC[j*3 + 2] = A.d[q + 2]/255; } }
       const stone = mixc(e >= 0 ? rockCol(e, I.y, .9) : rockCol(eraAtY(I.y), I.y, .9), [1, .95, .85], .45);
-      I.U = { uPR: U.pr, uT:{ value:0 }, uS:{ value:I.h }, uF:{ value:I.F }, uTilt:{ value:0 }, uLife:{ value:0 }, uAnim:{ value:ANIM[anim] || 0 }, uAl:{ value:1 },
+      I.U = { uPR: BIO_PR, uT:{ value:0 }, uS:{ value:I.h }, uF:{ value:I.F }, uTilt:{ value:0 }, uLife:{ value:0 }, uAnim:{ value:ANIM[anim] || 0 }, uAl:{ value:1 },
         uPlant:{ value:plant ? 1 : 0 }, uArt:{ value:A ? 1 : 0 }, uAct:{ value:0 }, uPh:{ value:I.ph }, uFa:{ value:I.fa }, uHov:{ value:0 },
         uC:{ value:new THREE.Vector3(I.x, I.y, I.z) }, uFos:{ value:new THREE.Vector3(I.x, I.y, -.32) }, uCol:{ value:v3(spCol(I.k)) }, uStone:{ value:v3(stone) } };
       I.o = new THREE.Points(geo(n, { position:P, aE, aDel, aSg, aR, aTh, aC }), shMat(CV, I.U)); I.o.frustumCulled = false; scn.add(I.o);
@@ -23056,6 +23232,7 @@ function loop(now){
   const portrait = W < 760;
   const vox = portrait ? 0 : -W*(.08*e*(1-uiHide) + .19*hE + .2*dE), voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE) : 0;
   camera.setViewOffset(W, H, vox, voy, W, H);
+  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE);
   if (hE > .001){ mcam.setViewOffset(W, H, vox, voy, W, H); mcam.updateProjectionMatrix(); }
   camera.updateProjectionMatrix();
   bgMat.uniforms.uC.value.set(portrait ? .5 : .58 + .1*uiHide, portrait ? .62 + .12*uiHide : .55);
@@ -23303,7 +23480,8 @@ function loop(now){
   // на глубине Триединства (jKind==="a", dPos≈2) яркие вершины и bloom с низким порогом раньше сливались
   // в одно расплывчатое «пятно»/«цветок» вместо чёткого треугольника — на этом отрезке приглушаем bloom
   const triBloomCut = jKind === "a" ? smooth(1.25, 1.9, dPos)*hEa : 0;
-  if (bloom) bloom.strength = -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut;
+  // v193: буфер HDR — яркие места несут настоящую энергию, поэтому свечения нужно меньше (BLOOM_K)
+  if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut);
 
   // цвет фона
   const sp = stopOf(Math.round(m) % 14);
@@ -23416,7 +23594,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer) composer.render(dt);
+  else if (composer){ filmQ.begin(bV > .003 ? bhMs : 0); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

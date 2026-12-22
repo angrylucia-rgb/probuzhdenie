@@ -98,6 +98,8 @@ function skyOfAgo(ago){
 
 const FLY = (() => {
   const box = $("chFly"); let cvs = $("flyCv");
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, stars, dust, cmb, tgt = null, tgtKind = "";
   let dI = 0, vI = 7, u = 0, uT = 0, flying = false, arr = 0;
   const EN = SITE_LANG === "en";
@@ -157,7 +159,7 @@ const FLY = (() => {
       const k = Math.random(); TT[i] = k < .55 ? 3000 + Math.random()*2500 : k < .85 ? 5000 + Math.random()*2500 : 7500 + Math.random()*22000;
       M[i] = Math.pow(Math.random(), 4)*1.6 + .12; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aT", new THREE.BufferAttribute(TT, 1)); g.setAttribute("aM", new THREE.BufferAttribute(M, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: { value: 1 }, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: PX, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute float aT; attribute float aM; uniform float uEta; uniform float uPR; uniform float uOp; varying vec3 vC; varying float vA; ${BB}
       void main(){
         vec3 n = normalize(position);
@@ -180,7 +182,7 @@ const FLY = (() => {
     const N = Math.round(1800*Q), P = new Float32Array(N*3);
     for (let i = 0; i < N; i++){ const a = Math.random()*TAU, r = 1.2 + Math.pow(Math.random(), .6)*9; P[i*3] = Math.cos(a)*r; P[i*3 + 1] = Math.sin(a)*r; P[i*3 + 2] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-    const m = new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 }, uK: { value: 0 }, uPR: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 }, uK: { value: 0 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `uniform float uF; uniform float uK; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ float z = fract(position.z + uF); float zz = -70.0 + z*72.0;
         vec4 mv = modelViewMatrix*vec4(position.xy, zz, 1.0); gl_Position = projectionMatrix*mv;
@@ -193,7 +195,7 @@ const FLY = (() => {
     n = Math.round(n*Q); const P = new Float32Array(n*3), C = new Float32Array(n*3), S = new Float32Array(n), o = [0, 0, 0, 1, 1, 1, 1];
     for (let i = 0; i < n; i++){ fill(i, o, n); P.set(o.slice(0, 3), i*3); C.set(o.slice(3, 6), i*3); S[i] = o[6]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(S, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uPR: { value: 1 }, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uPR: PX, uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; uniform float uT; varying vec3 vC; varying float vA;
       void main(){ vec3 p = position; float a = uT*${(spin || 0).toFixed(3)}*(1.0/(0.3 + length(p.xz))); p.xz = mat2(cos(a), -sin(a), sin(a), cos(a))*p.xz;
         vec4 mv = modelViewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.55;
@@ -255,29 +257,27 @@ const FLY = (() => {
       // пятна — как на карте «Планка»: перепады температуры в стотысячные доли; здесь — мягкая рябь, точки мелкие и тусклые
       G.add(cloud(14000, (i, o) => { const x = gs()*5.5, y = gs()*3.6, f = .5 + .5*Math.sin(x*1.9 + Math.sin(y*2.3)*2)*Math.cos(y*1.6 - x*.7); o.splice(0, 7, x, y, -4 + gs()*.4, .95, .5*f + .18, .24*f + .04, .5 + Math.random()*.7); }));
     }
-    G.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uPR) o.material.uniforms.uPR.value = Math.min(2, devicePixelRatio || 1); });
     return G;
   }
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" });
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" });
     rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; });
     stars = starField(); scn.add(stars);
     dust = dustTube(); scn.add(dust);
     cmb = glow(0xff9050, 3, 0); cmb.position.set(0, 0, -40); scn.add(cmb);
-    const pr = Math.min(2, devicePixelRatio || 1); stars.material.uniforms.uPR.value = pr; dust.material.uniforms.uPR.value = pr;
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     // освобождаем видеопамять и сам контекст: глава — гость, а не жилец
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });   // текстуры (карты тел, GLOW) общие — их не трогаем
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.18 : 0, w, h); cam.updateProjectionMatrix(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
@@ -537,7 +537,7 @@ const FLY = (() => {
       c.setRGB(t <= 66 ? 1 : clamp(1.293*Math.pow(t - 60, -.1332), 0, 1), t <= 66 ? clamp(.39*Math.log(t) - .632, 0, 1) : clamp(1.13*Math.pow(t - 60, -.0755), 0, 1), t >= 66 ? 1 : t <= 19 ? 0 : clamp(.543*Math.log(t - 10) - 1.196, 0, 1));
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
-    rend.render(scn, cam);
+    FL.render();
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
       ret.style.transform = `translate(${((V3.x + 1)/2*w).toFixed(1)}px,${((1 - V3.y)/2*hh).toFixed(1)}px) scale(${(1 + 1.6*(1 - aim)).toFixed(3)})`; ret.style.opacity = (u > 0 ? .35 + .65*aim : .3).toFixed(2); }

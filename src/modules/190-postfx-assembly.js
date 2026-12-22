@@ -1,17 +1,13 @@
 /* ---------- постобработка ---------- */
 let composer = null, bloom = null, glowPeak = 0;
 const bloomHook = v => { glowPeak = v; };
-if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass){
-  try {
-    composer = new THREE.EffectComposer(renderer);
-    composer.setPixelRatio(PR);
-    composer.addPass(new THREE.RenderPass(scene, camera));
-    const mpass = new THREE.RenderPass(mscene, mcam); mpass.clear = false; mpass.clearDepth = true; composer.addPass(mpass);
-    const tp = new THREE.RenderPass(tscene, tcam); tp.clear = false; tp.clearDepth = true; composer.addPass(tp);
-    bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), mobile ? .65 : .8, .55, .3);
-    composer.addPass(bloom);
-  } catch(e){ composer = null; bloom = null; }
-}
+let film = null, filmQ = null, bhMs = 0;       // film — проходы кадра, filmQ — лестница качества (см. 189-kadr.js)
+try {
+  film = KADR.make(renderer, [[scene, camera], [mscene, mcam], [tscene, tcam]], { str: mobile ? .65 : .8, rad:.55, thr:.35, wid:.75 });
+  if (film){ composer = film.C; bloom = film.B;
+    filmQ = KADR.ladder(renderer, v => { film.samples(v.m); composer.setPixelRatio(PR*v.s); composer.setSize(innerWidth, innerHeight); U.pr.value = PR*v.s; }); }
+} catch(e){ composer = null; bloom = null; film = null; filmQ = null; }
+const BLOOM_K = film && film.hdr ? .6 : 1;
 if (!composer) renderer.autoClear = false;
 
 /* ---------- сборка станций ---------- */

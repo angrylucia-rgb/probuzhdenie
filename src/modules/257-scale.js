@@ -34,6 +34,8 @@ const SCL_MSG = [
 const SCL = (() => {
   const box = $("chScl"); let cvs = $("sclCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, sky, md = "size", S = null, R = null, sv = 0, svT = 0, rv = 0, rvT = 0, playing = false;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   const gs = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); };
@@ -41,7 +43,7 @@ const SCL = (() => {
     n = Math.max(1, Math.round(n*Q)); const P = new Float32Array(n*3), C = new Float32Array(n*3), Sz = new Float32Array(n), o = [0, 0, 0, 1, 1, 1, 1];
     for (let i = 0; i < n; i++){ fill(i, o); P.set(o.slice(0, 3), i*3); C.set(o.slice(3, 6), i*3); Sz[i] = o[6]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(Sz, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; uniform float uA; uniform float uPR; varying vec3 vC; varying float vA;
       void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6; gl_PointSize = uPR*aS; }`, fragmentShader: FRAG });
     const p = new THREE.Points(g, m); p.frustumCulled = false; return p;
@@ -209,8 +211,8 @@ const SCL = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 4000);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 4000); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; });
     sky = cloud(2600, (i, o) => { const v = dir(), r = 900; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .85, .88, 1, .6 + Math.pow(Math.random(), 6)*2.4); }); scn.add(sky);
     S = buildSize(); S.g.position.z = -14; scn.add(S.g);
     R = buildRadio(); R.g.position.z = -14; scn.add(R.g);
@@ -223,10 +225,10 @@ const SCL = (() => {
   function teardown(){
     if (!built) return;
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = sky = S = R = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = sky = S = R = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -242,7 +244,7 @@ const SCL = (() => {
     else { const r = R.upd(t, rv), pxU = cvs.clientHeight/(2*14*Math.tan(25*Math.PI/180)), bp = 2*(NOWY() - 1921)*13/r.W*pxU;
       if (hint) hint.textContent = (EN ? "Field of view " : "Поле зрения ") + f().fmtD(r.W*FLY_LY) + (EN ? " · the bubble on screen: " : " · пузырь на экране: ") + (bp >= 10 ? Math.round(bp).toLocaleString(EN ? "en-US" : "ru-RU") : bp.toLocaleString(EN ? "en-US" : "ru-RU", { maximumSignificantDigits: 2 })) + (EN ? " px" : " пикс."); }
     sky.rotation.y += dt*.002;
-    rend.render(scn, cam);
+    FL.render();
   }
   function openS(m){
     if (!built) build();

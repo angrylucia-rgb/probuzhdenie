@@ -2,6 +2,21 @@ import os, json, shutil
 # Мастер-исходник — modules/* (склеиваются в base.html, см. modules.py).
 libs=['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js']
 def scripts(threep, exp): return '\n'.join([f'<script src="{threep}"></script>']+[f'<script src="{exp}{l}"></script>' for l in libs])
+# v193: на сайте библиотека — одним файлом. Раньше семь скриптов грузились строго по очереди, и зависший запрос
+# останавливал страницу навсегда. Теперь файл один, грузится параллельно со страницей и повторяется при сбое.
+def lib_bundle(root):
+    import hashlib, glob
+    src = [open(os.path.join(root, 'vendor', f), encoding='utf-8').read() for f in ['three.min.js'] + libs]
+    js = 'if(!window.THREE){\n' + '\n;\n'.join(src) + '\n}\n'      # повторная загрузка не подменит уже работающую библиотеку
+    name = 'lib.' + hashlib.sha1(js.encode('utf-8')).hexdigest()[:8] + '.js'
+    for f in glob.glob(os.path.join(root, 'vendor', 'lib.*.js')):
+        if os.path.basename(f) != name: os.remove(f)
+    open(os.path.join(root, 'vendor', name), 'w', encoding='utf-8').write(js)
+    return ('<script>window.__lib = new Promise(function(ok){ var n = 0; (function go(){'
+            ' var s = document.createElement("script"), t; s.async = true; s.src = "/vendor/' + name + '" + (n ? "?r=" + n : "");'
+            ' function next(){ if (window.THREE || !t) return; clearTimeout(t); t = 0; if (++n < 4) setTimeout(go, 500*n); else ok(); }'
+            ' s.onload = function(){ if (window.THREE) ok(); else next(); }; s.onerror = next; t = setTimeout(next, 9000 + 6000*n);'
+            ' document.head.appendChild(s); })(); });</script>')
 ORIGIN = 'https://probuzhdenie-pied.vercel.app'  # при покупке домена — поменять здесь (и в vercel.json не нужно)
 # Правообладатель и адрес для обращений — подставляются в «Правовую информацию», подвал меню и знак ©
 OWNER = {'ru': 'Шатров Владимир Игоревич', 'en': 'Vladimir Igorevich Shatrov'}
@@ -9,7 +24,7 @@ MAIL = {'ru': '[e-mail для обращений]', 'en': '[contact e-mail]'}
 GFONTS = '''<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">'''
-LEGAL_CSS = ':root{--night:#05060C;--ink:#EFE7D4;--muted:#A9A7BD;--faint:#6D6F90;--line:rgba(214,172,94,.28);--brass:#D6AC5E;--display:"Forum",Georgia,serif;--body:"Golos Text",system-ui,sans-serif;--mono:"JetBrains Mono",monospace}body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--body)}main{max-width:800px;margin:0 auto;padding:48px 20px 80px}.back{font:500 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);text-decoration:none}'
+LEGAL_CSS = ':root{--night:#05060C;--ink:#EFE7D4;--muted:#A9A7BD;--faint:#8587A9;--line:rgba(214,172,94,.28);--brass:#D6AC5E;--display:"Forum",Georgia,serif;--body:"Golos Text",system-ui,sans-serif;--mono:"JetBrains Mono",monospace}body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--body)}main{max-width:800px;margin:0 auto;padding:48px 20px 80px}.back{font:500 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);text-decoration:none}'
 LEGAL_CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'none\'; style-src \'self\' \'unsafe-inline\'; '
              'img-src \'self\' data:; font-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'none\'">\n')
 ASSET_DIRS = ('art/img', 'bsc', 'mbg', 'pano', 'strata', 'film', 'data', 'refimg')
@@ -72,7 +87,7 @@ def build(base, art, prevf, lang):
     else:
         base = base.replace('LANG_ALT = "en.html"', 'LANG_ALT = "/en/"')
     head = open('head.txt' if lang == 'ru' else 'i18n/head_en.txt').read().replace('__ORIGIN__', ORIGIN)
-    body = base.replace('__SCRIPTS__', scripts('/vendor/three.min.js', '/vendor/'))
+    body = base.replace('__SCRIPTS__', lib_bundle(os.path.dirname(DIST) if lang == 'en' else DIST))
     # на сайте шрифты — свои (/fonts), без обращений к серверам Google: посетители не передают им IP-адрес
     assert GFONTS in body; body = body.replace(GFONTS, '<link rel="stylesheet" href="/fonts/fonts.css">')
     os.makedirs(DIST + '/legal', exist_ok=True); open(DIST + '/legal/index.html', 'w').write(legal_page(base, lang))
@@ -87,7 +102,7 @@ def build(base, art, prevf, lang):
     # v166: политика безопасности (CSP). Разрешён только наш встроенный скрипт (по его хешу) и файлы с нашего сервера:
     # чужой код, внедрённый в страницу, браузер не выполнит. Хеш считается при каждой сборке — рассинхрона нет.
     import hashlib, base64, re as _re
-    hs = ["'sha256-" + base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() + "'" for m in _re.findall(r'<script>(.*?)</script>', page, _re.S)]
+    hs = ["'sha256-" + base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() + "'" for m in _re.findall(r'<script(?: data-w)?>(.*?)</script>', page, _re.S)]   # data-w — сторож загрузки: если страница застряла на «000», предлагает обновить (022-loader-scripts.html)
     assert hs, 'no inline script'
     csp = ("default-src 'self'; script-src 'self' " + ' '.join(hs) + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
            "media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; "

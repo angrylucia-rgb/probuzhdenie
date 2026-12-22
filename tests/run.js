@@ -41,9 +41,11 @@ test('assets', async () => {
     for (const m of s.matchAll(/(["'])v\/[0-9a-f]{10}\/([^"'?#\s]+)\1/g)){ if (/\$\{|\+/.test(m[2])) continue; n++; if (!fs.existsSync(path.join(DIST, m[2]))) miss.push(m[2]); }
     ok(n > 100, f + ': мало адресов ресурсов (' + n + ')'); ok(!miss.length, f + ': нет файлов ' + miss.slice(0, 5).join(', '));
     // хеш встроенного скрипта в CSP совпадает со скриптом — иначе браузер его не запустит
-    const sc = s.match(/<script>([\s\S]*?)<\/script>/), csp = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+    const scs = [...s.matchAll(/<script(?: data-w)?>([\s\S]*?)<\/script>/g)], sc = scs[0], csp = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
     ok(sc && csp, f + ': нет скрипта или CSP');
-    ok(csp[1].includes("'sha256-" + crypto.createHash('sha256').update(sc[1], 'utf8').digest('base64') + "'"), f + ': хеш скрипта не совпадает с CSP');
+    ok(scs.length === 3, f + ': встроенных скриптов ' + scs.length);
+    for (const m of scs) ok(csp[1].includes("'sha256-" + crypto.createHash('sha256').update(m[1], 'utf8').digest('base64') + "'"), f + ': хеш скрипта не совпадает с CSP');
+    const lib = s.match(/\/vendor\/(lib\.[0-9a-f]{8}\.js)/); ok(lib && fs.existsSync(path.join(DIST, 'vendor', lib[1])), f + ': нет файла библиотеки');
   }
   const L = fs.readFileSync(path.join(DIST, 'legal/index.html'), 'utf8'); ok(!/<script/i.test(L), 'на /legal/ есть скрипт');
 });
@@ -55,6 +57,19 @@ for (const [name, url] of [['smoke-ru', '/'], ['smoke-en', '/en/']]) test(name, 
   const lang = await p.evaluate(() => document.documentElement.lang); ok(lang === (url === '/' ? 'ru' : 'en'), 'язык страницы ' + lang);
   ok(p.refimg >= 10, 'текстуры станции «Человек» не загрузились (' + p.refimg + ')');
   clean(p); await p.done(); return 'загрузка ' + ((Date.now() - t0)/1000).toFixed(1) + ' с';
+});
+
+/* ---------- свет кадра (v193): HDR-проявитель работает, плотные сцены не выгорают в белое ---------- */
+test('light', async () => {
+  const p = await page(); await p.addInitScript(() => localStorage.setItem('cosmo-q', '2'));
+  await p.goto(B + '/#/j/g3/0'); await ready(p); await until(p, s => s.open.includes('chHuman')); await sleep(9000);
+  const m = async () => { const b = (await p.screenshot({ clip: { x: 620, y: 80, width: 560, height: 640 } })).toString('base64');
+    return p.evaluate(async b => { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data; let w = 0, s = 0; for (let i = 0; i < d.length; i += 4){ if (d[i] > 249 && d[i+1] > 249 && d[i+2] > 249) w++; s += d[i] + d[i+1] + d[i+2]; } const n = d.length/4; return { white: w/n, mean: s/n/3 }; }, b); };
+  const a = await m(); ok(a.mean > 6 && a.mean < 110, 'Ланиакея: средняя яркость ' + a.mean.toFixed(1)); ok(a.white < .015, 'Ланиакея выгорает в белое: ' + (a.white*100).toFixed(1) + ' %');
+  await p.evaluate(() => { location.hash = '#/j/human/5'; }); await sleep(16000);
+  const h = await m(); ok(h.white < .03, 'Физическое тело выгорает в белое: ' + (h.white*100).toFixed(1) + ' %');
+  clean(p); await p.done(); return `белого: ${(a.white*100).toFixed(2)} % и ${(h.white*100).toFixed(2)} %`;
 });
 
 /* ---------- адреса мест (#/…) и «Назад» браузера ---------- */

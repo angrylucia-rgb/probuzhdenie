@@ -245,6 +245,8 @@ ATL_OBJ.forEach(o => { o.km = o.ly*FLY_LY; });
 const ATL = (() => {
   const box = $("chAtl"); let cvs = $("atlCv");
   const EN = SITE_LANG === "en";
+  const PX = { value: 1 };                      // плотность пикселей буфера кадра — общая для всех точек главы (её ведёт KADR)
+  let FL = null;                                // проявитель кадра главы (189-kadr.js)
   let open = false, built = false, raf = 0, last = 0, rend, scn, cam, world, sky, cur = null, oI = 0, toyV = 1, toyB = 0, toyT = 1, toyTo = 1, seen = 0;
   let drag = null, yaw = 0, pitch = 0, yawT = 0, pitchT = 0, zoom = 1, zoomT = 1;
   const FRAG = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
@@ -257,7 +259,7 @@ const ATL = (() => {
     for (let i = 0; i < n; i++){ o[7] = 1; fill(i, o, n); P[i*3] = o[0]; P[i*3 + 1] = o[1]; P[i*3 + 2] = o[2]; C[i*3] = o[3]; C[i*3 + 1] = o[4]; C[i*3 + 2] = o[5]; S[i] = o[6]; E[i] = o[7]; }
     const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3); if (dyn) pa.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("position", pa); g.setAttribute("aC", new THREE.BufferAttribute(C, 3)); g.setAttribute("aS", new THREE.BufferAttribute(S, 1)); g.setAttribute("aE", new THREE.BufferAttribute(E, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: { value: Math.min(2, devicePixelRatio || 1) }, uT: { value: 0 }, uE: { value: 0 } }, transparent: true, depthWrite: false, blending: normal ? THREE.NormalBlending : THREE.AdditiveBlending,
+    const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uPR: PX, uT: { value: 0 }, uE: { value: 0 } }, transparent: true, depthWrite: false, blending: normal ? THREE.NormalBlending : THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aC; attribute float aS; attribute float aE; uniform float uA; uniform float uPR; uniform float uT; uniform float uE; varying vec3 vC; varying float vA;
       void main(){ vec3 p = position; float a = uT*${(spin || 0).toFixed(3)}/(0.3 + length(p.xz)); p.xz = mat2(cos(a), -sin(a), sin(a), cos(a))*p.xz;
         vec4 mv = modelViewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*mv; vC = aC; vA = uA*0.6*smoothstep(uE, uE + 0.06, aE);
@@ -815,8 +817,8 @@ const ATL = (() => {
   /* ---------- сцена ---------- */
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); world = new THREE.Group(); world.position.z = -16; scn.add(world);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x020309, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; }); world = new THREE.Group(); world.position.z = -16; scn.add(world);
     sky = cloud(2600, (i, o) => { const v = dir(), r = 120; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .85, .88, 1, .5 + Math.pow(Math.random(), 6)*2.5); }); scn.add(sky);
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -831,10 +833,10 @@ const ATL = (() => {
   function teardown(){
     if (!built) return; pulsarOff();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
-  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false);
+  function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -850,7 +852,7 @@ const ATL = (() => {
     if (cur){ cur.upd(t, dt, toyV, toyB); cur.g.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uT && o !== sky) o.material.uniforms.uT.value = t; }); }
     if (ATL_OBJ[oI].id === "and") hudAnd(); else if (ATL_OBJ[oI].id === "ton") hudTon();
     sky.rotation.y += dt*.002;
-    rend.render(scn, cam);
+    FL.render();
   }
   function openA(i){
     if (!built) build();

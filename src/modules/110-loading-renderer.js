@@ -1,9 +1,10 @@
 /* ---------- загрузка ---------- */
 const lring = $("lring"), lpct = $("lpct");
 function progress(p){ lring.setAttribute("stroke-dashoffset", String(352*(1-p))); lpct.textContent = String(Math.round(p*100)).padStart(3,"0"); }
+if (!window.THREE && window.__lib) await window.__lib;      // на сайте библиотека грузится одним файлом, с повтором при сбое (build3.py)
 if (!window.THREE){ $("loader").classList.add("done"); $("nogl").style.display = "grid"; return; }
 let renderer;
-try { renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:!mobile, powerPreference:"high-performance"}); }
+try { renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:false, powerPreference:"high-performance"}); }
 catch(e){ $("loader").classList.add("done"); $("nogl").style.display = "grid"; return; }
 const PR = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5);
 renderer.setPixelRatio(PR);

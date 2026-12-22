@@ -5,8 +5,15 @@
   <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke="rgba(214,172,94,.15)"/><circle id="lring" cx="60" cy="60" r="56" stroke="#D6AC5E" stroke-dasharray="352" stroke-dashoffset="352"/></svg>
   <div class="pct" id="lpct">000</div>
   <span class="mono">Настраиваем астролябию</span>
+  <p class="lslow" id="lslow" hidden>Связь медленная: файлы сайта ещё в пути. Можно подождать или <button type="button" id="lslowB">обновить страницу</button></p>
 </div>
 <div class="nogl" id="nogl"><h2 style="font:400 40px var(--display);margin:0">Нужен WebGL</h2><p style="color:var(--muted)">Этот браузер не показывает трёхмерную сцену. Откройте страницу в Chrome, Safari или Firefox.</p></div>
 
+<script data-w>
+(function(){
+  document.getElementById("lslowB").onclick = function(){ location.reload(); };
+  setTimeout(function(){ if (document.getElementById("lpct").textContent === "000") document.getElementById("lslow").hidden = false; }, 14000);
+})();
+</script>
 __SCRIPTS__
 <script>
