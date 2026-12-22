@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-6flxe3B1ttM9H+JaPyuZZCRx0dvwbD80/2JFq/dHVtE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-qFZNLWPGOoEmgRkwgUDeJqny/pvobQof8SOXhveeNcs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -10473,6 +10473,7 @@ const KADR = (() => {
     };
     C.addPass(B);
     const D = new THREE.ShaderPass(DEV); if (!hdr) D.uniforms.uK.value = 2;      // без HDR сжимать нечего: кадр проходит как есть
+    D.needsSwap = false;       // иначе проходы каждый кадр меняются буферами: работают два сглаженных буфера вместо одного
     C.addPass(D); D.uniforms.tGlow.value = B.renderTargetsHorizontal[0].texture;
     // проходы 0… — сцены; пустые выключаем: каждый стоит сведения сглаженного буфера
     const show = (i, on) => { C.passes[i].enabled = on; };

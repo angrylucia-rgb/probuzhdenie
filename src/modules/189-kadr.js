@@ -118,6 +118,7 @@ const KADR = (() => {
     };
     C.addPass(B);
     const D = new THREE.ShaderPass(DEV); if (!hdr) D.uniforms.uK.value = 2;      // без HDR сжимать нечего: кадр проходит как есть
+    D.needsSwap = false;       // иначе проходы каждый кадр меняются буферами: работают два сглаженных буфера вместо одного
     C.addPass(D); D.uniforms.tGlow.value = B.renderTargetsHorizontal[0].texture;
     // проходы 0… — сцены; пустые выключаем: каждый стоит сведения сглаженного буфера
     const show = (i, on) => { C.passes[i].enabled = on; };

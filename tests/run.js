@@ -67,6 +67,9 @@ test('light', async () => {
     return p.evaluate(async b => { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let w = 0, s = 0; for (let i = 0; i < d.length; i += 4){ if (d[i] > 249 && d[i+1] > 249 && d[i+2] > 249) w++; s += d[i] + d[i+1] + d[i+2]; } const n = d.length/4; return { white: w/n, mean: s/n/3 }; }, b); };
   const a = await m(); ok(a.mean > 6 && a.mean < 110, 'Ланиакея: средняя яркость ' + a.mean.toFixed(1)); ok(a.white < .015, 'Ланиакея выгорает в белое: ' + (a.white*100).toFixed(1) + ' %');
+  // у буфера кадра в каждом кадре есть глубина (без неё дальняя стенка лимба рисуется поверх гравировки, и через кадр — мерцание)
+  const dep = await p.evaluate(() => new Promise(r => { const gl = document.getElementById('gl').getContext('webgl2'), de = gl.drawElements, o = []; gl.drawElements = function(m, c, t, f){ if (c > 20000) o.push(gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)); if (o.length >= 8){ gl.drawElements = de; r(o); } return de.call(this, m, c, t, f); }; setTimeout(() => r(o), 20000); }));
+  ok(dep.length >= 4 && dep.every(x => x), 'буфер кадра без глубины: ' + JSON.stringify(dep));
   await p.evaluate(() => { location.hash = '#/j/human/5'; }); await sleep(16000);
   const h = await m(); ok(h.white < .03, 'Физическое тело выгорает в белое: ' + (h.white*100).toFixed(1) + ' %');
   clean(p); await p.done(); return `белого: ${(a.white*100).toFixed(2)} % и ${(h.white*100).toFixed(2)} %`;
