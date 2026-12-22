@@ -54,7 +54,7 @@ const KADR = (() => {
     let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
     const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
     apply(LV[l]);
-    return { T, get level(){ return l; }, get ms(){ return ms.length ? med(ms) : 0; }, set, hold(v){ off = v; },
+    return { T, soft:isSoft(R), get level(){ return l; }, get ms(){ return ms.length ? med(ms) : 0; }, set, hold(v){ off = v; },
       // время меряем раз в пять кадров
       begin(){ T.poll(); if (T.ok && n++ % 5 === 0) T.begin(v => { ms.push(v); if (ms.length > 9) ms.shift(); }); },
       end(){ T.end();
@@ -92,7 +92,8 @@ const KADR = (() => {
   function make(R, list, o){
     if (!THREE.EffectComposer || !THREE.RenderPass || !THREE.UnrealBloomPass || !THREE.ShaderPass) return null;
     const hdr = canHDR(R), par = { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, format:THREE.RGBAFormat };
-    const rt = hdr ? new THREE.WebGLMultisampleRenderTarget(4, 4, { ...par, type:THREE.HalfFloatType }) : new THREE.WebGLRenderTarget(4, 4, par);
+    const rt = hdr ? new THREE.WebGLMultisampleRenderTarget(4, 4, { ...par, type:THREE.HalfFloatType, stencilBuffer:true })   // stencil здесь ради 24-битной глубины: 16 бит не хватает прибору на титуле
+      : new THREE.WebGLRenderTarget(4, 4, par);
     if (hdr) rt.samples = 2;
     const C = new THREE.EffectComposer(R, rt);
     list.forEach(([s, c], i) => { const p = new THREE.RenderPass(s, c); if (i){ p.clear = false; p.clearDepth = true; } C.addPass(p); });

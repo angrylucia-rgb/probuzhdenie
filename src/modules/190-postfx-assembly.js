@@ -13,6 +13,7 @@ if (!composer) renderer.autoClear = false;
 /* ---------- сборка станций ---------- */
 progress(.05); await frame();
 try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch(e){}
+BRASS.engrave();
 const stations = [];
 for (let i = 0; i < N; i++){
   const th = i/N*TAU;

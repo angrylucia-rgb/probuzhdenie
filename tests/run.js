@@ -72,6 +72,17 @@ test('light', async () => {
   clean(p); await p.done(); return `белого: ${(a.white*100).toFixed(2)} % и ${(h.white*100).toFixed(2)} %`;
 });
 
+/* ---------- вступление (v194): идёт, ускоряется по касанию, отпускает интерфейс ---------- */
+test('intro', async () => {
+  const p = await page(); await p.addInitScript(() => localStorage.setItem('cosmo-intro', 'force'));
+  await p.goto(B + '/'); await ready(p); await sleep(600);
+  ok(await p.evaluate(() => document.body.classList.contains('intro-on')), 'вступление не началось');
+  await p.mouse.click(600, 300); await p.waitForFunction(() => !document.body.classList.contains('intro-on'), null, { timeout: 30000 });
+  await sleep(4000); await p.click('#begin', { timeout: 20000 }); const s = await until(p, s => s.h === '#/s/0'); ok(s.h === '#/s/0', 'после вступления «Начать путь» не работает: ' + s.h);
+  const v = await p.evaluate(() => ({ t: document.querySelector('.intro h1').textContent, skip: !!document.getElementById('inSkip') })); ok(/КОСМОЛЯБИЯ/i.test(v.t), 'заголовок: ' + v.t); ok(!v.skip, 'кнопка «Пропустить» осталась');
+  clean(p); await p.done();
+});
+
 /* ---------- адреса мест (#/…) и «Назад» браузера ---------- */
 test('nav-hash', async () => {
   const p = await page();
@@ -120,7 +131,7 @@ test('chapter-back', async () => {
   let s = await until(p, s => s.open.includes('chDims')); ok(s.open.includes('chDims'), 'Лестница не открылась');
   const lbl = await p.evaluate(() => document.getElementById('dmClose').textContent); ok(/←/.test(lbl), 'кнопка главы: ' + lbl);
   await p.evaluate(() => document.getElementById('dmClose').click());
-  s = await until(p, s => s.open.includes('chHuman')); ok(s.open.includes('chHuman') && s.h === '#/j/abs/' + d, '«Назад» из главы: ' + JSON.stringify(s));
+  s = await until(p, s => s.open.includes('chHuman') && s.h === '#/j/abs/' + d); ok(s.open.includes('chHuman') && s.h === '#/j/abs/' + d, '«Назад» из главы: ' + JSON.stringify(s));
   clean(p); await p.done();
 });
 

@@ -93,6 +93,8 @@ function loop(now){
   if (pos < 0){
     P.pos.lerpVectors(OV.pos, S0.pos, e); P.pos.y += Math.sin(e*Math.PI)*6;
     P.tgt.lerpVectors(OV.tgt, S0.tgt, e); P.up.lerpVectors(OV.up, S0.up, e).normalize();
+    if (!reduce){ const ov = 1 - e; P.pos.x += (px*7 + Math.sin(T*.11)*2.2)*ov; P.pos.z += (py*7 + Math.cos(T*.09)*2.2)*ov; }   // над прибором камера чуть плывёт — по латуни ходят блики
+    INTRO.cam(P);
   } else { P.pos.copy(S0.pos); P.tgt.copy(S0.tgt); P.up.copy(S0.up); }
   if (hEa > .001){
     const g6 = stations[jSt].g.position;
@@ -276,7 +278,7 @@ function loop(now){
   }
 
   alid.rotation.y = -s/N*TAU;
-  alid.visible = e < .98; if (alid.visible) alidMats.forEach(([mm, b]) => mm.opacity = b*(1 - e));
+  BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py });
   for (let i = 0; i < N; i++){
     const st = stations[i];
     let d = Math.abs(mod(s - i, N)); d = Math.min(d, N - d);
@@ -297,6 +299,7 @@ function loop(now){
       if (tr.jumped && tr.dir < 0){ st.g.position.copy(stations[jSt].g.position); st.g.lookAt(0, 3.4, 0); }
     }
     if (dE > .001 && i !== diveSt) v *= 1 - dE*.94;
+    if (INTRO.on) v *= INTRO.st(i);
     const jHovHere = jHovOn && jKind === "g" && i === jSt;
     st.hov += ((i === hoverI || jHovHere ? 1 : 0) - st.hov)*Math.min(1, dt*(i === hoverI || jHovHere ? 1.4 : .9));
     if (st.hov < .002) st.hov = 0;
@@ -385,7 +388,7 @@ function loop(now){
   // тридцать градусов — её дуги уезжают вбок гораздо заметнее, чем разлетаются звёзды, и кадр читается
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
   // чем на полтора градуса, поэтому их гасить не нужно — они и несут поток
-  astroFade((1 - dE*.85)*zAstro);
+  astroFade((1 - dE*.85)*zAstro); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
   const speed = 26 + clamp(Math.abs(vel), 0, 3)*40;
   updatePortal(0, kA, clamp((m - 6.1)/1.8, 0, 1), T, speed);
   updatePortal(1, kB, clamp((m - 12.1)/1.8, 0, 1), T, speed);
@@ -399,7 +402,7 @@ function loop(now){
   const sp = stopOf(Math.round(m) % 14);
   tintTarget.set(k > .5 ? PORTALS[kA > kB ? 0 : 1].tint : TINT[mod(Math.round(s), 12)]);
   // на мягком переходе фон меняется медленнее: иначе смена тона выдаёт подмену кадра
-  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow);
+  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
 
   // интерфейс
   const frac = Math.abs(pos - Math.round(pos));

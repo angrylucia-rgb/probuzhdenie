@@ -18,33 +18,14 @@ const fadeQuad = new THREE.Mesh(new THREE.PlaneGeometry(2,2), fadeMat); fadeQuad
 /* ---------- астролябия ---------- */
 const R = 40, RC = 26.5;
 const astro = new THREE.Group(); scene.add(astro);
-function torus(r, tube, color, opacity){ const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 360), new THREE.MeshBasicMaterial({color, transparent:true, opacity, blending:THREE.AdditiveBlending, depthWrite:false})); m.rotation.x = Math.PI/2; return m; }
-astro.add(torus(R, .05, 0xD6AC5E, .8), torus(R+2.6, .025, 0xD6AC5E, .45), torus(R-2.4, .02, 0xD6AC5E, .28), torus(R+7, .02, 0x8C7442, .3));
-{ const a = [];
-  for (let k = 0; k < 720; k++){ const th = (k/2)*Math.PI/180, major = k % 60 === 0, mid = k % 10 === 0;
-    const r1 = R+2.6, r2 = major ? R+.3 : mid ? R+1.5 : R+2.15;
-    a.push(Math.sin(th)*r1, 0, -Math.cos(th)*r1, Math.sin(th)*r2, 0, -Math.cos(th)*r2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a,3));
-  astro.add(new THREE.LineSegments(g, lineMat(0xD6AC5E, .45)));
-  const b = [];
-  for (let k = 0; k < 72; k++){ const th = k/72*TAU; b.push(Math.sin(th)*(R+2.6), 0, -Math.cos(th)*(R+2.6), Math.sin(th)*(R+7), 0, -Math.cos(th)*(R+7)); }
-  const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(b,3));
-  astro.add(new THREE.LineSegments(g2, lineMat(0x8C7442, .2)));
-}
-const ecl = new THREE.Group(); ecl.rotation.z = 23.44*Math.PI/180; ecl.add(torus(R, .03, 0xB79BE0, .3)); astro.add(ecl);
-const mer = torus(R, .02, 0xD6AC5E, .14); mer.rotation.set(0,0,0); astro.add(mer);
+// v194: сам прибор — латунный, в 171-brass.js; здесь остались группы, тонкие круги и пыль
+const ecl = new THREE.Group(); ecl.rotation.z = 23.44*Math.PI/180; astro.add(ecl);
 for (const h of [-14, 14]){ const l = new THREE.LineLoop(circleGeo(Math.sqrt(R*R-h*h), 240, 0, 0), new THREE.LineDashedMaterial({color:0x8C7442, dashSize:.6, gapSize:.9, transparent:true, opacity:.26})); l.rotation.x = Math.PI/2; l.position.y = h; l.computeLineDistances(); astro.add(l); }
-{ const a = []; for (let k = 0; k < 12; k++){ const th = k/12*TAU; a.push(Math.sin(th)*3, 0, -Math.cos(th)*3, Math.sin(th)*(R-2.4), 0, -Math.cos(th)*(R-2.4)); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a,3)); astro.add(new THREE.LineSegments(g, lineMat(0x8C7442, .16))); }
 const alid = new THREE.Group(); astro.add(alid);
-{ const m = new THREE.Mesh(new THREE.BoxGeometry(.25, .08, R*2 + 6), new THREE.MeshBasicMaterial({color:0xD6AC5E, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false})); alid.add(m);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(.9, 2.4, 3), m.material); tip.rotation.x = -Math.PI/2; tip.position.z = -(R+4.2); alid.add(tip);
-  alid.add(glow(0xD6AC5E, 5, .7)); }
-const alidMats = []; alid.traverse(o => { if (o.material && !alidMats.some(x => x[0] === o.material)) alidMats.push([o.material, o.material.opacity]); });
 const astroMats = [];
 let astroF = 1;
 function astroFade(f){ if (Math.abs(f - astroF) < .002) return; astroF = f;
-  if (!astroMats.length) astro.traverse(o => { if (o.material && !alidMats.some(x => x[0] === o.material) && !astroMats.some(x => x[0] === o.material)) astroMats.push([o.material, o.material.opacity ?? 1]); });
+  if (!astroMats.length) astro.traverse(o => { if (o.material && !astroMats.some(x => x[0] === o.material)) astroMats.push([o.material, o.material.opacity ?? 1]); });
   for (const [m, b] of astroMats){ if (m.uniforms) m.uniforms.uOpacity.value = f; else m.opacity = b*f; } }
 astro.add(pts(7000*Q, (i,o) => { o.p = [Math.random()*TAU, gauss()*.55, gauss()*.35]; o.c = mixc(GOLD, CREAM, Math.random()); o.s = .5 + Math.random()*.9; },
   `float ang = position.x + uTime*0.02*(0.6 + aSeed);
@@ -67,7 +48,7 @@ const bgStars = pts(9000*Q, (i,o) => { const d = dir(), r = 260 + Math.random()*
      }
    }
    a = 0.35 + 0.65*abs(sin(uTime*0.25*(aSeed + 0.2) + aSeed*50.0));`);
-scene.add(bgStars);
+bgStars.renderOrder = -6; scene.add(bgStars);     // звёзды — до сброса глубины: латунь их закрывает
 
 /* ---------- порталы-переходы ---------- */
 const PORTAL_LABELS = [

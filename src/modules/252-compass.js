@@ -183,7 +183,7 @@ const CP = (() => {
   let seen = false; try { seen = !!localStorage.getItem("astro-compass-invite"); } catch(e){}
   if (!seen){
     const tryShow = () => {
-      if (locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
+      if (INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
       inv.classList.add("open"); inv.setAttribute("aria-hidden", "false");
       try { localStorage.setItem("astro-compass-invite", "1"); } catch(e){}
       setTimeout(hideInvite, 22000);

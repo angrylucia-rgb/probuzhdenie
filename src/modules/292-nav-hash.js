@@ -129,6 +129,7 @@ const NAVH = (() => {
   };
 })();
 NAVH.start();
+INTRO.start();
 requestAnimationFrame(t => { last = t; loop(t); });
 setTimeout(() => $("loader").classList.add("done"), 250);
 })();
