@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-8wOzsbHfUJaDuekg8JnmwxMmrYJmRnzprcIvliU4iEU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-mmg4+m85I+bwjidneZqczOaydPTIi0l4v5Nohf57d9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -4297,7 +4297,7 @@ void main(){
   col = mix(col, warm*d*1.12*(0.86 + 0.5*clamp(cl - cs, -0.35, 0.35)), cl*0.94);
   // ночь: огни городов сквозь облака приглушены
   float nt = 1.0 - smoothstep(-0.16, 0.06, ndl), ci = texture2D(uNight, uvOf(n)).r;
-  col += nt*uLt*(1.0 - 0.78*cl)*(vec3(1.0, 0.66, 0.30)*ci*1.5 + vec3(1.0, 0.90, 0.72)*ci*ci*2.2) + nt*(s*vec3(0.020, 0.026, 0.045) + vec3(0.010, 0.013, 0.022)*cl);
+  col += nt*uLt*(1.0 - 0.78*cl)*(vec3(1.0, 0.66, 0.30)*ci*1.5 + vec3(1.0, 0.90, 0.72)*ci*ci*2.2) + nt*uLt*(s*vec3(0.050, 0.064, 0.105) + vec3(0.012, 0.016, 0.028)*cl + vec3(0.0012, 0.0018, 0.0036));
   // воздух: голубая дымка к краю диска, тонкая рыжая полоса сумерек
   float mu = max(dot(N, V), 0.0), fr = pow(1.0 - mu, 2.6), dy = smoothstep(-0.18, 0.42, ndl);
   col = mix(col, vec3(0.20, 0.44, 0.95)*(0.12 + dy), clamp(0.10*dy + 0.72*fr*dy, 0.0, 0.85));
