@@ -104,5 +104,5 @@ void main(){
         ao = mix(1.0, smoothstep(0.0, 1.0, length(vO.xz)), 0.45);` });
     const g = mesh(m.geo(), M, 0); g.userData.h = (n - 1)*RISE; return g;
   }
-  return { mb, mat, mesh, dna, nz, cr, sub, mad, dt };
+  return { OUT: THREE.FrontSide, IN: THREE.BackSide, mb, mat, mesh, dna, nz, cr, sub, mad, dt };
 })();

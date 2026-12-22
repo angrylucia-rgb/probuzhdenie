@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-IEkVDJmE9Hxpo8n/SgBpX2UDAKJtn/cA/q1SqFt1aBM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-pDM3bNHRa5rU0alb+9PpYzJ+j8NoE4VJ9Hxi9kNtXUQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -7365,7 +7365,7 @@ void main(){
         ao = mix(1.0, smoothstep(0.0, 1.0, length(vO.xz)), 0.45);` });
     const g = mesh(m.geo(), M, 0); g.userData.h = (n - 1)*RISE; return g;
   }
-  return { mb, mat, mesh, dna, nz, cr, sub, mad, dt };
+  return { OUT: THREE.FrontSide, IN: THREE.BackSide, mb, mat, mesh, dna, nz, cr, sub, mad, dt };
 })();
 /* ---------- микромир: глубина 9–15 (ткани → нейроны → кровь → клетка → ядро → хромосома → ДНК) ---------- */
 const mscene = new THREE.Scene();
@@ -7508,9 +7508,9 @@ const MICRO = (() => {
       fs: `int ni = int(x.y + 0.5); float gl = 0.0; for (int i = 0; i < 8; i++) if (i == ni) gl = uGlow[i];
         float isF = 1.0 - step(0.5, abs(x.y - uFireN)), kind = floor(x.z + 0.5), thick = pow(max(dot(n, V), 0.0), 1.6);
         wet = kind == 2.0 ? 0.55 : 0.30; sss = 0.9;
-        if (kind < 0.5){ float q = (fract(x.x*0.9 + uTime*(0.20 + gl*0.5) + x.y*0.37) - 0.5)*17.0, pu = exp(-q*q); em = vec3(0.62, 0.66, 1.0)*(pu*0.85 + gl*0.38)*thick; }
+        if (kind < 0.5){ float q = (fract(x.x*0.9 + uTime*(0.20 + gl*0.5) + x.y*0.37) - 0.5)*17.0, pu = exp(-q*q); em = vec3(0.62, 0.66, 1.0)*(pu*1.30 + gl*0.55)*thick; }
         else if (kind < 2.5){ float q = (fract(x.x*0.3 - uTime*0.17 + x.y*0.37) - 0.5)*28.0, pu = exp(-q*q)*(1.0 - isF*uFireA*0.8), fd = x.x - uFireP, hd = isF*uFireA*exp(-fd*fd*45.0), tr = isF*uFireA*(1.0 - step(0.0, fd))*exp(fd*2.6)*0.5;
-          float sg = pu*0.9 + hd*3.2 + tr; em = mix(vec3(1.0, 0.78, 0.40), vec3(1.0, 0.95, 0.84), min(1.0, hd))*sg*thick*(kind > 1.5 ? 0.34 : 1.5); }
+          float sg = pu*1.6 + hd*4.2 + tr*1.4; em = mix(vec3(1.0, 0.78, 0.40), vec3(1.0, 0.95, 0.84), min(1.0, hd))*sg*thick*(kind > 1.5 ? 0.34 : 1.5); }
         else if (kind < 3.5){ em = mix(vec3(0.62, 0.50, 1.0), vec3(1.0, 0.92, 0.82), gl)*pow(max(dot(n, V), 0.0), 5.0)*(0.30 + 0.12*sin(uTime*0.8 + x.y*2.0) + gl*1.7); }
         else em = vec3(1.0, 0.74, 0.34)*(0.25 + 0.25*sin(uTime*1.6 + x.y*1.7 + vO.x*3.0) + isF*uSyn*3.0);` });
     g.add(SOLID.mesh(mbN.geo(), nMat));
@@ -7673,8 +7673,10 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     const eM = E("mem", "Cell membrane", "A double layer of lipids 5–10 nm thick with channel proteins: it decides what enters the cell and what leaves.", "A fluid mosaic: the membrane’s molecules are constantly moving.", [0,0,0], 3.5, .03, 0, false);
     const WAVE = `p += aRnd*0.06*sin(atan(aRnd.y, aRnd.x)*5.0 + uTime*0.3);`;
     { const WV = `{ vec3 dq = normalize(position/vec3(3.9, 3.1, 2.9)); p += dq*0.06*sin(atan(dq.y, dq.x)*5.0 + uTime*0.3); }`, hz = Math.sqrt(1 - (ZC/EL[2])**2);
-      const mO = SOLID.mb(); mO.ball([0, 0, 0], EL, [.20, .56, .52], [1, 0, 0, 0], { u: 110, v: 70 }); mO.ball([0, 0, 0], EL.map(x => x*.962), [.10, .36, .36], [0, 0, 0, 0], { u: 110, v: 70 });
-      cm(eM, mO, `if (vO.z > ${ZC.toFixed(2)}) discard; float m1 = fbm(vO*2.6); if (x.x < 0.5){ c *= 0.55 + 0.75*m1; wet = 0.20; sss = 0.15; } else { c *= 0.8 + 0.4*m1; wet = 0.45; sss = 1.1; }`, { side:THREE.DoubleSide, vs:WV, bump:[7, .05, 1] });
+      const mO = SOLID.mb(), mI = SOLID.mb(); mO.ball([0, 0, 0], EL, [.20, .56, .52], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], EL.map(x => x*.962), [.10, .36, .36], [0, 0, 0, 0], { u: 110, v: 70 });
+      // порядок рисования — от ближнего к дальнему: большие стенки последними, видеокарта не считает закрытое
+      cm(eM, mO, `if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.8 + 0.4*vn(vO*2.6); wet = 0.45; sss = 1.1;`, { side:SOLID.OUT, vs:WV, ro:-1.2 });
+      cm(eM, mI, `if (vO.z > ${ZC.toFixed(2)}) discard; float m1 = fbm(vO*3.4); c *= 0.55 + 0.75*m1; n = bumpN(n, m1*0.10, 1.0); wet = 0.20; sss = 0.15;`, { side:SOLID.IN, vs:WV, ro:-1.2 });
       // срез: двойной слой липидов — головки снаружи и внутри, хвосты между ними; поперёк — белки-каналы
       const mR = SOLID.mb(); mR.grid(260, 6, (u, v) => { const a = u*TAU, k = hz*(.956 + .052*v), b = Math.sin(v*Math.PI); return [[Math.cos(a)*EL[0]*k, Math.sin(a)*EL[1]*k, ZC + .035*b], nrm([Math.cos(a)*(v - .5)*1.3, Math.sin(a)*(v - .5)*1.3, 1]), [.55, .90, .84], [v, u, 0, 0]]; });
       cm(eM, mR, `float hd = min(abs(x.x - 0.10), abs(x.x - 0.90)), k = 1.0 - smoothstep(0.05, 0.13, hd), dots = 0.5 + 0.5*cos(x.y*6.28318*230.0); c = mix(vec3(0.95, 0.84, 0.52)*(0.34 + 0.22*cos(x.y*6.28318*460.0)), vec3(0.50, 0.94, 0.86)*(0.55 + 0.45*dots), k); wet = 0.5*k; sss = 0.5; em = vec3(0.25, 0.75, 0.65)*k*0.12;`, { side:THREE.DoubleSide, vs:WV });
@@ -7701,8 +7703,9 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     // ядро
     const eN = E("nuc", "Core", "It stores DNA and runs the life of the cell: here genes are transcribed into RNA.", "The nucleus’s double envelope is pierced by thousands of pores through which RNA and proteins pass.", NUC, RN*1.08, .16, 1);
     const ZN = NUC[2] + .46, FP = [];
-    { const m = SOLID.mb(); m.ball(NUC, RN + .045, [.50, .42, .86], [1, 0, 0, 0], { u: 72, v: 46 }); m.ball(NUC, RN - .015, [.24, .19, .50], [0, 0, 0, 0], { u: 72, v: 46 });
-      cm(eN, m, `if (vO.z > ${ZN.toFixed(3)}) discard; float q = fbm(vO*4.0); c *= 0.72 + 0.5*q; if (x.x > 0.5){ wet = 0.45; sss = 0.9; } else { wet = 0.15; sss = 0.1; }`, { side:THREE.DoubleSide, bump:[9, .022, 1] });
+    { const m = SOLID.mb(), mI = SOLID.mb(); m.ball(NUC, RN + .045, [.50, .42, .86], [1, 0, 0, 0], { u: 72, v: 46 }); mI.ball(NUC, RN - .015, [.24, .19, .50], [0, 0, 0, 0], { u: 72, v: 46 });
+      cm(eN, m, `if (vO.z > ${ZN.toFixed(3)}) discard; float q = fbm(vO*6.0); c *= 0.72 + 0.5*q; n = bumpN(n, q*0.035, 1.0); wet = 0.45; sss = 0.9;`, { side:SOLID.OUT, ro:-1.6 });
+      cm(eN, mI, `if (vO.z > ${ZN.toFixed(3)}) discard; float q = fbm(vO*6.0); c *= 0.72 + 0.5*q; n = bumpN(n, q*0.035, 1.0); wet = 0.15; sss = 0.1;`, { side:SOLID.IN, ro:-1.5 });
       // край двойной оболочки на срезе и поры — кольца с тёмным устьем
       const mR = SOLID.mb(), rz = r => Math.sqrt(r*r - .46*.46); for (const [r, c1] of [[RN + .040, [.74, .66, 1.0]], [RN - .010, [.62, .54, .94]]]){ const R = rz(r), p = []; for (let i = 0; i < 90; i++){ const a = i/90*TAU; p.push([NUC[0] + Math.cos(a)*R, NUC[1] + Math.sin(a)*R, ZN]); } mR.tube(p, .017, c1, [0, 0, 0, 0], { sides: 8, loop: true }); }
       for (let k = 0; k < 120; k++){ const d = fib(k, 120); if (NUC[2] + d[2]*RN > ZN - .06) continue; const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = add(NUC, d, RN + .046), p = []; for (let i = 0; i < 12; i++){ const a = i/12*TAU; p.push(add(add(c0, e1, Math.cos(a)*.046), e2, Math.sin(a)*.046)); } mR.tube(p, .015, [.84, .78, 1.0], [0, 0, 0, 0], { sides: 5, loop: true }); }
@@ -7747,7 +7750,7 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
       const fm = (d, L) => { let f = Math.sin(d[0]*4 + L)*Math.cos(d[1]*3.3 - L) + Math.sin(d[2]*5 + 1.2) + .62; const r = RN + .27 + L*.185 + .05*Math.sin(Math.atan2(d[1], d[0])*9 + d[2]*7 + L), p = add(NUC, d, r);
         f = Math.min(f, ((NUC[2] + .34) - p[2])*3.2); for (const q of AVO) f = Math.min(f, (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) - q[3])*3.0); if (!inCell(p, .74)) f = -1; return [f, r]; };
       for (let L = 0; L < 3; L++) for (const s of [-1, 1]) m.grid(130, 60, (u, v) => { const th = v*Math.PI, ph = u*TAU, d = [Math.sin(th)*Math.cos(ph), Math.cos(th), Math.sin(th)*Math.sin(ph)], [f, r] = fm(d, L), o0 = .036*Math.sqrt(Math.min(1, Math.max(0, f)*3.4)); return [add(NUC, d, r + s*o0), d.map(x => x*s), [.26, .58, .86], [f, s, L, 0]]; });
-      cm(eR, m, `if (x.x < 0.0) discard; float ed = 1.0 - smoothstep(0.0, 0.16, x.x); c = mix(c*(0.70 + 0.5*vn(vO*7.0)), vec3(0.55, 0.86, 1.0), ed*0.7); wet = 0.45; sss = 0.8;`, { side:THREE.DoubleSide, bump:[12, .012] });
+      cm(eR, m, `if (x.x < 0.0) discard; float ed = 1.0 - smoothstep(0.0, 0.16, x.x); c = mix(c*(0.70 + 0.5*vn(vO*7.0)), vec3(0.55, 0.86, 1.0), ed*0.7); wet = 0.45; sss = 0.8;`, { side:THREE.DoubleSide, bump:[12, .012], ro:-1.55 });
       for (let k = 0, n = 0; k < 9000 && n < 900*Math.min(1.2, Q); k++){ const d = dir(), L = k % 3, [f, r] = fm(d, L); if (f < .10) continue; n++; mB.ball(add(NUC, d, r + .050*(k % 2 ? 1 : -1)), .019 + Math.random()*.006, [.96, .82, .56], [0, 0, 0, 0], { u: 6, v: 4 }); }
       cm(eR, mB, `wet = 0.4; sss = 0.6;`); }
     const poly = [];
@@ -7895,8 +7898,9 @@ void main(){ vec3 n = normalize(vN); float fr = pow(1.0 - abs(n.z), 2.2); float 
     const g = new THREE.Group(), RE = [3.8, 3.4, 3.3];
     // v197: чаша двойной оболочки, вскрытая спереди; изнутри на ней — кольца ядерных пор
     const ZC = .9, NF = { fog:[.030, .018, .085, 1], fogZ:[-13.8, -9.4] };
-    { const m = SOLID.mb(); m.ball([0, 0, 0], RE.map(x => x + .13), [.44, .36, .78], [1, 0, 0, 0], { u: 110, v: 70 }); m.ball([0, 0, 0], RE, [.24, .18, .50], [0, 0, 0, 0], { u: 110, v: 70 });
-      g.add(SOLID.mesh(m.geo(), SOLID.mat({ side:THREE.DoubleSide, bump:[3.4, .06, 1], ...NF, fs:`if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.62 + 0.62*fbm(vO*1.9); if (x.x > 0.5){ wet = 0.4; sss = 1.0; } else { wet = 0.18; sss = 0.12; }` })));
+    { const m = SOLID.mb(), mI = SOLID.mb(); m.ball([0, 0, 0], RE.map(x => x + .13), [.44, .36, .78], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], RE, [.24, .18, .50], [0, 0, 0, 0], { u: 110, v: 70 });
+      g.add(SOLID.mesh(m.geo(), SOLID.mat({ side:SOLID.OUT, ...NF, fs:`if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.62 + 0.62*vn(vO*2.4); wet = 0.4; sss = 1.0;` }), -1.2));
+      g.add(SOLID.mesh(mI.geo(), SOLID.mat({ side:SOLID.IN, ...NF, fs:`if (vO.z > ${ZC.toFixed(2)}) discard; float q = fbm(vO*2.4); c *= 0.62 + 0.62*q; n = bumpN(n, q*0.11, 1.0); wet = 0.18; sss = 0.12;` }), -1.2));
       const mR = SOLID.mb(), hz = (r, k) => r*Math.sqrt(1 - (ZC/(RE[2] + k))**2); for (const [k, col] of [[.125, [.72, .64, 1.0]], [.005, [.60, .50, .94]]]){ const pt = []; for (let j = 0; j < 150; j++){ const a = j/150*TAU; pt.push([Math.cos(a)*hz(RE[0] + k, k), Math.sin(a)*hz(RE[1] + k, k), ZC]); } mR.tube(pt, .042, col, [0, 0, 0, 0], { sides: 9, loop: true }); }
       for (let k = 0; k < 210; k++){ const d = fib(k, 210); if (d[2]*RE[2] > ZC - .15) continue; const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = [d[0]*(RE[0] - .02), d[1]*(RE[1] - .02), d[2]*(RE[2] - .02)];
         // пора: кольцо из восьми одинаковых частей ●
