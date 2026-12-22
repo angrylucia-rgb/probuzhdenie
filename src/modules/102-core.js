@@ -77,6 +77,7 @@ const SEXT = [null, [5.8,6.1], [6.6,5.4], [9.3,7.3], null, null, null, [9.1,9.4]
 // (свой fitCalc по настоящей проекции орбит), а на слое «Солнце» и глубже вписывать нужно звезду.
 // станция VII в ветке «Сон и сознание»: облако сна, спящий и монитор под ним
 SEXT[6] = () => jId === "dream" ? (W < 760 ? [3.9, 4.6] : [3.9, 3.85]) : null;
+SEXT[7] = () => { const d = typeof stations !== "undefined" && stations[7] ? smooth(0, .7, stations[7].H.dna || 0) : 0; return [4.6 + 4.5*d, 5.9 + 3.5*d]; };
 SEXT[4] = () => (typeof SOLAR !== "undefined" && SOLAR && SOLAR.ext) ? SOLAR.ext() : null;
 const FIT_Y = .80, FIT_R = .93, FIT_L = .44;   // допустимые границы в NDC: по высоте, справа, слева
 const TAU = Math.PI*2, N = 12, NS_STOPS = 14;

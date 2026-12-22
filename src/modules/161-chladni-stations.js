@@ -747,19 +747,13 @@ g => {
 },
 // VIII · Клетка и ДНК
 g => {
-  const helix = `float v = position.x; float y = (v - 0.5)*7.6; float ang = v*16.3 + uTime*0.35; float rr = 1.05 + uHov*1.2*exp(-(y - uCur.y)*(y - uCur.y)/0.9);`;
+  // v197: сплошная спираль (179-solid.js, форма B); точки — лишь дымка вокруг и носитель курсора
   const hx = new THREE.Group(); g.add(hx);
-  const hxA = pts(3000*Q, (i,o) => { o.p = [Math.random(), i % 2, 0]; o.rnd = [rn()*.07, rn()*.07, rn()*.07]; o.s = .7 + Math.random()*.6; },
-    helix + `ang += position.y*3.14159;
-     p = vec3(cos(ang)*rr, y, sin(ang)*rr) + aRnd;
-     col = position.y < 0.5 ? vec3(0.98,0.38,0.72) : vec3(0.32,0.86,0.92); a = 0.85*uSharp;`);
-  const hxB = pts(64*22*Q, (i,o) => { const r = Math.floor(i/22); o.p = [(r+.5)/64, (i%22)/21, 0]; o.c = GOLD; o.s = .5; },
-    helix + `vec3 A = vec3(cos(ang)*rr, y, sin(ang)*rr); vec3 B = vec3(cos(ang + 3.14159)*rr, y, sin(ang + 3.14159)*rr);
-     p = mix(A, B, position.y); a = 0.45*uSharp;`);
   const hxC = pts(2600*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*4.4); o.c = C(0xff8fbf); o.s = .6; },
     `p *= 1.0 + 0.03*sin(uTime + position.y*2.0); a = (0.1 + 0.08*sin(uTime*2.0 + aSeed*40.0))*uSharp;`);
   const hxGl = glow(0xd060a0, 7, .1);
-  hx.add(hxA, hxB, hxC, hxGl);
+  const hxD = SOLID.dna({ main: true, bp: 22, cur: hxC.material.uniforms }), dnaU = hxD.material.uniforms; hxC.material.uniforms.uPush.value = 0;
+  hx.add(hxD, hxC, hxGl);
   g.rotation.z = .28;
 
   // --- второй слой: одна молекула из этой спирали. Схема азотистого основания: шестичленное и
@@ -783,20 +777,13 @@ g => {
   })();
   const ELC = { C:C(0xe6edff), N:C(0x76aaff) }, ELR = { C:.30, N:.27 };
   const mol = new THREE.Group(); mol.visible = false; g.add(mol);
-  const NA = Math.max(24, Math.round(190*Q)), nAt = MOL.P.length;
-  const molA = pts(nAt*NA, (i,o) => {
-      const k = Math.min(nAt - 1, Math.floor(i/NA)), j = i - k*NA;
-      const v = fib(j, NA), r = ELR[MOL.EL[k]]*(.80 + Math.random()*.30);
-      o.p = [MOL.P[k][0] + v[0]*r, MOL.P[k][1] + v[1]*r, v[2]*r];
-      o.c = ELC[MOL.EL[k]]; o.s = .55 + Math.random()*.85; o.rnd = [k/nAt, rn(), rn()]; },
-    `a = uSharp*(0.55 + 0.30*sin(uTime*1.5 + aRnd.x*18.0));`);
-  const NB = Math.max(16, Math.round(70*Q));
-  const molB = pts(MOL.B.length*NB, (i,o) => {
-      const k = Math.min(MOL.B.length - 1, Math.floor(i/NB)), j = (i - k*NB)/(NB - 1);
-      const A = MOL.P[MOL.B[k][0]], Bp = MOL.P[MOL.B[k][1]];
-      o.p = [A[0] + (Bp[0] - A[0])*j, A[1] + (Bp[1] - A[1])*j, rn()*.018];
-      o.c = GOLD; o.s = .42; o.rnd = [j, rn(), rn()]; },
-    `a = uSharp*(0.26 + 0.30*sin(uTime*2.1 - aRnd.x*9.0));`);
+  const mbM = SOLID.mb(), BR = .085;
+  MOL.P.forEach((p, k) => mbM.ball(p, ELR[MOL.EL[k]]*1.12, ELC[MOL.EL[k]], [k/MOL.P.length, 0, 0, 0], { u: 28, v: 18 }));
+  MOL.B.forEach(([a, b], k) => mbM.tube([MOL.P[a], MOL.P[a].map((q, i) => (q + MOL.P[b][i])/2), MOL.P[b]], BR, [.95, .74, .40], [k, 1, 0, 0], { sides: 12, cap: false }));
+  const molA = SOLID.mesh(mbM.geo(), SOLID.mat({ main: true, fs: `wet = 0.8; sss = 0.6; if (x.y > 0.5) em = c*0.10*(0.5 + 0.5*sin(uTime*2.1 + x.x*1.3)); else c *= 0.88 + 0.12*sin(uTime*1.5 + x.x*18.0);` }), 0);
+  // электронное облако молекулы — лёгкая дымка вокруг атомов
+  const nAt = MOL.P.length, molB = pts(nAt*Math.round(70*Q), (i, o) => { const k = i % nAt, v = dir(), r = ELR[MOL.EL[k]]*(1.25 + Math.random()*.75); o.p = [MOL.P[k][0] + v[0]*r, MOL.P[k][1] + v[1]*r, v[2]*r]; o.c = ELC[MOL.EL[k]]; o.s = .4 + Math.random()*.5; o.rnd = [k/nAt, rn(), rn()]; },
+    `a = uSharp*(0.16 + 0.14*sin(uTime*1.5 + aRnd.x*18.0));`);
   mol.add(molA, molB);
 
   const molFoc = new THREE.Vector3();
@@ -804,10 +791,10 @@ g => {
     const d = H.dna || 0;
     const hOut = 1 - smooth(.06, .50, d), mIn = smooth(.12, .60, d);
     hx.visible = hOut > .004; mol.visible = mIn > .004;
-    hxA.material.uniforms.uSharp.value = hOut; hxB.material.uniforms.uSharp.value = hOut;
+    dnaU.uOp.value = hOut; hxD.material.depthWrite = hOut > .85; hxD.rotation.y = t*.16;
     hxC.material.uniforms.uSharp.value = hOut; hxGl.material.opacity = .1*hOut;
     hx.scale.setScalar(1 + 2.0*d);                        // спираль проходит мимо камеры
-    molA.material.uniforms.uSharp.value = mIn; molB.material.uniforms.uSharp.value = mIn;
+    molA.material.uniforms.uOp.value = mIn; molA.material.depthWrite = mIn > .85; molB.material.uniforms.uSharp.value = mIn;
     const ms = .45 + 3.55*smooth(0, 1, d);   // габарит тот же, что у спирали, — вписывание в кадр общее
     mol.scale.setScalar(ms);
     mol.rotation.y = t*.10; mol.rotation.x = .22 + Math.sin(t*.17)*.09;

@@ -69,7 +69,7 @@ const GRAB = (() => {
   const qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
   let d = null, lim = 0, lx = 0, ly = 0, lt = 0;
   const FLAT = new Set([0, 6, 9, 10, 11]);         // плоские рисунки поворачиваем лишь слегка
-  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
+  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "h" && depth > 8.8 || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
   const down = e => { if (e.button > 0 || !S.can()) return; d = { id:e.pointerId, x:e.clientX, y:e.clientY, touch:e.pointerType === "touch" }; lx = e.clientX; ly = e.clientY; lt = performance.now(); S.moved = false; };
   const move = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -89,7 +89,7 @@ const GRAB = (() => {
   let key = "";
   S.step = (dt, now) => {
     const st = humanOpen ? jId + Math.round(depth) : "r" + Math.round(pos), can = S.can() || S.on;
-    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? .85 : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
     if (!S.on){
       S.yaw += S.vy*dt; S.pit += S.vp*dt; const f = Math.exp(-dt*1.15); S.vy *= f; S.vp *= Math.exp(-dt*2.4);
       // ушли с места — вернуть вид быстро; остались — через несколько секунд, очень мягко
@@ -108,6 +108,6 @@ const GRAB = (() => {
 
 const LAMP = { x:0, y:0, k:0, w:new THREE.Vector3(), step(dt){
   const on = pointerIn && !menuOpen && !coarse ? 1 : 0; this.k += (on - this.k)*Math.min(1, dt*(on ? 3 : 1.6)); const f = 1 - Math.exp(-dt*7); this.x += (ndc.x - this.x)*f; this.y += (ndc.y - this.y)*f;
-  U.lampK.value = this.k; U.ray.value.set(this.x, this.y, .5).applyMatrix4(camera.projectionMatrixInverse).normalize();
+  U.lampK.value = this.k; U.ray.value.set(this.x, this.y, .5).applyMatrix4(camera.projectionMatrixInverse).normalize(); U.rayM.value.set(this.x, this.y, .5).applyMatrix4(mcam.projectionMatrixInverse).normalize();
   // точка на латуни под курсором: луч из камеры до плоскости прибора
   this.w.copy(U.ray.value).transformDirection(camera.matrixWorld); const t = this.w.y < -.01 ? Math.min(260, camera.position.y/-this.w.y) : 1e4; BRASS.lamp(camera.position, this.w, t, this.k*(t < 1e4 ? 1 : 0)); } };

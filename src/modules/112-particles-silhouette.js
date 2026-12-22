@@ -7,7 +7,7 @@ function landAt(d){ const l = Math.hypot(d[0], d[1], d[2]) || 1, lon = Math.atan
   const x = clamp(Math.floor((lon/TAU + .5)*360), 0, 359), y = clamp(Math.floor((lat/Math.PI + .5)*180), 0, 179); return (EARTH_LAND[y*360 + x]/255 - .5)*2 + .18; }
 // v196 (285-touch.js): wake — смещение от течения под рукой, dq — обратный поворот взятого объекта, ray и lampK — лампа-курсор
 const WAKE0 = (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
-const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX}, wake:{value:WAKE0}, dq:{value:new THREE.Matrix3()}, ray:{value:new THREE.Vector3(0, 0, -1)}, lampK:{value:0} };
+const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX}, wake:{value:WAKE0}, dq:{value:new THREE.Matrix3()}, ray:{value:new THREE.Vector3(0, 0, -1)}, rayM:{value:new THREE.Vector3(0, 0, -1)}, lampK:{value:0} };
 // v184: карта поверхности тела (136-body-maps.js) — у каждого материала своя; по умолчанию серый пиксель
 const MAP0 = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 0, 0]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
 
