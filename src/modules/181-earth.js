@@ -9,6 +9,12 @@ const EARTH = (() => {
   const desc = new THREE.Group(); root.add(desc);
   const ITEMS = [];
   function add(parent, o, f, opt){ parent.add(o); const it = Object.assign({ o, f, ms:[] }, opt || {}); o.traverse(q => { if (q.material) it.ms.push([q.material, q.material.opacity ?? 1]); }); ITEMS.push(it); return o; }
+  // v195: настоящая Земля (139-earth-surface.js) — там, где слой смотрит на саму планету: Гея, магнитосфера, ноосфера, ионосфера,
+  // атмосфера. «Тонкие» слои — тяжесть и сетка — говорят языком точек. RK — сколько настоящей Земли видно сейчас (0…1)
+  const REAL = earthBody({ sun: new THREE.Vector3(-.9186, .2297, .3215) }); REAL.scale.setScalar(RG); globe.add(REAL);
+  const NSUN = new THREE.Vector3(-.74, .30, -.60);
+  const RW = [1, 0, 1, 1, .85, 0, 1, 1]; let RK = 0;
+  const realAt = D => { const i = Math.min(6, Math.max(0, Math.floor(D))), f = D - i; return (RW[i] + (RW[i + 1] - RW[i])*smooth(.2, .8, f))*(1 - smooth(6.12, 6.32, D)); };
   const bw = (D, c, a = .85, b = .85) => smooth(c - a, c - a*.35, D)*(1 - smooth(c + b*.35, c + b, D));
   const warp = D => D - .8*Math.sin(TAU*D)/TAU;
   const GL = `
@@ -61,11 +67,11 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
      a *= mix(0.12, 1.0, smoothstep(-0.2, 0.3, normalize((modelViewMatrix*vec4(aRnd, 0.0)).xyz).z));   // обратная сторона не просвечивает
      s *= mix(0.9, 1.25, Lm);
      a *= mix(1.0, 0.16 + 0.84*shadeK(aRnd), uShade);`),
-    D => 1 - smooth(6.12, 6.32, D), { macro:true, k:D => smooth(3.5, 5.6, D) });
+    D => (1 - smooth(6.12, 6.32, D))*(1 - RK), { macro:true, k:D => smooth(3.5, 5.6, D) });
   // лимб атмосферы
   add(macro, P(7000*Q, (i, o, n) => { const d = fib(i, n); o.p = sc3(d, RG*1.035); o.rnd = d; o.c = C(0x7fb6ff); o.s = .9; },
     `${RIMC} a = 0.55*rim*rim*rim; a *= mix(1.0, 0.3 + 0.7*shadeK(aRnd), uShade);`),
-    D => 1 - smooth(6.1, 6.3, D), { macro:true });
+    D => (1 - smooth(6.1, 6.3, D))*(1 - RK), { macro:true });
   // детализированная шапка, обращённая к камере: фрактальный берег
   add(macro, P(36000*Q, (i, o) => { let d; do { d = dir(); } while (d[2] < .5); o.p = sc3(d, RG*1.002); o.rnd = d; o.s = .7 + Math.random()*.4; },
     `vec3 ug = aRnd; ug.xz = rot(-uRot)*ug.xz; vec3 q = ug*2.3; float land = landD(q);
@@ -78,7 +84,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
      col = mix(ocean, grn, Lm); col = mix(col, vec3(0.94,0.97,1.0), ice);
      a = mix(0.5, 1.0, max(Lm, ice))*(0.35 + 0.65*smoothstep(0.5, 0.75, aRnd.z));
      a *= mix(1.0, 0.14 + 0.86*shadeK(aRnd), uShade);`),
-    D => smooth(4.6, 5.7, D)*(1 - smooth(6.1, 6.3, D)), { sz:() => 3.2 });
+    D => smooth(4.6, 5.7, D)*(1 - smooth(6.1, 6.3, D))*(1 - RK), { sz:() => 3.2 });
 
   // 0 · Гея: ореол и спираль Фибоначчи
   add(macro, P(5200*Q, (i, o) => { const d = dir(); const r = RG*(1.2 + Math.pow(Math.random(), 2.2)*.9); o.p = sc3(d, r); o.rnd = d; o.c = mixc(GOLD, CREAM, Math.random()*.6); o.s = .7 + Math.random()*.9; },
@@ -172,7 +178,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
     nodes.forEach(d => { const [t1, t2] = tangent(d); for (let q = 0; q < 70*Q; q++){ const g1 = gauss()*.035, g2 = gauss()*.035; lights.push(nrm(add3(d, add3(sc3(t1, g1), t2, g2)))); } });
     add(globe, A(lights.map(d => sc3(d, RG*1.004)), (o, v, i) => { o.rnd = lights[i]; o.c = mixc(C(0xffd27a), C(0xffffff), Math.random()*.4); o.s = .7; },
       `float nt = 1.0 - shadeK(aRnd); a = (0.12 + 0.9*nt)*(0.8 + 0.2*sin(uTime*3.0 + aSeed*60.0));`),
-      D => Math.max(bw(D, 3, .85, 1.0), .45*smooth(3, 4, D)*(1 - smooth(6.1, 6.4, D))), { macro:true, g:2.4 });
+      D => Math.max(bw(D, 3, .85, 1.0), .45*smooth(3, 4, D)*(1 - smooth(6.1, 6.4, D)))*(1 - .92*RK), { macro:true, g:2.4 });
     add(globe, A(nodes.flatMap(d => Array.from({length:14}, () => sc3(nrm(add3(d, dir(), .01)), RG*1.01))), o => { o.c = C(0xfff0c8); o.s = 1.2; },
       `a = 0.6 + 0.4*sin(uTime*1.4 + aSeed*20.0);`), D => bw(D, 3), { macro:true, g:2.4 });
     add(macro, P(5200*Q, (i, o, n) => { const d = fib(i, n); o.p = sc3(d, RG*1.24); o.rnd = d; o.c = mixc(GOLD, CREAM, .4); o.s = .8; },
@@ -263,7 +269,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
      float cl = fbm(q) + 0.1*sin(aRnd.y*9.0);
      float band = 0.75 + 0.25*cos(aRnd.y*7.5);
      a = smoothstep(0.5, 0.7, cl*band + 0.08)*0.7;
-     a *= mix(1.0, 0.08 + 0.92*shadeK(aRnd), uShade);`), D => smooth(4.7, 5.5, D)*(1 - smooth(6.3, 6.5, D)), { macro:true, g:.75 });
+     a *= mix(1.0, 0.08 + 0.92*shadeK(aRnd), uShade);`), D => smooth(4.7, 5.5, D)*(1 - smooth(6.3, 6.5, D))*(1 - RK), { macro:true, g:.75 });
   { const cy = [];
     [[.35, .6], [-.3, 2.4], [.28, 4.3]].forEach(([lat, lon], ci) => {
       const d = [Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon)], [t1, t2] = tangent(d), b = .256, sgn = lat > 0 ? 1 : -1;
@@ -274,7 +280,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
     });
     add(cloudG, A(cy, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = C(0xffffff); o.s = .9; },
       `a = 0.6*(0.55 + 0.45*sin(aRnd.x*3.0 + uTime*1.4))*(0.3 + 0.7*smoothstep(0.0, 1.5, aRnd.x)); a *= mix(1.0, 0.1 + 0.9*shadeK(normalize(position)), uShade);`),
-      D => smooth(4.7, 5.5, D)*(1 - smooth(6.3, 6.5, D)), { macro:true, g:.75 });
+      D => smooth(4.7, 5.5, D)*(1 - smooth(6.3, 6.5, D))*(1 - RK), { macro:true, g:.75 });
   }
   /* ===== СПУСК: слои 6–15 пролетаются по оси −z ===== */
   const LAY = [];
@@ -723,6 +729,10 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       macro.visible = D < 6.6;
       const rotY = T*.12; globe.rotation.y = rotY; cloudG.rotation.y = T*.135; UN.uRot.value = rotY;
       UN.uShade.value = smooth(.4, 1.6, D);
+      // ноосфера и ионосфера: Солнце уходит за планету — видна ночная сторона с огнями городов
+      REAL.userData.dir.set(-.9186, .2297, .3215).lerp(NSUN, smooth(2.3, 2.9, D)*(1 - smooth(4.2, 5.0, D)));
+      REAL.userData.u.uLt.value = 1 + 1.3*smooth(2.4, 3, D)*(1 - smooth(4.2, 5, D));
+      { const a = macro.visible ? realAt(D) : 0, k = REAL.userData.show(a*M); RK = a*k; }
       const szM = dist*.055;
       // спуск
       desc.visible = D > 5.9;

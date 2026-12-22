@@ -72,27 +72,25 @@ function makeSunDive(parent){
      a = (0.18 + 0.45*fract(aSeed*13.0))*uSharp;`));
 
   /* 5 · корона: лучи-стримеры, петли над поверхностью и бегущий зонд */
-  // стримеры: плазма вытянута вдоль магнитных лучей — у экватора длинные, у полюсов султаны
-  { const RAYS = 48, PER = Math.max(10, Math.round(150*Q)), rd = [];
-    for (let k = 0; k < RAYS; k++){ const v = dir(); rd.push([v, Math.abs(v[1]) < .45 ? 1 : .62]); }
-    put(5, pts(RAYS*PER, (i,o) => {
-        const k = Math.floor(i/PER), t = (i - k*PER)/(PER - 1), r = rd[k], v = r[0], L0 = r[1];
-        const rr = .95 + t*L0*1.35, j = .028*(1 + t*3.2);
-        o.p = [v[0]*rr + gauss()*j, v[1]*rr + gauss()*j, v[2]*rr + gauss()*j];
-        o.rnd = [t, Math.random(), 0];
-        o.c = mixc(C(0xfff2d2), C(0xff7a2a), t); o.s = (1.15 - t*.6)*(.7 + Math.random()*.6); },
-      `float t = aRnd.x;
-       float fl = 0.5 + 0.5*sin(uTime*1.1 - t*7.0 + aRnd.y*6.28318);
-       a = (1.0 - t*0.85)*(0.22 + 0.6*fl)*uSharp;`)); }
-  put(5, P(2400, (i,o) => { const a0 = Math.random()*TAU, la = (Math.random()*2 - 1)*.9;
-      o.p = [a0, la, Math.random()]; o.c = mixc(C(0xffe9b0), C(0xff6a2a), Math.random()); o.s = .55 + Math.random()*.8; },
-    // петли: плазма привязана к магнитной трубке и ходит по ней туда-обратно
-    `float a0 = position.x, la = position.y, t = position.z;
-     float u = fract(t + uTime*0.20)*3.14159;
-     float h = 0.92 + sin(u)*0.42*(0.5 + 0.5*sin(a0*7.0));
-     float lat = la + sin(u)*0.16*cos(a0*5.0);
-     p = vec3(cos(a0)*cos(lat)*h, sin(lat)*h, sin(a0)*cos(lat)*h);
-     a = (0.22 + 0.55*sin(u))*uSharp;`));
+  /* v195: полное затмение — единственный миг, когда корону видно глазом. Чёрный диск Луны, жемчужные стримеры,
+     розовая кайма хромосферы и протуберанцы (sunLimb). Курсор чуть сдвигает Луну: из-за края вырывается последний
+     луч — «бриллиантовое кольцо», а неровности лунного края дают чётки Бейли ●. */
+  const SURF = [], surf = (k, o, w) => { lay(k).add(o); SURF.push([k, o, w == null ? 1 : w]); return o; };
+  { const R5 = .74, cv = surf(5, sunMesh({ gain:5, spots:false, edge:[1, .88, .70] }));   cv.scale.setScalar(R5*.985); cv.renderOrder = -4;
+    const cl = surf(5, sunLimb({ ext:4.2, cor:1.9, pearl:1, prom:.9, rim:.8 })); cl.scale.setScalar(R5*.985); cl.renderOrder = -.4; const di = cl.material.uniforms.uDia.value, mo = cl.material.uniforms.uMoon.value; mo.z = 1/.985;
+    const md = surf(5, eclipseMoon()); md.scale.setScalar(R5);
+    // точки — только носитель курсора: редкие искры солнечного ветра
+    const wp = put(5, P(360, (i,o) => { o.rnd = dir(); o.c = mixc(C(0xfff2dc), C(0xa8c4ff), Math.random()); o.s = .3 + Math.random()*.5; },
+      `float life = fract(aSeed + uTime*0.035); p = aRnd*(0.95 + life*1.5); a = smoothstep(0.0, 0.15, life)*(1.0 - life)*0.45*uSharp;`));
+    HOV.push(wp.material);
+    const wu = wp.material.uniforms, sh = md.material.uniforms.uSh.value, vc = new THREE.Vector3(), v0 = new THREE.Vector3(); let sx = 0, sy = 0;
+    UP.push((t, dt) => {
+      // сдвиг Луны — в сторону курсора, в экранных осях; без курсора она почти стоит на месте, лишь изредка открывая край
+      const h = wu.uHov.value; vc.copy(wu.uCur.value).applyMatrix4(wp.modelViewMatrix); v0.setFromMatrixPosition(wp.modelViewMatrix);
+      const l = Math.hypot(vc.x - v0.x, vc.y - v0.y) || 1, br = .55*Math.pow(Math.max(0, Math.sin(t*.16)), 10);
+      const tx = h > .01 ? (vc.x - v0.x)/l*h : .8*br, ty = h > .01 ? (vc.y - v0.y)/l*h : -.6*br, k = Math.min(1, dt*1.8);
+      sx += (tx - sx)*k; sy += (ty - sy)*k; sh.set(sx*.026, sy*.026); mo.x = sh.x/.985; mo.y = sh.y/.985;
+      const m = Math.hypot(sx, sy); if (m > .02) di.set(-sx/m, -sy/m, smooth(.35, .95, m)); else di.z = 0; }); }
   { const pr = glow(0xffffff, .22, 1); put(5, pr); UP.push((t) => {
       const a0 = t*.35; pr.position.set(Math.cos(a0)*1.42, Math.sin(a0*.7)*.35, Math.sin(a0)*1.42); }); }
 
@@ -116,48 +114,20 @@ function makeSunDive(parent){
        float up = sin(life*3.14159);
        p = nrm*(1.0 + t*(0.34 + heat*0.16)*aRnd.z*up);                 // чуть выше, не вбок
        col = mix(col, vec3(1.0, 0.95, 0.86), heat*0.55);               // горят ярче/белее
-       a = up*(1.0 - t*0.6)*(0.85 + heat*1.1)*uSharp;
+       // v195: диск рисует сама поверхность (sunMesh), а струи-частицы остаются бахромой у края
+       float lm = 1.0 - smoothstep(0.02, 0.42, abs(normalize(normalMatrix*nrm).z));
+       a = up*(1.0 - t*0.6)*(0.85 + heat*1.1)*lm*uSharp;
        s *= 1.0 + heat*0.5;`)).material); }
-  HOV.push(put(6, P(3200, (i,o,n) => { const v = fib(i,n); o.p = v.map(q => q*.985); o.c = C(0xff9a70); o.s = .8 + Math.random()*.6; },
-    `vec3 nrm = normalize(position);
-     vec4 mvq = modelViewMatrix*vec4(nrm, 1.0), mvc = modelViewMatrix*vec4(uCur, 1.0);
-     float dd = length(mvq.xy - mvc.xy);
-     float heat = uHov*exp(-dd*dd/0.12)*step(mvc.z, mvq.z);
-     col = mix(col, vec3(1.0, 0.92, 0.80), heat*0.5);
-     a = (0.30 + 0.25*sin(uTime*1.6 + aSeed*22.0))*(1.0 + heat*0.7)*uSharp;`)).material);
+  { const cu = HOV[HOV.length - 1].uniforms;
+    surf(6, sunMesh({ mode:1, cur:cu })); surf(6, sunLimb({ ext:2.2, rim:1.5, prom:1.25, cor:.30, tint:[1, .30, .14] })); surf(6, sunLoops({ tint:[1, .26, .12] }), .8); }
 
   /* 7 · фотосфера: грануляция, пятна и пятно под курсором */
-  HOV.push(put(7, P(14000, (i,o,n) => { const v = fib(i,n); o.p = v; o.s = .7 + Math.random()*.8; },
-    // Курсор здесь не толкает шар, а делает то, что делает магнитное поле: тормозит конвекцию.
-    // Под ним грануляция гаснет, проступают тень и полутень пятна, а по краю — светлые факелы.
-    // Расстояние меряем ПО ЭКРАНУ (view-space xy) и только на ближней полусфере: точка попадания
-    // курсора лежит в плоскости через центр, и сравнивать с ней трёхмерные расстояния нельзя —
-    // «горячим» оказался бы круг по лимбу, а не место под курсором.
-    `vec3 nrm = normalize(position);
-     // Радиус шара в тех же единицах, в которых меряем расстояние: масштаб слоя гуляет от 2,2 до 2,7,
-     // и пороги в абсолютных единицах давали то крошечное, то расплывшееся пятно.
-     float vr = max(length((modelViewMatrix*vec4(1.0, 0.0, 0.0, 0.0)).xyz), 0.001);
-     vec4 mvq = modelViewMatrix*vec4(nrm, 1.0), mvc = modelViewMatrix*vec4(uCur, 1.0);
-     float dd = length(mvq.xy - mvc.xy)/vr;             // в долях радиуса
-     float hv = step(mvc.z, mvq.z)*smoothstep(0.04, 0.40, uHov);
-     // ВАЖНО: smoothstep с edge0 > edge1 по спецификации GLSL не определён и на части
-     // реализаций возвращает ноль — пятна просто не появлялись. Пишем только возрастающий вид.
-     float umb = hv*(1.0 - smoothstep(0.05, 0.15, dd));
-     float pen = hv*(1.0 - smoothstep(0.13, 0.27, dd));
-     float fac = hv*smoothstep(0.25, 0.31, dd)*(1.0 - smoothstep(0.31, 0.41, dd));
-     float frz = max(umb, pen*0.6);
-     float c = sin(nrm.x*17.0 + uTime*0.25)*sin(nrm.y*15.0 - uTime*0.21)*sin(nrm.z*19.0 + uTime*0.18);
-     float cell = smoothstep(-0.25, 0.55, c);
-     cell = mix(cell, 0.22, frz);                       // конвекция заторможена — гранул нет
-     float s1 = 1.0 - smoothstep(0.10, 0.30, distance(nrm, normalize(vec3(0.55, 0.35, 0.75))));
-     float s2 = 1.0 - smoothstep(0.07, 0.22, distance(nrm, normalize(vec3(-0.7, -0.2, 0.6))));
-     float spot = clamp(s1 + s2 + umb + pen*0.75, 0.0, 1.0);
-     p = nrm*(1.0 + cell*0.012 - spot*0.016);           // вильсоновская впадина: пятно вдавлено
-     col = mix(vec3(1.0, 0.52, 0.16), vec3(1.0, 0.95, 0.72), cell);
-     col = mix(col, vec3(0.30, 0.07, 0.02), spot*0.97);
-     col += vec3(1.0, 0.92, 0.70)*fac*0.38;
-     a = (0.30 + 0.62*cell)*(1.0 - spot*0.97)*(1.0 + fac*0.6)*uSharp;
-     s *= (1.0 - spot*0.55)*(1.0 + fac*0.25);`)).material);
+  // Курсор здесь не толкает шар, а делает то, что делает магнитное поле: тормозит конвекцию — под ним гаснут
+  // гранулы и проступают тень и полутень пятна (шейдер — в 138-sun-surface.js).
+  { const sp = put(7, P(900, (i,o) => { o.rnd = dir(); o.c = mixc(C(0xffe0a0), C(0xff8a3a), Math.random()); o.s = .35 + Math.random()*.5; },
+      `float life = fract(aSeed + uTime*0.06); p = aRnd*(1.005 + life*0.30); a = smoothstep(0.0, 0.12, life)*(1.0 - life)*0.6*uSharp;`));
+    HOV.push(sp.material);
+    surf(7, sunMesh({ mode:0, cur:sp.material.uniforms })); surf(7, sunLimb({ ext:2.4, rim:.8, prom:1, cor:.55 })); surf(7, sunLoops({}), .75); }
 
   /* 8 · конвекция: валы, поднимающие горячее и опускающие остывшее */
   HOV.push(put(8, P(12000, (i,o) => { const v = dir(), r = .42 + Math.pow(Math.random(), .6)*.58;
@@ -313,6 +283,7 @@ function makeSunDive(parent){
         g2.scale.setScalar(w.s*SUN_RT/SUN_R0[k]);
         for (const m of LM[k]){ if (m.uniforms && m.uniforms.uSharp) m.uniforms.uSharp.value = o; else m.opacity = (m.userData.b0 !== undefined ? m.userData.b0 : (m.userData.b0 = m.opacity))*o; }
       }
+      for (const [k, q, w] of SURF){ const g2 = LG[k]; if (g2.visible) q.userData.show((1 - smooth(.42, .98, Math.abs(d - k)))*vis*w); }
       CORE.active = d > 10.2;
       for (const f of UP) f(t, dt);
       G.rotation.y = t*.03;

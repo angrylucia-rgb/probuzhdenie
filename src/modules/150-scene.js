@@ -168,12 +168,9 @@ const SOLAR_BUILD = g => {
   /* --- Солнце: своя геометрия натурального размера в группе, сжатой в 1/K раз,
          чтобы на подходе плотность частиц оказалась ровно естественной --- */
   const sunG = new THREE.Group(); sunG.scale.setScalar(S_SUND); sys.add(sunG);
-  sunG.add(pts(6500*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.5); o.s = .8 + Math.random()*.8; },
-    `vec3 q = p;
-     float n = sin(q.x*3.1 + uTime*0.9)*sin(q.y*2.7 - uTime*0.7)*sin(q.z*3.3 + uTime*0.5);
-     p = q*(1.0 + n*0.05);
-     col = mix(vec3(1.0,0.38,0.1), vec3(1.0,0.88,0.5), n*0.5 + 0.5);
-     a = 0.75*uSharp;`));
+  // v195: вместо сетки точек — живая поверхность (138-sun-surface.js): гранулы, пятна, протуберанцы на краю
+  const sunB = sunMesh({}), sunL = sunLimb({ ext:2.6, rim:.9, prom:1, cor:.6 }), sunP = sunLoops({});
+  for (const o of [sunB, sunL, sunP]){ o.scale.setScalar(2.5); sunG.add(o); }
   sunG.add(pts(2600*Q, (i,o) => { o.rnd = dir(); o.s = .5 + Math.random(); },
     // корона укорочена и приглушена на обзоре: в полную величину она накрывала орбиты
     // Меркурия и Венеры, и внутренние планеты тонули в её свете. Разгорается на подлёте (uFocus)
@@ -260,7 +257,7 @@ const SOLAR_BUILD = g => {
     if (st.body) return BODY.ext();
     if (st.dv > 1.35){ const r = DIVE.ext(st.dv); return [r, r]; }
     if (st.sunE < .02 || st.sel >= 0) return null;
-    const k = st.wScale*st.fit; return [0.82*k, 0.75*k]; };
+    const k = st.wScale*st.fit; return [0.46*k, 0.42*k]; };
   const F = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), sunW = new THREE.Vector3();
   const qP = new THREE.Quaternion(), qA = new THREE.Quaternion(), AXZ = new THREE.Vector3(0, 0, 1);
   const nd = new THREE.Vector3();
@@ -369,9 +366,10 @@ const SOLAR_BUILD = g => {
       if (st.sel === 8){ F.copy(st.beltP); K = 3.4; }
       else { const bd = bodies[st.sel]; F.copy(bd.pg.position).applyEuler(bd.orbG.rotation); K = S_KPL(bd.pl.d); }
       K = Math.exp(Math.log(K)*st.selE);
-    } else { F.set(0, 0, 0); K = Math.exp(Math.log(S_KSUN)*st.sunE);
+    } else { F.set(0, 0, 0); K = Math.exp(Math.log(S_KSUN*2.6)*st.sunE);   // v195: ×2,6 — у звезды теперь есть поверхность, её видно крупно
+      
       // на слоях-оболочках звезда отступает в центр, иначе её ореол съедает и пузырь, и поле
-      K /= 1 + 3.1*smooth(1.05, 2.25, st.dv); }
+      K /= 1 + 10.4*smooth(1.0, 2.0, st.dv); }
     sys.scale.setScalar(K); st.wScale = K;
     sys.position.copy(F).multiplyScalar(1 - K);       // масштабируем ОТНОСИТЕЛЬНО точки фокуса
 
@@ -404,7 +402,9 @@ const SOLAR_BUILD = g => {
     for (const om of orbMat) om.opacity = .16*orbF*born;
     belt.material.uniforms.uSharp.value = (st.sel === 8 ? 1 + 2.0*st.selE : 1 - away)*born;
     belt.material.uniforms.uPush.value = .25;
-    for (const o of sunG.children) if (o.material.uniforms){ o.material.uniforms.uSharp.value = 1 - away;
+    { const a = (1 - away)*st.vis*born; sunB.userData.show(a); sunB.material.uniforms.uGain.value = 2.6 - 1.6*smooth(0, .8, st.sunE)*(1 - smooth(1.15, 2.0, st.dv)); sunL.userData.show(a*(.45 + .55*st.sunE)); sunP.userData.show(a*st.sunE*.8*(1 - smooth(1.1, 1.8, st.dv))); }
+    sunG.scale.setScalar(S_SUND*(1 - .68*smooth(1.15, 2.0, st.dv)));   // внутри гелиосферы звезда — маленький яркий диск
+    for (const o of sunG.children) if (o.isPoints){ o.material.uniforms.uSharp.value = 1 - away;
                                                              o.material.uniforms.uFocus.value = st.sunE; }
     sunHalo.material.opacity = .16*st.vis*(1 - away)*spO; sunCore.material.opacity = .55*st.vis*(1 - away)*spO;
     sunHalo.scale.setScalar(5.6*spK); sunCore.scale.setScalar(3.0*spK);
@@ -451,14 +451,15 @@ const SOLAR_BUILD = g => {
       if (BODY_COL[k] && (hv > .3 || on) && HD_MAP[k]) BMAP.want(HD_MAP[k]);
       const hdk = on ? smooth(.25, .8, ap) : 0;
       if (hdk > 0 && !bd.hd && BODY_COL[k]){ const tx = HD_MAP[k] ? BMAP.get(HD_MAP[k]) : true;
-        if (tx){ bd.hd = bodyMesh(k, tx); bd.pg.add(bd.hd); bd.hdK = 0; } }
+        if (tx){ bd.hd = k === "ear" ? earthBody({}) : bodyMesh(k, tx); bd.pg.add(bd.hd); bd.hdK = 0; } }
       if (bd.hd){
         bd.hdK += ((hdk > 0 ? 1 : 0) - bd.hdK)*Math.min(1, dt*2.5);
-        const x = Math.min(bd.hdK, hdk), hu = bd.hd.material.uniforms;
-        bd.hd.visible = x > .003;
-        bodyA(bd.hd, f*born*x*st.vis); hu.uSolid.value = u.uSolid.value; hu.uSpin.value = T0*(BODY_SPIN[k] || 0);
-        u.uSharp.value *= 1 - x; bd.sph.visible = x < .997;
-        bd.core.material.opacity *= 1 - x; bd.halo.material.opacity *= 1 - x;
+        const x = Math.min(bd.hdK, hdk), ea = bd.hd.userData.show; let x1 = x;
+        if (ea){ bd.pg.getWorldPosition(tmpB); bd.hd.userData.dir.copy(sunW).sub(tmpB).normalize(); bd.hd.rotation.y = T0*BODY_SPIN.ear; x1 = x*ea(f*born*x*st.vis); }   // Земля — своими картами (139)
+        else { const hu = bd.hd.material.uniforms; bd.hd.visible = x > .003;
+        bodyA(bd.hd, f*born*x*st.vis); hu.uSolid.value = u.uSolid.value; hu.uSpin.value = T0*(BODY_SPIN[k] || 0); }
+        u.uSharp.value *= 1 - x1; bd.sph.visible = x1 < .997;
+        bd.core.material.opacity *= 1 - x1; bd.halo.material.opacity *= 1 - x1;
       }
     }
     // Луна обходит Землю (условно), гаснет вместе с прочими телами

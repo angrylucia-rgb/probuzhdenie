@@ -335,7 +335,35 @@ const BMAP = (() => {
     return pack(M, 3);
   }
 
-  const GEN = { moon, mer, mar, jup, sat, ura, nep, eur };
+  /* ===== v195: плитка солнечной поверхности (512×512, бесшовная) =====
+     R — гранулы: светлые ячейки с тёмными промежутками; G — мягкий шум; B — тонкие нити (фибриллы хромосферы);
+     A — крупная сетка (супергранулы, у сверхгигантов — исполинские ячейки). Рисунок ○, вид ячеек — по снимкам ●. */
+  function* sunT(){
+    const N = 512, out = new Uint8Array(N*N*4), md = (a, n) => ((a % n) + n) % n;
+    const worley = (x, y, n, sd) => { const u = x/N*n, v = y/N*n, iu = Math.floor(u), iv = Math.floor(v); let a = 9, b = 9, id = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const cx = md(iu + i, n), cy = md(iv + j, n);
+        const dx = iu + i + .08 + .84*hsh(cx, cy, sd) - u, dy = iv + j + .08 + .84*hsh(cx, cy, sd + 1) - v, d = Math.sqrt(dx*dx + dy*dy);
+        if (d < a){ b = a; a = d; id = hsh(cx, cy, sd + 2); } else if (d < b) b = d; }
+      return [b - a, id, a]; };
+    const pvn = (u, v, n, sd) => { const iu = Math.floor(u), iv = Math.floor(v); let fu = u - iu, fv = v - iv; fu = fu*fu*(3 - 2*fu); fv = fv*fv*(3 - 2*fv);
+      const h = (i, j) => hsh(md(i, n), md(j, n), sd); return (h(iu, iv)*(1 - fu) + h(iu + 1, iv)*fu)*(1 - fv) + (h(iu, iv + 1)*(1 - fu) + h(iu + 1, iv + 1)*fu)*fv; };
+    const pf = (x, y, n, sd, o) => { let s = 0, a = .5, q = 0; for (let k = 0; k < o; k++){ s += a*pvn(x/N*n, y/N*n, n, sd + k); q += a; a *= .5; n *= 2; } return s/q; };
+    for (let y = 0; y < N; y++){
+      for (let x = 0; x < N; x++){
+        const wx = 9*(pf(x, y, 16, 71, 2) - .5), wy = 9*(pf(x, y, 16, 83, 2) - .5);          // края ячеек неровные
+        const [e, id, d] = worley(x + wx, y + wy, 22, 5), [e2, id2] = worley(x + wx*2, y + wy*2, 6, 31);
+        const gr = sm(.02, .34, e)*(.72 + .28*id)*(1 - .22*sm(0, .7, d)) , fr = 1 - Math.abs(2*pf(x + wx*3, y + wy*3, 24, 131, 3) - 1);
+        const i = (y*N + x)*4; out[i] = 255*Math.min(1, gr*1.12); out[i + 1] = 255*pf(x, y, 8, 17, 4);
+        out[i + 2] = 255*Math.pow(fr, 2.2); out[i + 3] = 255*sm(.0, .42, e2)*(.75 + .25*id2);
+      }
+      if (y % 8 === 7) yield;
+    }
+    const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.userData = {};
+    return t;
+  }
+
+  const GEN = { moon, mer, mar, jup, sat, ura, nep, eur, sunT };
   // очередь построения: кусками по 10 мс в промежутках между кадрами
   const jobs = {}; let pumping = false;
   function pump(){
@@ -349,11 +377,13 @@ const BMAP = (() => {
   }
   return {
     // начать строить карту (если её ещё нет); готовую вернёт get()
-    want(k){ if (cache[k] || jobs[k] || !GEN[k]) return; jobs[k] = { g: GEN[k](), t0: performance.now() }; pump(); },
+    // Луна — по картам NASA (139-moon-surface.js); прежний рисунок — только если карты не загрузились
+    want(k){ if (k === "moon" && !cache.moon){ if (MMAP.st >= 0){ MMAP.want(); if (MMAP.st === 2) cache.moon = MMAP.T.color; return; } }
+      if (cache[k] || jobs[k] || !GEN[k]) return; jobs[k] = { g: GEN[k](), t0: performance.now() }; pump(); },
     get(k){ if (!cache[k]) this.want(k); return cache[k] || null; },
     // построить сразу, целиком (для проверки)
     now(k){ if (!cache[k] && GEN[k]){ const t0 = performance.now(), g = GEN[k](); let r; while (!(r = g.next()).done); cache[k] = r.value; cache[k].userData.ms = performance.now() - t0; delete jobs[k]; } return cache[k] || null; },
-    has: k => !!cache[k],
+    has(k){ if (k === "moon" && !cache.moon && MMAP.st === 2) this.want(k); return !!cache[k]; },
     // альбедо карты в направлении [x, y, z] — для рисунков из частиц вне шейдера (значок Луны и её полёт)
     albedo(k, d){ const t = cache[k]; if (!t) return null; const M = t.userData.M, l = Math.hypot(d[0], d[1], d[2]) || 1;
       const lo = Math.atan2(d[0]/l, d[2]/l), la = Math.asin(Math.max(-1, Math.min(1, d[1]/l)));

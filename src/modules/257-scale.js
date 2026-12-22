@@ -50,20 +50,8 @@ const SCL = (() => {
   }
   const A = (o, a) => { o.material.uniforms && o.material.uniforms.uA ? o.material.uniforms.uA.value = a : o.material.opacity = a; };
   const sm = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
-  // звезда: потемнение к краю, грануляция (у сверхгигантов — огромные ячейки), цвет по классу
-  function starMesh(col, gran){
-    const c = new THREE.Color(col);
-    const m = new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Vector3(c.r, c.g, c.b) }, uG: { value: gran }, uT: U.time },
-      vertexShader: `varying vec3 vN; varying vec3 vO; void main(){ vO = normalize(position); vN = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
-      fragmentShader: `uniform vec3 uC; uniform float uG; uniform float uT; varying vec3 vN; varying vec3 vO; ${S_DECL}
-        void main(){ float mu = max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0);
-          float g = fbm(vO*(14.0/uG) + vec3(uT*0.03)) , g2 = fbm(vO*(40.0/uG) - vec3(uT*0.05));
-          float k = 0.72 + 0.34*g + 0.12*g2;
-          vec3 col = uC*k*(0.35 + 0.65*pow(mu, 0.55));
-          gl_FragColor = vec4(col*1.05, 1.0); }` });
-    const o = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), m);
-    const h = glow(col, 3.2, .55); o.add(h); o.userData.halo = h; return o;
-  }
+  // v195: звёзды — общая живая поверхность (138-sun-surface.js): у сверхгигантов ячейки исполинские, у Солнца — пятна и протуберанцы
+  const starMesh = (o) => starBody(o.col, o.gran, { sun: o.id === "sun", cor: .55 });
 
   /* ---------- «Размеры» ---------- */
   function buildSize(){
@@ -71,8 +59,9 @@ const SCL = (() => {
     SCL_SIZE.forEach((o, i) => { if (i) x += SCL_SIZE[i - 1].r + o.r*1.18; X.push(x); });
     const objs = SCL_SIZE.map(o => {
       let m;
-      if (o.kind === "body"){ const tx = o.map === "ear" ? null : BMAP.get(o.map); m = bodyMesh(o.map, tx); m.material.uniforms.uSolid.value = .9; bodyA(m, 1); m.userData.map = o.map; m.userData.has = !!tx || o.map === "ear"; }
-      else if (o.kind === "star") m = starMesh(o.col, o.gran);
+      if (o.map === "ear"){ m = earthBody({ view: true, sun: new THREE.Vector3(.62, .16, .77) }); m.userData.spin = .05; }   // v195: настоящая Земля
+      else if (o.kind === "body"){ const tx = BMAP.get(o.map); m = bodyMesh(o.map, tx); m.material.uniforms.uSolid.value = .9; bodyA(m, 1); m.userData.map = o.map; m.userData.has = !!tx; }
+      else if (o.kind === "star") m = starMesh(o);
       else if (o.kind === "orbit"){ m = new THREE.Group();
         [[.387, 0x9a9a9a], [.723, 0xe6c89a], [1, 0x7fb4ff], [1.524, 0xd86a40], [5.2, 0xd8b890], [9.54, 0xe8d6a0], [19.2, 0x9fe0e8], [30.07, 0x6f8fff]].forEach(([a, c]) => {
           const pts = []; for (let k = 0; k <= 160; k++){ const t = k/160*TAU; pts.push(new THREE.Vector3(Math.cos(t)*a/30.07, Math.sin(t)*a/30.07*.35, 0)); }
@@ -92,8 +81,8 @@ const SCL = (() => {
       objs.forEach(({ o, m, dot }, j) => {
         const r = o.r/u, px = (X[j] - Xc)/u, vis = r < 60 && Math.abs(px) - r < 30;
         m.visible = vis && r > .02; m.position.set(px, 0, 0); m.scale.setScalar(r);
-        if (m.userData.halo) m.userData.halo.material.opacity = .55;
-        if (m.userData.map && !m.userData.has && BMAP.has(m.userData.map)){ const tx = BMAP.get(m.userData.map); m.material.uniforms.uMap.value = tx; m.material.uniforms.uTx.value.set(1/tx.image.width, 1/tx.image.height); m.userData.has = true; }
+        if (m.userData.show && m.visible) m.userData.show(1); if (m.userData.spin) m.rotation.y = -.6 + t*m.userData.spin;
+        if (m.userData.map && !m.userData.has && BMAP.has(m.userData.map)){ const tx = BMAP.get(m.userData.map); if (tx.userData.nasa){ const q = moonMesh(); q.material.uniforms.uSolid.value = .9; bodyA(q, 1); m.geometry = q.geometry; m.material = q.material; } m.material.uniforms.uMap.value = tx; m.material.uniforms.uTx.value.set(1/tx.image.width, 1/tx.image.height); m.userData.has = true; }
         if (m.material && m.material.uniforms && m.material.uniforms.uSpin) m.material.uniforms.uSpin.value = t*(BODY_SPIN[o.map] || .05);
         if (m.userData.sun) m.userData.sun.scale.setScalar(.5/Math.max(r, 1e-6));   // Солнце в центре орбит — постоянного размера на экране
         // меньше пикселя — точка, чтобы тело не исчезало бесследно

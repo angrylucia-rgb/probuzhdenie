@@ -214,7 +214,9 @@ const FLY = (() => {
       else glowP(d.col, 6, .9);
       glowP(d.col, 10, .12);
     } else if (d.kind === "star"){
-      glowP(d.col, d.r*1.2, 1); glowP(d.col, d.r*2.6, .45); glowP(0xffffff, d.r*.7, 1); glowP(d.col, d.r*6, .12);
+      // v195: у звезды есть поверхность (138-sun-surface.js); свечения — только ореол вокруг неё
+      const s = add(starBody(d.col, d.id === "bet" ? 3.2 : d.id === "sun" ? 1 : .8, { sun: d.id === "sun", cor: .7 })); s.scale.setScalar(d.r*.42); G.userData.star = s;
+      glowP(d.col, d.r*2.6, .22); glowP(d.col, d.r*6, .10);
     } else if (d.kind === "probe"){
       glowP(0xffffff, .5, 1); glowP(0xffe2a0, 1.6, .3);
       G.add(cloud(400, (i, o) => { const a = Math.random()*TAU, r = .6 + Math.random()*.1; o.splice(0, 7, Math.cos(a)*r*.5 + 1.2, Math.sin(a)*r*.5 + .2, 0, .9, .85, .7, .5); }));
@@ -522,6 +524,7 @@ const FLY = (() => {
     tgt.traverse(o => { if (o.isPoints && o.material.uniforms.uA){ o.material.uniforms.uA.value = A; o.material.uniforms.uT.value = now/1000; } });
     for (const [g, op] of tgt.userData.parts) g.material.opacity = op*A;
     if (tgt.userData.mesh){ bodyA(tgt.userData.mesh, A); tgt.userData.mesh.material.uniforms.uSpin.value = now/1000*.05; }
+    if (tgt.userData.star) tgt.userData.star.userData.show(A);
     if (tgt.userData.pulsar) tgt.userData.pulsar.material.opacity = A*(.4 + .6*Math.max(0, Math.sin(now/1000*TAU*3)));   // ✧ мигание — замедленный пульсар (настоящий — 30 раз в секунду)
     // небо: аберрация и Доплер — только в режиме 1 g (и чуть-чуть у паруса); у остальных скоростей звёзды неподвижны
     const eta = sky ? 0 : V.acc ? R.eta : V.beta && V.beta < 1 && u > 0 && u < 1 ? R.eta : 0;

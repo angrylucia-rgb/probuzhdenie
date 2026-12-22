@@ -520,7 +520,7 @@ g => {
 SOLAR_BUILD,
 // VI · Земля и жизнь
 g => {
-  g.add(pts(20000*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.3); o.s = .6; },
+  const dots = pts(20000*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.3); o.s = .6; },
     `vec3 q = position;
      p.xz = rot(uTime*0.12) * p.xz;
      float land = landT(q);
@@ -531,12 +531,16 @@ g => {
      col = mix(col, vec3(0.92,0.96,1.0), ice);
      // дальнюю половину шара почти гасим — иначе материки обратной стороны просвечивают и путают рисунок
      float fr = smoothstep(-0.2, 0.3, normalize((modelViewMatrix*vec4(normalize(p), 0.0)).xyz).z);
-     a = mix(0.22, 1.0, max(L, ice))*mix(0.1, 1.0, fr); s *= mix(0.85, 1.3, L);`));
+     a = mix(0.22, 1.0, max(L, ice))*mix(0.1, 1.0, fr)*uSharp; s *= mix(0.85, 1.3, L);`); g.add(dots);
+  // v195: настоящая Земля; точечный глобус — пока грузятся карты
+  const real = earthBody({ view: true, sun: new THREE.Vector3(-.66, .36, .66) }); real.scale.setScalar(2.3); g.add(real);
   g.add(pts(1400*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.55); o.c = C(0x6fe0c0); o.s = .6; },
     `p.xz = rot(uTime*0.07) * p.xz; a = 0.2 + 0.2*sin(uTime*3.0 + aSeed*50.0);`));
-  g.add(glow(0x4aa3ff, 7.4, .2));
+  const eg = glow(0x4aa3ff, 7.4, .2); g.add(eg);
   const moon = glow(0xe6ebff, 1.1, .95); g.add(moon);
-  let ma = 0, lt = 0; return (t, H) => { const dt = Math.min(.05, Math.max(0, t - lt)); lt = t; ma += dt*(.1 + H.h*.05); moon.position.set(Math.cos(ma)*4.3, Math.sin(ma)*.9, Math.sin(ma)*4.3); g.rotation.y += (H.x*.25*H.h - g.rotation.y)*.012; g.rotation.x += (-H.y*.15*H.h - g.rotation.x)*.012; };
+  let ma = 0, lt = 0; return (t, H) => { const dt = Math.min(.05, Math.max(0, t - lt)); lt = t;
+    real.rotation.y = t*.12; { const k = real.userData.show(1); dots.material.uniforms.uSharp.value = 1 - k; dots.visible = k < .99; }
+    ma += dt*(.1 + H.h*.05); moon.position.set(Math.cos(ma)*4.3, Math.sin(ma)*.9, Math.sin(ma)*4.3); g.rotation.y += (H.x*.25*H.h - g.rotation.y)*.012; g.rotation.x += (-H.y*.15*H.h - g.rotation.x)*.012; };
 },
 // VII · Человек — по силуэту
 g => {

@@ -116,6 +116,7 @@ const makeBodyDive = g => {
   disk.add(debris);
 
   // 2 · Приливы: горбы океана тянутся к Луне и чуть опережают её; Луна повёрнута к Земле одной стороной
+  // v195: вместо точечных шаров — настоящие Луна и Земля, как только загружены карты
   const m2 = layer();
   const sys2 = new THREE.Group(); sys2.rotation.x = .62; m2.add(sys2);
   const earth2 = P(bSphere(12000, 1.3, S_CHUNK.ear)); sys2.add(earth2);
@@ -151,7 +152,7 @@ const makeBodyDive = g => {
      p = cen + position*(1.0 + 0.25*on);
      a = (0.04 + 0.62*lit)*uSharp*(0.75 + 0.5*on);
      ${B_FRONT}`));
-  m3.add(ph3);
+  m3.add(ph3); const ph3M = []; let moon2M = null; const earth2M = earthBody({ view: true, sun: new THREE.Vector3(.86, .12, .49) }); earth2M.scale.setScalar(1.3); earth2M.rotation.x = -.62; sys2.add(earth2M);
   const earth3 = Sp(glow(0x5aa8ff, .9, .8)); m3.add(earth3);
   m3.add(L("Новолуние", 0, RP + .78, 0, .42), L("Полнолуние", 0, -RP - .78, 0, .42), L("29,5 суток", 0, -.62, 0, .46));
 
@@ -282,6 +283,13 @@ const makeBodyDive = g => {
         theia.position.set(6.2 + (IMP[0] - 6.2)*ap*ap, 2.4 + (IMP[1] - 2.4)*ap*ap, -1.5 + (IMP[2] + .4 + 1.5)*ap*ap);
         const fl = Math.exp(-Math.pow((theiaPh - .31)*22, 2));
         flash.material.opacity = .95*fl*(m1.userData.w || 0); flash.scale.setScalar(2.2 + 3.5*fl);
+        if (mt && !moon2M){ moon2M = moonMesh(); moon2M.scale.setScalar(.5); moon2M.renderOrder = 0; moon2M.material.uniforms.uSpin.value = -Math.PI/2; moon2.add(moon2M);
+          for (let k = 0; k < 8; k++){ const q = moonMesh(), th = Math.PI/2 - k*Math.PI/4, ph = k*Math.PI/4; q.position.set(Math.cos(th)*RP, Math.sin(th)*RP, 0); q.material.uniforms.uSolid.value = Math.atan2(-Math.cos(ph), Math.sin(ph)); m3.add(q); ph3M.push(q); } }
+        if (moon2M){ const w2 = m2.userData.w || 0, w3 = m3.userData.w || 0, on = Math.floor(U.time.value/1.6) % 8;
+          bodyA(moon2M, w2*hdK); moon2s.visible = hdK < 1;
+          { const mb = t*W_M; moon2M.rotation.y = -mb; moon2M.material.uniforms.uSolid.value = Math.atan2(.55, 1) - mb; }                  // лицевая сторона — всегда к Земле, свет — от Солнца
+          ph3M.forEach((q, k) => { bodyA(q, w3*hdK); q.scale.setScalar((q.scale.x < .1 ? .42 : q.scale.x) + ((k === on ? .56 : .42) - (q.scale.x < .1 ? .42 : q.scale.x))*Math.min(1, dt*3)); }); ph3.visible = hdK < 1; }
+        if (m2.visible){ const k = earth2M.userData.show(m2.userData.w || 0); earth2M.rotation.y = t*.25; earth2.material.uniforms.uSharp.value *= 1 - k; earth2.visible = k < .99; }
         // приливы: Луна по орбите, метка лицевой стороны всегда к Земле
         const ma = t*W_M; moon2.position.set(Math.cos(ma)*4.0, 0, Math.sin(ma)*4.0);
         face.position.set(-Math.cos(ma)*.52, 0, -Math.sin(ma)*.52);

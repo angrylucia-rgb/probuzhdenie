@@ -142,16 +142,19 @@ let moonDots = null;
     P.push({ x, y, z, alb: alb*(.8 + .4*Math.random()), s: Math.random()*6.28, k: .6 + Math.random()*.8 }); }
   const HALO = Array.from({ length: 90 }, () => { const a = Math.random()*6.2832, r = 1.08 + Math.random()*.32; return [Math.cos(a)*r, Math.sin(a)*r, Math.random()*6.28]; });
   let hov = 0; mb.addEventListener("pointerenter", () => hov = 1); mb.addEventListener("pointerleave", () => hov = 0);
-  let h = 0, last = 0;
+  let h = 0, last = 0, dk = 0;
   // R — радиус диска в пикселях холста; размеры точек и ореола пропорциональны R (у значка R = 0,4 ширины)
   moonDots = (c, cx, cy, R, t, h, warm = 0, al = 1) => {
     // крупно (полёт): точки мельче относительно диска, под ними — мягкая подложка с терминатором, без ореола
     const big = smooth(60, 200, R), a = real ? 0 : t/1000*.08, ca = Math.cos(a), sa = Math.sin(a), u = R/48*(1 - .4*big), hw = 1 - warm;
-    if (big > 0){ const f = big*al, gr = c.createLinearGradient(cx - R*.35, 0, cx + R, 0);
+    if (big > 0 && !MMAP.disc){ const f = big*al, gr = c.createLinearGradient(cx - R*.35, 0, cx + R, 0);
       gr.addColorStop(0, "rgba(60,34,22,0)"); gr.addColorStop(.3, `rgba(150,100,78,${.3*f})`); gr.addColorStop(1, `rgba(245,205,180,${.5*f})`);
       c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, R, 0, 6.2832); c.fill(); }
     const g = c.createRadialGradient(cx, cy, R*.85, cx, cy, R*1.225); g.addColorStop(0, `rgba(235,226,200,${(.08 + .07*h)*al*hw})`); g.addColorStop(1, "rgba(235,226,200,0)"); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R*1.225, 0, 6.2832); c.fill();
     for (const [hx, hy, hs] of HALO){ const ah = (.12 + .1*Math.sin(t/1000*.9 + hs) + .1*h)*al*hw; if (ah <= 0) continue; c.fillStyle = `rgba(240,228,196,${ah})`; c.beginPath(); c.arc(cx + hx*R, cy + hy*R, R/60, 0, 6.2832); c.fill(); }
+ 
+    // v195: когда готовы карты, вместо точек — настоящий диск Луны (тот же свет и та же сторона, что на её странице)
+    const D = MMAP.disc; if (D){ dk += (1 - dk)*.06; c.globalAlpha = al*dk; c.imageSmoothingQuality = "high"; c.drawImage(D, cx - R, cy - R, R*2, R*2); c.globalAlpha = 1; if (dk > .97) return; }
     const L = [.86, .18, .47];                                   // направление на Солнце — серп справа
     // тёплый тон — как Луна на слое станции: светлые точки персиковые, ободок у терминатора почти белый
     const cr = 245 + 10*warm, cg = 238 - 30*warm, cb = 220 - 45*warm;
