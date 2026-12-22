@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-b8MTa1E4F3VjL4uEXzgtnjLnGtjM/62bXGW4lVClheA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-X9/l5fWSgMbvi8343GZlRBSO1LYQ4dp4EA+6+yfg9Vc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -23801,7 +23801,7 @@ const GRAB = (() => {
     } else key = st;
     const p = 1.15*Math.tanh(S.pit/1.15), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
     S.q.copy(qx.setFromAxisAngle(X, p)).multiply(qy.setFromAxisAngle(Y, y)); S.iq.copy(S.q).invert(); U.dq.value.setFromMatrix4(m4.makeRotationFromQuaternion(S.iq));
-    if (!seen && !coarse){ still = can && pointerIn && !INTRO.on && (humanOpen ? hm > .95 : hoverI >= 0) ? still + dt : 0; tk = still > 1.6 ? 1 : 0; tip(!!tk); if (tk) el.style.transform = `translate(${mx + 26}px,${my + 14}px)`; }
+    if (!seen && !coarse){ still = can && pointerIn && !INTRO.on && (humanOpen ? hm > .95 : hoverI >= 0) ? still + dt : 0; tk = still > 1.6 ? 1 : 0; tip(!!tk); if (tk) el.style.transform = `translate(calc(${mx}px - 50%),${my + 58}px)`; }
   };
   return S;
 })();
