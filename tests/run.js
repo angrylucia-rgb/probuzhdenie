@@ -29,7 +29,7 @@ async function page(opt = {}){
 const ready = p => p.waitForFunction(() => document.getElementById('loader').classList.contains('done'), null, { timeout: 90000 });
 const clean = p => { ok(!p.errs.length, 'ошибки JS: ' + p.errs.slice(0, 3).join(' | ')); ok(!p.csp.length, 'нарушения CSP: ' + p.csp.slice(0, 2).join(' | ')); ok(!p.fails.length, 'ответы с ошибкой: ' + p.fails.slice(0, 4).join(', ')); };
 const st = p => p.evaluate(() => ({ h: location.hash, path: location.pathname,
-  open: ['chHuman', 'chBio', 'chDims', 'chTime', 'chTree', 'chThought', 'chRef', 'chPath', 'chFly', 'chAtl', 'chScl'].filter(id => { const e = document.getElementById(id); return e && e.classList.contains('open'); }) }));
+  open: ['chHuman', 'chBio', 'chDims', 'chTime', 'chTree', 'chThought', 'chRef', 'chPath', 'chFly', 'chAtl', 'chScl', 'chLab'].filter(id => { const e = document.getElementById(id); return e && e.classList.contains('open'); }) }));
 // ждать, пока условие на состоянии не выполнится (графика программная — сцены грузятся по-разному)
 async function until(p, f, ms = 30000){ const t0 = Date.now(); let s; while (Date.now() - t0 < ms){ s = await st(p); if (f(s)) return s; await sleep(500); } return s; }
 
@@ -211,6 +211,28 @@ test('scales', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- «Опыты · тело как вселенная»: вход со слоя «Физическое тело», разбор тела, дыхание, возраст, адрес ---------- */
+test('lab', async () => {
+  const p = await page(); await p.goto(B + '/#/j/human/5'); await ready(p);
+  let s = await until(p, s => s.open.includes('chHuman'), 60000);
+  await p.waitForFunction(() => document.querySelector('#chHuman.open button[data-lab="body"]'), null, { timeout: 30000 }).catch(() => {});
+  ok(await p.evaluate(() => !!document.querySelector('#chHuman.open button[data-lab="body"]')), 'на слое «Физическое тело» нет кнопки опыта');
+  await p.evaluate(() => document.querySelector('#chHuman.open button[data-lab="body"]').click());
+  s = await until(p, s => s.open.includes('chLab') && s.h === '#/lab/body', 30000); ok(s.h === '#/lab/body', 'опыт не открылся: ' + JSON.stringify(s));
+  await p.evaluate(() => { const r = document.getElementById('labR'); r.value = 1000; r.dispatchEvent(new Event('input')); document.getElementById('labB').click(); });
+  ok(await p.waitForFunction(() => /Большой взрыв/.test(document.getElementById('labHint').textContent), null, { timeout: 15000 }).then(() => true, () => false), 'нет легенды происхождения атомов');
+  await p.evaluate(() => document.querySelectorAll('#labList .at-c')[1].click());
+  ok(await p.waitForFunction(() => /вдохов в минуту/.test(document.getElementById('labHint').textContent), null, { timeout: 15000 }).then(() => true, () => false), 'нет подсказки дыхания');
+  await p.evaluate(() => document.querySelectorAll('#labList .at-c')[4].click()); await sleep(800);
+  await p.evaluate(() => { document.getElementById('labBD').value = '1990-07-15'; document.getElementById('labBGo').click(); });
+  ok(await p.waitForFunction(() => /Оборотов вокруг Солнца/.test(document.getElementById('labOut').textContent), null, { timeout: 15000 }).then(() => true, () => false), 'счётчики возраста не появились: ' + await p.evaluate(() => [location.hash, document.getElementById('labBD') && document.getElementById('labBD').value, document.getElementById('labBMsg') && document.getElementById('labBMsg').textContent, document.getElementById('labOut').innerText.slice(0, 60)].join(' | ')));
+  s = await until(p, s => s.h === '#/lab/age', 15000); ok(s.h === '#/lab/age', 'адрес возраста: ' + s.h);
+  ok(!/1990/.test(await p.evaluate(() => location.href)), 'дата рождения попала в адрес');
+  await p.evaluate(() => document.getElementById('labClose').click());
+  s = await until(p, s => !s.open.includes('chLab'), 15000); ok(!s.open.includes('chLab'), 'опыты не закрылись');
+  clean(p); await p.done();
+});
+
 /* ---------- сбой видеокарты: сообщение и перезапуск ---------- */
 test('context-loss', async () => {
   const p = await page(); await p.goto(B + '/'); await ready(p);
@@ -247,6 +269,8 @@ test('mobile', async () => {
     try { const note = await Promise.race([t.fn(), sleep(240000).then(() => { throw new Error('тайм-аут 240 с'); })]);
       console.log(`PASS  ${t.name}  (${((Date.now() - s)/1000).toFixed(0)} с)${note ? '  ' + note : ''}`); }
     catch(e){ fail++; console.log(`FAIL  ${t.name}  — ${e.message}`); }
+    // упавший тест не закрывает свою страницу — закрываем всё, иначе она рисует дальше и тормозит остальные
+    for (const c of browser.contexts()) await c.close().catch(() => {});
   }
   await browser.close(); srv.kill();
   console.log(`\n${run.length - fail} из ${run.length} прошли, ${((Date.now() - t0)/1000).toFixed(0)} с`);

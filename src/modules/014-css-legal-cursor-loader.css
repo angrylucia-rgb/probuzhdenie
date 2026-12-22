@@ -253,6 +253,9 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
 /* v188: «Атлас чудес» */
 .ch-atl{background:#020309}
 #sclCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab-chip{display:inline-flex;align-items:center;gap:5px;margin:2px 8px 2px 0;white-space:nowrap}.lab-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lab-age{grid-template-columns:1fr 1fr}.lab-born{margin:4px 0 6px}
 .scl-modes{grid-template-columns:repeat(2,1fr)}
 .scl-radio #sclList{display:none}
 #atlCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}

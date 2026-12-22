@@ -278,6 +278,8 @@ function renderLevel(L){
   }
   // ответвление «Сон и сознание» — с тонких тел и центров
   if (jKind === "h" && L <= 4) h += `<section><h3>Ответвление</h3><div class="hd-fork"><button data-go="dream" data-hover><b>Сон и изменённые состояния</b><span>Засыпание · сновидения · осознанный сон · глубокий сон и турия</span></button></div></section>`;
+  // v192: опыты «Тело как вселенная» — со слоёв станции «Человек»
+  if (jKind === "h" && v && LAB_AT[v.name]) h += `<section><h3>Опыт</h3><div class="hd-fork">${LAB_AT[v.name].map(id => { const o = LAB_X.find(x => x.id === id); return `<button data-lab="${id}" data-hover><b>${esc(o.nm)}</b><span>${esc(o.sub)}</span></button>`; }).join("")}</div></section>`;
   // «Лестница измерений» — с первого слоя «Абсолюта»: из точки-бинду
   if (jId === "abs" && L === 0) h += `<section><h3>Ответвление</h3><div class="hd-fork"><button data-dims="0" data-hover><b>Лестница измерений</b><span>Из точки — в линию, плоскость, пространство и дальше: 0D → 6D</span></button></div></section>`;
   // v174: со слоя «Океан» — три морских биома Биосферы (фото, существа, приборы)
@@ -306,6 +308,7 @@ function renderLevel(L){
   hdBody.innerHTML = h;
   hdBody.querySelectorAll("button[data-th]").forEach(b => b.onclick = () => openThought(b.dataset.th)); hdBody.scrollTop = 0;
   hdBody.querySelectorAll("button[data-dims]").forEach(b => b.onclick = () => openDims(+b.dataset.dims));
+  hdBody.querySelectorAll("button[data-lab]").forEach(b => b.onclick = () => { navMark(); RT.go({ t:"lab", id: b.dataset.lab }); });
   hdBody.classList.remove("swap"); void hdBody.offsetWidth; hdBody.classList.add("swap");
   hdBody.querySelectorAll(".hlist button").forEach(b => b.onclick = () => { hSel = hSel === +b.dataset.i ? -1 : +b.dataset.i; stations[6].api.focus("c", hSel); renderChakraDetail(); });
   renderChakraDetail();

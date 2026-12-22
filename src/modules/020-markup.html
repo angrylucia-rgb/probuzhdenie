@@ -105,6 +105,10 @@
         <button class="mp-it" id="mRadio" data-hover><span class="mp-k mono">тишина</span><b>Наш радиопузырь</b><span>Всё, что люди передали по радио, — шар в сотню световых лет. Пиксель на снимке Галактики</span></button>
         <button class="mp-it" id="mBorn" data-hover><span class="mp-k mono">личное</span><b>Звезда вашего рождения</b><span>Звезда, свет которой вышел в год вашего рождения и только сейчас дошёл</span></button>
       </section>
+      <section class="mp-grp">
+        <h3 class="mono mp-h">Опыты</h3>
+        <button class="mp-it" id="mLab" data-hover><span class="mp-k mono">тело</span><b>Тело как вселенная</b><span>Из чего вы сделаны · резонансное дыхание · путь эритроцита · разряд нейрона · ваш возраст во Вселенной</span></button>
+      </section>
       <section class="mp-grp mp-atl">
         <h3 class="mono mp-h">Сквозные темы</h3>
         <p class="mp-note">Проходят через несколько станций — при наведении они подсвечиваются слева</p>
@@ -302,6 +306,17 @@
     </div>
     <div class="at-grid" id="sclList" role="group" aria-label="Тела"></div>
     <div class="tm-scroll" id="sclScroll"><article class="tm-card" id="sclCard" aria-live="polite"></article></div>
+  </div>
+</section>
+
+<section class="chapter ch-time ch-atl ch-lab" id="chLab" aria-hidden="true" aria-label="Опыты: тело как вселенная">
+  <canvas id="labCv" aria-label="Сцена опыта"></canvas>
+  <button class="close mono" id="labClose" data-hover>Вернуться на кольцо ✕</button>
+  <div class="at-toy" id="labToy"></div>
+  <div class="time-in at-in">
+    <div class="tm-head"><span class="mono eyebrow">Опыты · тело как вселенная</span></div>
+    <div class="at-grid" id="labList" role="group" aria-label="Опыты"></div>
+    <div class="tm-scroll" id="labScroll"><article class="tm-card" id="labCard" aria-live="polite"></article></div>
   </div>
 </section>
 

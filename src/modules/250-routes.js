@@ -43,6 +43,14 @@ const ROUTES = [
       { t:"j", id:"g10", d:0, h:"Вакуум", tx:"Даже пустое пространство не пусто: это основное состояние квантовых полей, в котором кипят флуктуации." },
       { t:"j", id:"g11", d:0, h:"Пустота", tx:"Здесь кончается масштаб и начинается то, о чём говорят традиции: пустота, полная возможностей. Кольцо замыкается — дальше снова Абсолют." }
     ] },
+  { id:"bodyu", nm:"Тело как вселенная", sub:"Пять опытов: из чего вы сделаны, сколько вам лет во Вселенной, как дышит сердце, куда плывёт эритроцит и как бежит мысль",
+    steps:[
+      { t:"lab", id:"body", h:"Звёздный прах", tx:"Разберите тело на атомы: кислород, углерод, водород… А потом посмотрите, где они родились — почти всё, кроме водорода, выплавлено в звёздах." },
+      { t:"lab", id:"age", h:"Ваш возраст во Вселенной", tx:"Вы не стоите на месте ни секунды: вместе с Землёй — 30 км/с вокруг Солнца, вместе с Солнцем — 230 км/с вокруг центра Галактики." },
+      { t:"lab", id:"breath", h:"Сердце слушает дыхание", tx:"На вдохе сердце бьётся чаще, на выдохе — реже. При шести вдохах в минуту эта волна становится самой большой и ровной." },
+      { t:"lab", id:"rbc", h:"Минута в жизни эритроцита", tx:"Лёгкие, сердце, капилляр уже самой клетки — и обратно. Один круг — около минуты." },
+      { t:"lab", id:"neuron", h:"Волна мысли", tx:"Нервный импульс — волна ионов, бегущая по аксону. С миелином она мчится в сто раз быстрее." }
+    ] },
   { id:"age", nm:"Сколько мне лет?", sub:"Возраст тела, клеток, вида, жизни и атомов — от десятков лет до 13,8 млрд",
     steps:[
       { t:"cal", ago:0, h:"Ваша жизнь", tx:"Введите свой возраст в поле «Ваш возраст» в панели календаря: на последних кольцах появится розовая дуга — вся ваша жизнь, меньше пятой доли секунды космического года." },
@@ -116,6 +124,7 @@ function navHere(){
     if (DIMS.on) return { t:"dm", n:DIMS.n, k:"dm", nm:"Лестница измерений" };
     if (BIO.on) return Object.assign({ t:"bio", k:"bio", nm:"Биосфера" }, BIO.place());
     if (pathOpen) return { t:"path", k:"path", nm:"Путь из восьми этапов" };
+    if (LAB.on) return { t:"lab", id: LAB.id, k:"lab", nm:"Опыты" };
     if (SCL.on) return { t:"scl", m: SCL.m, k:"scl", nm: SCL.m === "radio" ? "Наш радиопузырь" : "Размеры" };
     if (ATL.on) return { t:"atl", id: ATL.id, k:"atl", nm:"Атлас чудес" };
     if (FLY.on) return FLY.m === "fly" ? { t:"fly", d: FLY.d, v: FLY.v, k:"fly", nm:"Сколько лететь" } : { t:"sky", d: FLY.m === "born" ? "born" : FLY.d, k:"fly", nm: FLY.m === "born" ? "Звезда вашего рождения" : "Свет из прошлого" };
@@ -129,7 +138,7 @@ function navHere(){
 // v178: «Назад» у глав. Глава запоминает, откуда её открыли (слой станции или другая глава); тогда её верхняя
 // кнопка называется «← Назад» и возвращает туда. Открыта с кольца или из меню без источника — «Вернуться на кольцо ✕».
 let NAV_SKIP = false, NAV_PENDING;
-const CH_BACK = {}, CH_CLOSE = { time:"timeClose", tree:"treeClose", th:"thClose", dm:"dmClose", path:"pathClose", bio:"bioClose", fly:"flyClose", atl:"atlClose", scl:"sclClose" };
+const CH_BACK = {}, CH_CLOSE = { time:"timeClose", tree:"treeClose", th:"thClose", dm:"dmClose", path:"pathClose", bio:"bioClose", fly:"flyClose", atl:"atlClose", scl:"sclClose", lab:"labClose" };
 function navMark(){ NAV_PENDING = navHere(); setTimeout(() => { NAV_PENDING = undefined; }, 0); }   // перед закрытием главы ради ссылки в другую
 function chFrom(key){
   if (NAV_SKIP) return;
@@ -148,7 +157,7 @@ const RT = (() => {
   function go(s){
     const from = s.t !== "j" && !NAV_SKIP ? navHere() : null, ext = from ? { t:"ext", go:from, nm:from.nm } : null;
     NAV_PENDING = from; setTimeout(() => { NAV_PENDING = undefined; }, 0);
-    closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl();
+    closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab();
     if (s.t === "cal"){ closeTree(); openTime(); CHR.goAgo(s.ago); }
     else if (s.t === "tree"){ openTree(s.id); }
     else if (s.t === "th"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openThought(); if (s.br) CTH.bridgeBy(s.br); else if (s.id) CTH.select(s.id); }
@@ -156,6 +165,7 @@ const RT = (() => {
     else if (s.t === "dm"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openDims(s.n); if (s.lens) DIMS.lens(s.lens); if (s.m) DIMS.mode(s.m); }
     else if (s.t === "path"){ closeTime(); closeTree(); openPath(); }
     else if (s.t === "fly"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openFly(s.d, s.v, "fly"); }
+    else if (s.t === "lab"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openLab(s.id); }
     else if (s.t === "scl"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openScl(s.m); }
     else if (s.t === "atl"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openAtl(s.id); }
     else if (s.t === "sky"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openFly(s.d === "born" ? null : s.d, null, s.d === "born" ? "born" : "sky"); }
