@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-mRVITNAnC7L3sfuyE3PFiCSvWQK73rbKpiuSx8NeoBk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-DblMBmaqQXmj7GPlCOSjaeXMvOm6KeVpogvWqMWDlrs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -10140,7 +10140,7 @@ return IZAPI;
      только внутренний буфер. Лестница LV: доля разрешения и число выборок сглаживания.
    Проверка и отладка: localStorage "cosmo-q" = 0…5 закрепляет ступень (0 — лучшая). */
 const KADR = (() => {
-  const LV = [{ s:1, m:4 }, { s:1, m:2 }, { s:.85, m:2 }, { s:.72, m:2 }, { s:.6, m:0 }, { s:.5, m:0 }];
+  const LV = [{ s:1, m:4 }, { s:1, m:2 }, { s:.85, m:2 }, { s:.72, m:2 }, { s:.6, m:2 }, { s:.5, m:0 }];
   const cost = i => LV[i].s*LV[i].s*(1 + .06*LV[i].m) + .12;            // .12 — то, что от размера буфера не зависит
   const forced = (() => { try { const v = localStorage.getItem("cosmo-q"); return v ? clamp(parseInt(v, 10) || 0, 0, LV.length - 1) : -1; } catch(e){ return -1; } })();
   const med = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
@@ -10178,7 +10178,7 @@ const KADR = (() => {
           if (!bad) w.cb(gl.getQueryParameter(w.q, gl.QUERY_RESULT)/1e6);
           pool.push(w.q); } } };
   }
-  // лестница качества: вниз — когда кадр дольше 15 мс, вверх — когда по расчёту на ступень выше уложимся в 11
+  // лестница качества: вниз — когда кадр дольше 17 мс, вверх — когда по расчёту на ступень выше уложимся в 13,5
   function ladder(R, apply){
     const px = innerWidth*innerHeight*PR*PR, T = timer(R);
     let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
@@ -10193,8 +10193,8 @@ const KADR = (() => {
         if (T.ok){
           if (ms.length < 7 || now - tCh < 1200) return;
           const g = med(ms);
-          if (g > 15 && l < LV.length - 1){ let j = l + 1; while (j < LV.length - 1 && g*cost(j)/cost(l) > 13) j++; set(j); }
-          else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 11) set(l - 1);
+          if (g > 17 && l < LV.length - 1){ let j = l + 1; while (j < LV.length - 1 && g*cost(j)/cost(l) > 15) j++; set(j); }
+          else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 13.5) set(l - 1);
         } else {
           if (d > 400){ ms = []; return; }                                // вкладка была скрыта
           ms.push(d); if (ms.length > 45) ms.shift(); if (ms.length < 45 || now - tCh < 1500) return;
@@ -10212,12 +10212,11 @@ const KADR = (() => {
   const DEV = { uniforms: { tDiffuse:{ value:null }, tGlow:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uK; uniform float uWh; varying vec2 vUv;
-    float h(vec2 p){ vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
     void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb + texture2D(tGlow, vUv).rgb; float m = max(c.r, max(c.g, c.b));
       if (!(m > 0.0)) c = vec3(0.0); else if (m > 1.0e4) c = vec3(1.0);
       else { c = max(c, 0.0); float n = m < uK ? m : uK + (1.0 - uK)*(1.0 - exp(-(m - uK)/(1.0 - uK)));
         c = mix(c*(n/m), vec3(n), uWh*smoothstep(1.05, 3.4, m)); }
-      gl_FragColor = vec4(c + (h(gl_FragCoord.xy) + h(gl_FragCoord.xy + 91.7) - 1.0)/255.0, 1.0); }` };
+      gl_FragColor = vec4(c + (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5)/200.0, 1.0); }` };
 
   // R — рендерер, list — [сцена, камера] по порядку, o — { str, rad, thr, wid }
   function make(R, list, o){
@@ -23486,7 +23485,7 @@ function loop(now){
     }
   }
   // порталы
-  fadeMat.uniforms.uA.value = Math.max(k*.94, dE*.2);
+  fadeMat.uniforms.uA.value = Math.max(k*.94, dE*.2); fadeQuad.visible = fadeMat.uniforms.uA.value > .002;   // прозрачный экран не рисуем: это лишний полный проход
   // Астролябия во время пролёта гаснет. Она близко к камере, а камера за полёт проезжает по кольцу
   // тридцать градусов — её дуги уезжают вбок гораздо заметнее, чем разлетаются звёзды, и кадр читается
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
