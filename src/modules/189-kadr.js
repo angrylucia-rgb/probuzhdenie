@@ -50,7 +50,7 @@ const KADR = (() => {
   }
   // лестница качества: вниз — когда кадр дольше 17 мс, вверх — когда по расчёту на ступень выше уложимся в 13,5
   function ladder(R, apply){
-    const px = innerWidth*innerHeight*PR*PR, T = timer(R);
+    const px = innerWidth*innerHeight*PR*PR, T = timer(R), LAST = LV.length - (isSoft(R) ? 1 : 2);   // без сглаживания — только на программной отрисовке
     let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
     const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
     apply(LV[l]);
@@ -63,13 +63,13 @@ const KADR = (() => {
         if (T.ok){
           if (ms.length < 7 || now - tCh < 1200) return;
           const g = med(ms);
-          if (g > 17 && l < LV.length - 1){ let j = l + 1; while (j < LV.length - 1 && g*cost(j)/cost(l) > 15) j++; set(j); }
+          if (g > 17 && l < LAST){ let j = l + 1; while (j < LAST && g*cost(j)/cost(l) > 15) j++; set(j); }
           else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 13.5) set(l - 1);
         } else {
           if (d > 400){ ms = []; return; }                                // вкладка была скрыта
           ms.push(d); if (ms.length > 45) ms.shift(); if (ms.length < 45 || now - tCh < 1500) return;
           const g = med(ms);
-          if (g > 24 && l < LV.length - 1) set(l + 1);
+          if (g > 24 && l < LAST) set(l + 1);
           else if (g < 17.8 && l > 0 && ups < 2 && now - tCh > 20000){ ups++; set(l - 1); }
         } } };
   }

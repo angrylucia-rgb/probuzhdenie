@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-i69ZlToqOVUD1Unv0wt3XS/Sk4yavXKJl9d8XSw8yAQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-ERaSZB9Ab81E0anb8kSxmhVKPlntLLCng2xInNQKs6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -10406,7 +10406,7 @@ const KADR = (() => {
   }
   // лестница качества: вниз — когда кадр дольше 17 мс, вверх — когда по расчёту на ступень выше уложимся в 13,5
   function ladder(R, apply){
-    const px = innerWidth*innerHeight*PR*PR, T = timer(R);
+    const px = innerWidth*innerHeight*PR*PR, T = timer(R), LAST = LV.length - (isSoft(R) ? 1 : 2);   // без сглаживания — только на программной отрисовке
     let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
     const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
     apply(LV[l]);
@@ -10419,13 +10419,13 @@ const KADR = (() => {
         if (T.ok){
           if (ms.length < 7 || now - tCh < 1200) return;
           const g = med(ms);
-          if (g > 17 && l < LV.length - 1){ let j = l + 1; while (j < LV.length - 1 && g*cost(j)/cost(l) > 15) j++; set(j); }
+          if (g > 17 && l < LAST){ let j = l + 1; while (j < LAST && g*cost(j)/cost(l) > 15) j++; set(j); }
           else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 13.5) set(l - 1);
         } else {
           if (d > 400){ ms = []; return; }                                // вкладка была скрыта
           ms.push(d); if (ms.length > 45) ms.shift(); if (ms.length < 45 || now - tCh < 1500) return;
           const g = med(ms);
-          if (g > 24 && l < LV.length - 1) set(l + 1);
+          if (g > 24 && l < LAST) set(l + 1);
           else if (g < 17.8 && l > 0 && ups < 2 && now - tCh > 20000){ ups++; set(l - 1); }
         } } };
   }
