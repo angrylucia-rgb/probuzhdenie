@@ -939,7 +939,7 @@ void main(){
     else if (view && BIO_SP[view]){ const S = BIO_SP[view], k = view;
       const mxL = Math.max(1.7, S.len), wH = 1.7/mxL*100, wS = S.len/mxL*100;
       const SE = BIO_ERAS[SP_ERA[k]];
-      h = `<div class="tm-bar"><span class="mono eyebrow tm-cat">${esc(gal.on ? "Галерея" : bmOn ? BIO_BIOMES[bi].nm : E ? E.nm : "")} · портрет</span><span class="tm-nav"><button id="bioBack" title="${esc(gal.on ? "В галерею" : bmOn ? "К биому «" + BIO_BIOMES[bi].nm + "»" : E ? "К пласту «" + E.nm + "»" : "")}" data-hover>← Назад</button></span></div>
+      h = `<div class="tm-bar"><span class="mono eyebrow tm-cat">${esc(gal.on ? "Галерея" : bmOn ? BIO_BIOMES[bi].nm : E ? E.nm : "")} · портрет</span><span class="tm-nav"><button id="bioBack" title="${esc(gal.on ? "В галерею" : bmOn ? "К биому «" + BIO_BIOMES[bi].nm + "»" : E ? "К пласту «" + E.nm + "»" : "")}" data-hover>${gal.on ? "← В галерею" : bmOn ? "← К биому" : "← К пласту"}</button></span></div>
         <img class="bio-port" ${"src"}="${thumb(k, 520, 240)}" alt="${ARTD[k] ? "Рисунок" : "Силуэт"}: ${esc(S.ru)}">
         <h3>${esc(S.ru)}</h3><p class="tm-ago2"><i>${esc(S.lat)}</i></p><p class="bio-grp mono">${esc(S.grp)}</p>
         <div class="bio-size" aria-label="Сравнение размера с человеком"><div><span>Человек · рост 1,7 м</span><i style="width:${Math.max(.6, wH).toFixed(2)}%"></i></div><div><span>${esc(S.ru)} · ${esc(S.lenT)}</span><i class="s" style="width:${Math.max(.6, wS).toFixed(2)}%"></i></div></div>
@@ -1210,11 +1210,11 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "strata/") : null;
       if (ST){ ST.cb.fossil = () => { if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
     if (target != null && target !== -2 && bmOn) bmLeave();
-    const n = typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
+    const spE = typeof target === "string" && BIO_SP[target] ? BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)) : -1, n = spE >= 0 ? spE : typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
     if (n != null && n !== -2){ cur = n; trn = null; view = null; arrive(n); column(); card(); if (ST) ST.go(n >= 0 ? NE - 1 - n : -1, true); }
     else if (!INST.length && cur < 0){ arrive(-1); column(); card(); }
     else { column(); card(); }
-    if (typeof target === "string" && BIO_SP[target]){ const E = BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)); if (E >= 0){ cur = E; arrive(E); column(); portrait(target); } }
+    if (spE >= 0) portrait(target);
     $("bioLife").onclick = () => { if (lifeT > .5) toStone(); else reviveStone(); };
     $("bioFilm").onclick = () => { if (cur >= 0) FILM.open(BIO_ERAS[cur].id); };
     $("bioGalB").onclick = () => gal.on ? galExit() : galOn();

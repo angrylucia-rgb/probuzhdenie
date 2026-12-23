@@ -19,10 +19,11 @@ function goTo(i){
   travel = true; lastInput = performance.now();
 }
 function nudge(d){ lastInput = performance.now(); travel = false; target = Math.max(-1, target + d); }
-addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); const k = e.deltaMode === 1 ? .04 : .0011; nudge(clamp(e.deltaY*k, -.6, .6)); }, {passive:false});
-let ty = null;
-addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; }, {passive:true});
-addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
+addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); // щелчок колеса мыши — крупный шаг (двух хватает до соседней станции), тачпад — плавно
+  const big = e.deltaMode === 1 ? Math.abs(e.deltaY) >= 2 : Math.abs(e.deltaY) >= 80 && Number.isInteger(e.deltaY); nudge(big ? Math.sign(e.deltaY)*.36 : clamp(e.deltaY*(e.deltaMode === 1 ? .04 : .0011), -.6, .6)); }, {passive:false});
+let ty = null, tx = null;
+addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, {passive:true});
+addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY, x = e.touches[0].clientX, a = ty - y, b = tx - x; nudge((Math.abs(b) > Math.abs(a) ? b : a)*.0042); ty = y; tx = x; }, {passive:true});
 addEventListener("touchend", () => { ty = null; });
 addEventListener("keydown", e => {
   if (IZ.active || bhDv) return;                        // в Изнанке клавиатурой правит она сама (Esc — выход)
@@ -38,6 +39,12 @@ addEventListener("keydown", e => {
   if (e.key === "Home"){ target = -1; travel = true; }
 });
 $("begin").onclick = () => goTo(0);
+// шаг к соседней остановке — кнопки под описанием станции
+function stepRing(d){ const r = Math.round(target); target = d > 0 ? (target < -.5 ? 0 : r + 1) : Math.max(-1, r - 1); travel = true; lastInput = performance.now(); }
+function goTitle(){ closeChapters(); surface(); toggleMenu(false); target = -1; travel = true; lastInput = performance.now(); }
+$("toTitle").onclick = goTitle; $("stPrev").onclick = () => stepRing(-1); $("stNext").onclick = () => stepRing(1);
+const stopName = m => m < 0 ? "Титул" : m === 7 ? PORTALS[0].title : m === 13 ? PORTALS[1].title : ST[stopOf(m).st].name;
+function stepNames(stop){ if (stop < 0) return; const p = Math.round(pos); $("stPrev").lastChild.textContent = stopName(p <= 0 ? -1 : mod(stop - 1, 14)); $("stNext").firstChild.textContent = stopName(mod(stop + 1, 14)); }
 
 const P = { pos:new THREE.Vector3(), tgt:new THREE.Vector3(), up:new THREE.Vector3() };
 const OV = { pos:new THREE.Vector3(0, 122, .001), tgt:new THREE.Vector3(0,0,0), up:new THREE.Vector3(0,0,-1) };

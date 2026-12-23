@@ -8,9 +8,11 @@ const TERMS = (() => {
   const after = f => ok ? f() : waiters.push(f);
   if (!ok) setTimeout(() => {
     const t = document.createElement("div"); t.className = "terms-bar"; t.setAttribute("role", "dialog"); t.setAttribute("aria-label", "Условия использования");
-    t.innerHTML = `<div>Пользуясь сайтом, вы принимаете <b>Пользовательское соглашение</b> и <b>отказ от ответственности</b>. Материалы — для ознакомления; практики не заменяют помощь врача. В некоторых разделах есть вспышки света. Сайт не собирает персональные данные. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>Принимаю</button><button type="button" class="tb-read" data-hover>Читать условия</button></div>`;
+    t.innerHTML = `<div>Пользуясь сайтом, вы принимаете <b>Пользовательское соглашение</b> и <b>отказ от ответственности</b>. Материалы — для ознакомления; практики не заменяют помощь врача. Есть вспышки света. Персональные данные не собираются. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>Принимаю</button><button type="button" class="tb-read" data-hover>Читать условия</button></div>`;
     document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on"));
-    t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); setTimeout(() => t.remove(), 450); done(); };
+    // интерфейс внизу приподнимается на высоту плашки: под ней ничего не прячется
+    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && t.classList.contains("on") ? t.offsetHeight + "px" : "0px"); setTimeout(fit, 60); addEventListener("resize", fit);
+    t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); fit(); setTimeout(() => t.remove(), 450); done(); };
     t.querySelector(".tb-read").onclick = () => openLegal("lg-terms");
   }, 2500);
   return { after, get ok(){ return ok; }, accept: done };

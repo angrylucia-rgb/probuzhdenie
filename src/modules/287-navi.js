@@ -56,7 +56,7 @@ const NAVI = (() => {
       <nav class="nv-dial" aria-label="Все станции">${ST.map((q, k) => `<button data-pick="${k}" class="${k === i ? "on" : ""}${k === here ? " here" : has("st:" + k) ? " seen" : ""}" aria-label="${esc(q.n + ". " + q.name)}"${k === i ? ' aria-current="true"' : ""} data-hover>${q.n}</button>`).join("")}</nav>`;
   }
   const spanTx = t => t.span.length === 12 ? "I–XII" : t.span.length === 1 ? ST[t.span[0]].n : t.dash ? t.span.map(i => ST[i].n).join(", ") : ST[t.span[0]].n + "–" + ST[t.span[t.span.length - 1]].n;
-  const themeTab = () => `<p class="nv-note">Пять тем проходят сквозь станции. На приборе у каждой своя дорожка: наведите на тему — она загорится.</p><div class="nv-cs">${THEMES.map(t => `<div class="nv-tw" style="--tc:rgb(${t.c.map(v => Math.round(v*255)).join(",")})">${card({ ...t, k:t.k + " · станции " + spanTx(t) }, "t:" + t.id, "nv-t")}<button class="nv-in mono" data-open="${t.id}" data-hover>что внутри <span aria-hidden="true">→</span></button></div>`).join("")}</div>`;
+  const themeTab = () => `<p class="nv-note">${coarse ? "Пять тем проходят сквозь станции. На приборе у каждой своя дорожка." : "Пять тем проходят сквозь станции. На приборе у каждой своя дорожка: наведите на тему — она загорится."}</p><div class="nv-cs">${THEMES.map(t => `<div class="nv-tw" style="--tc:rgb(${t.c.map(v => Math.round(v*255)).join(",")})">${card({ ...t, k:t.k + " · станции " + spanTx(t) }, "t:" + t.id, "nv-t")}<button class="nv-in mono" data-open="${t.id}" data-hover>что внутри <span aria-hidden="true">→</span></button></div>`).join("")}</div>`;
   const list = (type, f) => SRCH.all.filter(d => d.type === type && (!f || f(d)));
   const hereKey = () => { const c = cur(); return c ? "lv:" + c.id + ":" + c.d : ""; };
   const row = (d, sub) => `<button class="nv-row" data-i="${SRCH.all.indexOf(d)}" data-hover><b>${esc(d.nm)}</b>${sub === "" ? "" : `<span>${esc(sub || d.ctx)}</span>`}${dotOf(d.key, d.key && d.key === hereKey())}</button>`;
@@ -65,12 +65,12 @@ const NAVI = (() => {
     + head("Основы биологии", BIO_BASICS.length) + `<div class="nv-cs g2">${BIO_BASICS.map((M, i) => bioCard(M, 28 + i)).join("")}</div>`
     + head("Механизмы эволюции", BIO_MECH.length) + `<div class="nv-cs g2">${BIO_MECH.map((M, i) => bioCard(M, 33 + i)).join("")}</div>`;
   const bioCard = (M, n) => { const d = SRCH.all.find(q => q.type === TY.bio && q.nm === M.nm); return `<button class="nv-c" data-i="${SRCH.all.indexOf(d)}" data-th="${n}" data-hover><span class="nv-pic" style="${thumbCss(n)}"></span><span class="nv-ct"><b>${esc(M.nm)}</b><span>${esc(M.sub)}</span></span></button>`; };
-  function goTab(){
+  function goTab(){   // вкладка «Маршруты»
     const rec = Object.entries(seen).filter(([k, v]) => v.l && !k.startsWith("br:") && !k.startsWith("rtd:")).sort((a, b) => b[1].l - a[1].l).map(([k]) => SRCH.all.find(d => d.key === k)).filter(Boolean).slice(0, 5);
     return `<button class="nv-first" data-do="compass" data-hover><span class="mono">впервые здесь?</span><b>Компас пути</b><span>Минута вопросов — и маршрут под ваш интерес, время и состояние</span></button>
       ${rec.length ? head("Недавно") + `<div class="nv-rows">${rec.map(d => row(d)).join("")}</div>` : ""}
       ${head("Пройти подряд")}<div class="nv-rows"><button class="nv-row" data-do="abs" data-hover><b>Сквозной путь</b><span>все 12 станций вглубь, с развилками</span></button>${list(TY.rt).map(d => row(d)).join("")}</div>
-      ${head("Практика и личное")}<div class="nv-rows"><button class="nv-row" data-do="path" data-hover><b>Путь из восьми этапов</b><span>узнать, почувствовать, прожить, осмыслить</span></button><button class="nv-row" data-do="mine" data-hover><b>Моя астролябия</b><span>что вы уже прошли; хранится только в этом браузере</span></button></div>
+      ${head("Практика и личное")}<div class="nv-rows"><button class="nv-row" data-do="path" data-hover><b>Дыхание, 5 минут</b><span>практика внутри «Пути из восьми этапов»</span></button><button class="nv-row" data-do="mine" data-hover><b>Моя астролябия</b><span>что вы уже прошли; хранится только в этом браузере</span></button></div>
       ${head("Как здесь всё устроено")}<div class="nv-rows">${list(TY.ref, d => d.ctx === TY.ref).map(d => row(d, "")).join("")}</div>`;
   }
   // ---- полное оглавление ----
@@ -78,6 +78,7 @@ const NAVI = (() => {
     if (toc.c) return toc.c; const A = SRCH.all, T = t => A.filter(d => d.type === t), G = (nm, L, by) => { if (!by) return { nm, kids:L }; const m = new Map(); L.forEach(d => { const k = by(d); if (!m.has(k)) m.set(k, []); m.get(k).push(d); }); return { nm, kids:[...m].map(([k, v]) => ({ nm:k, kids:v })) }; };
     const B = T(TY.bio), sec = [
       { id:"ring", nm:"Двенадцать станций", sub:"кольцо и все слои вглубь", th:0, kids:ST.map((s, i) => { const L = A.filter(d => d.type === TY.lv && d.st === i), m = new Map(); L.forEach(d => { if (!m.has(d.g)) m.set(d.g, []); m.get(d.g).push(d); }); const st = A.find(d => d.type === TY.st && d.st === i); return { nm:s.n + " · " + s.name, st:i, self:st, kids:m.size > 1 ? [...m].map(([k, v]) => ({ nm:k, kids:v })) : L }; }) },
+      { id:"dive", nm:"Погружения", sub:"вглубь одного мира, слой за слоем", th:43, kids:A.filter(d => d.g === "dive") },
       { id:"time", nm:"Космический календарь", sub:"события 13,8 млрд лет", th:12, go:THEMES[0].go, ...G("", T(TY.ev), d => d.g), nm:"Космический календарь" },
       { id:"tree", nm:"Древо жизни", sub:"родство всего живого", th:13, go:THEMES[1].go, kids:G("", T(TY.tr), d => d.g).kids },
       { id:"bio", nm:"Биосфера", sub:"пласты, существа, биомы, опыты", th:14, go:THEMES[2].go, kids:[...["Пласты", "Биомы Земли", "Основы биологии", "Механизмы эволюции"].map(g => ({ nm:g, kids:B.filter(d => d.g === g) })), { nm:"Существа по эпохам", kids:G("", T(TY.sp), d => d.g).kids }] },
@@ -87,7 +88,7 @@ const NAVI = (() => {
       { id:"lab", nm:"Опыты: тело как вселенная", sub:"пять интерактивов", th:23, go:X.lab.go, kids:T(TY.lab) },
       { id:"iz", nm:"Изнанка", sub:"вторая часть сайта, без слов", th:42, go:() => RT.go({ t:"iz" }), kids:[] },
       { id:"rt", nm:"Маршруты", sub:"готовые экскурсии", th:9, go:() => openRouteList(), kids:T(TY.rt) },
-      { id:"me", nm:"Путь и личное", sub:"компас, практика, дневник", th:47, kids:["Компас пути", "Путь из восьми этапов", "Моя астролябия"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
+      { id:"me", nm:"Начало, практика, личное", sub:"титул, компас, дыхание, дневник", th:47, kids:["Титул · начало сайта", "Компас пути", "Путь из восьми этапов", "Моя астролябия"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
       { id:"ref", nm:"Справочник и документы", sub:"как пользоваться, источники, права", th:47, kids:T(TY.ref) } ];
     const cnt = g => g.act ? 1 : (g.kids || []).reduce((s, q) => s + cnt(q), 0); (function walk(L, p){ L.forEach((g, i) => { if (g.act) return; g.key = p + "/" + (g.id || i); g.n = cnt(g); walk(g.kids || [], g.key); }); })(sec, ""); toc.all = A.length; return toc.c = sec;
   }
@@ -96,12 +97,12 @@ const NAVI = (() => {
   const chHere = () => { const c = document.querySelector(".chapter.open"); return c ? CH[c.id] || "" : ""; };
   function node(g, lv){
     if (g.act){ const c = g.ctx || "", hide = [TY.lv, TY.fly, TY.sky, TY.dm, TY.tr, TY.ev, TY.ref].includes(g.type) || ["биом Земли", "механизм эволюции", "основы биологии"].includes(c); return row(g, hide ? "" : g.type === TY.bio && c.includes(" · ") ? c.split(" · ").slice(1).join(" · ") : c); }
-    const on = open.has(g.key), k = groups.push(g) - 1;
-    return `<div class="nv-g l${lv}${on ? " on" : ""}"><div class="nv-gh"><button class="nv-gt" data-k="${k}" aria-expanded="${on}" data-hover>${lv === 0 ? `<span class="nv-pic s" style="${thumbCss(g.th)}"></span>` : ""}<span class="nv-gn"><b>${esc(g.nm)}</b>${g.sub ? `<span>${esc(g.sub)}</span>` : ""}</span>${lv === 0 && g.id === hereCh || g.st != null && g.st === here && !hereCh ? '<span class="nv-hr mono">вы здесь</span>' : ""}${g.n ? `<i class="mono">${g.n}</i>` : ""}${(g.kids || []).length ? '<em aria-hidden="true"></em>' : ""}</button>${g.go || g.self ? `<button class="nv-gg" data-go="${k}" aria-label="${esc("Открыть: " + g.nm)}" title="Открыть" data-hover>→</button>` : ""}</div>${on ? `<div class="nv-gk">${g.kids.map(q => node(q, lv + 1)).join("")}</div>` : ""}</div>`;
+    const on = open.has(g.key), k = groups.push(g) - 1, ow = !!(g.go || g.self), kd = (g.kids || []).length, cx = (g.n && kd ? `<i class="mono">${g.n}</i>` : "") + (kd ? '<em aria-hidden="true"></em>' : "");
+    return `<div class="nv-g l${lv}${on ? " on" : ""}"><div class="nv-gh"><button class="nv-gt" ${ow ? `data-go="${k}"` : `data-k="${k}" aria-expanded="${on}"`} data-hover>${lv === 0 ? `<span class="nv-pic s" style="${thumbCss(g.th)}"></span>` : ""}<span class="nv-gn"><b>${esc(g.nm)}</b>${g.sub ? `<span>${esc(g.sub)}</span>` : ""}</span>${lv === 0 && g.id === hereCh || g.st != null && g.st === here && !hereCh ? '<span class="nv-hr mono">вы здесь</span>' : ""}${!ow ? cx : ""}</button>${ow && kd ? `<button class="nv-gx" data-k="${k}" aria-expanded="${on}" aria-label="${esc("Содержание: " + g.nm)}" title="Содержание" data-hover>${cx}</button>` : ""}</div>${on ? `<div class="nv-gk">${g.kids.map(q => node(q, lv + 1)).join("")}</div>` : ""}</div>`;
   }
   function allTab(){ groups = []; const S = toc(); return `<p class="nv-note">Весь сайт: ${toc.all} страниц и мест. Раскройте раздел или начните печатать — поиск ищет сразу по всему.</p><div class="nv-toc">${S.map(g => node(g, 0)).join("")}</div>`; }
   function found(q){ const L = SRCH.query(q); qres = L; if (!L.length) return `<p class="nv-note">Ничего не нашлось. Попробуйте начало слова или другое слово.</p>`; const m = new Map(); L.forEach(d => { if (!m.has(d.type)) m.set(d.type, []); m.get(d.type).push(d); });
-    return `<p class="nv-note">Найдено: ${L.length}${L.length === 60 ? "+" : ""}</p>` + [...m].map(([t, v]) => head(t, v.length) + `<div class="nv-rows">${v.map(d => row(d)).join("")}</div>`).join(""); }
+    return `<p class="nv-note">${SRCH.near ? "Точного совпадения нет — похожее:" : `Найдено: ${L.length}${L.length === 60 ? "+" : ""}`}</p>` + [...m].map(([t, v]) => head(t, v.length) + `<div class="nv-rows">${v.map(d => row(d)).join("")}</div>`).join(""); }
   let qres = [], hereCh = "";
   function render(keep){
     const q = inp.value.trim(), top = keep ? body.scrollTop : 0; qx.hidden = !q; tabs.forEach(b => { const on = !q && b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on || q && b === tabs[0] ? 0 : -1; }); body.setAttribute("aria-labelledby", "nvT-" + tab); body.dataset.tab = q ? "find" : tab;
@@ -152,7 +153,7 @@ const NAVI = (() => {
   body.addEventListener("pointerover", e => reflect(e.target.closest("button"))); body.addEventListener("pointerleave", () => reflect(null)); body.addEventListener("focusin", e => { if (e.target.tagName === "BUTTON") reflect(e.target); });
   const DO = { compass:() => openCompass(), abs:() => openJourney("abs"), path:() => openPath(), mine:() => openMine(), iz:() => RT.go({ t:"iz" }) };
   body.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
-    if (D.k){ const g = groups[+D.k]; if (!(g.kids || []).length){ if (g.go) leave(g.go); return; } open.has(g.key) ? open.delete(g.key) : open.add(g.key); const key = g.key; render(true); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].key === key); if (q) q.focus({ preventScroll:true }); }
+    if (D.k){ const g = groups[+D.k]; if (!(g.kids || []).length){ if (g.go) leave(g.go); return; } if (open.has(g.key)) open.delete(g.key); else { const up = g.key.slice(0, g.key.lastIndexOf("/") + 1); [...open].forEach(q => { if (q.startsWith(up) && !g.key.startsWith(q + "/")) open.delete(q); }); open.add(g.key); } const key = g.key; render(true); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].key === key); if (q){ q.focus({ preventScroll:true }); const G = q.closest(".nv-g"), r = G.getBoundingClientRect(), B = body.getBoundingClientRect(); if (r.top < B.top || r.bottom > B.bottom) G.scrollIntoView({ block:r.height > B.height || r.top < B.top ? "start" : "nearest" }); } }
     else if (D.go){ const g = groups[+D.go]; leave(g.go || g.self.act); }
     else if (D.i) leave(SRCH.all[+D.i].act);
     else if (D.open){ open = new Set(["/" + D.open]); setTab("all"); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].id === D.open); if (q){ q.scrollIntoView({ block:"start" }); q.focus({ preventScroll:true }); } }
@@ -162,6 +163,8 @@ const NAVI = (() => {
     else if (D.nudge){ NAVM.nudge(+D.nudge); shown(true); const q = body.querySelector(`[data-nudge="${D.nudge}"]`); if (q) q.focus({ preventScroll:true }); }
     else if (D.dive) leave(() => dive(+D.dive)); else if (D.ring) leave(() => RT.go({ t:"s", i:+D.ring })); else if (D.do) leave(DO[D.do]); });
   tabs.forEach(b => b.onclick = () => { setTab(b.dataset.tab); if (tab === "st") shown(true); });
+  $("mHow").onclick = () => leave(() => openRef("guide"));
+  const upP = v => menu.classList.toggle("nv-up", v); for (const ev of ["touchmove", "wheel"]) body.addEventListener(ev, () => { if (body.scrollTop > 16) upP(true); }, { passive:true }); inp.addEventListener("focus", () => { if (coarse) upP(true); }); stage.addEventListener("pointerdown", () => upP(false));
   let tq = 0; inp.addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => render(), 80); }); qx.onclick = () => { inp.value = ""; render(); inp.focus(); };
   // клавиатура: печать — сразу в поиск; ← → — станции (на вкладках — вкладки); ↑ ↓ — по строкам; Esc — очистить поиск или закрыть
   const onKey = e => {
@@ -184,18 +187,23 @@ const NAVI = (() => {
   // откуда вырастает прибор: с титула — из большой астролябии, со станции — из малого циферблата в углу
   function origin(){ if (pos < -.6 && !document.querySelector(".chapter.open")){ const v = new THREE.Vector3(), P = (x, z) => { v.set(x, 0, z).project(camera); return [(v.x + 1)/2*innerWidth, (1 - v.y)/2*innerHeight]; }, a = P(-43, 0), b = P(43, 0), c = P(0, 0); return [c[0], c[1], Math.max(4, Math.hypot(a[0] - b[0], a[1] - b[1])/2/10.42), 8]; }
     const r = $("mini").getBoundingClientRect(); return r.width && !document.querySelector(".chapter.open") ? [r.left + r.width/2, r.top + r.height/2, r.width/2/11.4, 0] : null; }
-  let dark = false, was = 0;
+  let dark = false, was = 0, lastPl = "";
+  // «вы здесь» словами: станция и слой, глава и место в ней
+  function place(){ const o = navHere(); if (o && o.t === "j"){ const S = ST[jSt]; return (S ? S.name + " → " : "") + o.nm; } if (o){ let q = ""; try { q = o.t === "bio" && o.e ? BIO_ERAS.find(e => e.id === o.e).nm : o.t === "bio" && o.bm != null ? BIO_BIOMES[o.bm].nm : o.t === "dm" ? (DIM_STEPS.find(s => s.n === o.n) || {}).nm || "" : ""; } catch(e){} return o.nm + (q ? " → " + q : ""); }
+    if (hereCh === "ref") return "Справочник"; if (hereCh === "me") return document.querySelector(".chapter.open").getAttribute("aria-label"); if (hereCh === "rt") return "Маршруты"; const i = mpHere(); return i >= 0 ? ST[i].n + " · " + ST[i].name : pos < -.5 ? "титул" : "между станциями"; }
+  const CHST = { time:2, tree:5, bio:5, th:6, dm:2, cos:3, lab:6 };   // станция, на которую смотрит стрелка, когда меню открыто из главы
   function toggle(on){
-    if (on){ menu.classList.toggle("nv-first-open", !toggle.n && !reduce); toggle.n = 1; if (!inited) init(); hereCh = chHere(); seen = jrLoad().seen; here = mpHere(); if (typeof humanOpen !== "undefined" && humanOpen) here = jSt; dark = coverT > .9; layout(); NAVM.from(origin()); if (!NAVM.on) NAVM.select(here >= 0 ? here : Math.max(0, NAVM.sel), true); NAVM.marks(ST.map((s, i) => has("st:" + i)), here); NAVM.open(true);
-      if (typeof humanOpen !== "undefined" && humanOpen){ open.add("/ring"); open.add("/ring/" + jSt); } setTab(tab || "all", true); if (tab === "all"){ const q = body.querySelector(".nv-gt .nv-hr"); if (q) q.scrollIntoView({ block:"nearest" }); } shown.i = -1; shown(true); hint.classList.remove("off"); const f = tabs.find(b => b.tabIndex === 0); setTimeout(() => { if (menuOpen) f.focus({ preventScroll:true }); }, 60); }
-    else { NAVM.open(false); setTip(); hovT = null; reflect(null); dn = null; }
+    if (on){ menu.classList.toggle("nv-first-open", !toggle.n && !reduce); toggle.n = 1; if (!inited) init(); hereCh = chHere(); const plc = place(); $("nvPlace").innerHTML = `<span>Вы здесь:</span> ${esc(plc)}`; if (plc !== lastPl){ lastPl = plc; tab = "all"; open.clear(); } seen = jrLoad().seen; here = mpHere(); if (typeof humanOpen !== "undefined" && humanOpen) here = jSt; dark = coverT > .9; layout(); NAVM.from(origin()); if (!NAVM.on) NAVM.select(hereCh in CHST ? CHST[hereCh] : here >= 0 ? here : Math.max(0, NAVM.sel), true); NAVM.marks(ST.map((s, i) => has("st:" + i)), here); NAVM.open(true);
+      if (typeof humanOpen !== "undefined" && humanOpen){ open.add("/ring"); open.add("/ring/" + jSt); } setTab(tab || "all", true); if (tab === "all"){ const q = body.querySelector(".nv-gt .nv-hr"); if (q) q.scrollIntoView({ block:"center" }); else body.scrollTop = 0; } shown.i = -1; shown(true); hint.classList.remove("off"); const f = tabs.find(b => b.tabIndex === 0); setTimeout(() => { if (menuOpen) f.focus({ preventScroll:true }); }, 60); }
+    else { menu.classList.remove("nv-up"); NAVM.open(false); setTip(); hovT = null; reflect(null); dn = null; }
     if (document.querySelector(".chapter.open") && on) dark = dark || coverT > .3; }
   // вызывается из общего цикла кадров; true — кадр меню нарисован
   function frame(dt, T){
     if (!NAVM.on){ if (was){ was = 0; BRASS.apart(0); if (film) film.show(3, false); } return false; }
     was = 1; if (!over) NAVM.lamp(null, false); NAVM.update(dt, T); const k = NAVM.k; if (pos < -.5) BRASS.apart(clamp(k/.55, 0, 1));
     if (FL.length){ const on = NAVM.fans[1] && NAVM.fans[1].k > .85 && !last.port; FL.forEach((el, j) => { const f = NAVM.fans[j + 1]; if (!f || !f.g){ el.style.opacity = 0; return; } const P = f.u.uPm.value, sx = Math.sin(P.x), side = Math.abs(sx) > .55; let dA = P.x - NAVM.fanA; if (Math.abs(dA) < .02) dA = -sx;   // сбоку подпись встаёт у свободного конца пластины, сверху и снизу — над её серединой
-      const [x, y] = side ? NAVM.proj(P.x + Math.sign(dA)*(P.y/2 + .035), P.z + P.w*.5, f.o.position.y) : NAVM.proj(P.x, P.z + P.w + .35, f.o.position.y), w = el.offsetWidth, h = el.offsetHeight, up = side ? (y < NAVM.proj(P.x, P.z, 0)[1]) : Math.cos(P.x) > 0; el.style.opacity = on ? 1 : 0; el.style.transform = `translate(${clamp(x - w/2, 8, last.x - w - 10).toFixed(1)}px,${(up ? y - h - 2 : y + 2).toFixed(1)}px)`; }); }
+      const sg = Math.sign(dA), own = sg*(P.x - NAVM.fanA) + P.y/2, far = Math.max(...NAVM.fans.map(q => q && q.g && q.u.uPm ? sg*(q.u.uPm.value.x - NAVM.fanA) + q.u.uPm.value.y/2 : -9)), la = NAVM.fanA + sg*(Math.max(own, far) + .035);   // не заезжать на соседнюю пластину
+      const [x, y] = side ? NAVM.proj(la, P.z + P.w*.5, f.o.position.y) : NAVM.proj(P.x, P.z + P.w + .35, f.o.position.y), w = el.offsetWidth, h = el.offsetHeight, up = side ? (y < NAVM.proj(P.x, P.z, 0)[1]) : Math.cos(P.x) > 0; el.style.opacity = on ? 1 : 0; el.style.transform = `translate(${clamp(x - w/2, 8, last.x - w - 10).toFixed(1)}px,${(up ? y - h - 2 : y + 2).toFixed(1)}px)`; }); }
     return true; }
   // сцена под прибором нужна, только пока ночь ещё не сгустилась
   const under = () => !NAVM.full && !(dark && menuOpen);

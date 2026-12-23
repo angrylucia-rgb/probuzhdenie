@@ -183,12 +183,13 @@ const CP = (() => {
   let seen = false; try { seen = !!localStorage.getItem("astro-compass-invite"); } catch(e){}
   if (!seen){
     const tryShow = () => {
-      if (INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
+      if (!TERMS.ok || INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
       inv.classList.add("open"); inv.setAttribute("aria-hidden", "false");
       try { localStorage.setItem("astro-compass-invite", "1"); } catch(e){}
-      setTimeout(hideInvite, 22000);
+      // держится, пока человек сам не выберет дорогу: закроет, откроет меню, погрузится или пройдёт пару станций
+      const p0 = Math.round(pos), iv = setInterval(() => { if (!inv.classList.contains("open")) clearInterval(iv); else if (menuOpen || humanOpen || Math.abs(Math.round(pos) - p0) > 3){ clearInterval(iv); hideInvite(); } }, 600);
     };
-    setTimeout(tryShow, 9000);
+    TERMS.after(() => setTimeout(tryShow, 5000));
   }
   return { open: openC, close, get on(){ return open; }, dbg: { build: a => { A = { ...a }; return build().steps.map(s => s.h); }, res: () => res } };
 })();

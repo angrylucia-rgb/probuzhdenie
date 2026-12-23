@@ -120,9 +120,12 @@ test('menu-layers', async () => {
   await E(() => document.getElementById('menuBtn').click()); await sleep(5000); ok(await open(), 'меню не открылось');
   ok(await E(() => document.querySelector('#nvTabs [aria-selected="true"]').dataset.tab) === 'all', 'первая вкладка — не оглавление');
   // оглавление: раскрываем всё и считаем страницы
-  for (let k = 0; k < 6; k++){ const n = await E(() => { const c = [...document.querySelectorAll('.nv-toc .nv-gt[aria-expanded="false"]')].filter(b => b.querySelector('em')).length; for (let g = 0; g < c; g++){ const b = [...document.querySelectorAll('.nv-toc .nv-gt[aria-expanded="false"]')].find(b => b.querySelector('em')); if (b) b.click(); } return c; }); if (!n) break; }
-  const t = await E(() => { const r = [...document.querySelectorAll('.nv-toc .nv-row')], go = document.querySelectorAll('.nv-toc .nv-gg').length; return { sec: document.querySelectorAll('.nv-g.l0').length, n: r.length, uniq: new Set(r.map(b => b.dataset.i)).size, bad: r.filter(b => !(+b.dataset.i >= 0) || !b.querySelector('b').textContent.trim()).length, said: +/\d+/.exec(document.querySelector('.nv-note').textContent)[0], go }; });
-  ok(t.sec === 12 && t.n > 680 && t.n === t.uniq && !t.bad, 'оглавление: ' + JSON.stringify(t)); ok(t.said - t.n <= 24, 'в оглавлении не хватает страниц: ' + JSON.stringify(t));
+  for (let k = 0; k < 6; k++){ /* соседние разделы сами сворачиваются — обходим их по одному */ break; }
+  await E(() => { window.__toc = new Map(); let sec = 0, bad = 0; const top = document.querySelectorAll('.nv-toc > .nv-g').length;
+    const walk = (find, deep) => { const n = find().length; for (let i = 0; i < n; i++){ const b = find()[i].querySelector(':scope > .nv-gh [data-k]'); if (!b) continue; if (b.getAttribute('aria-expanded') === 'false') b.click(); document.querySelectorAll('.nv-toc .nv-row').forEach(r => { if (!(+r.dataset.i >= 0) || !r.querySelector('b').textContent.trim()) bad++; __toc.set(r.dataset.i, 1); }); if (deep < 3) walk(() => { const g = find()[i]; return g ? [...g.querySelectorAll(':scope > .nv-gk > .nv-g')] : []; }, deep + 1); } };
+    walk(() => [...document.querySelectorAll('.nv-toc > .nv-g')], 0); __toc.sec = top; __toc.bad = bad; });
+  const t = await E(() => ({ sec: __toc.sec, n: __toc.size, bad: __toc.bad, said: +/\d+/.exec(document.querySelector('.nv-note').textContent)[0] }));
+  ok(t.sec === 13 && t.n > 690 && !t.bad, 'оглавление: ' + JSON.stringify(t)); ok(t.said - t.n <= 24, 'в оглавлении не хватает страниц: ' + JSON.stringify(t));
   // остальные вкладки не пустые
   for (const [id, sel, min] of [['th', '.nv-c', 5], ['ex', '.nv-c', 25], ['go', '.nv-row', 8], ['st', '.nv-go button', 2]]){ await E('document.getElementById("nvT-' + id + '").click()'); const n = await E('document.querySelectorAll("#nvBody ' + sel + '").length'); ok(n >= min, 'вкладка ' + id + ': ' + n); }
   // станция VI: слои; переход к слою
@@ -141,6 +144,28 @@ test('menu-layers', async () => {
   const pk = await E(() => { const q = document.querySelector('.nv-dial [aria-current]'); return q ? +q.dataset.pick : -1; }); ok(pk === 7, 'поворот стрелки рукой: станция ' + (pk + 1) + ' вместо 8');
   ok(await E(() => !!document.getElementById('mpShare')), 'нет кнопки «Ссылка на это место»');
   clean(p); await p.done(); return t.n + ' страниц в оглавлении, всего ' + t.said;
+});
+
+/* ---------- первый визит (v211): плашка ничего не закрывает, кнопки соседних станций, логотип, колесо, поиск по смыслу ---------- */
+test('first-visit', async () => {
+  const p = await page(); await p.addInitScript(() => { if (!sessionStorage.getItem('fv')){ localStorage.removeItem('cosmo-terms'); sessionStorage.setItem('fv', '1'); } }); await p.goto(B + '/'); await ready(p); await sleep(6500);
+  const E = f => p.evaluate(f), box = q => E('(() => { const e = document.querySelector("' + q + '"), r = e && e.getBoundingClientRect(); return e ? [r.left, r.top, r.right, r.bottom] : null; })()');
+  const tb = await box('.terms-bar'); ok(tb, 'нет плашки условий'); await E(() => document.getElementById('begin').click()); let s = await until(p, s => s.h === '#/s/0'); await sleep(2500);
+  const nx = await box('#stNext'); ok(nx[3] <= tb[1] + 1 && nx[2] - nx[0] > 60, 'кнопка «дальше» под плашкой: ' + JSON.stringify([nx, tb]));
+  await p.click('.terms-bar .tb-ok'); await sleep(900); await p.click('#stNext'); s = await until(p, s => s.h === '#/s/1'); ok(s.h === '#/s/1', 'кнопка «дальше»: ' + s.h);
+  await sleep(1500); ok(await E(() => document.getElementById('stPrev').textContent.includes('Абсолют')), 'имя предыдущей станции');
+  await p.mouse.move(700, 400); for (let i = 0; i < 2; i++){ await p.mouse.wheel(0, 100); await sleep(80); } s = await until(p, s => s.h === '#/s/2'); ok(s.h === '#/s/2', 'два щелчка колеса: ' + s.h);
+  // в погружении циферблат в углу не нажимается
+  await sleep(1500); await E(() => { location.hash = '#/j/earth/2'; }); await until(p, s => s.open.includes('chHuman')); await sleep(9000); ok(await E(() => getComputedStyle(document.getElementById('foot')).visibility) === 'hidden', 'циферблат доступен в погружении');
+  // поиск: другая форма слова, жаргон, точное имя — первым
+  await E(() => document.querySelector('#toMenu').click()); await sleep(1500); ok(/Земля/.test(await E(() => document.getElementById('nvPlace').textContent)), 'нет строки «вы здесь»');
+  for (const [q, want] of [['дыхательная практика', /дых|восьми этапов/i], ['тираннозавр', /^Тираннозавр$/], ['чёрная дыра', /^Чёрная дыра$/], ['луна', /^Луна$/], ['главная', /Титул/], ['найти тиранозавра и дыхание', /./]]){ await p.fill('#nvQ', q); await sleep(500); const r = await E(() => { const b = document.querySelector('#nvBody .nv-row b'); return b ? b.textContent : ''; }); ok(want.test(r), 'поиск «' + q + '»: первым «' + r + '»'); }
+  // существо открывается в своём пласте
+  await p.fill('#nvQ', 'тираннозавр'); await sleep(500); await E(() => document.querySelector('#nvBody .nv-row').click()); await until(p, s => s.open.includes('chBio')); await sleep(6000);
+  const eye = await E(() => document.querySelector('#chBio .tm-cat').textContent); ok(/Мел/.test(eye), 'пласт тираннозавра: ' + eye);
+  await E(() => document.getElementById('bioClose').click()); await sleep(2500); if ((await st(p)).open.length){ await p.keyboard.press('Escape'); await sleep(1500); await p.keyboard.press('Escape'); await sleep(2000); }
+  await E(() => document.getElementById('toTitle').click()); s = await until(p, s => !s.open.length && s.h === '', 45000); ok(s.h === '', 'логотип не ведёт на титул: ' + s.h);
+  clean(p); await p.done();
 });
 
 /* ---------- «Назад» в главе возвращает туда, откуда пришли ---------- */

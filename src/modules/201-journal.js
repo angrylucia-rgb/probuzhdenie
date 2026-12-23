@@ -42,10 +42,12 @@ function showStation(i){
   const s = ST[i];
   stEl.hidden = false; count.hidden = false;
   $("stNum").textContent = s.n;
+  $("stHint").textContent = coarse ? "Коснитесь объекта — внутрь. Проведите вверх — дальше" : "Наведите на объект и нажмите — чтобы погрузиться";
   { const vi = VOICE_INFO[i]; $("stSnd").innerHTML = `<span class="mono">♪ Голос станции</span> ${mk(vi.m)} ${esc(vi.h)}`; }
   chars($("stName"), s.name, 0);
   refade($("stSub"), s.sub); refade($("stLede"), LEDE[i]); refade($("stScale"), s.scale);
-  $("toHuman").hidden = i !== 6; $("toEarth").hidden = i !== 5; $("toBH").hidden = i !== 3; $("toDims").hidden = i !== 0;
+  $("toHuman").hidden = $("toEarth").hidden = true;   // ведут туда же, куда «Погрузиться в станцию»
+  $("toBH").hidden = i !== 3; $("toDims").hidden = i !== 0;
   count.innerHTML = String(i+1).padStart(2,"0") + "<small>из 12</small>";
     Music.station(i); if (!humanOpen) Music.voice("st:" + i, true);
   visited.add(i); try { localStorage.setItem("astro-visited", JSON.stringify([...visited])); } catch(e){}

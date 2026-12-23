@@ -5,15 +5,16 @@
    своим холстом: там кнопка — под «Вернуться на кольцо», сдвиг кадра каждая глава снимает сама по BARE.k. */
 const BARE = (() => {
   const b = document.body, btn = $("btnBare"), bch = $("btnBareCh"), out = $("bareOut"), cap = $("bareCap");
+  let known = false; try { known = localStorage.getItem("cosmo-bare") === "1"; } catch(e){}
   let on = false, k = 0, key = "", tCap = 0, tIdle = 0, pend = 0;
   const chap = () => document.querySelector(".ch-time.open");
-  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on) b.classList.add("bare-idle"); }, 2600); };
+  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on && known) b.classList.add("bare-idle"); }, 2600); };
   function set(v){
     if (v === on) return; on = v; b.classList.toggle("bare", on); b.classList.remove("bare-idle"); btn.setAttribute("aria-pressed", String(on)); out.hidden = !on; key = "";
     if (on){ toggleMenu(false); wake(); out.focus({ preventScroll:true }); } else { clearTimeout(tIdle); cap.classList.remove("on"); (chap() ? bch : btn).focus({ preventScroll:true }); }
   }
   btn.onclick = bch.onclick = () => set(true);
-  { const see = () => { bch.hidden = !chap(); }; const mo = new MutationObserver(see); document.querySelectorAll(".ch-time").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); see(); } out.onclick = () => set(false);
+  { const see = () => { bch.hidden = !chap(); }; const mo = new MutationObserver(see); document.querySelectorAll(".ch-time").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); see(); } out.onclick = () => { known = true; try { localStorage.setItem("cosmo-bare", "1"); } catch(e){} set(false); }; $("mBare").onclick = () => set(true);
   addEventListener("pointermove", wake, { passive:true }); addEventListener("pointerdown", wake, { passive:true });
   const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
   addEventListener("keydown", e => { wake();

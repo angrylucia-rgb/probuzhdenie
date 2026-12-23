@@ -18,8 +18,9 @@
 .mp-foot button{color:var(--muted);letter-spacing:inherit;text-transform:inherit;font:inherit;transition:color .3s}
 .mp-foot button:hover{color:var(--ink)}
 .mp-age{border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--muted)}
-.terms-bar{position:fixed;left:16px;bottom:16px;z-index:61;max-width:min(560px,calc(100vw - 32px));display:grid;gap:12px;padding:16px 18px;background:rgba(8,9,18,.96);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:13.5px;line-height:1.55;color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.terms-bar{position:fixed;left:0;right:0;bottom:0;z-index:61;display:flex;justify-content:center;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:10px var(--pad) calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(8,9,18,.96);border-top:1px solid var(--line);box-shadow:0 -12px 30px rgba(0,0,0,.4);font-size:13px;line-height:1.45;color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
 .terms-bar.on{opacity:1;transform:none}
+.terms-bar>div:first-child{max-width:92ch}
 .terms-bar b{color:var(--ink);font-weight:500}
 .terms-bar .tb-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .terms-bar button{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -99,13 +100,14 @@ body.grab{user-select:none}
   .in-head h2{font-size:38px}
   .sec h3{font-size:30px}
   .shade{background:linear-gradient(0deg,rgba(5,6,12,.9),rgba(5,6,12,.74) 40%,rgba(5,6,12,.3) 52%,transparent 64%)}
-  .gauge,.hint{display:none}
-  .st{width:auto;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 88px);gap:10px}
+  .gauge{display:none}.foot{flex-direction:row-reverse;align-items:center}.stn{flex:1;flex-direction:column-reverse;align-items:flex-end;gap:6px}.stn button{min-height:44px;font-size:14px;max-width:100%}.stn small{display:none}
+  .terms-bar{font-size:12px;gap:8px 12px}.terms-bar button{padding:9px 12px}
+  .st{width:auto;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 108px + var(--tb,0px));gap:8px}
   .st-lede{font-size:14px}
   .mini{width:96px;height:96px}
   .count{font-size:30px}
-  .acts{gap:16px}
-  .acts .lbl{display:none}
+  .acts{gap:14px}.brand{font-size:16px;letter-spacing:.2em}.brand small{font-size:8.5px;letter-spacing:.18em}
+  .acts .act{flex-direction:column-reverse;gap:5px;min-width:42px;min-height:44px;justify-content:center}.acts .lbl{font-size:9px;letter-spacing:.06em}.acts #btnBare{display:none}.acts #sound{flex-direction:column}
   .tlang a[aria-current],.tlang i{display:none}
   .ch-human{top:auto;height:58%;width:100%;padding:16px var(--pad) calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(0deg,rgba(5,6,12,.97) 82%,rgba(5,6,12,.75));border-top:1px solid var(--line);transform:translateY(30px)}
   .ch-human .back{margin-bottom:8px}
@@ -230,7 +232,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opacity:0!important;pointer-events:none!important;transition:opacity 1.6s!important}
 @media (prefers-reduced-motion:reduce){
   .chars>span,.fade{animation:none;transform:none;opacity:1}
-  .hint i::after,.on .eq i{animation:none}
+  .on .eq i{animation:none}
 }
 /* v145: перелёт превью существа в портрет; остальная страница меняется мгновенно (холст сцены не замирает) */
 ::view-transition-old(root), ::view-transition-new(root){ animation: none; }

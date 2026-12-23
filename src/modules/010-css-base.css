@@ -28,12 +28,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 
 /* верх */
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.brand{font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
+.brand{text-align:left;transition:color .3s;font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
 body:has(#chHuman.open) .brand{opacity:0;pointer-events:none}
 .brand small{display:block;font:500 10px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
 .acts{display:flex;gap:22px;align-items:center}
 .act{display:inline-flex;align-items:center;gap:10px;color:var(--muted);transition:color .3s}
-.act:hover,.act[aria-pressed="true"]{color:var(--ink)}
+.act:hover{color:var(--ink)}.act[aria-pressed="true"]{color:var(--brass)}
 /* v158: «Разделы» — короткие входы в главы свёрнуты в одну кнопку */
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
 .eq i{width:2px;background:currentColor;height:3px}
@@ -61,7 +61,7 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .in-skip{position:fixed;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad));z-index:7;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .6s,color .3s}
 .in-skip.on{opacity:.8;pointer-events:auto}.in-skip:hover{color:var(--brass)}
 /* станция */
-.st{position:fixed;left:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 64px);width:min(480px,42vw);display:grid;gap:14px}
+.st{position:fixed;left:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 64px + var(--tb,0px));width:min(480px,42vw);display:grid;gap:14px}
 .st-num{display:flex;align-items:baseline;gap:10px;color:var(--brass)}
 .st-num b{font:400 18px var(--display);letter-spacing:.14em}
 .st-num span{font:500 10px var(--mono);letter-spacing:.24em;color:var(--faint)}
@@ -96,10 +96,19 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .gauge .cap{position:absolute;top:-26px;right:0;color:var(--faint);white-space:nowrap}
 
 /* низ */
-.foot{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;pointer-events:none;transition:opacity .5s}
-.hint{display:flex;align-items:center;gap:12px;color:var(--faint)}
-.hint i{width:40px;height:1px;background:var(--line);position:relative;overflow:hidden}
-.hint i::after{content:"";position:absolute;inset:0;background:var(--brass);animation:slide 2.2s ease-in-out infinite}
+.foot{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + var(--tb,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;pointer-events:none;transition:opacity .5s}
+.brand:hover{color:#ffe2a8}
+/* v211: соседние остановки кольца */
+.stn{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;transition:opacity .4s}
+.stn button{pointer-events:auto;position:relative;display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font:400 15px/1.2 var(--body);color:var(--muted);background:rgba(5,6,12,.45);overflow:hidden;transition:color .25s,border-color .25s}
+.stn button:hover{color:var(--ink);border-color:var(--brass)}
+.stn i{font-style:normal;color:var(--brass)}
+#stNext{color:var(--ink)}
+.stn em{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brass);transform:scaleX(0);transform-origin:0 0}
+.stn small{color:var(--faint);font-size:10px;letter-spacing:.12em;text-transform:none}
+.ttip{position:fixed;left:0;top:0;z-index:6;display:flex;gap:10px;align-items:baseline;padding:8px 14px;border:1px solid rgba(214,172,94,.45);border-radius:999px;background:rgba(8,9,18,.9);opacity:0;pointer-events:none;transition:opacity .2s}
+.ttip.on{opacity:1}.ttip i{font-style:normal;color:var(--brass)}.ttip b{font:400 18px/1 var(--display)}
+@media (pointer:fine){.tt-on .cur{--hot:1}}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .mini{width:132px;height:132px;pointer-events:auto}
 .mini text{font:500 8px var(--mono);fill:var(--faint);text-anchor:middle;dominant-baseline:central}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-7x5xeV5+kJX2FMcf/CroSS/D9bzGi9KxlPgccnuyK8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-DunXSGxIZZo1jlXNu4wOyikIC5M+/xKDpI/swh+/j3A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -58,12 +58,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 
 /* верх */
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.brand{font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
+.brand{text-align:left;transition:color .3s;font:20px var(--display);letter-spacing:.34em;text-transform:uppercase;pointer-events:auto}
 body:has(#chHuman.open) .brand{opacity:0;pointer-events:none}
 .brand small{display:block;font:500 10px var(--mono);letter-spacing:.3em;color:var(--faint);margin-top:2px}
 .acts{display:flex;gap:22px;align-items:center}
 .act{display:inline-flex;align-items:center;gap:10px;color:var(--muted);transition:color .3s}
-.act:hover,.act[aria-pressed="true"]{color:var(--ink)}
+.act:hover{color:var(--ink)}.act[aria-pressed="true"]{color:var(--brass)}
 /* v158: “Разделы” — короткие входы в главы свёрнуты в одну кнопку */
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
 .eq i{width:2px;background:currentColor;height:3px}
@@ -91,7 +91,7 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .in-skip{position:fixed;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad));z-index:7;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .6s,color .3s}
 .in-skip.on{opacity:.8;pointer-events:auto}.in-skip:hover{color:var(--brass)}
 /* станция */
-.st{position:fixed;left:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 64px);width:min(480px,42vw);display:grid;gap:14px}
+.st{position:fixed;left:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 64px + var(--tb,0px));width:min(480px,42vw);display:grid;gap:14px}
 .st-num{display:flex;align-items:baseline;gap:10px;color:var(--brass)}
 .st-num b{font:400 18px var(--display);letter-spacing:.14em}
 .st-num span{font:500 10px var(--mono);letter-spacing:.24em;color:var(--faint)}
@@ -126,10 +126,19 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .gauge .cap{position:absolute;top:-26px;right:0;color:var(--faint);white-space:nowrap}
 
 /* низ */
-.foot{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;pointer-events:none;transition:opacity .5s}
-.hint{display:flex;align-items:center;gap:12px;color:var(--faint)}
-.hint i{width:40px;height:1px;background:var(--line);position:relative;overflow:hidden}
-.hint i::after{content:"";position:absolute;inset:0;background:var(--brass);animation:slide 2.2s ease-in-out infinite}
+.foot{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + var(--tb,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;pointer-events:none;transition:opacity .5s}
+.brand:hover{color:#ffe2a8}
+/* v211: соседние остановки кольца */
+.stn{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;transition:opacity .4s}
+.stn button{pointer-events:auto;position:relative;display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font:400 15px/1.2 var(--body);color:var(--muted);background:rgba(5,6,12,.45);overflow:hidden;transition:color .25s,border-color .25s}
+.stn button:hover{color:var(--ink);border-color:var(--brass)}
+.stn i{font-style:normal;color:var(--brass)}
+#stNext{color:var(--ink)}
+.stn em{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brass);transform:scaleX(0);transform-origin:0 0}
+.stn small{color:var(--faint);font-size:10px;letter-spacing:.12em;text-transform:none}
+.ttip{position:fixed;left:0;top:0;z-index:6;display:flex;gap:10px;align-items:baseline;padding:8px 14px;border:1px solid rgba(214,172,94,.45);border-radius:999px;background:rgba(8,9,18,.9);opacity:0;pointer-events:none;transition:opacity .2s}
+.ttip.on{opacity:1}.ttip i{font-style:normal;color:var(--brass)}.ttip b{font:400 18px/1 var(--display)}
+@media (pointer:fine){.tt-on .cur{--hot:1}}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .mini{width:132px;height:132px;pointer-events:auto}
 .mini text{font:500 8px var(--mono);fill:var(--faint);text-anchor:middle;dominant-baseline:central}
@@ -238,12 +247,12 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .nv-gn b{font:400 15.5px/1.25 var(--body)}
 .nv-gn span{color:var(--faint);font-size:13px}
 .nv-g.l0>.nv-gh .nv-gn b{font:400 21px/1.15 var(--display)}
-.nv-gt>i{font-style:normal;color:var(--faint);letter-spacing:0;font-size:11.5px}
+.nv-gt>i,.nv-gx>i{font-style:normal;color:var(--faint);letter-spacing:0;font-size:11.5px}
 .nv-gt .nv-hr{font-size:10.5px;white-space:nowrap}
-.nv-gt em{width:8px;height:8px;border-right:1px solid var(--brass);border-bottom:1px solid var(--brass);transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s;flex:none;margin:0 4px}
+.nv-gt em,.nv-gx em{width:8px;height:8px;border-right:1px solid var(--brass);border-bottom:1px solid var(--brass);transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s;flex:none;margin:0 4px}
 .nv-g.on>.nv-gh em{transform:rotate(225deg) translate(-2px,-2px)}
-.nv-gg{width:40px;text-align:center!important;border-radius:6px;color:var(--brass);transition:background .2s}
-.nv-gg:hover,.nv-gg:focus-visible{background:rgba(214,172,94,.16)}
+.nv-gx{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:74px;padding:0 10px;border-radius:6px;transition:background .2s}
+.nv-gx:hover,.nv-gx:focus-visible{background:rgba(214,172,94,.16)}
 .nv-gk{margin:2px 0 8px 28px;padding-left:12px;border-left:1px solid rgba(214,172,94,.22)}
 .l1>.nv-gk,.l2>.nv-gk{margin-left:10px}
 .nv-hint{position:absolute;left:clamp(16px,3vw,40px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);margin:0;max-width:26ch;color:var(--faint);font-size:10.5px;line-height:1.7;letter-spacing:.12em;text-transform:none;pointer-events:none;transition:opacity .6s}
@@ -254,6 +263,9 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .nv-tip span{color:var(--muted);font-size:13px}
 .nv-tip span:empty{display:none}
 .nv-gl span{position:absolute;left:0;top:0;color:#e9d3a4;font-size:10.5px;line-height:1.35;letter-spacing:.04em;text-transform:none;max-width:88px;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 1px 4px #000,0 0 10px #000}
+.nv-place{margin:0;padding:0 20px 8px;color:var(--ink);letter-spacing:.02em;text-transform:none;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-place span{color:var(--brass)}
+.nv-body{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.12));mask-image:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.12));scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.5) transparent}
 .nv-panel .mp-foot{padding:10px 18px 12px;margin:0;letter-spacing:.04em;text-transform:none;gap:6px 14px}
 .nv-panel .mp-share{padding:7px 12px;letter-spacing:.04em;text-transform:none}
 .mp-sp{flex:1}
@@ -269,9 +281,10 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
   .nv-panel::before,.nv-panel::after{display:none}
   .nv-top{padding:12px 14px 6px;gap:10px}.nv-close span{display:none}.nv-close{width:44px;font-size:15px;text-align:center}
   .nv-tabs{padding:0 14px}.nv-tabs button{font-size:11px;letter-spacing:.04em;padding:12px 2px}
-  .nv-body{padding:14px 14px 18px}.nv-hint{display:none}
+  .nv-body{padding:14px 14px 44px}.nv-hint{display:none}.nv-place{padding:0 16px 4px}
+  .nv-panel{transition:opacity .35s,transform .5s,top .45s cubic-bezier(.3,.7,.2,1)}.nv-up .nv-panel{top:12%}
   .nv-lv.two{column-gap:8px}.nv-lv button,.nv-row,.nv-gt{min-height:44px}.nv-dial{grid-template-columns:repeat(6,1fr)}.nv-dial button{min-height:44px}
-  .nv-panel .mp-foot{padding:8px 14px;gap:4px 10px}.mp-own{display:none}.nv-panel .mp-share{padding:7px 10px}
+  .nv-panel .mp-foot{padding:8px 14px;gap:4px 10px}.mp-own{display:none}.nv-panel .mp-share{display:none}
 }
 @media (prefers-reduced-motion:reduce){.menu,.menu.open,.nv-panel{transition:none}}
 /* v153: фильм эпохи — только видео, без титров */
@@ -854,7 +867,7 @@ body.j-white .dot{background:#b09a6a}
 .chap-cp b{color:#ffe2a8}
 .rt-compass{display:grid;gap:4px;text-align:left;margin:4px 0 18px;padding:16px 20px;border:1px dashed rgba(214,172,94,.5);border-radius:6px;transition:background .3s,border-color .3s}
 .rt-compass:hover{background:rgba(214,172,94,.07);border-color:var(--brass)}.rt-compass b{font:400 22px var(--display);color:#ffe2a8}.rt-compass span:last-child{color:var(--muted);font-size:13.5px}
-.cp-invite{position:fixed;left:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:39;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 2*var(--pad));background:rgba(8,9,18,.93);border:1px solid rgba(214,172,94,.4);border-radius:8px;padding:10px 12px 10px 16px;font-size:14px;color:#ddd6c6;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .6s,visibility .6s,transform .6s}
+.cp-invite{position:fixed;left:0;right:0;width:max-content;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + var(--pad) + 58px);z-index:39;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 2*var(--pad));background:rgba(8,9,18,.93);border:1px solid rgba(214,172,94,.4);border-radius:8px;padding:10px 12px 10px 16px;font-size:14px;color:#ddd6c6;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .6s,visibility .6s,transform .6s}
 .cp-invite.open{opacity:1;visibility:visible;transform:none}body:has(.chapter.open) .cp-invite,body:has(#chHuman.open) .cp-invite{opacity:0;visibility:hidden}.cp-invite b{color:#ffe2a8;font-weight:500}.cp-invite .btn{padding:5px 12px;font-size:13px;flex:none}
 @media (max-width:760px){
   .cp-steps li{grid-template-columns:24px 1fr}.cp-steps .mono{grid-column:2}.cp-steps b{grid-column:2}
@@ -1000,8 +1013,9 @@ table.rtable th[scope="row"]{color:#FBEFD2;font-weight:500;position:sticky;left:
 .mp-foot button{color:var(--muted);letter-spacing:inherit;text-transform:inherit;font:inherit;transition:color .3s}
 .mp-foot button:hover{color:var(--ink)}
 .mp-age{border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--muted)}
-.terms-bar{position:fixed;left:16px;bottom:16px;z-index:61;max-width:min(560px,calc(100vw - 32px));display:grid;gap:12px;padding:16px 18px;background:rgba(8,9,18,.96);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:13.5px;line-height:1.55;color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.terms-bar{position:fixed;left:0;right:0;bottom:0;z-index:61;display:flex;justify-content:center;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:10px var(--pad) calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(8,9,18,.96);border-top:1px solid var(--line);box-shadow:0 -12px 30px rgba(0,0,0,.4);font-size:13px;line-height:1.45;color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
 .terms-bar.on{opacity:1;transform:none}
+.terms-bar>div:first-child{max-width:92ch}
 .terms-bar b{color:var(--ink);font-weight:500}
 .terms-bar .tb-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .terms-bar button{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -1081,13 +1095,14 @@ body.grab{user-select:none}
   .in-head h2{font-size:38px}
   .sec h3{font-size:30px}
   .shade{background:linear-gradient(0deg,rgba(5,6,12,.9),rgba(5,6,12,.74) 40%,rgba(5,6,12,.3) 52%,transparent 64%)}
-  .gauge,.hint{display:none}
-  .st{width:auto;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 88px);gap:10px}
+  .gauge{display:none}.foot{flex-direction:row-reverse;align-items:center}.stn{flex:1;flex-direction:column-reverse;align-items:flex-end;gap:6px}.stn button{min-height:44px;font-size:14px;max-width:100%}.stn small{display:none}
+  .terms-bar{font-size:12px;gap:8px 12px}.terms-bar button{padding:9px 12px}
+  .st{width:auto;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + var(--pad) + 108px + var(--tb,0px));gap:8px}
   .st-lede{font-size:14px}
   .mini{width:96px;height:96px}
   .count{font-size:30px}
-  .acts{gap:16px}
-  .acts .lbl{display:none}
+  .acts{gap:14px}.brand{font-size:16px;letter-spacing:.2em}.brand small{font-size:8.5px;letter-spacing:.18em}
+  .acts .act{flex-direction:column-reverse;gap:5px;min-width:42px;min-height:44px;justify-content:center}.acts .lbl{font-size:9px;letter-spacing:.06em}.acts #btnBare{display:none}.acts #sound{flex-direction:column}
   .tlang a[aria-current],.tlang i{display:none}
   .ch-human{top:auto;height:58%;width:100%;padding:16px var(--pad) calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(0deg,rgba(5,6,12,.97) 82%,rgba(5,6,12,.75));border-top:1px solid var(--line);transform:translateY(30px)}
   .ch-human .back{margin-bottom:8px}
@@ -1212,7 +1227,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opacity:0!important;pointer-events:none!important;transition:opacity 1.6s!important}
 @media (prefers-reduced-motion:reduce){
   .chars>span,.fade{animation:none;transform:none;opacity:1}
-  .hint i::after,.on .eq i{animation:none}
+  .on .eq i{animation:none}
 }
 /* v145: перелёт превью существа в портрет; остальная страница меняется мгновенно (холст сцены не замирает) */
 ::view-transition-old(root), ::view-transition-new(root){ animation: none; }
@@ -1357,9 +1372,9 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <button class="mono in-skip" id="inSkip" hidden>Skip</button>
 <div class="intro" id="intro">
-  <span class="mono eyebrow">Map of the Universe · 12 stations · 2 passages</span>
+  <span class="mono eyebrow">12 stations: from the One into a particle, out of emptiness and back</span>
   <h1>Cosmolabe</h1>
-  <p>A path around the astrolabe ring: from the One into the particle, and from the void back into the One.</p>
+  <p>An interactive atlas of the Universe, the Earth and the human being: what science has found, what spiritual traditions teach and what you can try yourself.</p>
   <button class="begin" id="begin" data-hover><span class="mono">Begin the journey</span></button>
 </div>
 
@@ -1373,7 +1388,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <div class="ui" id="ui">
   <div class="bar">
-    <div class="brand">Cosmolabe<small>Atlas of Awakening</small></div>
+    <button class="brand" id="toTitle" title="To the title page" aria-label="Cosmolabe. To the title page" data-hover>Cosmolabe<small>Atlas of Awakening</small></button>
     <div class="acts">
       <nav class="tlang mono" id="tLang" aria-label="Site language"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><i aria-hidden="true">·</i><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav>
       <button class="act mono" id="btnSearch" aria-label="Search the site (Ctrl+K)" data-hover><span class="lbl">Search</span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg></button>
@@ -1407,7 +1422,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
   </section>
 
   <div class="foot" id="foot">
-    <div class="hint mono" id="hint"><i></i><span>Scroll to move around the ring</span></div>
+    <nav class="stn" id="hint" aria-label="Neighbouring stations"><button id="stPrev" data-hover><i aria-hidden="true">←</i><span></span></button><button id="stNext" data-hover><span></span><i aria-hidden="true">→</i><em aria-hidden="true"></em></button><small class="mono" id="stnTip">or the mouse wheel</small></nav>
     <div class="right">
       <div class="count" id="count" hidden>01<small>of 12</small></div>
       <svg class="mini" id="mini" viewBox="-66 -66 132 132" role="group" aria-label="Ring of stations"></svg>
@@ -1425,15 +1440,16 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
       <label class="nv-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="nvQ" type="search" placeholder="Find a page, layer, creature, name…" aria-label="Search the contents" autocomplete="off" spellcheck="false"><button type="button" class="nv-qx" id="nvQx" aria-label="Clear search" hidden data-hover>✕</button></label>
       <button class="nv-close mono" id="menuClose" data-hover><span>Close</span> ✕</button>
     </header>
+    <p class="nv-place mono" id="nvPlace"></p>
     <div class="nv-tabs" id="nvTabs" role="tablist" aria-label="Contents sections">
       <button role="tab" class="mono" id="nvT-all" data-tab="all" aria-controls="nvBody" data-hover>Contents</button>
       <button role="tab" class="mono" id="nvT-st" data-tab="st" aria-controls="nvBody" data-hover>Station</button>
       <button role="tab" class="mono" id="nvT-th" data-tab="th" aria-controls="nvBody" data-hover>Themes</button>
       <button role="tab" class="mono" id="nvT-ex" data-tab="ex" aria-controls="nvBody" data-hover>Experiments</button>
-      <button role="tab" class="mono" id="nvT-go" data-tab="go" aria-controls="nvBody" data-hover>Path</button>
+      <button role="tab" class="mono" id="nvT-go" data-tab="go" aria-controls="nvBody" data-hover>Tours</button>
     </div>
     <div class="nv-body" id="nvBody" role="tabpanel" tabindex="-1"></div>
-    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Copy a link to where you are now" data-hover>Link to this place</button><nav class="mp-lang" aria-label="Site language"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><span class="mp-sp"></span><button id="mLegal" data-hover>Legal information</button><span class="mp-age" title="Age rating">12+</span><span class="mp-own">© 2026 Vladimir Igorevich Shatrov</span></footer>
+    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Copy a link to where you are now" data-hover>Link to this place</button><nav class="mp-lang" aria-label="Site language"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>No text</button><span class="mp-sp"></span><button id="mHow" data-hover>How to use the site</button><button id="mLegal" data-hover>Legal information</button><span class="mp-age" title="Age rating">12+</span><span class="mp-own">© 2026 Vladimir Igorevich Shatrov</span></footer>
   </section>
 </nav>
 
@@ -1443,6 +1459,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 <div class="loopfx" id="loopFx" aria-hidden="true"></div>
 <div class="ebound mono" id="eBound" aria-hidden="true"></div>
 <button class="moonbtn" id="moonBtn" aria-label="The Moon: dive in" tabindex="-1" data-hover><canvas id="moonCv" width="120" height="120" aria-hidden="true"></canvas><span class="mono">Moon</span></button>
+<div class="ttip" id="ttip" aria-hidden="true"><i class="mono"></i><b></b></div>
 <div class="ptip" id="ptip" aria-live="polite"><span class="mono pk"></span><b></b><p class="pd"></p><p class="pn"></p></div>
 
 <div class="film" id="film" aria-hidden="true" role="dialog" aria-label="Era film">
@@ -1456,7 +1473,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="interior" id="interior" aria-hidden="true" aria-label="Inside the station">
   <div class="in-panel">
-    <button class="back mono" id="surface" data-hover>↑ Back to the ring</button>
+    <button class="back mono" id="surface" data-hover>↑ To the ring</button>
     <header class="in-head">
       <span class="mono eyebrow" id="inNum"></span>
       <h2 id="inName"></h2>
@@ -1470,7 +1487,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 </section>
 
 <aside class="chapter ch-human" id="chHuman" aria-hidden="true" aria-label="Dive into the human">
-  <button class="back mono" id="hBack" data-hover>↑ Back to the ring</button>
+  <button class="back mono" id="hBack" data-hover>↑ To the ring</button>
   <div class="hd-grid">
     <nav class="depth" aria-label="Depth of the dive"><svg id="dsvg"></svg></nav>
     <div class="hd-main">
@@ -1487,7 +1504,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 </aside>
 
 <section class="chapter ch-path" id="chPath" aria-hidden="true" aria-label="Chapter: the path">
-  <button class="close mono" id="pathClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="pathClose" data-hover>To the ring ✕</button>
   <div class="path-in">
     <header class="path-head">
       <span class="mono eyebrow">Chapter · The octave of immersion</span>
@@ -1509,7 +1526,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time" id="chTime" aria-hidden="true" aria-label="Cosmic Calendar">
   <canvas id="tcv" aria-label="The astrolabe of time: the nested rings of the calendar"></canvas>
-  <button class="close mono" id="timeClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="timeClose" data-hover>To the ring ✕</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Cosmic Calendar<span class="tm-hide-m"> · 13.8 billion years in one year</span></span><button class="tm-max-btn" id="tmMax" aria-pressed="false" data-hover>⤢ Read</button></div>
     <div class="tm-now" title="The Big Bang is January 1, 00:00. Now is midnight on December 31. Each next ring is the last division of the previous one, unfolded into a full circle.">
@@ -1529,7 +1546,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 <section class="chapter ch-time ch-tree" id="chTree" aria-hidden="true" aria-label="Tree of Life">
   <canvas id="treeCv" aria-label="A radial tree of life: the common ancestor at the center, the present day at the outer edge"></canvas>
   <canvas id="treeLab" aria-hidden="true"></canvas>
-  <button class="close mono" id="treeClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="treeClose" data-hover>To the ring ✕</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Tree of Life<span class="tm-hide-m"> · 4 billion years of kinship</span></span><button class="tm-max-btn" id="trMax" aria-pressed="false" data-hover>⤢ Read</button></div>
     <div class="tm-ctl"><span class="tr-path"><span class="mono">The way to us</span><button id="trPrev" aria-label="Previous step" data-hover>←</button><span class="mono" id="trStep">1/11</span><button id="trNext" aria-label="Next step" data-hover>→</button></span><button class="btn" id="trWalk" aria-pressed="false" data-hover>▶ Walk the path</button><button class="tm-link" id="trHome" data-hover>⟲ The whole tree</button></div>
@@ -1540,7 +1557,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time ch-thought" id="chThought" aria-hidden="true" aria-label="Thread of Thought">
   <svg id="thSvg" aria-label="The river of ideas: the upper bank is experience, the lower bank is measurement"></svg>
-  <button class="close mono" id="thClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="thClose" data-hover>To the ring ✕</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Thread of Thought<span class="tm-hide-m"> · experience and measurement</span></span><span class="th-hbtn"><button class="tm-link" id="thHome" data-hover>⟲ The whole river</button><button class="tm-max-btn" id="thMax" aria-pressed="false" data-hover>⤢ Read</button><button class="tm-max-btn th-fold-btn" id="thFold" data-hover>▾ Collapse</button></span></div>
     <span class="mono tm-hint tr-hint th-hint">Click for a card · wheel to zoom · drag to pan · ← → through time</span>
@@ -1551,7 +1568,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 <section class="chapter ch-time ch-dims" id="chDims" aria-hidden="true" aria-label="Ladder of Dimensions">
   <canvas id="dimCv" aria-label="The object of each step, made of golden particles: point, segment, square, cube"></canvas>
   <canvas id="dimLab" aria-hidden="true"></canvas>
-  <button class="close mono" id="dmClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="dmClose" data-hover>To the ring ✕</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Ladder of Dimensions<span class="tm-hide-m"> · 0D → 6D</span></span><button class="tm-max-btn" id="dmMax" aria-pressed="false" data-hover>⤢ Read</button></div>
     <nav class="dm-ladder" id="dmLadder" aria-label="Steps"></nav>
@@ -1563,7 +1580,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time ch-fly" id="chFly" aria-hidden="true" aria-label="Deep space: how long to fly, light from the past, the star of your birth">
   <canvas id="flyCv" aria-label="Flight to the target: a starry sky, and on approach — the target itself"></canvas>
-  <button class="close mono" id="flyClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="flyClose" data-hover>To the ring ✕</button>
   <div class="fl-hud" id="flyHud"><b class="fl-t1"></b><span class="fl-t2"></span><span class="mono fl-t3"></span><span class="mono fl-t4"></span></div>
   <div class="fl-rul" id="flyRul" aria-hidden="true"></div>
   <div class="fl-ret" id="flyRet" aria-hidden="true"><i></i></div>
@@ -1586,7 +1603,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time ch-atl" id="chAtl" aria-hidden="true" aria-label="Atlas of wonders">
   <canvas id="atlCv" aria-label="The object's scene: drag to rotate, scroll to zoom"></canvas>
-  <button class="close mono" id="atlClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="atlClose" data-hover>To the ring ✕</button>
   <div class="at-toy" id="atlToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Deep space · Atlas of wonders</span></div>
@@ -1597,7 +1614,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time ch-atl ch-scl" id="chScl" aria-hidden="true" aria-label="Scales: sizes and our radio bubble">
   <canvas id="sclCv" aria-label="A comparison of sizes and the Earth's radio bubble"></canvas>
-  <button class="close mono" id="sclClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="sclClose" data-hover>To the ring ✕</button>
   <div class="at-toy" id="sclToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Deep space · Scales</span></div>
@@ -1611,7 +1628,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 
 <section class="chapter ch-time ch-atl ch-lab" id="chLab" aria-hidden="true" aria-label="Experiments: the body as a universe">
   <canvas id="labCv" aria-label="The experiment's scene"></canvas>
-  <button class="close mono" id="labClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="labClose" data-hover>To the ring ✕</button>
   <div class="at-toy" id="labToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Experiments · the body as a universe</span></div>
@@ -1628,7 +1645,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
   <canvas id="bioLab" aria-hidden="true"></canvas>
   <canvas id="bioSim" aria-label="A live model of the experiment"></canvas>
   <nav class="bio-col" id="bioCol" aria-label="A column of rock layers: today at the top, the most ancient at the bottom"></nav>
-  <button class="close mono" id="bioClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="bioClose" data-hover>To the ring ✕</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Biosphere<span class="tm-hide-m"> · layers of stone</span></span><button class="tm-max-btn" id="bioMax" aria-pressed="false" data-hover>⤢ Read</button></div>
     <div class="tm-ctl" id="bioTools"><button class="tm-tog" id="bioXBack" hidden data-hover>← Back</button><button class="tm-tog" id="bioGalB" aria-pressed="false" data-hover>Creature gallery</button><button class="tm-tog" id="bioMechB" aria-pressed="false" data-hover>Mechanisms of evolution</button><button class="tm-tog" id="bioBasB" aria-pressed="false" data-hover>Basics of biology</button><button class="tm-tog" id="bioBmB" aria-pressed="false" data-hover>Earth’s biomes</button><button class="tm-tog" id="bioLife" aria-pressed="false" hidden data-hover>Revive the fossils</button><button class="tm-tog" id="bioFilm" hidden data-hover>▶ Era film</button></div>
@@ -1678,7 +1695,7 @@ body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;
 </aside>
 
 <section class="chapter ch-ref" id="chRef" aria-hidden="true" aria-label="Reference">
-  <button class="close mono" id="refClose" data-hover>Back to the ring ✕</button>
+  <button class="close mono" id="refClose" data-hover>To the ring ✕</button>
   <div class="ref-in">
     <nav class="ref-tabs" id="refTabs" aria-label="Reference sections">
       <button class="reftab on" data-tab="guide" data-hover>How to use the site</button>
@@ -12453,10 +12470,12 @@ function showStation(i){
   const s = ST[i];
   stEl.hidden = false; count.hidden = false;
   $("stNum").textContent = s.n;
+  $("stHint").textContent = coarse ? "Tap the object to go inside. Swipe up to move on" : "Hover over an object and click to dive in";
   { const vi = VOICE_INFO[i]; $("stSnd").innerHTML = `<span class="mono">♪ Station voice</span> ${mk(vi.m)} ${esc(vi.h)}`; }
   chars($("stName"), s.name, 0);
   refade($("stSub"), s.sub); refade($("stLede"), LEDE[i]); refade($("stScale"), s.scale);
-  $("toHuman").hidden = i !== 6; $("toEarth").hidden = i !== 5; $("toBH").hidden = i !== 3; $("toDims").hidden = i !== 0;
+  $("toHuman").hidden = $("toEarth").hidden = true;   // ведут туда же, куда “Погрузиться в станцию”
+  $("toBH").hidden = i !== 3; $("toDims").hidden = i !== 0;
   count.innerHTML = String(i+1).padStart(2,"0") + "<small>of 12</small>";
     Music.station(i); if (!humanOpen) Music.voice("st:" + i, true);
   visited.add(i); try { localStorage.setItem("astro-visited", JSON.stringify([...visited])); } catch(e){}
@@ -12518,9 +12537,11 @@ const TERMS = (() => {
   const after = f => ok ? f() : waiters.push(f);
   if (!ok) setTimeout(() => {
     const t = document.createElement("div"); t.className = "terms-bar"; t.setAttribute("role", "dialog"); t.setAttribute("aria-label", "Terms of use");
-    t.innerHTML = `<div>By using this site you accept the <b>Terms of use</b> and the <b>Disclaimer</b>. The materials are for information only; the practices do not replace a doctor’s help. Some sections contain flashes of light. The site does not collect personal data. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>I accept</button><button type="button" class="tb-read" data-hover>Read the terms</button></div>`;
+    t.innerHTML = `<div>By using the site you accept the <b>Terms of Use</b> and the <b>disclaimer</b>. The material is for information only; the practices do not replace medical care. Contains flashes of light. No personal data is collected. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>I accept</button><button type="button" class="tb-read" data-hover>Read the terms</button></div>`;
     document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on"));
-    t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); setTimeout(() => t.remove(), 450); done(); };
+    // интерфейс внизу приподнимается на высоту плашки: под ней ничего не прячется
+    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && t.classList.contains("on") ? t.offsetHeight + "px" : "0px"); setTimeout(fit, 60); addEventListener("resize", fit);
+    t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); fit(); setTimeout(() => t.remove(), 450); done(); };
     t.querySelector(".tb-read").onclick = () => openLegal("lg-terms");
   }, 2500);
   return { after, get ok(){ return ok; }, accept: done };
@@ -12954,15 +12975,16 @@ JL = HLV;
    своим холстом: там кнопка — под “Вернуться на кольцо”, сдвиг кадра каждая глава снимает сама по BARE.k. */
 const BARE = (() => {
   const b = document.body, btn = $("btnBare"), bch = $("btnBareCh"), out = $("bareOut"), cap = $("bareCap");
+  let known = false; try { known = localStorage.getItem("cosmo-bare") === "1"; } catch(e){}
   let on = false, k = 0, key = "", tCap = 0, tIdle = 0, pend = 0;
   const chap = () => document.querySelector(".ch-time.open");
-  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on) b.classList.add("bare-idle"); }, 2600); };
+  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on && known) b.classList.add("bare-idle"); }, 2600); };
   function set(v){
     if (v === on) return; on = v; b.classList.toggle("bare", on); b.classList.remove("bare-idle"); btn.setAttribute("aria-pressed", String(on)); out.hidden = !on; key = "";
     if (on){ toggleMenu(false); wake(); out.focus({ preventScroll:true }); } else { clearTimeout(tIdle); cap.classList.remove("on"); (chap() ? bch : btn).focus({ preventScroll:true }); }
   }
   btn.onclick = bch.onclick = () => set(true);
-  { const see = () => { bch.hidden = !chap(); }; const mo = new MutationObserver(see); document.querySelectorAll(".ch-time").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); see(); } out.onclick = () => set(false);
+  { const see = () => { bch.hidden = !chap(); }; const mo = new MutationObserver(see); document.querySelectorAll(".ch-time").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); see(); } out.onclick = () => { known = true; try { localStorage.setItem("cosmo-bare", "1"); } catch(e){} set(false); }; $("mBare").onclick = () => set(true);
   addEventListener("pointermove", wake, { passive:true }); addEventListener("pointerdown", wake, { passive:true });
   const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
   addEventListener("keydown", e => { wake();
@@ -17001,7 +17023,7 @@ function chFrom(key){
   CH_BACK[key] = o || null; chBackUI(key);
 }
 function chBackUI(key){ const b = $(CH_CLOSE[key]); if (!b) return; const o = CH_BACK[key];
-  b.textContent = o ? "← Back" : "Back to the ring ✕"; if (o) b.title = o.nm ? "Return to: " + o.nm : "Return"; else b.removeAttribute("title"); }
+  { const nm = o && o.nm || ""; b.textContent = o ? "← Back" + (nm && nm.length < 30 ? ": " + nm : "") : "To the ring ✕"; }; if (o) b.title = o.nm ? "Return to: " + o.nm : "Return"; else b.removeAttribute("title"); }
 function chBack(key){ const o = CH_BACK[key]; if (!o) return false;
   NAV_SKIP = true; try { RT.go(Object.assign({ now:true }, o)); } finally { NAV_SKIP = false; } return true; }
 const RT = (() => {
@@ -17114,7 +17136,7 @@ const SRCH = (() => {
     TH_FIG.forEach(f => add(TY.fg, f.nm, f.yr, [f.tg, f.pl, f.key, f.art.join(" ")].join(" "), () => openThought(f.id), "fg:" + f.id, f.b === "o" ? "Experience: traditions" : "Measurement: science"));
     // маршруты и главы
     ROUTES.forEach(r => add(TY.rt, r.nm, `${r.steps.length} steps`, r.sub + " " + r.steps.map(s => s.h + " " + s.tx).join(" "), () => RT.start(r.id), "rt:" + r.id));
-    add(TY.ch, "The Eight-Stage Path", "heart breathing", "learn feel live reflect practice breathing breath", () => RT.go({ t:"path" }));
+    add(TY.ch, "The Eight-Stage Path", "heart breathing", "learn feel live reflect practice breathing breath breathing exercise meditation exercise yoga qigong timer", () => RT.go({ t:"path" }));
     add(TY.ch, "The Underside", "the second part of the site", "experience without words sound color movement worlds", () => RT.go({ t:"iz" }));
     add(TY.ch, "How long to fly", "deep space · flight to the stars", "distance speed light light-year voyager ship rocket moon mars sun proxima andromeda galaxy relativity twin paradox", () => openFly(null, null, "fly"));
     add(TY.ch, "Experiments · the body as a universe", "the “Human” station · interactives", "body atoms elements stars breathing heart pulse red blood cell blood neuron impulse myelin age", () => RT.go({ t:"lab" }));
@@ -17127,6 +17149,9 @@ const SRCH = (() => {
     add(TY.ch, "The star of your birth", "deep space · personal", "birth star year age light vega arcturus altair capella aldebaran", () => RT.go({ t:"sky", d:"born" }));
     FLY_DEST.forEach(d => add(TY.fly, "How long to fly: " + d.nm, d.ly ? "light-years: " + d.ly : "", d.note, () => RT.go({ t:"fly", d: d.id }), "fly:" + d.id));
     FLY_DEST.forEach(d => add(TY.sky, "When its light set out: " + d.nm, "", FLY_THEN[d.id] || d.note, () => RT.go({ t:"sky", d: d.id }), "sky:" + d.id));
+    // погружения в отдельные миры — чтобы находились по простому слову
+    [["Dive into the Earth", "earth", 5, "earth depth layers atmosphere ocean core"], ["Dive into the human", "human", 6, "human body chakras centres organs skeleton"], ["Sleep and consciousness", "dream", 6, "sleep dreams brain meditation"], ["Moon", "moon", 4, "satellite theia tides phases birth of the moon"], ["Jupiter and Europa", "jup", 4, "gas giant satellite ocean"], ["Black hole", "bh", 3, "centre of the galaxy sagittarius event horizon underside"]].forEach(([nm, id, i, kw]) => add(TY.ch, nm, "dive · station " + ST[i].n, kw, () => RT.go({ t:"j", id, d:0 }), null, "dive", i));
+    add(TY.ch, "Title page · start of the site", "", "main home beginning start first page", () => goTitle());
     add(TY.ch, "Cosmic Calendar", "13.8 billion years in one year", "calendar Sagan time history", () => openTime());
     add(TY.ch, "Tree of Life", "4 billion years of kinship", "evolution kinship phylogeny species", () => openTree());
     add(TY.ch, "My Astrolabe", "personal map", "completed visited journal practices my path history", () => openMine());
@@ -17138,18 +17163,22 @@ const SRCH = (() => {
     [["guide","How to use the site"],["rosetta","Rosetta Stone"],["principles","Ten Principles"],["sounds","Sounds of the Ring"],["sources","Sources"]].forEach(([tab, nm]) => add(TY.ref, nm, "Reference", nm, () => openRef(tab)));
     [["lg-terms", "Terms of use"], ["lg-priv", "Privacy"], [null, "Legal information"]].forEach(([id, nm]) => add(TY.ref, nm, "documents", "rights licences data", () => openLegal(id || undefined)));
   }
-  // ---- поиск: все слова запроса должны встретиться; имя весит больше текста ----
+  // ---- поиск: все слова запроса должны встретиться (по основе слова: “дыхательная” найдёт “дыхание”); имя весит больше текста ----
+  const EN = SITE_LANG === "en", END = EN ? /(ings?|ies|es|ed|s|y|e)$/ : /(ательн..?.?|ительн..?.?|ениями?|аниями?|ения|ания|ение|ание|ыми|ими|ого|его|ому|ему|ами|ями|ая|яя|ое|ее|ые|ие|ый|ий|ой|ую|юю|ых|их|ам|ям|ах|ях|ов|ев|ей|ом|ем|а|я|о|е|и|ы|у|ю|ь|й)$/;
+  const stem = w => { if (w.length < 5) return w; const s = w.replace(END, ""); return s.length >= 4 ? s : w.slice(0, 4); };
   function find(q){
     const ws = norm(q).split(/[\s,.;:!?“”"()—–-]+/).filter(w => w.length > 1);
     if (!ws.length) return [];
-    const out = [];
-    for (const d of IDX){
-      if (!ws.every(w => d.t.includes(w))) continue;
-      let sc = 0;
-      for (const w of ws){ if (d.n.startsWith(w)) sc += 100; else if (d.n.includes(w)) sc += 60; else sc += 10; }
+    const st = ws.map(stem), nq = norm(q), out = []; find.near = false;
+    const pass = min => { for (const d of IDX){
+      let hit = 0, sc = 0;
+      for (let k = 0; k < ws.length; k++){ const w = ws[k], s = st[k]; if (d.n.startsWith(w)) sc += 100; else if (d.n.includes(w)) sc += 60; else if (d.n.includes(s)) sc += 45; else if (d.t.includes(w)) sc += 10; else if (d.t.includes(s)) sc += 6; else continue; hit++; }
+      if (hit < min) continue; if (min < ws.length) sc += hit*200;
+      if (d.n === nq) sc += 500; else if (d.n.startsWith(nq)) sc += 120*nq.length/d.n.length + 40;   // точное название — первым
       sc += ({ [TY.st]:8, [TY.rt]:7, [TY.ch]:6, [TY.lv]:5, [TY.lab]:6, [TY.tr]:4, [TY.ev]:4, [TY.fg]:4, [TY.dm]:5, [TY.bio]:4, [TY.sp]:3, [TY.atl]:5, [TY.ref]:2 })[d.type] || 0;
       out.push([sc, d]);
-    }
+    } };
+    pass(ws.length); if (!out.length && ws.length > 1){ pass(1); find.near = out.length > 0; }
     return out.sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
   }
   function snippet(d, q){
@@ -17171,7 +17200,7 @@ const SRCH = (() => {
       res.innerHTML = `<p class="mono sr-hint">Tours — or start typing: “mitochondria”, “Buddha”, “black hole”, “sleep”…</p>` + list(items, "");
     } else {
       items = find(q);
-      res.innerHTML = items.length ? list(items, q) : `<p class="sr-none">Nothing found. Try another word or the beginning of one.</p>`;
+      res.innerHTML = items.length ? (find.near ? `<p class="mono sr-hint">No exact match — something similar:</p>` : "") + list(items, q) : `<p class="sr-none">Nothing found. Try another word or the beginning of one.</p>`;
     }
     hi = 0; mark();
     res.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => pick(+b.dataset.i); b.onmouseenter = () => { hi = +b.dataset.i; mark(); }; });
@@ -17198,7 +17227,7 @@ const SRCH = (() => {
     else if (e.key === "/" && !typing && !IZ.active){ e.preventDefault(); openS(); }
   }, true);
   $("btnSearch").onclick = openS;
-  return { TY, open: openS, close, list: snippet, query: q => { if (!IDX) build(); return find(q); }, get all(){ if (!IDX) build(); return IDX; }, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
+  return { TY, get near(){ return find.near; }, open: openS, close, list: snippet, query: q => { if (!IDX) build(); return find(q); }, get all(){ if (!IDX) build(); return IDX; }, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
 })();
 
 /* ---------- “Компас пути” (новый блок, этап 3, подэтап 10а) ----------
@@ -17386,12 +17415,13 @@ const CP = (() => {
   let seen = false; try { seen = !!localStorage.getItem("astro-compass-invite"); } catch(e){}
   if (!seen){
     const tryShow = () => {
-      if (INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
+      if (!TERMS.ok || INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
       inv.classList.add("open"); inv.setAttribute("aria-hidden", "false");
       try { localStorage.setItem("astro-compass-invite", "1"); } catch(e){}
-      setTimeout(hideInvite, 22000);
+      // держится, пока человек сам не выберет дорогу: закроет, откроет меню, погрузится или пройдёт пару станций
+      const p0 = Math.round(pos), iv = setInterval(() => { if (!inv.classList.contains("open")) clearInterval(iv); else if (menuOpen || humanOpen || Math.abs(Math.round(pos) - p0) > 3){ clearInterval(iv); hideInvite(); } }, 600);
     };
-    setTimeout(tryShow, 9000);
+    TERMS.after(() => setTimeout(tryShow, 5000));
   }
   return { open: openC, close, get on(){ return open; }, dbg: { build: a => { A = { ...a }; return build().steps.map(s => s.h); }, res: () => res } };
 })();
@@ -24362,7 +24392,7 @@ void main(){
     else if (view && BIO_SP[view]){ const S = BIO_SP[view], k = view;
       const mxL = Math.max(1.7, S.len), wH = 1.7/mxL*100, wS = S.len/mxL*100;
       const SE = BIO_ERAS[SP_ERA[k]];
-      h = `<div class="tm-bar"><span class="mono eyebrow tm-cat">${esc(gal.on ? "Gallery" : bmOn ? BIO_BIOMES[bi].nm : E ? E.nm : "")} · portrait</span><span class="tm-nav"><button id="bioBack" title="${esc(gal.on ? "To the gallery" : bmOn ? "To the “" + BIO_BIOMES[bi].nm + "”" : E ? "To the “" + E.nm + "”" : "")}" data-hover>← Back</button></span></div>
+      h = `<div class="tm-bar"><span class="mono eyebrow tm-cat">${esc(gal.on ? "Gallery" : bmOn ? BIO_BIOMES[bi].nm : E ? E.nm : "")} · portrait</span><span class="tm-nav"><button id="bioBack" title="${esc(gal.on ? "To the gallery" : bmOn ? "To the “" + BIO_BIOMES[bi].nm + "”" : E ? "To the “" + E.nm + "”" : "")}" data-hover>${gal.on ? "← To the gallery" : bmOn ? "← To the biome" : "← To the stratum"}</button></span></div>
         <img class="bio-port" ${"src"}="${thumb(k, 520, 240)}" alt="${ARTD[k] ? "Picture" : "Silhouette"}: ${esc(S.ru)}">
         <h3>${esc(S.ru)}</h3><p class="tm-ago2"><i>${esc(S.lat)}</i></p><p class="bio-grp mono">${esc(S.grp)}</p>
         <div class="bio-size" aria-label="Size compared with a human"><div><span>Human · height 1.7 m</span><i style="width:${Math.max(.6, wH).toFixed(2)}%"></i></div><div><span>${esc(S.ru)} · ${esc(S.lenT)}</span><i class="s" style="width:${Math.max(.6, wS).toFixed(2)}%"></i></div></div>
@@ -24633,11 +24663,11 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "v/c10f0d17d6/strata/") : null;
       if (ST){ ST.cb.fossil = () => { if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
     if (target != null && target !== -2 && bmOn) bmLeave();
-    const n = typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
+    const spE = typeof target === "string" && BIO_SP[target] ? BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)) : -1, n = spE >= 0 ? spE : typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
     if (n != null && n !== -2){ cur = n; trn = null; view = null; arrive(n); column(); card(); if (ST) ST.go(n >= 0 ? NE - 1 - n : -1, true); }
     else if (!INST.length && cur < 0){ arrive(-1); column(); card(); }
     else { column(); card(); }
-    if (typeof target === "string" && BIO_SP[target]){ const E = BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)); if (E >= 0){ cur = E; arrive(E); column(); portrait(target); } }
+    if (spE >= 0) portrait(target);
     $("bioLife").onclick = () => { if (lifeT > .5) toStone(); else reviveStone(); };
     $("bioFilm").onclick = () => { if (cur >= 0) FILM.open(BIO_ERAS[cur].id); };
     $("bioGalB").onclick = () => gal.on ? galExit() : galOn();
@@ -25070,9 +25100,9 @@ void main(){
 
 /* ---------- Справочник ---------- */
 const REF_GUIDE = `
-  <h2>How to use the Astrolabe</h2>
+  <h2>How to use the site</h2>
   <p class="lede">A short guide, if you have opened the site for the first time.</p>
-  <div class="gsec"><h3>The ring of stations</h3><p>A brass ring of twelve stations: a path from the Absolute (I) through the cosmos, the Earth and the human back to the Void (XII). Scroll with the mouse wheel, swipe on a phone or use the arrow keys, and the camera moves along the ring from station to station.</p></div>
+  <div class="gsec"><h3>Ring of stations</h3><p>A brass ring of twelve stations: a path from the Absolute (I) through the cosmos, the Earth and the human back to the Void (XII). Scroll with the mouse wheel, swipe on a phone or use the arrow keys, and the camera moves along the ring from station to station.</p></div>
   <div class="gsec"><h3>Diving into a station</h3><p>Hover over a station’s object and press “Dive into the station” (or simply click the object): a panel opens with tradition, science and practice. Inside you can scroll through the sections, start the practice timer and write a thought in the journal.</p></div>
   <div class="gsec"><h3>The four layers of every station</h3><p><b>Tradition</b>: what the teachings say; <b>Science</b>: what is established and what is only a hypothesis; <b>Practice</b>: an exercise with a timer; <b>Symbol</b>: an image, a sound, a color.</p></div>
   <div class="gsec"><h3>Trust markers</h3><div class="legend"><span>${mk("s")}established by science</span><span>${mk("h")}hypothesis, under study</span><span>${mk("t")}tradition or image</span></div><p>They guard against mixing belief and fact: the same statement does not always stand on the same footing.</p></div>
@@ -25341,6 +25371,19 @@ const FLOW = (() => {
     if (i !== last){ last = i; col(i, u.uC1.value); col(i + 1, u.uC2.value); }
     u.uF.value = f; u.uTh.value.set(i/N*TAU, (i + 1)/N*TAU); u.uK.value = v*.9; } };
 })();
+/* ---------- v211: предметы на кольце титула — тоже вход ----------
+   Навёл — имя станции, нажал — полёт к ней. Положения берём из самой сцены, поэтому подпись держится за предмет. */
+const TPICK = (() => {
+  const tt = $("ttip"), v = new THREE.Vector3(); let hot = -1;
+  const near = (x, y, r) => { if (pos > -.7 || menuOpen || INTRO.on || locked() || BARE.on) return -1; let b = -1, bd = r;
+    for (let i = 0; i < 12; i++){ v.copy(stations[i].g.position).project(camera); if (v.z > 1) continue; const d = Math.hypot((v.x + 1)/2*innerWidth - x, (1 - v.y)/2*innerHeight - y); if (d < bd){ bd = d; b = i; } } return b; };
+  const free = e => !(e.target.closest && e.target.closest("button,a,input,.terms-bar,.cp-invite,.lang-tip,.mini text"));
+  function show(i){ if (i === hot) return; hot = i; tt.classList.toggle("on", i >= 0); document.documentElement.classList.toggle("tt-on", i >= 0); if (i < 0) return;
+    tt.firstChild.textContent = ST[i].n; tt.lastChild.textContent = ST[i].name; v.copy(stations[i].g.position).project(camera); const w = tt.offsetWidth, x = (v.x + 1)/2*innerWidth, y = (1 - v.y)/2*innerHeight; tt.style.transform = `translate(${Math.round(clamp(x - w/2, 10, innerWidth - w - 10))}px,${Math.round(y < innerHeight - 110 ? y + 34 : y - 76)}px)`; Music.hover(); }
+  addEventListener("pointermove", e => show(free(e) && e.pointerType !== "touch" ? near(e.clientX, e.clientY, Math.min(56, innerWidth*.06)) : -1), { passive:true });
+  addEventListener("click", e => { if (!free(e)) return; const i = near(e.clientX, e.clientY, 48); show(-1); if (i >= 0) goTo(i); });
+  return { near, off(){ if (hot >= 0) show(-1); } };
+})();
 /* ---------- v210: меню-прибор — панель и управление ----------
    Слева прибор (173), справа панель из пяти вкладок; первая — полное оглавление. Сверху панели — поиск по всему сайту.
    Оглавление и поиск берут страницы из одного указателя (SRCH.all, 251-search.js): новая страница, добавленная туда, сама появится в меню.
@@ -25399,7 +25442,7 @@ const NAVI = (() => {
       <nav class="nv-dial" aria-label="All stations">${ST.map((q, k) => `<button data-pick="${k}" class="${k === i ? "on" : ""}${k === here ? " here" : has("st:" + k) ? " seen" : ""}" aria-label="${esc(q.n + ". " + q.name)}"${k === i ? ' aria-current="true"' : ""} data-hover>${q.n}</button>`).join("")}</nav>`;
   }
   const spanTx = t => t.span.length === 12 ? "I–XII" : t.span.length === 1 ? ST[t.span[0]].n : t.dash ? t.span.map(i => ST[i].n).join(", ") : ST[t.span[0]].n + "–" + ST[t.span[t.span.length - 1]].n;
-  const themeTab = () => `<p class="nv-note">Five themes run through the stations. Each has its own track on the instrument: point at a theme and it lights up.</p><div class="nv-cs">${THEMES.map(t => `<div class="nv-tw" style="--tc:rgb(${t.c.map(v => Math.round(v*255)).join(",")})">${card({ ...t, k:t.k + " · stations " + spanTx(t) }, "t:" + t.id, "nv-t")}<button class="nv-in mono" data-open="${t.id}" data-hover>what’s inside <span aria-hidden="true">→</span></button></div>`).join("")}</div>`;
+  const themeTab = () => `<p class="nv-note">${coarse ? "Five themes run through the stations. Each has its own track on the instrument." : "Five themes run through the stations. Each has its own track on the instrument: point at a theme and it lights up."}</p><div class="nv-cs">${THEMES.map(t => `<div class="nv-tw" style="--tc:rgb(${t.c.map(v => Math.round(v*255)).join(",")})">${card({ ...t, k:t.k + " · stations " + spanTx(t) }, "t:" + t.id, "nv-t")}<button class="nv-in mono" data-open="${t.id}" data-hover>what’s inside <span aria-hidden="true">→</span></button></div>`).join("")}</div>`;
   const list = (type, f) => SRCH.all.filter(d => d.type === type && (!f || f(d)));
   const hereKey = () => { const c = cur(); return c ? "lv:" + c.id + ":" + c.d : ""; };
   const row = (d, sub) => `<button class="nv-row" data-i="${SRCH.all.indexOf(d)}" data-hover><b>${esc(d.nm)}</b>${sub === "" ? "" : `<span>${esc(sub || d.ctx)}</span>`}${dotOf(d.key, d.key && d.key === hereKey())}</button>`;
@@ -25408,12 +25451,12 @@ const NAVI = (() => {
     + head("Basics of biology", BIO_BASICS.length) + `<div class="nv-cs g2">${BIO_BASICS.map((M, i) => bioCard(M, 28 + i)).join("")}</div>`
     + head("Mechanisms of evolution", BIO_MECH.length) + `<div class="nv-cs g2">${BIO_MECH.map((M, i) => bioCard(M, 33 + i)).join("")}</div>`;
   const bioCard = (M, n) => { const d = SRCH.all.find(q => q.type === TY.bio && q.nm === M.nm); return `<button class="nv-c" data-i="${SRCH.all.indexOf(d)}" data-th="${n}" data-hover><span class="nv-pic" style="${thumbCss(n)}"></span><span class="nv-ct"><b>${esc(M.nm)}</b><span>${esc(M.sub)}</span></span></button>`; };
-  function goTab(){
+  function goTab(){   // вкладка “Маршруты”
     const rec = Object.entries(seen).filter(([k, v]) => v.l && !k.startsWith("br:") && !k.startsWith("rtd:")).sort((a, b) => b[1].l - a[1].l).map(([k]) => SRCH.all.find(d => d.key === k)).filter(Boolean).slice(0, 5);
     return `<button class="nv-first" data-do="compass" data-hover><span class="mono">new here?</span><b>Path Compass</b><span>A minute of questions, and a route tailored to your interests, time and mood</span></button>
       ${rec.length ? head("Recent") + `<div class="nv-rows">${rec.map(d => row(d)).join("")}</div>` : ""}
       ${head("Walk through in order")}<div class="nv-rows"><button class="nv-row" data-do="abs" data-hover><b>The Through Path</b><span>all 12 stations in depth, with forks</span></button>${list(TY.rt).map(d => row(d)).join("")}</div>
-      ${head("Practice and personal")}<div class="nv-rows"><button class="nv-row" data-do="path" data-hover><b>The Eight-Stage Path</b><span>learn, feel, live, reflect</span></button><button class="nv-row" data-do="mine" data-hover><b>My Astrolabe</b><span>what you have already visited; stored only in this browser</span></button></div>
+      ${head("Practice and personal")}<div class="nv-rows"><button class="nv-row" data-do="path" data-hover><b>Breathing, 5 minutes</b><span>a practice inside “The Eight-Stage Path”</span></button><button class="nv-row" data-do="mine" data-hover><b>My Astrolabe</b><span>what you have already visited; stored only in this browser</span></button></div>
       ${head("How it all works")}<div class="nv-rows">${list(TY.ref, d => d.ctx === TY.ref).map(d => row(d, "")).join("")}</div>`;
   }
   // ---- полное оглавление ----
@@ -25421,6 +25464,7 @@ const NAVI = (() => {
     if (toc.c) return toc.c; const A = SRCH.all, T = t => A.filter(d => d.type === t), G = (nm, L, by) => { if (!by) return { nm, kids:L }; const m = new Map(); L.forEach(d => { const k = by(d); if (!m.has(k)) m.set(k, []); m.get(k).push(d); }); return { nm, kids:[...m].map(([k, v]) => ({ nm:k, kids:v })) }; };
     const B = T(TY.bio), sec = [
       { id:"ring", nm:"Twelve stations", sub:"the ring and all the layers beneath it", th:0, kids:ST.map((s, i) => { const L = A.filter(d => d.type === TY.lv && d.st === i), m = new Map(); L.forEach(d => { if (!m.has(d.g)) m.set(d.g, []); m.get(d.g).push(d); }); const st = A.find(d => d.type === TY.st && d.st === i); return { nm:s.n + " · " + s.name, st:i, self:st, kids:m.size > 1 ? [...m].map(([k, v]) => ({ nm:k, kids:v })) : L }; }) },
+      { id:"dive", nm:"Dives", sub:"deep into one world, layer by layer", th:43, kids:A.filter(d => d.g === "dive") },
       { id:"time", nm:"Cosmic Calendar", sub:"events of 13.8 billion years", th:12, go:THEMES[0].go, ...G("", T(TY.ev), d => d.g), nm:"Cosmic Calendar" },
       { id:"tree", nm:"Tree of Life", sub:"the kinship of all living things", th:13, go:THEMES[1].go, kids:G("", T(TY.tr), d => d.g).kids },
       { id:"bio", nm:"Biosphere", sub:"strata, creatures, biomes, experiments", th:14, go:THEMES[2].go, kids:[...["Layers", "Earth’s biomes", "Basics of biology", "Mechanisms of evolution"].map(g => ({ nm:g, kids:B.filter(d => d.g === g) })), { nm:"Creatures by era", kids:G("", T(TY.sp), d => d.g).kids }] },
@@ -25430,7 +25474,7 @@ const NAVI = (() => {
       { id:"lab", nm:"Experiments: the body as a universe", sub:"five interactives", th:23, go:X.lab.go, kids:T(TY.lab) },
       { id:"iz", nm:"The Underside", sub:"the second part of the site, without words", th:42, go:() => RT.go({ t:"iz" }), kids:[] },
       { id:"rt", nm:"Tours", sub:"ready-made tours", th:9, go:() => openRouteList(), kids:T(TY.rt) },
-      { id:"me", nm:"The Path and personal", sub:"compass, practice, diary", th:47, kids:["Path Compass", "The Eight-Stage Path", "My Astrolabe"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
+      { id:"me", nm:"Start, practice, personal", sub:"title page, compass, breathing, diary", th:47, kids:["Title page · start of the site", "Path Compass", "The Eight-Stage Path", "My Astrolabe"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
       { id:"ref", nm:"Reference and documents", sub:"how to use it, sources, rights", th:47, kids:T(TY.ref) } ];
     const cnt = g => g.act ? 1 : (g.kids || []).reduce((s, q) => s + cnt(q), 0); (function walk(L, p){ L.forEach((g, i) => { if (g.act) return; g.key = p + "/" + (g.id || i); g.n = cnt(g); walk(g.kids || [], g.key); }); })(sec, ""); toc.all = A.length; return toc.c = sec;
   }
@@ -25439,12 +25483,12 @@ const NAVI = (() => {
   const chHere = () => { const c = document.querySelector(".chapter.open"); return c ? CH[c.id] || "" : ""; };
   function node(g, lv){
     if (g.act){ const c = g.ctx || "", hide = [TY.lv, TY.fly, TY.sky, TY.dm, TY.tr, TY.ev, TY.ref].includes(g.type) || ["Earth biome", "mechanism of evolution", "basics of biology"].includes(c); return row(g, hide ? "" : g.type === TY.bio && c.includes(" · ") ? c.split(" · ").slice(1).join(" · ") : c); }
-    const on = open.has(g.key), k = groups.push(g) - 1;
-    return `<div class="nv-g l${lv}${on ? " on" : ""}"><div class="nv-gh"><button class="nv-gt" data-k="${k}" aria-expanded="${on}" data-hover>${lv === 0 ? `<span class="nv-pic s" style="${thumbCss(g.th)}"></span>` : ""}<span class="nv-gn"><b>${esc(g.nm)}</b>${g.sub ? `<span>${esc(g.sub)}</span>` : ""}</span>${lv === 0 && g.id === hereCh || g.st != null && g.st === here && !hereCh ? '<span class="nv-hr mono">you are here</span>' : ""}${g.n ? `<i class="mono">${g.n}</i>` : ""}${(g.kids || []).length ? '<em aria-hidden="true"></em>' : ""}</button>${g.go || g.self ? `<button class="nv-gg" data-go="${k}" aria-label="${esc("Open: " + g.nm)}" title="Open" data-hover>→</button>` : ""}</div>${on ? `<div class="nv-gk">${g.kids.map(q => node(q, lv + 1)).join("")}</div>` : ""}</div>`;
+    const on = open.has(g.key), k = groups.push(g) - 1, ow = !!(g.go || g.self), kd = (g.kids || []).length, cx = (g.n && kd ? `<i class="mono">${g.n}</i>` : "") + (kd ? '<em aria-hidden="true"></em>' : "");
+    return `<div class="nv-g l${lv}${on ? " on" : ""}"><div class="nv-gh"><button class="nv-gt" ${ow ? `data-go="${k}"` : `data-k="${k}" aria-expanded="${on}"`} data-hover>${lv === 0 ? `<span class="nv-pic s" style="${thumbCss(g.th)}"></span>` : ""}<span class="nv-gn"><b>${esc(g.nm)}</b>${g.sub ? `<span>${esc(g.sub)}</span>` : ""}</span>${lv === 0 && g.id === hereCh || g.st != null && g.st === here && !hereCh ? '<span class="nv-hr mono">you are here</span>' : ""}${!ow ? cx : ""}</button>${ow && kd ? `<button class="nv-gx" data-k="${k}" aria-expanded="${on}" aria-label="${esc("Contents: " + g.nm)}" title="Contents" data-hover>${cx}</button>` : ""}</div>${on ? `<div class="nv-gk">${g.kids.map(q => node(q, lv + 1)).join("")}</div>` : ""}</div>`;
   }
   function allTab(){ groups = []; const S = toc(); return `<p class="nv-note">The whole site: ${toc.all} pages and places. Open a section or just start typing — the search covers everything at once.</p><div class="nv-toc">${S.map(g => node(g, 0)).join("")}</div>`; }
   function found(q){ const L = SRCH.query(q); qres = L; if (!L.length) return `<p class="nv-note">Nothing found. Try the beginning of the word or another word.</p>`; const m = new Map(); L.forEach(d => { if (!m.has(d.type)) m.set(d.type, []); m.get(d.type).push(d); });
-    return `<p class="nv-note">Found: ${L.length}${L.length === 60 ? "+" : ""}</p>` + [...m].map(([t, v]) => head(t, v.length) + `<div class="nv-rows">${v.map(d => row(d)).join("")}</div>`).join(""); }
+    return `<p class="nv-note">${SRCH.near ? "No exact match — something similar:" : `Found: ${L.length}${L.length === 60 ? "+" : ""}`}</p>` + [...m].map(([t, v]) => head(t, v.length) + `<div class="nv-rows">${v.map(d => row(d)).join("")}</div>`).join(""); }
   let qres = [], hereCh = "";
   function render(keep){
     const q = inp.value.trim(), top = keep ? body.scrollTop : 0; qx.hidden = !q; tabs.forEach(b => { const on = !q && b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on || q && b === tabs[0] ? 0 : -1; }); body.setAttribute("aria-labelledby", "nvT-" + tab); body.dataset.tab = q ? "find" : tab;
@@ -25495,7 +25539,7 @@ const NAVI = (() => {
   body.addEventListener("pointerover", e => reflect(e.target.closest("button"))); body.addEventListener("pointerleave", () => reflect(null)); body.addEventListener("focusin", e => { if (e.target.tagName === "BUTTON") reflect(e.target); });
   const DO = { compass:() => openCompass(), abs:() => openJourney("abs"), path:() => openPath(), mine:() => openMine(), iz:() => RT.go({ t:"iz" }) };
   body.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
-    if (D.k){ const g = groups[+D.k]; if (!(g.kids || []).length){ if (g.go) leave(g.go); return; } open.has(g.key) ? open.delete(g.key) : open.add(g.key); const key = g.key; render(true); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].key === key); if (q) q.focus({ preventScroll:true }); }
+    if (D.k){ const g = groups[+D.k]; if (!(g.kids || []).length){ if (g.go) leave(g.go); return; } if (open.has(g.key)) open.delete(g.key); else { const up = g.key.slice(0, g.key.lastIndexOf("/") + 1); [...open].forEach(q => { if (q.startsWith(up) && !g.key.startsWith(q + "/")) open.delete(q); }); open.add(g.key); } const key = g.key; render(true); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].key === key); if (q){ q.focus({ preventScroll:true }); const G = q.closest(".nv-g"), r = G.getBoundingClientRect(), B = body.getBoundingClientRect(); if (r.top < B.top || r.bottom > B.bottom) G.scrollIntoView({ block:r.height > B.height || r.top < B.top ? "start" : "nearest" }); } }
     else if (D.go){ const g = groups[+D.go]; leave(g.go || g.self.act); }
     else if (D.i) leave(SRCH.all[+D.i].act);
     else if (D.open){ open = new Set(["/" + D.open]); setTab("all"); const q = [...body.querySelectorAll("[data-k]")].find(x => groups[+x.dataset.k].id === D.open); if (q){ q.scrollIntoView({ block:"start" }); q.focus({ preventScroll:true }); } }
@@ -25505,6 +25549,8 @@ const NAVI = (() => {
     else if (D.nudge){ NAVM.nudge(+D.nudge); shown(true); const q = body.querySelector(`[data-nudge="${D.nudge}"]`); if (q) q.focus({ preventScroll:true }); }
     else if (D.dive) leave(() => dive(+D.dive)); else if (D.ring) leave(() => RT.go({ t:"s", i:+D.ring })); else if (D.do) leave(DO[D.do]); });
   tabs.forEach(b => b.onclick = () => { setTab(b.dataset.tab); if (tab === "st") shown(true); });
+  $("mHow").onclick = () => leave(() => openRef("guide"));
+  const upP = v => menu.classList.toggle("nv-up", v); for (const ev of ["touchmove", "wheel"]) body.addEventListener(ev, () => { if (body.scrollTop > 16) upP(true); }, { passive:true }); inp.addEventListener("focus", () => { if (coarse) upP(true); }); stage.addEventListener("pointerdown", () => upP(false));
   let tq = 0; inp.addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => render(), 80); }); qx.onclick = () => { inp.value = ""; render(); inp.focus(); };
   // клавиатура: печать — сразу в поиск; ← → — станции (на вкладках — вкладки); ↑ ↓ — по строкам; Esc — очистить поиск или закрыть
   const onKey = e => {
@@ -25527,18 +25573,23 @@ const NAVI = (() => {
   // откуда вырастает прибор: с титула — из большой астролябии, со станции — из малого циферблата в углу
   function origin(){ if (pos < -.6 && !document.querySelector(".chapter.open")){ const v = new THREE.Vector3(), P = (x, z) => { v.set(x, 0, z).project(camera); return [(v.x + 1)/2*innerWidth, (1 - v.y)/2*innerHeight]; }, a = P(-43, 0), b = P(43, 0), c = P(0, 0); return [c[0], c[1], Math.max(4, Math.hypot(a[0] - b[0], a[1] - b[1])/2/10.42), 8]; }
     const r = $("mini").getBoundingClientRect(); return r.width && !document.querySelector(".chapter.open") ? [r.left + r.width/2, r.top + r.height/2, r.width/2/11.4, 0] : null; }
-  let dark = false, was = 0;
+  let dark = false, was = 0, lastPl = "";
+  // “вы здесь” словами: станция и слой, глава и место в ней
+  function place(){ const o = navHere(); if (o && o.t === "j"){ const S = ST[jSt]; return (S ? S.name + " → " : "") + o.nm; } if (o){ let q = ""; try { q = o.t === "bio" && o.e ? BIO_ERAS.find(e => e.id === o.e).nm : o.t === "bio" && o.bm != null ? BIO_BIOMES[o.bm].nm : o.t === "dm" ? (DIM_STEPS.find(s => s.n === o.n) || {}).nm || "" : ""; } catch(e){} return o.nm + (q ? " → " + q : ""); }
+    if (hereCh === "ref") return "Reference"; if (hereCh === "me") return document.querySelector(".chapter.open").getAttribute("aria-label"); if (hereCh === "rt") return "Tours"; const i = mpHere(); return i >= 0 ? ST[i].n + " · " + ST[i].name : pos < -.5 ? "title page" : "between stations"; }
+  const CHST = { time:2, tree:5, bio:5, th:6, dm:2, cos:3, lab:6 };   // станция, на которую смотрит стрелка, когда меню открыто из главы
   function toggle(on){
-    if (on){ menu.classList.toggle("nv-first-open", !toggle.n && !reduce); toggle.n = 1; if (!inited) init(); hereCh = chHere(); seen = jrLoad().seen; here = mpHere(); if (typeof humanOpen !== "undefined" && humanOpen) here = jSt; dark = coverT > .9; layout(); NAVM.from(origin()); if (!NAVM.on) NAVM.select(here >= 0 ? here : Math.max(0, NAVM.sel), true); NAVM.marks(ST.map((s, i) => has("st:" + i)), here); NAVM.open(true);
-      if (typeof humanOpen !== "undefined" && humanOpen){ open.add("/ring"); open.add("/ring/" + jSt); } setTab(tab || "all", true); if (tab === "all"){ const q = body.querySelector(".nv-gt .nv-hr"); if (q) q.scrollIntoView({ block:"nearest" }); } shown.i = -1; shown(true); hint.classList.remove("off"); const f = tabs.find(b => b.tabIndex === 0); setTimeout(() => { if (menuOpen) f.focus({ preventScroll:true }); }, 60); }
-    else { NAVM.open(false); setTip(); hovT = null; reflect(null); dn = null; }
+    if (on){ menu.classList.toggle("nv-first-open", !toggle.n && !reduce); toggle.n = 1; if (!inited) init(); hereCh = chHere(); const plc = place(); $("nvPlace").innerHTML = `<span>You are here:</span> ${esc(plc)}`; if (plc !== lastPl){ lastPl = plc; tab = "all"; open.clear(); } seen = jrLoad().seen; here = mpHere(); if (typeof humanOpen !== "undefined" && humanOpen) here = jSt; dark = coverT > .9; layout(); NAVM.from(origin()); if (!NAVM.on) NAVM.select(hereCh in CHST ? CHST[hereCh] : here >= 0 ? here : Math.max(0, NAVM.sel), true); NAVM.marks(ST.map((s, i) => has("st:" + i)), here); NAVM.open(true);
+      if (typeof humanOpen !== "undefined" && humanOpen){ open.add("/ring"); open.add("/ring/" + jSt); } setTab(tab || "all", true); if (tab === "all"){ const q = body.querySelector(".nv-gt .nv-hr"); if (q) q.scrollIntoView({ block:"center" }); else body.scrollTop = 0; } shown.i = -1; shown(true); hint.classList.remove("off"); const f = tabs.find(b => b.tabIndex === 0); setTimeout(() => { if (menuOpen) f.focus({ preventScroll:true }); }, 60); }
+    else { menu.classList.remove("nv-up"); NAVM.open(false); setTip(); hovT = null; reflect(null); dn = null; }
     if (document.querySelector(".chapter.open") && on) dark = dark || coverT > .3; }
   // вызывается из общего цикла кадров; true — кадр меню нарисован
   function frame(dt, T){
     if (!NAVM.on){ if (was){ was = 0; BRASS.apart(0); if (film) film.show(3, false); } return false; }
     was = 1; if (!over) NAVM.lamp(null, false); NAVM.update(dt, T); const k = NAVM.k; if (pos < -.5) BRASS.apart(clamp(k/.55, 0, 1));
     if (FL.length){ const on = NAVM.fans[1] && NAVM.fans[1].k > .85 && !last.port; FL.forEach((el, j) => { const f = NAVM.fans[j + 1]; if (!f || !f.g){ el.style.opacity = 0; return; } const P = f.u.uPm.value, sx = Math.sin(P.x), side = Math.abs(sx) > .55; let dA = P.x - NAVM.fanA; if (Math.abs(dA) < .02) dA = -sx;   // сбоку подпись встаёт у свободного конца пластины, сверху и снизу — над её серединой
-      const [x, y] = side ? NAVM.proj(P.x + Math.sign(dA)*(P.y/2 + .035), P.z + P.w*.5, f.o.position.y) : NAVM.proj(P.x, P.z + P.w + .35, f.o.position.y), w = el.offsetWidth, h = el.offsetHeight, up = side ? (y < NAVM.proj(P.x, P.z, 0)[1]) : Math.cos(P.x) > 0; el.style.opacity = on ? 1 : 0; el.style.transform = `translate(${clamp(x - w/2, 8, last.x - w - 10).toFixed(1)}px,${(up ? y - h - 2 : y + 2).toFixed(1)}px)`; }); }
+      const sg = Math.sign(dA), own = sg*(P.x - NAVM.fanA) + P.y/2, far = Math.max(...NAVM.fans.map(q => q && q.g && q.u.uPm ? sg*(q.u.uPm.value.x - NAVM.fanA) + q.u.uPm.value.y/2 : -9)), la = NAVM.fanA + sg*(Math.max(own, far) + .035);   // не заезжать на соседнюю пластину
+      const [x, y] = side ? NAVM.proj(la, P.z + P.w*.5, f.o.position.y) : NAVM.proj(P.x, P.z + P.w + .35, f.o.position.y), w = el.offsetWidth, h = el.offsetHeight, up = side ? (y < NAVM.proj(P.x, P.z, 0)[1]) : Math.cos(P.x) > 0; el.style.opacity = on ? 1 : 0; el.style.transform = `translate(${clamp(x - w/2, 8, last.x - w - 10).toFixed(1)}px,${(up ? y - h - 2 : y + 2).toFixed(1)}px)`; }); }
     return true; }
   // сцена под прибором нужна, только пока ночь ещё не сгустилась
   const under = () => !NAVM.full && !(dark && menuOpen);
@@ -25674,10 +25725,11 @@ function goTo(i){
   travel = true; lastInput = performance.now();
 }
 function nudge(d){ lastInput = performance.now(); travel = false; target = Math.max(-1, target + d); }
-addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); const k = e.deltaMode === 1 ? .04 : .0011; nudge(clamp(e.deltaY*k, -.6, .6)); }, {passive:false});
-let ty = null;
-addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; }, {passive:true});
-addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY; nudge((ty - y)*.0042); ty = y; }, {passive:true});
+addEventListener("wheel", e => { if (locked()) return; e.preventDefault(); // щелчок колеса мыши — крупный шаг (двух хватает до соседней станции), тачпад — плавно
+  const big = e.deltaMode === 1 ? Math.abs(e.deltaY) >= 2 : Math.abs(e.deltaY) >= 80 && Number.isInteger(e.deltaY); nudge(big ? Math.sign(e.deltaY)*.36 : clamp(e.deltaY*(e.deltaMode === 1 ? .04 : .0011), -.6, .6)); }, {passive:false});
+let ty = null, tx = null;
+addEventListener("touchstart", e => { if (locked()) return; ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, {passive:true});
+addEventListener("touchmove", e => { if (ty === null || locked() || GRAB.on) return; const y = e.touches[0].clientY, x = e.touches[0].clientX, a = ty - y, b = tx - x; nudge((Math.abs(b) > Math.abs(a) ? b : a)*.0042); ty = y; tx = x; }, {passive:true});
 addEventListener("touchend", () => { ty = null; });
 addEventListener("keydown", e => {
   if (IZ.active || bhDv) return;                        // в Изнанке клавиатурой правит она сама (Esc — выход)
@@ -25693,6 +25745,12 @@ addEventListener("keydown", e => {
   if (e.key === "Home"){ target = -1; travel = true; }
 });
 $("begin").onclick = () => goTo(0);
+// шаг к соседней остановке — кнопки под описанием станции
+function stepRing(d){ const r = Math.round(target); target = d > 0 ? (target < -.5 ? 0 : r + 1) : Math.max(-1, r - 1); travel = true; lastInput = performance.now(); }
+function goTitle(){ closeChapters(); surface(); toggleMenu(false); target = -1; travel = true; lastInput = performance.now(); }
+$("toTitle").onclick = goTitle; $("stPrev").onclick = () => stepRing(-1); $("stNext").onclick = () => stepRing(1);
+const stopName = m => m < 0 ? "Title page" : m === 7 ? PORTALS[0].title : m === 13 ? PORTALS[1].title : ST[stopOf(m).st].name;
+function stepNames(stop){ if (stop < 0) return; const p = Math.round(pos); $("stPrev").lastChild.textContent = stopName(p <= 0 ? -1 : mod(stop - 1, 14)); $("stNext").firstChild.textContent = stopName(mod(stop + 1, 14)); }
 
 const P = { pos:new THREE.Vector3(), tgt:new THREE.Vector3(), up:new THREE.Vector3() };
 const OV = { pos:new THREE.Vector3(0, 122, .001), tgt:new THREE.Vector3(0,0,0), up:new THREE.Vector3(0,0,-1) };
@@ -25774,7 +25832,7 @@ function bhTick(dt){
 }
 
 const HNIGHT = new THREE.Color("#091020");
-let last = performance.now(), T = 0;
+let last = performance.now(), T = 0, stepK = 0;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; U.time.value = T;
@@ -26160,11 +26218,11 @@ function loop(now){
   const frac = Math.abs(pos - Math.round(pos));
   intro.style.opacity = String(clamp(1 - (pos + 1)*3, 0, 1));
   intro.style.visibility = pos > -.66 ? "hidden" : "visible";
-  hint.style.opacity = pos < -.5 ? "0" : ".9";
+  hint.style.opacity = pos < -.5 ? "0" : "1"; hint.style.visibility = pos < -.5 ? "hidden" : ""; if (pos > -.7) TPICK.off(); { const d = clamp((target - Math.round(pos))*2, 0, 1); if (d !== stepK){ stepK = d; $("stNext").lastChild.style.transform = `scaleX(${d.toFixed(3)})`; } }
   if (pos < -.5) showStation(-1);
   else if (frac < .35 && sp.st !== undefined) showStation(sp.st);
   const stopIdx = pos < -.5 ? -1 : mod(Math.round(pos), 14);
-  if (stopIdx !== lastStop){ lastStop = stopIdx; }
+  if (stopIdx !== lastStop){ lastStop = stopIdx; stepNames(stopIdx); }
   // пока открыта панель погружения, надпись портала не показываем: станция VIII стоит сразу
   // за порталом “Вовнутрь”, и при входе из меню он проступал поверх её сцены
   showPortal(k > .03 && hE < .5 ? (kA > kB ? 0 : 1) : -1);
@@ -26176,7 +26234,7 @@ function loop(now){
   }
   stEl.style.opacity = pos < -.5 ? "0" : String((1 - smooth(.12, .42, frac))*(1 - k)*(1 - uiHide));
   stEl.style.visibility = uiHide > .98 ? "hidden" : "";
-  $("foot").style.opacity = String(1 - uiHide*(dE > hE ? 1 : .85));
+  $("foot").style.opacity = String(1 - uiHide); $("foot").style.visibility = uiHide > .6 ? "hidden" : "";   // в погружении циферблат не виден — значит, и не нажимается
   gauge.style.opacity = String(1 - uiHide);
   $("shade").style.opacity = String(1 - uiHide);
 

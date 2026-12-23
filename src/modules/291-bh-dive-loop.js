@@ -41,7 +41,7 @@ function bhTick(dt){
 }
 
 const HNIGHT = new THREE.Color("#091020");
-let last = performance.now(), T = 0;
+let last = performance.now(), T = 0, stepK = 0;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; U.time.value = T;
@@ -427,11 +427,11 @@ function loop(now){
   const frac = Math.abs(pos - Math.round(pos));
   intro.style.opacity = String(clamp(1 - (pos + 1)*3, 0, 1));
   intro.style.visibility = pos > -.66 ? "hidden" : "visible";
-  hint.style.opacity = pos < -.5 ? "0" : ".9";
+  hint.style.opacity = pos < -.5 ? "0" : "1"; hint.style.visibility = pos < -.5 ? "hidden" : ""; if (pos > -.7) TPICK.off(); { const d = clamp((target - Math.round(pos))*2, 0, 1); if (d !== stepK){ stepK = d; $("stNext").lastChild.style.transform = `scaleX(${d.toFixed(3)})`; } }
   if (pos < -.5) showStation(-1);
   else if (frac < .35 && sp.st !== undefined) showStation(sp.st);
   const stopIdx = pos < -.5 ? -1 : mod(Math.round(pos), 14);
-  if (stopIdx !== lastStop){ lastStop = stopIdx; }
+  if (stopIdx !== lastStop){ lastStop = stopIdx; stepNames(stopIdx); }
   // пока открыта панель погружения, надпись портала не показываем: станция VIII стоит сразу
   // за порталом «Вовнутрь», и при входе из меню он проступал поверх её сцены
   showPortal(k > .03 && hE < .5 ? (kA > kB ? 0 : 1) : -1);
@@ -443,7 +443,7 @@ function loop(now){
   }
   stEl.style.opacity = pos < -.5 ? "0" : String((1 - smooth(.12, .42, frac))*(1 - k)*(1 - uiHide));
   stEl.style.visibility = uiHide > .98 ? "hidden" : "";
-  $("foot").style.opacity = String(1 - uiHide*(dE > hE ? 1 : .85));
+  $("foot").style.opacity = String(1 - uiHide); $("foot").style.visibility = uiHide > .6 ? "hidden" : "";   // в погружении циферблат не виден — значит, и не нажимается
   gauge.style.opacity = String(1 - uiHide);
   $("shade").style.opacity = String(1 - uiHide);
 

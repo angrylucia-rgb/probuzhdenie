@@ -46,7 +46,7 @@ const SRCH = (() => {
     TH_FIG.forEach(f => add(TY.fg, f.nm, f.yr, [f.tg, f.pl, f.key, f.art.join(" ")].join(" "), () => openThought(f.id), "fg:" + f.id, f.b === "o" ? "Опыт: традиции" : "Измерение: наука"));
     // маршруты и главы
     ROUTES.forEach(r => add(TY.rt, r.nm, `${r.steps.length} шагов`, r.sub + " " + r.steps.map(s => s.h + " " + s.tx).join(" "), () => RT.start(r.id), "rt:" + r.id));
-    add(TY.ch, "Путь из восьми этапов", "дыхание сердца", "узнать почувствовать прожить осмыслить практика дыхание", () => RT.go({ t:"path" }));
+    add(TY.ch, "Путь из восьми этапов", "дыхание сердца", "узнать почувствовать прожить осмыслить практика дыхание дыхание дыхательная практика медитация упражнение йога цигун таймер", () => RT.go({ t:"path" }));
     add(TY.ch, "Изнанка", "вторая часть сайта", "опыт без слов звук цвет движение миры", () => RT.go({ t:"iz" }));
     add(TY.ch, "Сколько лететь", "глубокий космос · полёт к звёздам", "расстояние скорость свет световой год вояджер корабль ракета луна марс солнце проксима андромеда галактика относительность парадокс близнецов", () => openFly(null, null, "fly"));
     add(TY.ch, "Опыты · тело как вселенная", "станция «Человек» · интерактивы", "тело атомы элементы звёзды дыхание сердце пульс эритроцит кровь нейрон импульс миелин возраст", () => RT.go({ t:"lab" }));
@@ -59,6 +59,9 @@ const SRCH = (() => {
     add(TY.ch, "Звезда вашего рождения", "глубокий космос · личное", "звезда рождения год возраст свет вега арктур альтаир капелла альдебаран", () => RT.go({ t:"sky", d:"born" }));
     FLY_DEST.forEach(d => add(TY.fly, "Сколько лететь: " + d.nm, d.ly ? "световых лет: " + d.ly : "", d.note, () => RT.go({ t:"fly", d: d.id }), "fly:" + d.id));
     FLY_DEST.forEach(d => add(TY.sky, "Когда вышел свет: " + d.nm, "", FLY_THEN[d.id] || d.note, () => RT.go({ t:"sky", d: d.id }), "sky:" + d.id));
+    // погружения в отдельные миры — чтобы находились по простому слову
+    [["Погружение в Землю", "earth", 5, "земля глубина слои атмосфера океан ядро"], ["Погружение в человека", "human", 6, "человек тело чакры центры органы скелет"], ["Сон и сознание", "dream", 6, "сон сновидения мозг медитация"], ["Луна", "moon", 4, "спутник тейя приливы фазы рождение луны"], ["Юпитер и Европа", "jup", 4, "газовый гигант спутник океан"], ["Чёрная дыра", "bh", 3, "центр галактики стрелец горизонт событий изнанка"]].forEach(([nm, id, i, kw]) => add(TY.ch, nm, "погружение · станция " + ST[i].n, kw, () => RT.go({ t:"j", id, d:0 }), null, "dive", i));
+    add(TY.ch, "Титул · начало сайта", "", "главная домой начало старт первая страница", () => goTitle());
     add(TY.ch, "Космический календарь", "13,8 млрд лет в одном году", "календарь Саган время история", () => openTime());
     add(TY.ch, "Древо жизни", "4 млрд лет родства", "эволюция родство филогения виды", () => openTree());
     add(TY.ch, "Моя астролябия", "личная карта", "пройдено посещено дневник практики мой путь история", () => openMine());
@@ -70,18 +73,22 @@ const SRCH = (() => {
     [["guide","Как пользоваться"],["rosetta","Розеттский камень"],["principles","Десять принципов"],["sounds","Звуки кольца"],["sources","Источники"]].forEach(([tab, nm]) => add(TY.ref, nm, "Справочник", nm, () => openRef(tab)));
     [["lg-terms", "Пользовательское соглашение"], ["lg-priv", "Конфиденциальность"], [null, "Правовая информация"]].forEach(([id, nm]) => add(TY.ref, nm, "документы", "права лицензии данные", () => openLegal(id || undefined)));
   }
-  // ---- поиск: все слова запроса должны встретиться; имя весит больше текста ----
+  // ---- поиск: все слова запроса должны встретиться (по основе слова: «дыхательная» найдёт «дыхание»); имя весит больше текста ----
+  const EN = SITE_LANG === "en", END = EN ? /(ings?|ies|es|ed|s|y|e)$/ : /(ательн..?.?|ительн..?.?|ениями?|аниями?|ения|ания|ение|ание|ыми|ими|ого|его|ому|ему|ами|ями|ая|яя|ое|ее|ые|ие|ый|ий|ой|ую|юю|ых|их|ам|ям|ах|ях|ов|ев|ей|ом|ем|а|я|о|е|и|ы|у|ю|ь|й)$/;
+  const stem = w => { if (w.length < 5) return w; const s = w.replace(END, ""); return s.length >= 4 ? s : w.slice(0, 4); };
   function find(q){
     const ws = norm(q).split(/[\s,.;:!?«»"()—–-]+/).filter(w => w.length > 1);
     if (!ws.length) return [];
-    const out = [];
-    for (const d of IDX){
-      if (!ws.every(w => d.t.includes(w))) continue;
-      let sc = 0;
-      for (const w of ws){ if (d.n.startsWith(w)) sc += 100; else if (d.n.includes(w)) sc += 60; else sc += 10; }
+    const st = ws.map(stem), nq = norm(q), out = []; find.near = false;
+    const pass = min => { for (const d of IDX){
+      let hit = 0, sc = 0;
+      for (let k = 0; k < ws.length; k++){ const w = ws[k], s = st[k]; if (d.n.startsWith(w)) sc += 100; else if (d.n.includes(w)) sc += 60; else if (d.n.includes(s)) sc += 45; else if (d.t.includes(w)) sc += 10; else if (d.t.includes(s)) sc += 6; else continue; hit++; }
+      if (hit < min) continue; if (min < ws.length) sc += hit*200;
+      if (d.n === nq) sc += 500; else if (d.n.startsWith(nq)) sc += 120*nq.length/d.n.length + 40;   // точное название — первым
       sc += ({ [TY.st]:8, [TY.rt]:7, [TY.ch]:6, [TY.lv]:5, [TY.lab]:6, [TY.tr]:4, [TY.ev]:4, [TY.fg]:4, [TY.dm]:5, [TY.bio]:4, [TY.sp]:3, [TY.atl]:5, [TY.ref]:2 })[d.type] || 0;
       out.push([sc, d]);
-    }
+    } };
+    pass(ws.length); if (!out.length && ws.length > 1){ pass(1); find.near = out.length > 0; }
     return out.sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
   }
   function snippet(d, q){
@@ -103,7 +110,7 @@ const SRCH = (() => {
       res.innerHTML = `<p class="mono sr-hint">Маршруты — или начните вводить: «митохондрии», «Будда», «чёрная дыра», «сон»…</p>` + list(items, "");
     } else {
       items = find(q);
-      res.innerHTML = items.length ? list(items, q) : `<p class="sr-none">Ничего не нашлось. Попробуйте другое слово или его начало.</p>`;
+      res.innerHTML = items.length ? (find.near ? `<p class="mono sr-hint">Точного совпадения нет — похожее:</p>` : "") + list(items, q) : `<p class="sr-none">Ничего не нашлось. Попробуйте другое слово или его начало.</p>`;
     }
     hi = 0; mark();
     res.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => pick(+b.dataset.i); b.onmouseenter = () => { hi = +b.dataset.i; mark(); }; });
@@ -130,6 +137,6 @@ const SRCH = (() => {
     else if (e.key === "/" && !typing && !IZ.active){ e.preventDefault(); openS(); }
   }, true);
   $("btnSearch").onclick = openS;
-  return { TY, open: openS, close, list: snippet, query: q => { if (!IDX) build(); return find(q); }, get all(){ if (!IDX) build(); return IDX; }, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
+  return { TY, get near(){ return find.near; }, open: openS, close, list: snippet, query: q => { if (!IDX) build(); return find(q); }, get all(){ if (!IDX) build(); return IDX; }, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
 })();
 

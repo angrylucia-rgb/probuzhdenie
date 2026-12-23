@@ -147,7 +147,7 @@ function chFrom(key){
   CH_BACK[key] = o || null; chBackUI(key);
 }
 function chBackUI(key){ const b = $(CH_CLOSE[key]); if (!b) return; const o = CH_BACK[key];
-  b.textContent = o ? "← Назад" : "Вернуться на кольцо ✕"; if (o) b.title = o.nm ? "Вернуться: " + o.nm : "Вернуться"; else b.removeAttribute("title"); }
+  { const nm = o && o.nm || ""; b.textContent = o ? "← Назад" + (nm && nm.length < 30 ? ": " + nm : "") : "На кольцо ✕"; }; if (o) b.title = o.nm ? "Вернуться: " + o.nm : "Вернуться"; else b.removeAttribute("title"); }
 function chBack(key){ const o = CH_BACK[key]; if (!o) return false;
   NAV_SKIP = true; try { RT.go(Object.assign({ now:true }, o)); } finally { NAV_SKIP = false; } return true; }
 const RT = (() => {
