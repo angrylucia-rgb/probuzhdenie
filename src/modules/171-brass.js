@@ -233,7 +233,7 @@ const BRASS = (() => {
   let w = 0;
   function update(dt, o){                                              // o: { e, hE, px, py }
     w += dt*(reduce ? 0 : 1);
-    U0.uMs.value.set(o.px, o.py); U0.uTi.value = 1 - smooth(0, .5, o.e); U0.uLum.value = (1 - .45*o.hE)*(.92 + .08*Math.sin(w*.23)); U0.uSL.value = (.35 + .65*o.e)*(1 - .3*o.hE);
+    U0.uMs.value.set(o.px, o.py); U0.uTi.value = 1 - smooth(0, .5, o.e); U0.uLum.value = (1 - .45*o.hE)*(o.lum == null ? 1 : o.lum)*(.92 + .08*Math.sin(w*.23)); U0.uSL.value = (.35 + .65*o.e)*(1 - .3*o.hE);
     gear.rotation.y = -w*.012; const q = 446/cogZ;
     for (const h of cogs.children) h.rotation.y = gear.rotation.y*q + h.userData.a*(q - 1) + Math.PI/2 - .72*TAU/cogZ;   // зуб шестерни — в впадине кольца
     rete.rotation.y = -w*.0035; const rf = 1 - smooth(.35, .85, o.e); rete.visible = rf > .01;   // к станциям «паук» тает: он заслонял бы кадр снизу

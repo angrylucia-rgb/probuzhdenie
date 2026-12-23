@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-lRZWo+MlONv1muqSxXfG4WPivLlPt6u+IcHYoqfP0mc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-V0cGGT1Ndq0KDWnu8rfDthiQ7LTOvAjziBqbzhj6M7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -1291,6 +1291,24 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
   .at-grid{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.at-grid::-webkit-scrollbar{display:none}.at-c{flex:0 0 auto;max-width:9.5em}.at-c b{font-size:12px}
   .fl-modes button{font-size:11.5px;padding:5px 4px}
 }
+/* v207: светлая станция (Солнце во весь край) — под меню, шкалой и циферблатом мягкая тень */
+.shade::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.2s;background:linear-gradient(180deg,rgba(5,6,12,.86),rgba(5,6,12,0) 17%),linear-gradient(270deg,rgba(5,6,12,.80),rgba(5,6,12,.45) 7%,rgba(5,6,12,0) 17%),radial-gradient(26% 40% at 96% 100%,rgba(5,6,12,.82),rgba(5,6,12,.5) 55%,transparent)}
+body.st-lit .shade::after{opacity:1}
+@media(max-width:759px){.shade::after{background:linear-gradient(180deg,rgba(5,6,12,.88),rgba(5,6,12,0) 13%)}}
+/* v207: режим “без текста” */
+.bare-out{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);z-index:60;background:rgba(5,6,12,.42);border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:10px 18px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);transition:opacity .9s,color .3s}
+.bare-out:hover,.bare-out:focus-visible{color:var(--ink)}
+.bare-cap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);text-align:center;font:400 clamp(26px,3.4vw,46px)/1.1 var(--disp,Forum,Georgia,serif);color:var(--ink);opacity:0;transition:opacity 1.4s;pointer-events:none;text-shadow:0 0 34px #04050c,0 0 12px #04050c;z-index:59;padding:0 24px}
+body.bare .bare-cap.on{opacity:.92}
+body.bare :is(.ui>.st,.gauge,.foot,.hd-grid,#hBack,.brand,.shade,.cp-invite,.lang-tip,.acts,.tomenu){opacity:0!important;visibility:hidden;pointer-events:none!important;transition:opacity .9s,visibility 0s .9s}
+body.bare .ch-human{background:none!important;border-color:transparent!important}
+body.bare .ch-human::before,body.bare .ch-human::after{opacity:0!important;transition:opacity .9s}
+body.bare .portal :is(p,.po-scale,.eyebrow){opacity:0!important}
+body.bare .grab-tip{opacity:0!important}
+body.bare-idle .bare-out{opacity:0}
+body.bare-idle,body.bare-idle *{cursor:none!important}
+body.bare-idle .cur{opacity:0!important}
+@media(max-width:1279px){.lbl-w{display:none}}
 </style>
 </head>
 <body>
@@ -1336,6 +1354,7 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
       </div>
       <button class="act mono" id="btnSearch" aria-label="Search the site (Ctrl+K)" data-hover><span class="lbl">Search</span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg></button>
       <button class="act mono" id="sound" aria-pressed="false" data-hover><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span></button>
+      <button class="act mono" id="btnBare" aria-pressed="false" aria-label="No text — just the scene (T)" title="No text — just the scene (T)" data-hover><span class="lbl lbl-w">No text</span><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4V1h3M11 1h3v3M14 8v3h-3M4 11H1V8"/><circle cx="7.5" cy="6" r="1.6"/></svg></button>
       <button class="act mono" id="menuBtn" data-hover><span class="lbl">Stations</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </div>
@@ -1638,6 +1657,9 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
   <button class="close mono" id="cpClose" data-hover>Close ✕</button>
   <div class="cp-in"><div class="cp-body" id="cpBody"></div></div>
 </section>
+
+<div class="bare-cap" id="bareCap" aria-live="polite"></div>
+<button class="bare-out mono" id="bareOut" hidden data-hover>Bring the text back</button>
 
 <aside class="cp-invite" id="cpInvite" aria-hidden="true"><span>Not sure where to begin? <b>Path Compass</b> — just one minute.</span><button class="btn" id="cpInvGo" data-hover>Open</button><button class="rb-x" id="cpInvX" aria-label="Close the invitation" data-hover>✕</button></aside>
 
@@ -1971,7 +1993,7 @@ const HEAD = `
 uniform float uTime; uniform float uPR; uniform float uOpacity; uniform float uSize; uniform float uFocus; uniform float uSpeed; uniform float uProg;
 attribute float aSeed; attribute vec3 aRnd; attribute vec3 aColor; attribute float aSize;
 varying vec3 vColor; varying float vAlpha;
-uniform vec3 uCur; uniform float uHov; uniform float uPush; uniform float uRad; uniform float uDive; uniform float uSharp; uniform float uSolid;
+uniform vec3 uCur; uniform float uHov; uniform float uPush; uniform float uRad; uniform float uDive; uniform float uSharp; uniform float uSolid; uniform float uHush;
 uniform sampler2D uLand; uniform sampler2D uMap; uniform sampler2D uWake; uniform float uWk; uniform mat3 uDq;
 float landT(vec3 q){ vec3 n = normalize(q); vec2 uv = vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); return (texture2D(uLand, uv).r - 0.5)*2.0 + 0.18; }
 vec4 mapT(vec3 q){ vec3 n = normalize(q); return texture2D(uMap, vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5)); }
@@ -1985,7 +2007,7 @@ const FRAG = `varying vec3 vColor; varying float vAlpha;
 void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; float al = g * vAlpha; if (al < 0.002) discard; gl_FragColor = vec4(vColor, al); }`;
 function pmat(chunk, size, decl){
   return new THREE.ShaderMaterial({
-    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uWake:U.wake, uWk:{value:1}, uDq:U.dq, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uSharp:{value:1}, uSolid:{value:0} },
+    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uWake:U.wake, uWk:{value:1}, uDq:U.dq, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uHush:{value:0}, uSharp:{value:1}, uSolid:{value:0} },
     vertexShader: HEAD + (decl || "") + `void main(){
       vec3 p = position; vec3 col = aColor; float a = 1.0; float s = aSize;
       ${chunk}
@@ -2004,6 +2026,7 @@ function pmat(chunk, size, decl){
       vec3 wk = texture2D(uWake, clamp(gl_Position.xy/gl_Position.w*0.5 + 0.5, 0.0, 1.0)).rgb*uWk;
       gl_Position.xy += wk.xy*vec2(projectionMatrix[0][0]/projectionMatrix[1][1], 1.0)*2.0*gl_Position.w;
       a *= 1.0 + wk.z*0.9; gl_PointSize *= 1.0 + wk.z*0.35;
+      if (uHush > 0.0){ float hz = smoothstep(0.02, 0.55, wk.z); a *= mix(1.0, 0.045 + 1.5*hz + 0.9*pow(max(0.0, sin(uTime*(0.25 + aSeed*0.45) + aSeed*200.0)), 90.0), uHush); gl_PointSize *= 1.0 + 0.9*hz*uHush; }
       vColor = col;
       vAlpha = a * uOpacity * smoothstep(0.3, 2.5, d) * (0.4 + 0.6 * smoothstep(190.0, 30.0, d));
     }`,
@@ -5540,7 +5563,7 @@ const SOLAR_BUILD = g => {
     }
     return clamp(fitK*k, .3, 1.35);
   }
-  const upd = (t, H) => {
+  const upd = (t, H) => { const shw = H && H.sw || 0;
     const dt = Math.min(.05, Math.max(0, t - lt)); lt = t; T0 += dt;
     st.vis = H && H.v !== undefined ? H.v : 1;
     const solid = (H && H.sun) || 0;
@@ -5618,11 +5641,11 @@ const SOLAR_BUILD = g => {
     for (const om of orbMat) om.opacity = .16*orbF*born;
     belt.material.uniforms.uSharp.value = (st.sel === 8 ? 1 + 2.0*st.selE : 1 - away)*born;
     belt.material.uniforms.uPush.value = .25;
-    { const a = (1 - away)*st.vis*born; sunB.userData.show(a); sunB.material.uniforms.uGain.value = 2.6 - 1.6*smooth(0, .8, st.sunE)*(1 - smooth(1.15, 2.0, st.dv)); sunL.userData.show(a*(.45 + .55*st.sunE)); sunP.userData.show(a*st.sunE*.8*(1 - smooth(1.1, 1.8, st.dv))); }
+    { const a = (1 - away)*st.vis*born; sunB.userData.show(a); sunB.material.uniforms.uGain.value = 2.6 - 1.6*Math.max(shw, smooth(0, .8, st.sunE))*(1 - smooth(1.15, 2.0, st.dv)); sunL.userData.show(a*(.45 + .55*Math.max(shw, st.sunE))); sunP.userData.show(a*Math.max(shw, st.sunE)*.8*(1 - smooth(1.1, 1.8, st.dv))); }
     sunG.scale.setScalar(S_SUND*(1 - .68*smooth(1.15, 2.0, st.dv)));   // внутри гелиосферы звезда — маленький яркий диск
     for (const o of sunG.children) if (o.isPoints){ o.material.uniforms.uSharp.value = 1 - away;
                                                              o.material.uniforms.uFocus.value = st.sunE; }
-    sunHalo.material.opacity = .16*st.vis*(1 - away)*spO; sunCore.material.opacity = .55*st.vis*(1 - away)*spO;
+    sunHalo.material.opacity = .16*st.vis*(1 - away)*spO*(1 - shw); sunCore.material.opacity = .55*st.vis*(1 - away)*spO*(1 - shw);
     sunHalo.scale.setScalar(5.6*spK); sunCore.scale.setScalar(3.0*spK);
 
     sunW.set(0, 0, 0); sys.localToWorld(sunW);
@@ -6307,6 +6330,15 @@ g => {
      col = mix(col, vec3(1.0, 0.96, 0.9), uProg*0.75);
      a = (0.75 + 0.25*sin(uTime*2.0 + aSeed*9.0))*ig;`);
   g.add(nod);
+  // v207: на кольце камера стоит внутри сети — дальше вокруг та же паутина в большом масштабе (видна только в этом кадре)
+  let farW = null; const farGo = () => {
+    const nn = Array.from({ length:mobile ? 90 : 170 }, () => { const d = dir(), r = 7 + 24*Math.pow(Math.random(), .8); return [d[0]*r, d[1]*r*.8, d[2]*r]; }), ee = [];
+    nn.forEach((a, i) => { nn.map((b, j) => [j, (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2]).filter(q => q[0] !== i).sort((x, y) => x[1] - y[1]).slice(0, 4).forEach(([j]) => { if (j > i) ee.push([i, j]); }); });
+    farW = new THREE.Group(); g.add(farW);
+    farW.add(pts(26000*Q, (i,o) => { const e = ee[Math.floor(Math.random()*ee.length)], a = nn[e[0]], b = nn[e[1]], t = Math.random(), w = .16 + .34*Math.pow(Math.abs(t - .5)*2, 3), bow = Math.sin(t*Math.PI)*.5;
+        o.p = [a[0]+(b[0]-a[0])*t + gauss()*w, a[1]+(b[1]-a[1])*t + gauss()*w - bow, a[2]+(b[2]-a[2])*t + gauss()*w]; const r = Math.random(); o.c = r < .6 ? blue : r < .86 ? pink : white; o.s = .5 + Math.random()*.9; },
+      `a = (0.34 + 0.22*sin(uTime*0.8 + aSeed*40.0))*uSharp;`),
+      pts(nn.length*9, (i,o) => { const c = nn[i % nn.length], k = i < nn.length ? 0 : .5; o.p = [c[0] + gauss()*k, c[1] + gauss()*k, c[2] + gauss()*k]; o.c = i < nn.length ? white : i % 3 ? blue : pink; o.s = i < nn.length ? 3.4 + Math.random()*2.6 : 1 + Math.random(); }, `a = 0.8*uSharp;`)); farW.traverse(o => { if (o.isPoints) o.userData.self = true; }); };
   let rotY = 0, lt3 = 0;
   const upd = (t, H) => {
     const dt = Math.min(.05, Math.max(0, t - lt3)); lt3 = t;
@@ -6317,6 +6349,7 @@ g => {
     const zg = H && H.zs ? Math.min(1, Math.log(Math.max(1, H.zs))/3) : 0;
     fil.material.uniforms.uSize.value = 1 + zg*1.5;
     nod.material.uniforms.uSize.value = 1 + zg*1.1;
+    const sw = H && H.sw || 0; if (sw > .01 && !farW) farGo(); if (farW){ farW.visible = sw > .01; for (const o of farW.children){ o.material.uniforms.uSharp.value = sw; o.material.uniforms.uOpacity.value = H.v == null ? 1 : H.v; } }
   };
   // На переходе “Вселенная → Галактика” камера идёт в геометрический центр сети. Узлы начинаются с
   // радиуса 1 и связаны только с ближайшими соседями, так что середина — пустота: мы пролетаем сеть
@@ -6512,13 +6545,15 @@ g => {
      float fr = smoothstep(-0.2, 0.3, normalize((modelViewMatrix*vec4(normalize(p), 0.0)).xyz).z);
      a = mix(0.22, 1.0, max(L, ice))*mix(0.1, 1.0, fr)*uSharp; s *= mix(0.85, 1.3, L);`); g.add(dots);
   // v195: настоящая Земля; точечный глобус — пока грузятся карты
-  const real = earthBody({ view: true, sun: new THREE.Vector3(-.66, .36, .66) }); real.scale.setScalar(2.3); g.add(real);
+  const real = earthBody({ view: true, sun: new THREE.Vector3(-.66, .36, .66) }), sunD = real.userData.dir, sunA = sunD.clone(), sunB = new THREE.Vector3(.80, .34, -.16); real.scale.setScalar(2.3); g.add(real);
   g.add(pts(1400*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.55); o.c = C(0x6fe0c0); o.s = .6; },
     `p.xz = rot(uTime*0.07) * p.xz; a = 0.2 + 0.2*sin(uTime*3.0 + aSeed*50.0);`));
   const eg = glow(0x4aa3ff, 7.4, .2); g.add(eg);
-  const moon = glow(0xe6ebff, 1.1, .95); g.add(moon);
+  const moon = glow(0xe6ebff, 1.1, .95); g.add(moon); let mm = null;
   let ma = 0, lt = 0; return (t, H) => { const dt = Math.min(.05, Math.max(0, t - lt)); lt = t;
-    real.rotation.y = t*.12; { const k = real.userData.show(1); dots.material.uniforms.uSharp.value = 1 - k; dots.visible = k < .99; }
+    real.rotation.y = t*.12; { const sw = H.sw || 0; sunD.copy(sunA).lerp(sunB, sw); eg.material.opacity = .2*(1 - .85*sw)*(H.v == null ? 1 : H.v);
+      // v207: Луна — настоящая, как на своей странице; пока карты не пришли — светлое пятно
+      if (sw > .3) MMAP.want(); if (!mm && MMAP.st === 2){ mm = moonMesh(); mm.scale.setScalar(.30); mm.renderOrder = -1.5; mm.userData.self = true; g.add(mm); } if (mm){ mm.position.copy(moon.position); mm.material.uniforms.uA.value = H.v == null ? 1 : H.v; mm.material.uniforms.uSolid.value = .55 - sw*.5; mm.material.uniforms.uSpin.value = -Math.PI/2; moon.visible = false; } } { const k = real.userData.show(1); dots.material.uniforms.uSharp.value = 1 - k; dots.visible = k < .99; }
     ma += dt*(.1 + H.h*.05); moon.position.set(Math.cos(ma)*4.3, Math.sin(ma)*.9, Math.sin(ma)*4.3); g.rotation.y += (H.x*.25*H.h - g.rotation.y)*.012; g.rotation.x += (-H.y*.15*H.h - g.rotation.x)*.012; };
 },
 // VII · Человек — по силуэту
@@ -7294,7 +7329,10 @@ g => {
   g.add(pts(pairs*2, (i,o) => { const k = Math.floor(i/2), sg = i % 2 ? -1 : 1; o.p = base[k]; o.rnd = dirs[k].map(v => v*sg); o.seed = seeds[k]; o.c = sg > 0 ? C(0xff8fd0) : C(0x7fe6ff); o.s = 1.4; },
     `float life = fract(aSeed + uTime*0.18); float sep = sin(life*3.14159);
      p += aRnd*sep*0.75; a = sep*sep*0.9;`));
-  return t => { g.rotation.y = t*.04; g.rotation.x = .3; };
+  g.add(pts(9000*Q, (i,o) => { o.p = [gauss()*2.6, gauss()*1.9, gauss()*2.6]; o.s = .35 + Math.random()*.55; o.c = [C(0xbcd0ff), C(0x7fe6ff), C(0xff9fd6)][i % 3]; }, `a = 0.55*uHush; p += aRnd*0.12*sin(uTime*(1.0 + aSeed*2.0) + aSeed*40.0);`));
+  // v207: на кольце вакуум почти пуст: рябь вспыхивает там, где прошла рука (след WAKE), и медленно гаснет
+  const vp = g.children.filter(o => o.isPoints);
+  return (t, H) => { g.rotation.y = t*.04; g.rotation.x = .3; const h = WAKE.on ? H.sw || 0 : 0; for (const o of vp) o.material.uniforms.uHush.value = h; };
 },
 // XII · Пустота
 g => {
@@ -7669,7 +7707,7 @@ const BRASS = (() => {
   let w = 0;
   function update(dt, o){                                              // o: { e, hE, px, py }
     w += dt*(reduce ? 0 : 1);
-    U0.uMs.value.set(o.px, o.py); U0.uTi.value = 1 - smooth(0, .5, o.e); U0.uLum.value = (1 - .45*o.hE)*(.92 + .08*Math.sin(w*.23)); U0.uSL.value = (.35 + .65*o.e)*(1 - .3*o.hE);
+    U0.uMs.value.set(o.px, o.py); U0.uTi.value = 1 - smooth(0, .5, o.e); U0.uLum.value = (1 - .45*o.hE)*(o.lum == null ? 1 : o.lum)*(.92 + .08*Math.sin(w*.23)); U0.uSL.value = (.35 + .65*o.e)*(1 - .3*o.hE);
     gear.rotation.y = -w*.012; const q = 446/cogZ;
     for (const h of cogs.children) h.rotation.y = gear.rotation.y*q + h.userData.a*(q - 1) + Math.PI/2 - .72*TAU/cogZ;   // зуб шестерни — в впадине кольца
     rete.rotation.y = -w*.0035; const rf = 1 - smooth(.35, .85, o.e); rete.visible = rf > .01;   // к станциям “паук” тает: он заслонял бы кадр снизу
@@ -12062,7 +12100,7 @@ const stEl = $("st"), intro = $("intro"), count = $("count"), hint = $("hint"), 
 // v145: буквы поднимаются и на ходу “расшифровываются” — перебирают знаки и складываются в слово (≈ 0,5 с, только при смене заголовка)
 const SCR_G = "ABCDEFGHIJKLMNOPQRSTUVWXYZ·∴∵◊○●◐";
 function chars(el, text, base){
-  el.innerHTML = ""; const all = [];
+  el.innerHTML = ""; el.dataset.t = text; const all = [];
   text.split(" ").forEach((w, wi, arr) => {
     const wrap = document.createElement("span"); wrap.className = "chars";
     [...w].forEach((ch, k) => { const s = document.createElement("span"), dl = base + (wi*3 + k)*0.028; s.textContent = ch; s.style.animationDelay = dl + "s"; wrap.appendChild(s); all.push([s, ch, dl]); });
@@ -24873,6 +24911,70 @@ const FLOW = (() => {
     if (i !== last){ last = i; col(i, u.uC1.value); col(i + 1, u.uC2.value); }
     u.uF.value = f; u.uTh.value.set(i/N*TAU, (i + 1)/N*TAU); u.uK.value = v*.9; } };
 })();
+/* ---------- v207: режим “без текста” ----------
+   Одна кнопка (или клавиша T) — и остаётся сцена: панели, шкала, подписи гаснут, предмет встаёт по центру кадра.
+   Листать, поворачивать, погружаться можно как обычно; на новой станции или слое внизу ненадолго проступает имя.
+   Без движения мыши гаснут и кнопка возврата, и курсор. Работает на кольце и во всех погружениях основной сцены. */
+const BARE = (() => {
+  const b = document.body, btn = $("btnBare"), out = $("bareOut"), cap = $("bareCap");
+  let on = false, k = 0, key = "", tCap = 0, tIdle = 0, pend = 0;
+  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on) b.classList.add("bare-idle"); }, 2600); };
+  function set(v){
+    if (v === on) return; on = v; b.classList.toggle("bare", on); b.classList.remove("bare-idle"); btn.setAttribute("aria-pressed", String(on)); out.hidden = !on; key = "";
+    if (on){ toggleMenu(false); wake(); out.focus({ preventScroll:true }); } else { clearTimeout(tIdle); cap.classList.remove("on"); btn.focus({ preventScroll:true }); }
+  }
+  btn.onclick = () => set(true); out.onclick = () => set(false);
+  addEventListener("pointermove", wake, { passive:true }); addEventListener("pointerdown", wake, { passive:true });
+  const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
+  addEventListener("keydown", e => { wake();
+    if (on && e.key === "Escape"){ e.stopImmediatePropagation(); e.preventDefault(); set(false); return; }
+    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman)")){ e.preventDefault(); set(!on); } }, true);
+  // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
+  function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
+    pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
+  return { get on(){ return on; }, get k(){ return k; }, set,
+    step(dt, id){ const w = on ? 1 : 0; k += (w - k)*(1 - Math.exp(-dt*2.4)); if (Math.abs(w - k) < .001) k = w; if (on) name(id); } };
+})();
+/* ---------- v207: мизансцены — у каждой станции на кольце свой кадр ----------
+   Раньше все двенадцать были сняты одинаково: предмет в 13,5 от камеры, латунь понизу. Теперь станция задаёт кадр сама:
+   d — расстояние до точки внимания, az и el — откуда смотрим (градусы), roll — крен, fov — угол объектива, t — точка внимания
+   в осях станции (вправо, вверх, к зрителю), ox — сдвиг кадра вправо (доля ширины), br — яркость латуни, bv — её видимость, bg — яркость фона,
+   sway — размах медленного дрейфа, p — поправки для узкого экрана.
+   Между станциями камера отходит на общий план (вес падает до нуля), поэтому перелёт читается как “отъезд — путь — новый кадр”.
+   При погружении вес уходит вместе с кольцом: слои станции снимает прежняя камера. */
+const SHOT = (() => {
+  const DEG_ = Math.PI/180;
+  const L = [
+    /* I    */ { d:10, az:0, el:2, t:[0, -.5, 0], ox:.10, br:.45, sway:1.5 },
+    /* II   */ { d:5.2, az:24, el:10, roll:.16, fov:62, t:[0, 0, 0], ox:.13, br:.4, sway:7 },
+    /* III  */ { d:1.4, az:0, el:2, fov:76, t:[0, .6, 0], ox:.04, bv:0, sway:8 },
+    /* IV   */ { d:7.6, az:-18, el:-26, roll:-.20, fov:58, t:[.4, .6, 0], ox:.10, br:.6, sway:3 },
+    /* V    */ { d:.24, az:-6, el:3, fov:46, t:[0, .008, 0], ox:.34, bv:0, bg:.6, sway:3, p:{ d:.25, t:[0, .012, 0] } },
+    /* VI   */ { d:4.1, az:0, el:10, fov:48, t:[0, 1.45, 0], ox:.25, br:.35, bg:.5, sway:2 },
+    /* VII  */ { d:7.0, az:-7, el:-5, fov:44, t:[0, .25, 0], ox:.17, sway:2.5, p:{ d:8.2, t:[0, .75, 0] } },
+    /* VIII */ { d:5.0, az:18, el:-46, roll:.10, fov:60, t:[0, .3, 0], ox:.12, sway:4 },
+    /* IX   */ { d:10, az:0, el:7, fov:44, t:[0, .1, 0], ox:.20, br:.7, sway:3, p:{ d:12.5, t:[0, .4, 0] } },
+    /* X    */ { d:4.6, az:0, el:5, fov:66, t:[0, -.2, 0], ox:.10, br:.22, sway:3 },
+    /* XI   */ { d:3.2, az:0, el:0, fov:60, t:[0, 0, 0], ox:.08, bv:0, bg:.28, sway:3 },
+    /* XII  */ { d:22, az:0, el:6, fov:48, t:[0, -3.0, 0], ox:.16, br:.35, bg:.5, sway:1 }
+  ];
+  const D = { d:13.5, az:0, el:0, roll:0, fov:48, t:[0, 0, 0], ox:.08, br:1, bv:1, bg:1, sway:0 };
+  const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), q = new THREE.Vector3();
+  let i = 0, w = 0, cur = D;
+  // s — место на кольце, on — общий вес (кольцо открыто, порталов и погружений нет)
+  function step(P, s, on, T){
+    const r = Math.round(s); i = mod(r, N); cur = L[i];
+    w = on*(1 - smooth(.04, .55, Math.abs(s - r)));
+    if (w < .0005){ w = 0; return; }
+    const port = innerWidth < 760, o = port && cur.p ? { ...cur, ...cur.p } : cur, g = stations[i].g, m = port ? 1.45 : 1; cur = o;
+    const sw = reduce ? 0 : o.sway || 0, az = ((o.az || 0) + Math.sin(T*.09)*sw)*DEG_, el = ((o.el || 0) + Math.sin(T*.067 + 1)*sw*.35)*DEG_, t = o.t;
+    tgt.set(t[0], t[1], t[2]).applyQuaternion(g.quaternion).add(g.position);
+    pos.set(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)).multiplyScalar(o.d*m).applyQuaternion(g.quaternion).add(tgt);
+    P.pos.lerp(pos, w); P.tgt.lerp(tgt, w);
+  }
+  const mix = k => { const a = cur[k] != null ? cur[k] : D[k]; return D[k] + (a - D[k])*w; };
+  return { L, step, mix, of: j => j === i ? w : 0, get w(){ return w; }, get i(){ return i; }, get far(){ return clamp(cur.d/13.5, .12, 1)*w + 1 - w; } };
+})();
 /* ---------- v194: вступление — астролябия собирается из темноты ----------
    Камера скользит вдоль лимба, свет бежит по гравировке и зажигает её; у имени первой станции камера поднимается,
    на места встают внешнее кольцо, шестерни, “паук” и алидада, по кругу загораются станции, проступает заголовок.
@@ -25001,8 +25103,8 @@ function stationFit(i){
   // В портрете раскладка другая: объект живёт над текстовой панелью, сверху от него ничего нет,
   // а слева и справа он ничем не закрыт — иначе он вышел бы вдвое мельче, чем позволяет экран.
   const port = W < 760;
-  const ky = (port ? Math.min(.99 - fitV.y, fitV.y - .10) : Math.min(FIT_Y - fitV.y, FIT_Y + fitV.y))*hy/e[1];
-  const kx = (port ? Math.min(.97 - fitV.x, .97 + fitV.x) : Math.min(FIT_R - fitV.x, FIT_L + fitV.x))*hx/e[0];
+  const ky = (port ? Math.min(.99 - fitV.y, fitV.y - .10 + .99*BARE.k) : Math.min(FIT_Y - fitV.y, FIT_Y + fitV.y))*hy/e[1];
+  const kx = (port ? Math.min(.97 - fitV.x, .97 + fitV.x) : Math.min(FIT_R - fitV.x, FIT_L + (FIT_R - FIT_L)*BARE.k + fitV.x))*hx/e[0];
   return Math.max(.1, Math.min(kx, ky));
 }
 let px = 0, py = 0, roll = 0, fov = 48, W = 0, H = 0, fy = 0, lastStop = -99;
@@ -25115,6 +25217,7 @@ function loop(now){
     if (!reduce){ const ov = 1 - e; P.pos.x += (px*7 + Math.sin(T*.11)*2.2)*ov; P.pos.z += (py*7 + Math.cos(T*.09)*2.2)*ov; }   // над прибором камера чуть плывёт — по латуни ходят блики
     INTRO.cam(P);
   } else { P.pos.copy(S0.pos); P.tgt.copy(S0.tgt); P.up.copy(S0.up); }
+  SHOT.step(P, s, e*(1 - k)*(1 - Math.max(hE, dE)), T);   // v207: свой кадр станции
   if (hEa > .001){
     const g6 = stations[jSt].g.position;
     nIn.set(-g6.x, 0, -g6.z).normalize();
@@ -25156,19 +25259,22 @@ function loop(now){
   MF.cam(P);   // v183: полёт к Луне — камера доворачивает на неё
   camera.position.copy(P.pos); camera.up.copy(P.up); camera.lookAt(P.tgt);
   camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); camUp.crossVectors(right, fwd).normalize();
-  const par = e*(1 - Math.max(hE, dE)*.6);
+  const par = e*(1 - Math.max(hE, dE)*.6)*SHOT.far;
   camera.position.addScaledVector(right, px*.9*par).addScaledVector(camUp, -py*.5*par);
   camera.lookAt(P.tgt);
   if (!reduce){ roll += (clamp(-vel*.1, -.12, .12) - roll)*.1; camera.rotateZ(roll*e); }
-  const f = reduce ? 48 : 48 + clamp(Math.abs(vel)*6, 0, 14) + dB*24;
+  if (SHOT.w > 0) camera.rotateZ(SHOT.mix("roll"));
+  const f = reduce ? SHOT.mix("fov") : SHOT.mix("fov") + clamp(Math.abs(vel)*6, 0, 14) + dB*24;
   if (Math.abs(f - fov) > .01){ fov += (f - fov)*.1; camera.fov = fov; }
   const portrait = W < 760;
-  const vox = portrait ? 0 : -W*(.08*e*(1-uiHide) + .19*hE + .2*dE), voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE) : 0;
+  BARE.step(dt, humanOpen ? jId + ":" + Math.round(depth) : pos > -.5 && k < .3 ? "st" + SHOT.i : ""); const bk = 1 - BARE.k;
+  const vox = portrait ? 0 : -W*(SHOT.mix("ox")*e*(1-uiHide) + .19*hE + .2*dE)*bk, voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE)*bk : 0;
+  { const lit = SHOT.of(4) > .35; if (lit !== document.body.classList.contains("st-lit")) document.body.classList.toggle("st-lit", lit); }
   camera.setViewOffset(W, H, vox, voy, W, H);
-  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE);
+  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE)*bk;
   if (hE > .001){ mcam.setViewOffset(W, H, vox, voy, W, H); mcam.updateProjectionMatrix(); }
   camera.updateProjectionMatrix();
-  bgMat.uniforms.uC.value.set(portrait ? .5 : .58 + .1*uiHide, portrait ? .62 + .12*uiHide : .55);
+  bgMat.uniforms.uC.value.set(portrait ? .5 : .5 + (.08 + .1*uiHide)*bk, portrait ? .5 + (.12 + .12*uiHide)*bk : .5 + .05*bk);
   camera.updateMatrixWorld();
   MF.draw();
 
@@ -25304,7 +25410,7 @@ function loop(now){
   LAMP.step(dt); GRAB.step(dt, now);
   alid.rotation.y = -s/N*TAU;
   FLOW.step(s, e*(1 - Math.max(hE, dE)), k);
-  BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py });
+  BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py, lum: SHOT.mix("br") });
   for (let i = 0; i < N; i++){
     const st = stations[i];
     let d = Math.abs(mod(s - i, N)); d = Math.min(d, N - d);
@@ -25344,7 +25450,7 @@ function loop(now){
         st.dv = dv; st.hovWas = st.hov > 0;
       }
       if (st.hov === 0) st.H.h = 0;
-      st.H.v = v;
+      st.H.v = v; st.H.sw = SHOT.of(i);
       if (i === 4){ st.H.sun = humanOpen && jKind === "g" && jId === "g4" ? clamp(depth, 0, 1) : 0;
                     st.H.depth = humanOpen && jKind === "g" && jId === "g4" ? Math.max(0, depth) : 0;
                     // ветки станции V: Луна, Юпитер и Европа — свои сцены в той же группе станции
@@ -25417,7 +25523,7 @@ function loop(now){
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
   // чем на полтора градуса, поэтому их гасить не нужно — они и несут поток
   if (humanOpen && (jId === "human" || jId === "dream") && !tr) zAstro = Math.min(zAstro, Math.max(1 - .94*hE, zAstro - dt*1.4));      // лимб не идёт сквозь фигуру
-  astroFade((1 - dE*.85)*zAstro); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
+  astroFade((1 - dE*.85)*zAstro*SHOT.mix("bv")); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
   const speed = 26 + clamp(Math.abs(vel), 0, 3)*40;
   updatePortal(0, kA, clamp((m - 6.1)/1.8, 0, 1), T, speed);
   updatePortal(1, kB, clamp((m - 12.1)/1.8, 0, 1), T, speed);
@@ -25433,7 +25539,7 @@ function loop(now){
   tintTarget.set(k > .5 ? PORTALS[kA > kB ? 0 : 1].tint : TINT[mod(Math.round(s), 12)]);
   if (hNight > 0) tintTarget.lerp(HNIGHT, hNight);
   // на мягком переходе фон меняется медленнее: иначе смена тона выдаёт подмену кадра
-  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
+  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow).multiplyScalar(SHOT.mix("bg")); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
 
   // интерфейс
   const frac = Math.abs(pos - Math.round(pos));

@@ -183,7 +183,8 @@ test('dream', async () => {
 test('relief-turn', async () => {
   const p = await page(); await p.goto(B + '/#/j/human/5'); await ready(p); let s = await until(p, s => s.h === '#/j/human/5', 60000); await sleep(9000); const v = p.viewportSize();
   const shot = async () => { const b = await p.screenshot(); return p.evaluate(async u => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let l = 1e9, r = 0, n = 0; for (let y = Math.floor(c.height*.2); y < c.height*.8; y += 2) for (let X = Math.floor(c.width*.52); X < c.width*.98; X += 2){ const i = (y*c.width + X)*4; if (d[i] + d[i + 1] + d[i + 2] > 210){ n++; if (X < l) l = X; if (X > r) r = X; } } return { w:(r - l)/c.width, n:n/(c.width*c.height)*4 }; }, 'data:image/png;base64,' + b.toString('base64')); };
-  const a = await shot(); ok(a.n > .02, 'фигуры не видно: ' + a.n);
+  // ждём, пока вход закончится: на медленной машине фигура ещё проявляется
+  let a = await shot(); for (let k = 0; k < 10; k++){ await sleep(2000); const b = await shot(); const same = a.n > .02 && Math.abs(b.n/a.n - 1) < .03; a = b; if (same) break; } ok(a.n > .02, 'фигуры не видно: ' + a.n);
   for (const dx of [-420, 420]){ await p.mouse.move(v.width*.7, v.height*.5); await p.mouse.down(); await p.mouse.move(v.width*.7 + dx, v.height*.5, { steps: 10 }); await sleep(1200); const b = await shot(); await p.mouse.up(); ok(Math.abs(b.n/a.n - 1) < .25, 'фигура исказилась: площадь ' + (b.n/a.n).toFixed(2)); await sleep(6000); }
   clean(p); await p.done();
 });
@@ -214,6 +215,23 @@ test('atom-ton', async () => {
   await p.evaluate(() => { location.hash = '#/atl/ton'; }); await until(p, s => s.h === '#/atl/ton', 30000);
   const setV = async v => { await p.evaluate(v => { const r = document.getElementById('atlR'); r.value = v*1000; r.dispatchEvent(new Event('input', { bubbles: true })); }, v); await sleep(6000); return zone(p, .42, .1, .5, .7); };
   const m = await setV(.45), f = await setV(.8); ok(m.n < .03, 'внутри тени должно быть темно: ' + m.n); ok(f.n > .12, 'диска не видно: ' + f.n);
+  clean(p); await p.done();
+});
+
+/* ---------- v207: у станций свои кадры; режим «без текста» прячет панели, центрирует сцену и возвращает всё обратно ---------- */
+test('shots-bare', async () => {
+  const p = await page(); await p.goto(B + '/#/s/4'); await ready(p); await until(p, s => s.h === '#/s/4', 60000); await sleep(16000);
+  const sun = await zone(p, .55, .2, .3, .6); ok(sun.n > .5 && sun.rb > 1.6, 'Солнце должно занимать правую половину кадра: ' + JSON.stringify(sun));
+  const vis = () => p.evaluate(() => { const v = q => { const e = document.querySelector(q), c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .1; }; return { st: v('#st'), acts: v('.acts'), foot: v('#foot'), out: !document.getElementById('bareOut').hidden, h: location.hash }; });
+  let a = await vis(); ok(a.st && a.acts && !a.out, 'до включения всё должно быть видно: ' + JSON.stringify(a));
+  await p.evaluate(() => document.getElementById('btnBare').click()); await sleep(7000); a = await vis(); ok(!a.st && !a.acts && !a.foot && a.out, 'текст не спрятан: ' + JSON.stringify(a));
+  const mid = await zone(p, .4, .3, .2, .4); ok(mid.n > .8, 'в режиме без текста Солнце должно встать в центр: ' + mid.n);
+  await p.keyboard.press('Escape'); await sleep(3000); a = await vis(); ok(a.st && a.acts && !a.out && a.h === '#/s/4', 'Esc не вернул текст: ' + JSON.stringify(a));
+  await p.keyboard.press('t'); await sleep(1500); await p.evaluate(() => { location.hash = '#/j/human/5'; }); await until(p, s => s.h === '#/j/human/5', 30000); await sleep(6000);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#chHuman .hd-grid')).visibility === 'hidden'), 'панель слоя видна в режиме без текста'); await p.evaluate(() => document.getElementById('bareOut').click()); await sleep(2500);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#chHuman .hd-grid')).visibility === 'visible'), 'панель слоя не вернулась');
+  await p.evaluate(() => { location.hash = '#/s/10'; }); await until(p, s => s.h === '#/s/10', 30000); await sleep(12000); const q0 = await zone(p, .5, .2, .4, .5);
+  for (let k = 0; k < 30; k++) await p.mouse.move(700 + 420*Math.random(), 200 + 330*Math.random(), { steps: 4 }); await sleep(300); const q1 = await zone(p, .5, .2, .4, .5); ok(q0.n < .01 && q1.n > q0.n*3 + .0008, 'вакуум не отозвался на движение: ' + q0.n + ' → ' + q1.n);
   clean(p); await p.done();
 });
 

@@ -98,6 +98,7 @@ function loop(now){
     if (!reduce){ const ov = 1 - e; P.pos.x += (px*7 + Math.sin(T*.11)*2.2)*ov; P.pos.z += (py*7 + Math.cos(T*.09)*2.2)*ov; }   // над прибором камера чуть плывёт — по латуни ходят блики
     INTRO.cam(P);
   } else { P.pos.copy(S0.pos); P.tgt.copy(S0.tgt); P.up.copy(S0.up); }
+  SHOT.step(P, s, e*(1 - k)*(1 - Math.max(hE, dE)), T);   // v207: свой кадр станции
   if (hEa > .001){
     const g6 = stations[jSt].g.position;
     nIn.set(-g6.x, 0, -g6.z).normalize();
@@ -139,19 +140,22 @@ function loop(now){
   MF.cam(P);   // v183: полёт к Луне — камера доворачивает на неё
   camera.position.copy(P.pos); camera.up.copy(P.up); camera.lookAt(P.tgt);
   camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); camUp.crossVectors(right, fwd).normalize();
-  const par = e*(1 - Math.max(hE, dE)*.6);
+  const par = e*(1 - Math.max(hE, dE)*.6)*SHOT.far;
   camera.position.addScaledVector(right, px*.9*par).addScaledVector(camUp, -py*.5*par);
   camera.lookAt(P.tgt);
   if (!reduce){ roll += (clamp(-vel*.1, -.12, .12) - roll)*.1; camera.rotateZ(roll*e); }
-  const f = reduce ? 48 : 48 + clamp(Math.abs(vel)*6, 0, 14) + dB*24;
+  if (SHOT.w > 0) camera.rotateZ(SHOT.mix("roll"));
+  const f = reduce ? SHOT.mix("fov") : SHOT.mix("fov") + clamp(Math.abs(vel)*6, 0, 14) + dB*24;
   if (Math.abs(f - fov) > .01){ fov += (f - fov)*.1; camera.fov = fov; }
   const portrait = W < 760;
-  const vox = portrait ? 0 : -W*(.08*e*(1-uiHide) + .19*hE + .2*dE), voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE) : 0;
+  BARE.step(dt, humanOpen ? jId + ":" + Math.round(depth) : pos > -.5 && k < .3 ? "st" + SHOT.i : ""); const bk = 1 - BARE.k;
+  const vox = portrait ? 0 : -W*(SHOT.mix("ox")*e*(1-uiHide) + .19*hE + .2*dE)*bk, voy = portrait ? H*(.17*e*(1-uiHide) + .29*hE + .3*dE)*bk : 0;
+  { const lit = SHOT.of(4) > .35; if (lit !== document.body.classList.contains("st-lit")) document.body.classList.toggle("st-lit", lit); }
   camera.setViewOffset(W, H, vox, voy, W, H);
-  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE);
+  LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE)*bk;
   if (hE > .001){ mcam.setViewOffset(W, H, vox, voy, W, H); mcam.updateProjectionMatrix(); }
   camera.updateProjectionMatrix();
-  bgMat.uniforms.uC.value.set(portrait ? .5 : .58 + .1*uiHide, portrait ? .62 + .12*uiHide : .55);
+  bgMat.uniforms.uC.value.set(portrait ? .5 : .5 + (.08 + .1*uiHide)*bk, portrait ? .5 + (.12 + .12*uiHide)*bk : .5 + .05*bk);
   camera.updateMatrixWorld();
   MF.draw();
 
@@ -287,7 +291,7 @@ function loop(now){
   LAMP.step(dt); GRAB.step(dt, now);
   alid.rotation.y = -s/N*TAU;
   FLOW.step(s, e*(1 - Math.max(hE, dE)), k);
-  BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py });
+  BRASS.update(dt, { e, hE: Math.max(hE, dE), px, py, lum: SHOT.mix("br") });
   for (let i = 0; i < N; i++){
     const st = stations[i];
     let d = Math.abs(mod(s - i, N)); d = Math.min(d, N - d);
@@ -327,7 +331,7 @@ function loop(now){
         st.dv = dv; st.hovWas = st.hov > 0;
       }
       if (st.hov === 0) st.H.h = 0;
-      st.H.v = v;
+      st.H.v = v; st.H.sw = SHOT.of(i);
       if (i === 4){ st.H.sun = humanOpen && jKind === "g" && jId === "g4" ? clamp(depth, 0, 1) : 0;
                     st.H.depth = humanOpen && jKind === "g" && jId === "g4" ? Math.max(0, depth) : 0;
                     // ветки станции V: Луна, Юпитер и Европа — свои сцены в той же группе станции
@@ -400,7 +404,7 @@ function loop(now){
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
   // чем на полтора градуса, поэтому их гасить не нужно — они и несут поток
   if (humanOpen && (jId === "human" || jId === "dream") && !tr) zAstro = Math.min(zAstro, Math.max(1 - .94*hE, zAstro - dt*1.4));      // лимб не идёт сквозь фигуру
-  astroFade((1 - dE*.85)*zAstro); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
+  astroFade((1 - dE*.85)*zAstro*SHOT.mix("bv")); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
   const speed = 26 + clamp(Math.abs(vel), 0, 3)*40;
   updatePortal(0, kA, clamp((m - 6.1)/1.8, 0, 1), T, speed);
   updatePortal(1, kB, clamp((m - 12.1)/1.8, 0, 1), T, speed);
@@ -416,7 +420,7 @@ function loop(now){
   tintTarget.set(k > .5 ? PORTALS[kA > kB ? 0 : 1].tint : TINT[mod(Math.round(s), 12)]);
   if (hNight > 0) tintTarget.lerp(HNIGHT, hNight);
   // на мягком переходе фон меняется медленнее: иначе смена тона выдаёт подмену кадра
-  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
+  tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow).multiplyScalar(SHOT.mix("bg")); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
 
   // интерфейс
   const frac = Math.abs(pos - Math.round(pos));

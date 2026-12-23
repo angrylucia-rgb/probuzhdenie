@@ -60,8 +60,8 @@ function stationFit(i){
   // В портрете раскладка другая: объект живёт над текстовой панелью, сверху от него ничего нет,
   // а слева и справа он ничем не закрыт — иначе он вышел бы вдвое мельче, чем позволяет экран.
   const port = W < 760;
-  const ky = (port ? Math.min(.99 - fitV.y, fitV.y - .10) : Math.min(FIT_Y - fitV.y, FIT_Y + fitV.y))*hy/e[1];
-  const kx = (port ? Math.min(.97 - fitV.x, .97 + fitV.x) : Math.min(FIT_R - fitV.x, FIT_L + fitV.x))*hx/e[0];
+  const ky = (port ? Math.min(.99 - fitV.y, fitV.y - .10 + .99*BARE.k) : Math.min(FIT_Y - fitV.y, FIT_Y + fitV.y))*hy/e[1];
+  const kx = (port ? Math.min(.97 - fitV.x, .97 + fitV.x) : Math.min(FIT_R - fitV.x, FIT_L + (FIT_R - FIT_L)*BARE.k + fitV.x))*hx/e[0];
   return Math.max(.1, Math.min(kx, ky));
 }
 let px = 0, py = 0, roll = 0, fov = 48, W = 0, H = 0, fy = 0, lastStop = -99;

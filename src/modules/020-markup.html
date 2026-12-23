@@ -40,6 +40,7 @@
       </div>
       <button class="act mono" id="btnSearch" aria-label="Поиск по сайту (Ctrl+K)" data-hover><span class="lbl">Поиск</span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg></button>
       <button class="act mono" id="sound" aria-pressed="false" data-hover><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Музыка</span></button>
+      <button class="act mono" id="btnBare" aria-pressed="false" aria-label="Без текста — только сцена (T)" title="Без текста — только сцена (T)" data-hover><span class="lbl lbl-w">Без текста</span><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4V1h3M11 1h3v3M14 8v3h-3M4 11H1V8"/><circle cx="7.5" cy="6" r="1.6"/></svg></button>
       <button class="act mono" id="menuBtn" data-hover><span class="lbl">Станции</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </div>
@@ -342,6 +343,9 @@
   <button class="close mono" id="cpClose" data-hover>Закрыть ✕</button>
   <div class="cp-in"><div class="cp-body" id="cpBody"></div></div>
 </section>
+
+<div class="bare-cap" id="bareCap" aria-live="polite"></div>
+<button class="bare-out mono" id="bareOut" hidden data-hover>Вернуть текст</button>
 
 <aside class="cp-invite" id="cpInvite" aria-hidden="true"><span>Не знаете, с чего начать? <b>Компас пути</b> — одна минута.</span><button class="btn" id="cpInvGo" data-hover>Открыть</button><button class="rb-x" id="cpInvX" aria-label="Закрыть приглашение" data-hover>✕</button></aside>
 

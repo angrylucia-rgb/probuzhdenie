@@ -329,6 +329,15 @@ g => {
      col = mix(col, vec3(1.0, 0.96, 0.9), uProg*0.75);
      a = (0.75 + 0.25*sin(uTime*2.0 + aSeed*9.0))*ig;`);
   g.add(nod);
+  // v207: на кольце камера стоит внутри сети — дальше вокруг та же паутина в большом масштабе (видна только в этом кадре)
+  let farW = null; const farGo = () => {
+    const nn = Array.from({ length:mobile ? 90 : 170 }, () => { const d = dir(), r = 7 + 24*Math.pow(Math.random(), .8); return [d[0]*r, d[1]*r*.8, d[2]*r]; }), ee = [];
+    nn.forEach((a, i) => { nn.map((b, j) => [j, (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2]).filter(q => q[0] !== i).sort((x, y) => x[1] - y[1]).slice(0, 4).forEach(([j]) => { if (j > i) ee.push([i, j]); }); });
+    farW = new THREE.Group(); g.add(farW);
+    farW.add(pts(26000*Q, (i,o) => { const e = ee[Math.floor(Math.random()*ee.length)], a = nn[e[0]], b = nn[e[1]], t = Math.random(), w = .16 + .34*Math.pow(Math.abs(t - .5)*2, 3), bow = Math.sin(t*Math.PI)*.5;
+        o.p = [a[0]+(b[0]-a[0])*t + gauss()*w, a[1]+(b[1]-a[1])*t + gauss()*w - bow, a[2]+(b[2]-a[2])*t + gauss()*w]; const r = Math.random(); o.c = r < .6 ? blue : r < .86 ? pink : white; o.s = .5 + Math.random()*.9; },
+      `a = (0.34 + 0.22*sin(uTime*0.8 + aSeed*40.0))*uSharp;`),
+      pts(nn.length*9, (i,o) => { const c = nn[i % nn.length], k = i < nn.length ? 0 : .5; o.p = [c[0] + gauss()*k, c[1] + gauss()*k, c[2] + gauss()*k]; o.c = i < nn.length ? white : i % 3 ? blue : pink; o.s = i < nn.length ? 3.4 + Math.random()*2.6 : 1 + Math.random(); }, `a = 0.8*uSharp;`)); farW.traverse(o => { if (o.isPoints) o.userData.self = true; }); };
   let rotY = 0, lt3 = 0;
   const upd = (t, H) => {
     const dt = Math.min(.05, Math.max(0, t - lt3)); lt3 = t;
@@ -339,6 +348,7 @@ g => {
     const zg = H && H.zs ? Math.min(1, Math.log(Math.max(1, H.zs))/3) : 0;
     fil.material.uniforms.uSize.value = 1 + zg*1.5;
     nod.material.uniforms.uSize.value = 1 + zg*1.1;
+    const sw = H && H.sw || 0; if (sw > .01 && !farW) farGo(); if (farW){ farW.visible = sw > .01; for (const o of farW.children){ o.material.uniforms.uSharp.value = sw; o.material.uniforms.uOpacity.value = H.v == null ? 1 : H.v; } }
   };
   // На переходе «Вселенная → Галактика» камера идёт в геометрический центр сети. Узлы начинаются с
   // радиуса 1 и связаны только с ближайшими соседями, так что середина — пустота: мы пролетаем сеть
@@ -534,13 +544,15 @@ g => {
      float fr = smoothstep(-0.2, 0.3, normalize((modelViewMatrix*vec4(normalize(p), 0.0)).xyz).z);
      a = mix(0.22, 1.0, max(L, ice))*mix(0.1, 1.0, fr)*uSharp; s *= mix(0.85, 1.3, L);`); g.add(dots);
   // v195: настоящая Земля; точечный глобус — пока грузятся карты
-  const real = earthBody({ view: true, sun: new THREE.Vector3(-.66, .36, .66) }); real.scale.setScalar(2.3); g.add(real);
+  const real = earthBody({ view: true, sun: new THREE.Vector3(-.66, .36, .66) }), sunD = real.userData.dir, sunA = sunD.clone(), sunB = new THREE.Vector3(.80, .34, -.16); real.scale.setScalar(2.3); g.add(real);
   g.add(pts(1400*Q, (i,o,n) => { o.p = fib(i,n).map(v => v*2.55); o.c = C(0x6fe0c0); o.s = .6; },
     `p.xz = rot(uTime*0.07) * p.xz; a = 0.2 + 0.2*sin(uTime*3.0 + aSeed*50.0);`));
   const eg = glow(0x4aa3ff, 7.4, .2); g.add(eg);
-  const moon = glow(0xe6ebff, 1.1, .95); g.add(moon);
+  const moon = glow(0xe6ebff, 1.1, .95); g.add(moon); let mm = null;
   let ma = 0, lt = 0; return (t, H) => { const dt = Math.min(.05, Math.max(0, t - lt)); lt = t;
-    real.rotation.y = t*.12; { const k = real.userData.show(1); dots.material.uniforms.uSharp.value = 1 - k; dots.visible = k < .99; }
+    real.rotation.y = t*.12; { const sw = H.sw || 0; sunD.copy(sunA).lerp(sunB, sw); eg.material.opacity = .2*(1 - .85*sw)*(H.v == null ? 1 : H.v);
+      // v207: Луна — настоящая, как на своей странице; пока карты не пришли — светлое пятно
+      if (sw > .3) MMAP.want(); if (!mm && MMAP.st === 2){ mm = moonMesh(); mm.scale.setScalar(.30); mm.renderOrder = -1.5; mm.userData.self = true; g.add(mm); } if (mm){ mm.position.copy(moon.position); mm.material.uniforms.uA.value = H.v == null ? 1 : H.v; mm.material.uniforms.uSolid.value = .55 - sw*.5; mm.material.uniforms.uSpin.value = -Math.PI/2; moon.visible = false; } } { const k = real.userData.show(1); dots.material.uniforms.uSharp.value = 1 - k; dots.visible = k < .99; }
     ma += dt*(.1 + H.h*.05); moon.position.set(Math.cos(ma)*4.3, Math.sin(ma)*.9, Math.sin(ma)*4.3); g.rotation.y += (H.x*.25*H.h - g.rotation.y)*.012; g.rotation.x += (-H.y*.15*H.h - g.rotation.x)*.012; };
 },
 // VII · Человек — по силуэту
@@ -1316,7 +1328,10 @@ g => {
   g.add(pts(pairs*2, (i,o) => { const k = Math.floor(i/2), sg = i % 2 ? -1 : 1; o.p = base[k]; o.rnd = dirs[k].map(v => v*sg); o.seed = seeds[k]; o.c = sg > 0 ? C(0xff8fd0) : C(0x7fe6ff); o.s = 1.4; },
     `float life = fract(aSeed + uTime*0.18); float sep = sin(life*3.14159);
      p += aRnd*sep*0.75; a = sep*sep*0.9;`));
-  return t => { g.rotation.y = t*.04; g.rotation.x = .3; };
+  g.add(pts(9000*Q, (i,o) => { o.p = [gauss()*2.6, gauss()*1.9, gauss()*2.6]; o.s = .35 + Math.random()*.55; o.c = [C(0xbcd0ff), C(0x7fe6ff), C(0xff9fd6)][i % 3]; }, `a = 0.55*uHush; p += aRnd*0.12*sin(uTime*(1.0 + aSeed*2.0) + aSeed*40.0);`));
+  // v207: на кольце вакуум почти пуст: рябь вспыхивает там, где прошла рука (след WAKE), и медленно гаснет
+  const vp = g.children.filter(o => o.isPoints);
+  return (t, H) => { g.rotation.y = t*.04; g.rotation.x = .3; const h = WAKE.on ? H.sw || 0 : 0; for (const o of vp) o.material.uniforms.uHush.value = h; };
 },
 // XII · Пустота
 g => {

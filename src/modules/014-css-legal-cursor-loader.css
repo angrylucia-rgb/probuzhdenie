@@ -339,3 +339,21 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
   .at-grid{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.at-grid::-webkit-scrollbar{display:none}.at-c{flex:0 0 auto;max-width:9.5em}.at-c b{font-size:12px}
   .fl-modes button{font-size:11.5px;padding:5px 4px}
 }
+/* v207: светлая станция (Солнце во весь край) — под меню, шкалой и циферблатом мягкая тень */
+.shade::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.2s;background:linear-gradient(180deg,rgba(5,6,12,.86),rgba(5,6,12,0) 17%),linear-gradient(270deg,rgba(5,6,12,.80),rgba(5,6,12,.45) 7%,rgba(5,6,12,0) 17%),radial-gradient(26% 40% at 96% 100%,rgba(5,6,12,.82),rgba(5,6,12,.5) 55%,transparent)}
+body.st-lit .shade::after{opacity:1}
+@media(max-width:759px){.shade::after{background:linear-gradient(180deg,rgba(5,6,12,.88),rgba(5,6,12,0) 13%)}}
+/* v207: режим «без текста» */
+.bare-out{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);z-index:60;background:rgba(5,6,12,.42);border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:10px 18px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);transition:opacity .9s,color .3s}
+.bare-out:hover,.bare-out:focus-visible{color:var(--ink)}
+.bare-cap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);text-align:center;font:400 clamp(26px,3.4vw,46px)/1.1 var(--disp,Forum,Georgia,serif);color:var(--ink);opacity:0;transition:opacity 1.4s;pointer-events:none;text-shadow:0 0 34px #04050c,0 0 12px #04050c;z-index:59;padding:0 24px}
+body.bare .bare-cap.on{opacity:.92}
+body.bare :is(.ui>.st,.gauge,.foot,.hd-grid,#hBack,.brand,.shade,.cp-invite,.lang-tip,.acts,.tomenu){opacity:0!important;visibility:hidden;pointer-events:none!important;transition:opacity .9s,visibility 0s .9s}
+body.bare .ch-human{background:none!important;border-color:transparent!important}
+body.bare .ch-human::before,body.bare .ch-human::after{opacity:0!important;transition:opacity .9s}
+body.bare .portal :is(p,.po-scale,.eyebrow){opacity:0!important}
+body.bare .grab-tip{opacity:0!important}
+body.bare-idle .bare-out{opacity:0}
+body.bare-idle,body.bare-idle *{cursor:none!important}
+body.bare-idle .cur{opacity:0!important}
+@media(max-width:1279px){.lbl-w{display:none}}

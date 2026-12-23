@@ -324,7 +324,7 @@ const SOLAR_BUILD = g => {
     }
     return clamp(fitK*k, .3, 1.35);
   }
-  const upd = (t, H) => {
+  const upd = (t, H) => { const shw = H && H.sw || 0;
     const dt = Math.min(.05, Math.max(0, t - lt)); lt = t; T0 += dt;
     st.vis = H && H.v !== undefined ? H.v : 1;
     const solid = (H && H.sun) || 0;
@@ -402,11 +402,11 @@ const SOLAR_BUILD = g => {
     for (const om of orbMat) om.opacity = .16*orbF*born;
     belt.material.uniforms.uSharp.value = (st.sel === 8 ? 1 + 2.0*st.selE : 1 - away)*born;
     belt.material.uniforms.uPush.value = .25;
-    { const a = (1 - away)*st.vis*born; sunB.userData.show(a); sunB.material.uniforms.uGain.value = 2.6 - 1.6*smooth(0, .8, st.sunE)*(1 - smooth(1.15, 2.0, st.dv)); sunL.userData.show(a*(.45 + .55*st.sunE)); sunP.userData.show(a*st.sunE*.8*(1 - smooth(1.1, 1.8, st.dv))); }
+    { const a = (1 - away)*st.vis*born; sunB.userData.show(a); sunB.material.uniforms.uGain.value = 2.6 - 1.6*Math.max(shw, smooth(0, .8, st.sunE))*(1 - smooth(1.15, 2.0, st.dv)); sunL.userData.show(a*(.45 + .55*Math.max(shw, st.sunE))); sunP.userData.show(a*Math.max(shw, st.sunE)*.8*(1 - smooth(1.1, 1.8, st.dv))); }
     sunG.scale.setScalar(S_SUND*(1 - .68*smooth(1.15, 2.0, st.dv)));   // внутри гелиосферы звезда — маленький яркий диск
     for (const o of sunG.children) if (o.isPoints){ o.material.uniforms.uSharp.value = 1 - away;
                                                              o.material.uniforms.uFocus.value = st.sunE; }
-    sunHalo.material.opacity = .16*st.vis*(1 - away)*spO; sunCore.material.opacity = .55*st.vis*(1 - away)*spO;
+    sunHalo.material.opacity = .16*st.vis*(1 - away)*spO*(1 - shw); sunCore.material.opacity = .55*st.vis*(1 - away)*spO*(1 - shw);
     sunHalo.scale.setScalar(5.6*spK); sunCore.scale.setScalar(3.0*spK);
 
     sunW.set(0, 0, 0); sys.localToWorld(sunW);
