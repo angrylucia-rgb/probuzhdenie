@@ -8363,5 +8363,18 @@
 "● Пульсар Краба — 30 оборотов в секунду: каждый щелчок — луч, прошедший по Земле. Луч на экране замедлен. Объём облака — модель по снимкам ◐": "● The Crab pulsar spins 30 times a second: each click is a beam sweeping across the Earth. The beam on screen is slowed down. The cloud’s volume is a model based on images ◐",
 "Ускорьте время ◐: свет молодых звёзд съедает столпы, и наружу выходят зародыши звёзд. Объём облака — модель по снимкам ◐": "Speed up time ◐: the light of young stars eats the pillars away, and newborn stars emerge. The cloud’s volume is a model based on images ◐",
 "Пролететь сквозь облако →": "Fly through the cloud →",
-"Остановить полёт": "Stop the flight"
+"Остановить полёт": "Stop the flight",
+"Есть места, где электрон не обнаружить никогда, — узлы. У 2s это тонкая сфера между двумя слоями облака, у гантели 2p — плоскость между долями": "There are places where the electron is never found — nodes. In 2s it is a thin sphere between the two layers of the cloud; in the 2p dumbbell it is the plane between the lobes",
+"Формы и узлы посчитаны по водородоподобной модели, а подача условна: внутренние оболочки раздвинуты, яркость сжата, а орбитали показаны каждая своим цветом (вместе они складываются почти в шар). Искры — места, где электрон «обнаружили». Ядро настоящего атома в десятки тысяч раз меньше облака, здесь оно показано лишь искрой": "The shapes and nodes are computed with a hydrogen-like model, but the presentation is conventional: the inner shells are spread apart, the brightness is compressed, and each orbital is shown in its own colour (together they add up to almost a sphere). The sparks are places where the electron was “detected”. The nucleus of a real atom is tens of thousands of times smaller than the cloud; here it is shown only as a spark",
+"основное состояние: ровный шар, гуще всего у ядра": "the ground state: an even sphere, densest at the nucleus",
+"шар внутри шара. Между ними — тонкая сфера, где электрона не бывает": "a sphere within a sphere. Between them is a thin spherical surface where the electron is never found",
+"гантель: две доли, а между ними плоскость, где электрона не бывает": "a dumbbell: two lobes, and between them a plane where the electron is never found",
+"четырёхлистник. Такие облака есть у железа и других металлов его ряда": "a four-leaf clover. Iron and the other metals of its row have clouds like this",
+"восемь долей. Такие облака заполняются у редкоземельных элементов — неодима, европия": "eight lobes. Clouds like this fill up in the rare-earth elements — neodymium, europium",
+"Золотой и голубой — знак волны, а не заряд: там, где он меняется, проходит узел": "Gold and blue show the sign of the wave, not charge: where it changes, there is a node",
+"Отодвиньтесь: вся Солнечная система — точка на фоне тени TON 618 ◐. Тень в 2,6 раза шире горизонта: дыра изгибает лучи света ●": "Zoom out: the whole Solar System is a dot against the shadow of TON 618 ◐. The shadow is 2.6 times wider than the horizon: the hole bends rays of light ●",
+"горизонт событий": "event horizon",
+"всё это — внутри тени чёрной дыры": "all of this is inside the black hole’s shadow",
+"тень — ≈4 100 а. е. в поперечнике ◐": "the shadow is ≈4,100 AU across ◐",
+"диск раскалённого газа вокруг дыры": "a disc of glowing gas around the hole"
 }

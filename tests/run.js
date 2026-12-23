@@ -203,6 +203,20 @@ test('nebula', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v206: атом — объёмное облако, форма меняется; TON 618 — тень, диск и Солнечная система на одном ползунке ---------- */
+const zone = async (p, x0, y0, w0, h0) => { const b = await p.screenshot(); return p.evaluate(async ([u, x0, y0, w0, h0]) => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = x.getImageData(im.width*x0 | 0, im.height*y0 | 0, im.width*w0 | 0, im.height*h0 | 0).data; let n = 0, r = 0, b = 0; for (let i = 0; i < d.length; i += 4){ if (Math.max(d[i], d[i + 1], d[i + 2]) > 90) n++; r += d[i]; b += d[i + 2]; } return { n: n/(d.length/4), rb: r/(b + 1) }; }, ['data:image/png;base64,' + b.toString('base64'), x0, y0, w0, h0]); };
+test('atom-ton', async () => {
+  const p = await page(); await p.goto(B + '/#/j/g8/0'); await ready(p); await until(p, s => s.h === '#/j/g8/0', 60000); await sleep(8000);
+  const click = q => p.evaluate(q => document.querySelector(q).click(), q); await click('[data-el=H]'); await click('[data-hs="2p"]'); await sleep(14000);
+  const up = await zone(p, .6, .25, .2, .22), dn = await zone(p, .6, .52, .2, .22); ok(up.n + dn.n > .04, 'облако 2p не видно ' + JSON.stringify([up, dn])); ok(Math.max(up.rb, dn.rb) > Math.min(up.rb, dn.rb)*1.15, 'доли 2p должны отличаться цветом ' + JSON.stringify([up, dn]));
+  ok(await p.evaluate(() => !document.getElementById('atHs').hidden), 'нет выбора облаков водорода'); await click('[data-el=C]'); ok(await p.evaluate(() => document.getElementById('atHs').hidden), 'выбор облаков остался у углерода');
+  await p.evaluate(() => { location.hash = '#/atl/ton'; }); await until(p, s => s.h === '#/atl/ton', 30000);
+  const setV = async v => { await p.evaluate(v => { const r = document.getElementById('atlR'); r.value = v*1000; r.dispatchEvent(new Event('input', { bubbles: true })); }, v); await sleep(6000); return zone(p, .42, .1, .5, .7); };
+  const m = await setV(.45), f = await setV(.8); ok(m.n < .03, 'внутри тени должно быть темно: ' + m.n); ok(f.n > .12, 'диска не видно: ' + f.n);
+  clean(p); await p.done();
+});
+
 /* ---------- v204: сайт открыт в фоновой вкладке — кадров нет, но загрузка доходит до конца ---------- */
 test('load-hidden', async () => {
   const p = await page(); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await p.goto(B + '/'); await p.waitForFunction(() => document.getElementById('lpct').textContent === '100', null, { timeout: 60000, polling: 400 }); await p.done();

@@ -7,7 +7,6 @@
    вокруг сияния; m16 — столпы, освещённые сверху. Это модель по снимкам, а не измеренный объём ◐.
    NEB.make(renderer, kind, { half }) → { g, render(cam), bake(e), stars(list), set u, free() } или null, если нет WebGL2. */
 const NEB = (() => {
-  const VS2 = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
   const HEAD = `precision highp sampler3D; uniform sampler3D uNz; uniform vec3 uH; uniform float uEr;
     vec4 nz(vec3 p){ return texture(uNz, p)*2.0 - 1.0; }
     float sat(float x){ return clamp(x, 0.0, 1.0); }
@@ -114,17 +113,11 @@ const NEB = (() => {
   const ST_F = `varying vec3 vC; varying float vB; void main(){ vec2 p = gl_PointCoord*2.0 - 1.0; float r = length(p); if (r > 1.0) discard;
       float a = mix(pow(1.0 - r, 2.4)*1.3, exp(-r*r*190.0)*3.2 + exp(-r*9.0)*0.42 + (exp(-abs(p.x)*90.0)*exp(-abs(p.y)*5.0) + exp(-abs(p.y)*90.0)*exp(-abs(p.x)*5.0))*0.55, vB)*smoothstep(1.0, 0.75, r); gl_FragColor = vec4(vC*a, 1.0); }`;
 
-  const cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const vol = (R, nx, nz_, rep) => { const rt = new THREE.WebGLRenderTarget(nx, nx, { depthBuffer:false, stencilBuffer:false }); rt.depth = nz_;
-    const t = new THREE.DataTexture3D(null, nx, nx, nz_); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.generateMipmaps = false; rt.setTexture(t); return rt; };
-
   function make(R, kind, o){
-    o = o || {}; if (!R.capabilities.isWebGL2 || !THREE.DataTexture3D || !K[kind]) return null;
+    o = o || {}; if (!V3D.ok(R) || !K[kind]) return null;
     const lite = !!o.lite, k = K[kind], H = new THREE.Vector3(...k.half), NX = lite ? 88 : kind === "ori" ? 128 : 160, NZ = lite ? 64 : 96, own = [];
-    const scn = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneBufferGeometry(2, 2)); quad.frustumCulled = false; scn.add(quad); own.push(quad.geometry);
-    const mat = (f, u) => { const m = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS2, fragmentShader:f, depthTest:false, depthWrite:false }); own.push(m); return m; };
-    const pass = (m, rt, l) => { const p = R.getRenderTarget(), ac = R.autoClear; quad.material = m; R.autoClear = false; R.setRenderTarget(rt, l); R.render(scn, cam2); R.setRenderTarget(p); R.autoClear = ac; };
-    const vN = vol(R, 64, 64, true), vF = vol(R, NX, NZ), vL = vol(R, NX, NZ); own.push(vN, vF, vL);
+    const mat = (f, u) => { const m = V3D.mat(f, u); own.push(m); return m; }, pass = (m, rt, l) => V3D.pass(R, m, rt, l);
+    const vN = V3D.vol(64, 64, true), vF = V3D.vol(NX, NZ), vL = V3D.vol(NX, NZ); own.push(vN, vF, vL);
     const uNz = { value:vN.texture }, uH = { value:H }, uEr = { value:0 }, uF = { value:vF.texture }, uL = { value:vL.texture }, uIR = { value:0 };
     const mN = mat(NOISE, { uZ:{ value:0 } }), mF = mat(`${HEAD} uniform float uZ; varying vec2 vUv; ${k.field} void main(){ gl_FragColor = field((vec3(vUv, uZ)*2.0 - 1.0)*uH); }`, { uNz, uH, uEr, uZ:{ value:0 } }), mL = mat(LIGHT(kind), { uNz, uH, uEr, uF, uZ:{ value:0 } });
     let baked = -9;
@@ -138,7 +131,7 @@ const NEB = (() => {
     const show = new THREE.ShaderMaterial({ uniforms:{ tV:{ value:rt.texture }, uP:{ value:new THREE.Vector2() }, uA:{ value:1 } }, transparent:true, premultipliedAlpha:true, depthTest:false, depthWrite:false,
       vertexShader:`varying vec2 vUv; void main(){ vUv = position.xy*0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
       fragmentShader:`uniform sampler2D tV; uniform vec2 uP; uniform float uA; varying vec2 vUv; void main(){ vec4 c = texture2D(tV, vUv)*0.25; vec2 a = uP*1.1; c += (texture2D(tV, vUv + a) + texture2D(tV, vUv - a) + texture2D(tV, vUv + vec2(a.x, -a.y)) + texture2D(tV, vUv + vec2(-a.x, a.y)))*0.125; a = uP*1.6; c += (texture2D(tV, vUv + vec2(a.x, 0.0)) + texture2D(tV, vUv - vec2(a.x, 0.0)) + texture2D(tV, vUv + vec2(0.0, a.y)) + texture2D(tV, vUv - vec2(0.0, a.y)))*0.0625; gl_FragColor = c*uA; }` });
-    const g = new THREE.Group(), pl = new THREE.Mesh(new THREE.PlaneBufferGeometry(2, 2), show); pl.frustumCulled = false; pl.renderOrder = 1; g.add(pl);
+    const g = new THREE.Group(), pl = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), show); pl.frustumCulled = false; pl.renderOrder = 1; g.add(pl);
     const M = new THREE.Matrix4(), CP = new THREE.Vector3();
     return { g, u, H, kind,
       // f — доля разрешения буфера кадра, st — число шагов луча
@@ -190,5 +183,5 @@ const NEB = (() => {
     return { g:N.g, vol:true, upd:f, free:N.free, show:N.show,
       draw(cam, w, h, l){ const q = l < 2 ? [.62, 88] : l < 4 ? [.6, 64] : [.62, 44]; N.render(cam, performance.now()/1000 % 4000, w, h, q[0], q[1]); } };
   }
-  return { make, scene, ok: R => !!(R.capabilities.isWebGL2 && THREE.DataTexture3D) };
+  return { make, scene, ok: V3D.ok };
 })();

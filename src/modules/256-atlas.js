@@ -71,7 +71,7 @@ const ATL_OBJ = [
     pr:"Заметить невидимую опору. Сядьте и почувствуйте, как вас держит стул и пол, как воздух входит сам. Минуту просто замечайте то, что держит вас, не показываясь.",
     toy:{ kind:"toggle2", lab:"Показать тёмную материю", lab2:"Время удара", hint:"Розовое — горячий газ ●, синее — где на самом деле масса ●. Двигайте время: газ тормозит, а галактики и тёмная материя проходят насквозь" } },
   // ---------- v189: вторая шестёрка ----------
-  { id:"ton", fly:null, nm:"TON 618", sub:"Одна из самых тяжёлых известных чёрных дыр", ly:1.08e10, size:"горизонт ≈1 600 а. е. в поперечнике ◐", flat:true,
+  { id:"ton", fly:null, nm:"TON 618", sub:"Одна из самых тяжёлых известных чёрных дыр", ly:1.08e10, size:"горизонт ≈1 600 а. е. в поперечнике ◐",
     sci:[
       "● Открыт в 1957 году как слабая голубая «звезда» в каталоге мексиканской обсерватории Тонанцинтла; в 1970-х стало ясно, что это квазар.",
       "◐ Масса его чёрной дыры — около 40 миллиардов солнц (оценки — от 40 до 66 миллиардов). Одна из самых тяжёлых известных.",
@@ -81,7 +81,7 @@ const ATL_OBJ = [
     tr:"В «Ригведе» мир разворачивается из Хираньягарбхи — «золотого зародыша». Здесь — обратное движение: тьма, в которую сворачивается всё, что к ней приближается. И именно она зажигает один из самых ярких огней Вселенной: падающий газ светится ярче триллионов солнц.",
     hum:"● Чем больше чёрная дыра, тем мягче её край: у гигантской приливные силы на горизонте слабее, чем у маленькой, — его можно пересечь и не заметить. Так бывает и с большими переменами: их порог часто незаметен.",
     pr:"Ощутить масштаб. Представьте Землю, потом орбиту Земли, потом всю Солнечную систему до Нептуна — и уложите её 26 раз в один поперечник. С каждым выдохом расширяйте образ.",
-    toy:{ kind:"range", lab:"Масштаб", v0:0, hint:"Отодвиньтесь: вся Солнечная система — точка внутри горизонта TON 618 ◐" } },
+    toy:{ kind:"range", lab:"Масштаб", v0:0, hint:"Отодвиньтесь: вся Солнечная система — точка на фоне тени TON 618 ◐. Тень в 2,6 раза шире горизонта: дыра изгибает лучи света ●" } },
   { id:"m16", fly:null, nm:"Столпы Творения", sub:"Туманность Орёл (M16) — звёзды рождаются в пальцах пыли", ly:6500, size:"самый высокий столп ≈4 световых года ◐",
     sci:[
       "● Знаменитый снимок «Хаббла» 1995 года. В 2022 году их снял «Джеймс Уэбб» в инфракрасном свете — внутри видны красные зародыши звёзд.",
@@ -403,23 +403,38 @@ const ATL = (() => {
         gasB.scale.set(1 + .5*after, 1 - .2*after, 1); A(shock, .7*sm(.05, .5, tau)); A(gasA, .55); A(gasB, .65); A(dmA, .55*k); A(dmB, .55*k); A(galA, 1); A(galB, 1); } };
     }
     ,
-    // TON 618: горизонт (чёрный круг с огненным кольцом) и орбиты планет в одних единицах — астрономических; масштаб — ползунком
+    // TON 618 (v206): настоящая чёрная дыра — лучи света изгибаются по геодезическим (BH.view из 183-black-hole.js) — и орбиты
+    // планет перед ней в одних единицах, астрономических. Масштаб — ползунком: от Солнечной системы до всего диска
     ton(){
-      const g = new THREE.Group(), R = 790;   // радиус горизонта ◐: 2GM/c² при 4·10¹⁰ масс Солнца ≈ 790 а. е.
-      const hole = new THREE.Group(); g.add(hole);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthWrite: false })); disc.renderOrder = 3; hole.add(disc);
-      const ring = cloud(9000, (i, o) => { const a = Math.random()*TAU, r = R*(1.02 + Math.abs(gs())*.16 + Math.pow(Math.random(), 4)*.9), b = .55 + .45*Math.cos(a + 1.9);
-        o.splice(0, 7, Math.cos(a)*r, Math.sin(a)*r, 0, 1, .5 + .35*b, .18 + .25*b, 1.2 + 2.4*b); }); ring.renderOrder = 2; hole.add(ring);
-      const orb = new THREE.Group(); orb.renderOrder = 5; g.add(orb);
-      [[.39, 0x9a9a9a], [.72, 0xe6c89a], [1, 0x7fb4ff], [1.52, 0xd86a40], [5.2, 0xd8b890], [9.54, 0xe8d6a0], [19.2, 0x9fe0e8], [30.1, 0x6f8fff], [39.5, 0x8a8a9a]].forEach(([a, c]) => {
-        const pts = []; for (let k = 0; k <= 128; k++){ const t = k/128*TAU; pts.push(new THREE.Vector3(Math.cos(t)*a, Math.sin(t)*a*.96, 0)); }
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: .75, depthTest: false })); l.renderOrder = 5; orb.add(l); });
+      const g = new THREE.Group(), RS = 790, V = BH.view(rend, FL.hdr !== false); g.add(V.mesh);   // радиус горизонта ◐: 2GM/c² при 4·10¹⁰ масс Солнца ≈ 790 а. е.
+      const orb = new THREE.Group(); g.add(orb); const pl = [], lines = [];
+      [[.39, 0x9a9a9a, .24], [.72, 0xe6c89a, .62], [1, 0x7fb4ff, 1], [1.52, 0xd86a40, 1.88], [5.2, 0xd8b890, 11.9], [9.54, 0xe8d6a0, 29.5], [19.2, 0x9fe0e8, 84], [30.1, 0x6f8fff, 165], [39.5, 0x8a8a9a, 248]].forEach(([a, c, T], i) => {
+        const pts = []; for (let k = 0; k <= 160; k++){ const t = k/160*TAU; pts.push(new THREE.Vector3(Math.cos(t)*a, 0, Math.sin(t)*a)); }
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: .75, depthTest: false })); l.renderOrder = 5; orb.add(l); lines.push(l);
+        const s = glow(c, 1, 1); s.renderOrder = 6; s.material.depthTest = false; orb.add(s); pl.push([s, a, T, i*2.1, i < 4 ? .22 : i === 4 ? .5 : i === 5 ? .44 : .34]); });
       const sun = glow(0xffe2a0, 1, 1); sun.renderOrder = 6; sun.material.depthTest = false; orb.add(sun);
-      let W = 80;
-      return { g, get W(){ return W; }, upd(t, dt, v){
-        W = Math.exp(Math.log(80) + (Math.log(4200) - Math.log(80))*v);   // поле зрения, а. е.
-        const sc = 13/W; g.scale.setScalar(sc); sun.scale.setScalar(.5/sc); ring.material.uniforms.uT.value = t;
-        orb.children.forEach(l => { if (l.material.isLineBasicMaterial) l.material.opacity = .75*(1 - .5*sm(400, 2500, W)); }); } };
+      // метка: где наша система, когда её уже не видно; и горизонт — невидимая граница внутри тени
+      const ringOf = (n, r, c, dash) => { const p = []; for (let k = 0; k <= n; k++) if (!dash || k % 2 === 0) for (const e of dash ? [0, 1] : [0]) p.push(new THREE.Vector3(Math.cos((k + e*.9)/n*TAU)*r, Math.sin((k + e*.9)/n*TAU)*r, 0)); const l = new (dash ? THREE.LineSegments : THREE.Line)(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0, depthTest: false })); l.renderOrder = 7; return l; };
+      const face = new THREE.Group(); g.add(face); const mark = ringOf(48, 1, 0xffe2a0), hor = ringOf(120, 1, 0x9fb6ff, true); face.add(mark, hor);
+      const lab = (t, h, c) => { const s = haloLabel(t, h, c); s.renderOrder = 8; face.add(s); return s; };
+      const lS = lab(EN ? "the Solar System" : "Солнечная система", .62, "#FFE2A0"), lH = lab(EN ? "event horizon" : "горизонт событий", .62, "#AFC2FF");
+      let W = 80, dr = 0, pz = 1;
+      return { g, get W(){ return W; }, bh:true, free: V.free,
+        // пока зритель сам не повернул сцену: сначала смотрим на орбиты сверху, к диску опускаемся почти в его плоскость
+        view(){ if (dr) return pitchT; return 1.15 - 1.0*sm(.28, .72, toyV); }, touch(){ dr = 1; },
+        upd(t, dt, v){
+          W = Math.exp(Math.log(80) + (Math.log(26000) - Math.log(80))*v);   // поле зрения, а. е.
+          const sc = 13/W, z = zoom, w1 = W*z; pz = z; g.scale.setScalar(1); orb.scale.setScalar(sc);
+          face.quaternion.copy(world.quaternion).invert();
+          const oa = 1 - sm(900, 3500, w1); lines.forEach((l, i) => { l.visible = oa > .01; l.material.opacity = .75*oa*(i < 4 ? 1 - .4*sm(120, 500, w1) : 1); });
+          pl.forEach(([s, a, T, p0, k]) => { const f = p0 + t*TAU/(4*Math.sqrt(T)); s.position.set(Math.cos(f)*a, 0, -Math.sin(f)*a); s.scale.setScalar(k*1.5/sc*z); s.material.opacity = 1 - sm(140, 700, w1); });
+          sun.scale.setScalar(.75/sc*z); sun.material.opacity = 1;
+          const m = sm(700, 2200, w1); mark.scale.setScalar(.34*z); mark.material.opacity = m*(.55 + .25*Math.sin(t*1.6)); lS.material.opacity = m*.95; lS.position.set(0, -.75*z, 0); lS.scale.setScalar(1);
+          const hr = RS*sc, ha = sm(1500, 3200, w1)*(1 - sm(14000, 24000, w1)); hor.scale.setScalar(hr); hor.material.opacity = .8*ha; lH.material.opacity = innerWidth < 760 ? 0 : ha*.95; lH.position.set(0, hr + .42*z, 0);
+          for (const [s, h] of [[lS, .5], [lH, .5]]){ const im = s.material.map.image; s.scale.set(h*im.width/96*z, h*z, 1); }
+        },
+        pre(k, dt){ const l = FL.level || 0, w = cvs.clientWidth, h = cvs.clientHeight, port = w < 760;
+          V.draw({ R:60, el: clamp(world.rotation.x, -1.45, 1.45), az: -world.rotation.y, half: Math.tan(25*Math.PI/180)*16*zoom/13*W/RS, off:[port ? 0 : .32*pan, port ? .4*pan : 0], w: w*k, h: h*k, cap: l < 2 ? 5.2e5 : l < 4 ? 3.0e5 : 1.6e5, dt: frDt, exp:.62, dim:[port ? 0 : .72*pan, port ? .72*pan : 0] }); } };
     },
     // Столпы Творения: бирюзовый светящийся газ, три тёмных столпа (обычное смешивание), огненные края; время — испарение и зародыши звёзд
     m16(){
@@ -758,7 +773,7 @@ const ATL = (() => {
     crab:[[8, .5, .2, .4, .1], [4, .8, .3, .95, -.1], [1.9, .5, .2, 1.7, -.2], [2.4, -.6, -.3, 2.5, .1], [6, -.3, 0, 3.2, .2], [16, 0, 0, 3.6, .15]],
     m16:[[9, -1.2, -3.2, .15, .02], [4.6, -1.6, -2.6, -.15, -.12], [3.3, -1.2, .4, -.55, -.16], [3.4, -1.5, 3.4, -.25, .05], [7, .8, 1.5, .35, .15], [16, 0, 0, .3, .15]]
   };
-  let trip = null, off = [0, 0], pan = 1;
+  let frDt = 0, trip = null, off = [0, 0], pan = 1;
   function tripGo(){ const K0 = TRIP[ATL_OBJ[oI].id]; if (!K0 || !cur || !cur.vol) return; const a = [16*zoom, 0, 0, yaw, pitch], y0 = yaw - .3, m = innerWidth < 760 ? 1.5 : 1; trip = { t:0, T:40, k:[a, ...K0.map(q => [q[0]*m, q[1], q[2], q[3] + y0, q[4]])] }; box.classList.add("at-fly-on"); tripLab(); }
   function tripEnd(){ if (!trip) return; trip = null; yawT = yaw; pitchT = pitch; zoomT = clamp(zoom, .12, 2.2); box.classList.remove("at-fly-on"); tripLab(); }
   const tripLab = () => { const b = $("atlTrip"); if (b) b.textContent = trip ? (EN ? "Stop the flight" : "Остановить полёт") : (EN ? "Fly through the cloud →" : "Пролететь сквозь облако →"); };
@@ -822,7 +837,7 @@ const ATL = (() => {
   function pulsarOff(){ if (!audio) return; const a = audio; audio = null; try { a.gn.gain.exponentialRampToValueAtTime(.0001, a.ac.currentTime + .25); setTimeout(() => { try { a.src.stop(); a.ac.close(); } catch(e){} }, 350); } catch(e){} }
   function hudTon(){
     const tv = $("atlTv"); if (!tv || !cur || cur.W == null) return; const W = cur.W;
-    tv.textContent = (EN ? "field of view " : "поле зрения ") + Math.round(W).toLocaleString(EN ? "en-US" : "ru-RU") + (EN ? " AU · " : " а. е. · ") + (W < 160 ? (EN ? "the Solar System out to Neptune is 60 AU" : "Солнечная система до Нептуна — 60 а. е.") : W < 1400 ? (EN ? "the edge of the horizon ◐" : "край горизонта ◐") : (EN ? "the horizon is ≈1,600 AU across ◐" : "горизонт — ≈1 600 а. е. в поперечнике ◐"));
+    tv.textContent = (EN ? "field of view " : "поле зрения ") + Math.round(W).toLocaleString(EN ? "en-US" : "ru-RU") + (EN ? " AU · " : " а. е. · ") + (W < 160 ? (EN ? "the Solar System out to Neptune is 60 AU" : "Солнечная система до Нептуна — 60 а. е.") : W < 2600 ? (EN ? "all of this is inside the black hole's shadow" : "всё это — внутри тени чёрной дыры") : W < 9000 ? (EN ? "the shadow is ≈4,100 AU across ◐" : "тень — ≈4 100 а. е. в поперечнике ◐") : (EN ? "a disc of glowing gas around the hole" : "диск раскалённого газа вокруг дыры"));
   }
   function hudAnd(){
     const tv = $("atlTv"); if (!tv || !cur || cur.t == null) return; const t = cur.t;
@@ -833,7 +848,7 @@ const ATL = (() => {
     pulsarOff(); playing = false; if (trip) tripEnd(); off = [0, 0];
     page(); toyUI(); syncPlay();
     if (built){ if (cur){ world.remove(cur.g); if (cur.free) cur.free(); cur.g.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-      cur = volume(ATL_OBJ[oI].id) || SCENE[ATL_OBJ[oI].id](); world.add(cur.g); const id0 = ATL_OBJ[oI].id; yaw = yawT = id0 === "bet" ? 0 : .3; pitch = pitchT = id0 === "trap" || id0 === "gw" ? .55 : id0 === "vis" ? 1.45 : .15; zoom = zoomT = ATL_OBJ[oI].id === "and" ? 1.45 : cur.vol && innerWidth < 760 ? 1.7 : 1; }
+      cur = volume(ATL_OBJ[oI].id) || SCENE[ATL_OBJ[oI].id](); world.add(cur.g); const id0 = ATL_OBJ[oI].id; yaw = yawT = id0 === "bet" ? 0 : .3; pitch = pitchT = id0 === "trap" || id0 === "gw" ? .55 : id0 === "vis" ? 1.45 : .15; zoom = zoomT = ATL_OBJ[oI].id === "and" ? 1.45 : (cur.vol || cur.bh) && innerWidth < 760 ? 1.7 : 1; }
     jrMark("atl", ATL_OBJ[oI].id, ATL_OBJ[oI].nm);
   }
   /* ---------- сцена ---------- */
@@ -848,7 +863,7 @@ const ATL = (() => {
     const aim = e => { if (!cur || !cur.aim) return false; const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
       ray.setFromCamera(ndc, cam); const hit = ray.intersectObject(cur.plane)[0]; if (hit){ const p = cur.plane.worldToLocal(hit.point.clone()); cur.aim(p.x, p.y); } return true; };
     cvs.addEventListener("pointerdown", e => { if (aim(e)) return; if (ATL_OBJ[oI].flat) return; drag = { x: e.clientX, y: e.clientY, a: yawT, b: pitchT }; try { cvs.setPointerCapture(e.pointerId); } catch(_){} });
-    cvs.addEventListener("pointermove", e => { if (aim(e)) return; if (!drag) return; if (trip) tripEnd(); yawT = drag.a + (e.clientX - drag.x)*.006; pitchT = clamp(drag.b + (e.clientY - drag.y)*.004, -1.2, 1.2); });
+    cvs.addEventListener("pointermove", e => { if (aim(e)) return; if (!drag) return; if (trip) tripEnd(); if (cur && cur.touch) cur.touch(); yawT = drag.a + (e.clientX - drag.x)*.006; pitchT = clamp(drag.b + (e.clientY - drag.y)*.004, -1.2, 1.2); });
     cvs.addEventListener("pointerup", () => { drag = null; }); cvs.addEventListener("pointercancel", () => { drag = null; });
     cvs.addEventListener("wheel", e => { e.preventDefault(); if (ATL_OBJ[oI].still) return; if (trip) tripEnd(); zoomT = clamp(zoomT*Math.exp(e.deltaY*.0012), cur && cur.vol ? .12 : .45, 2.2); }, { passive: false });
   }
@@ -873,7 +888,7 @@ const ATL = (() => {
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
-    if (cur && cur.view && !drag) pitchT = cur.view();
+    if (cur && cur.view && !drag) pitchT = cur.view(); frDt = dt;
     world.rotation.set(flat ? 0 : pitch, flat ? 0 : yaw, 0); world.position.set(-off[0], -off[1], -16*(O.still ? 1 : zoom));
     if (cur){ cur.upd(t, dt, toyV, toyB); cur.g.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uT && o !== sky) o.material.uniforms.uT.value = t; }); }
     if (ATL_OBJ[oI].id === "and") hudAnd(); else if (ATL_OBJ[oI].id === "ton") hudTon();

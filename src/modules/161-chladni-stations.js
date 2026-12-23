@@ -123,7 +123,8 @@ const ATOM_LV = [
          ["s","Менделеев составил таблицу в 1869 году, ничего не зная об электронах, и оставил в ней пустые клетки. Предсказанные им галлий, скандий и германий нашли в 1875–1886 годах. Почему таблица периодична, объяснила только квантовая механика"],
          ["s","У углерода четыре внешних электрона — значит, четыре связи. Поэтому он строит цепи и кольца, из которых сделана вся органическая химия"],
          ["s","Орбитали атома водорода удалось увидеть напрямую: в 2013 году их сфотографировали «квантовым микроскопом» (Стодольна и коллеги)"],
-         ["t","Облака на экране стилизованы: лепестки орбиталей заострены, а внутренние оболочки раздвинуты — иначе у железа они слились бы в точку. Ядро настоящего атома в десятки тысяч раз меньше облака, здесь оно показано лишь искрой"]],
+         ["s","Есть места, где электрон не обнаружить никогда, — узлы. У 2s это тонкая сфера между двумя слоями облака, у гантели 2p — плоскость между долями"],
+         ["t","Формы и узлы посчитаны по водородоподобной модели, а подача условна: внутренние оболочки раздвинуты, яркость сжата, а орбитали показаны каждая своим цветом (вместе они складываются почти в шар). Искры — места, где электрон «обнаружили». Ядро настоящего атома в десятки тысяч раз меньше облака, здесь оно показано лишь искрой"]],
     trad:["Левкипп и Демокрит — «атомос», неделимое: мир состоит из мельчайших частиц и пустоты",
           "Вайшешика, мудрец Канада — параману: вечные неделимые частицы, сочетания которых складываются в вещи",
           "Абхидхамма — калапы, мельчайшие узелки материи, которые возникают и исчезают быстрее мгновения",
@@ -829,55 +830,25 @@ g => {
 // Каждый следующий слой вырастает из центра предыдущего: облако разлетается за кадр, а ядро растёт из
 // искры в центре; затем так же ядро расступается, и из центрального протона вырастает нуклон
 g => {
-  const S = { el:"C", mode:"nuc", mk:{ nuc:1, clock:0, forge:0 }, iso:0, ck:-1, ckT:0, n0:0, pr:true, pull:-1, pulls:0, mesons:0, onTick:null };
+  const S = { el:"C", hs:"1s", mode:"nuc", mk:{ nuc:1, clock:0, forge:0 }, iso:0, ck:-1, ckT:0, n0:0, pr:true, pull:-1, pulls:0, mesons:0, onTick:null };
   const lt0 = { v:0 };
   // ================= слой 0: орбитали =================
   const L0 = new THREE.Group(); g.add(L0);
   const NO = Math.round(9000*Q);
-  // радиальная часть водородоподобной орбитали (n, l) с эффективным зарядом Z: r²·R²
-  const lag = (k, a, x) => { if (k === 0) return 1; let l0 = 1, l1 = 1 + a - x; for (let j = 1; j < k; j++){ const l2 = ((2*j + 1 + a - x)*l1 - (j + a)*l0)/(j + 1); l0 = l1; l1 = l2; } return l1; };
-  const rad = (n, l, Z, r) => { const rho = 2*Z*r/n, R = Math.pow(rho, l)*Math.exp(-rho/2)*lag(n - l - 1, 2*l + 1, rho); return r*r*R*R; };
-  const meanR = (n, l, Z) => (3*n*n - l*(l + 1))/(2*Z);
-  // угловые части: s — шар, p — гантели вдоль осей, d — лепестки
-  const ANG = { s:[() => 1], p:[d => d[0]*d[0], d => d[1]*d[1], d => d[2]*d[2]],
-    d:[d => 4*d[0]*d[0]*d[1]*d[1], d => 4*d[0]*d[0]*d[2]*d[2], d => 4*d[1]*d[1]*d[2]*d[2], d => Math.pow(d[0]*d[0] - d[1]*d[1], 2), d => Math.pow((3*d[1]*d[1] - 1)/2, 2)] };
-  const OCOL = { s:[C(0x70d8ff)], p:[C(0x5ff0bf), C(0x7f96ff), C(0xbf8cff)], d:[C(0xff9a3c), C(0xff5f9e), C(0xffc23c), C(0xff7a4c), C(0xe07cff)] };
-  // как электроны расселяются по орбиталям подоболочки (правило Хунда): сначала по одному, потом парами
-  const occ = (m, ne) => { const o = new Array(m).fill(0); for (let k = 0; k < ne; k++) o[k < m ? k : k - m]++; return o; };
+  // v206: облако — объём (159-orbital.js), точки поверх него — места, где электрон «обнаружили»: та же плотность |ψ|².
+  // Без WebGL2 остаются одни точки, и тогда они ярче и гуще
+  const OV = ORB.make(renderer, !!renderer.getContext().getExtension("EXT_color_buffer_float")); if (OV) L0.add(OV.mesh);
   function sampleEl(key){
-    const E = ATOM_EL[key], last = E.sh[E.sh.length - 1], rRef = meanR(last[0], last[1], last[3]);
-    const P = new Float32Array(NO*3), CO = new Float32Array(NO*3), SZ = new Float32Array(NO);
-    // внутренним оболочкам — меньше точек на электрон: иначе центр слепнет и не видно формы внешних
-    const wt = x => x[2]*(x[0] === last[0] ? 1 : x[1] === 2 ? .6 : .2), tot = E.sh.reduce((s, x) => s + wt(x), 0);
-    let i = 0;
-    E.sh.forEach((sh, si) => {
-      const [n, l, ne, Z] = sh, kind = "spd"[l], m = 2*l + 1, oc = occ(m, ne);
-      const cnt = si === E.sh.length - 1 ? NO - i : Math.round(NO*wt(sh)/tot);
-      const mr = meanR(n, l, Z), rmax = mr*3.2 + 2/Z;
-      let pm = 0; for (let k = 1; k <= 240; k++) pm = Math.max(pm, rad(n, l, Z, rmax*k/240)); pm *= 1.12;
-      const inner = n < last[0] && l < 2 ? 1 : 0;
-      for (let c = 0; c < cnt && i < NO; c++, i++){
-        let r; do { r = Math.random()*rmax; } while (Math.random()*pm > rad(n, l, Z, r));
-        let w = Math.random()*ne, ob = 0; while (w >= oc[ob]){ w -= oc[ob]; ob++; }
-        // лепестки заострены (угловая плотность в степени 2,2), а разброс по радиусу у p и d сжат:
-        // это стилизация — у настоящих орбиталей края размыты, и формы сливались бы в общий шар
-        let d; do { d = dir(); } while (Math.random() > (l ? Math.pow(ANG[kind][ob](d), 2.2) : 1));
-        if (l) r = Math.max(.02*mr, mr + (r - mr)*.55);
-        const rd = 3.2*Math.pow(r/rRef, .5);
-        P[i*3] = d[0]*rd; P[i*3 + 1] = d[1]*rd; P[i*3 + 2] = d[2]*rd;
-        // ближе к центру точки гуще — там они тусклее, чтобы плотные оболочки не слепли в белое
-        const cc = mixc(OCOL[kind][ob], CREAM, inner*.35), dim = .3 + .7*Math.min(1, Math.pow(rd/2.4, 1.3));
-        CO.set(cc.map(v => v*dim), i*3);
-        SZ[i] = (.9 + Math.random()*.8)*(.4 + .6*Math.min(1, rd/1.8));
-      }
-    });
-    return { P, CO, SZ };
+    const D = ORB.desc(ATOM_EL[key].sh, key === "H" ? S.hs : null), { P, K } = ORB.sample(D, NO), CO = new Float32Array(NO*3), SZ = new Float32Array(NO), CC = {};
+    for (let i = 0; i < NO; i++){ const c = CC[K[i]] || (CC[K[i]] = ORB.colOf(K[i])), rd = Math.hypot(P[i*3], P[i*3 + 1], P[i*3 + 2]), dim = .3 + .7*Math.min(1, Math.pow(rd/2.4, 1.3));   // к центру точки гуще — там тусклее
+      CO[i*3] = c.r*dim; CO[i*3 + 1] = c.g*dim; CO[i*3 + 2] = c.b*dim; SZ[i] = (.9 + Math.random()*.8)*(.4 + .6*Math.min(1, rd/1.8))*(OV ? .8 : 1); }
+    return { D, P, CO, SZ };
   }
   const orb = pts(NO, (i,o) => { o.s = 1; },
     `vec3 q0 = mix(aFrom, position, uMix);
      p = q0 + aRnd*0.012*sin(uTime*3.0 + aSeed*40.0);
      col = mix(aCFrom, aColor, uMix);
-     a = (0.13 + 0.5*step(0.75, fract(aSeed*17.0 + uTime*0.6)))*uSharp;`, .9,
+     a = ${OV ? "0.62*pow(max(0.0, sin(6.2832*fract(aSeed*17.0 + uTime*0.11))), 6.0)" : "(0.13 + 0.5*step(0.75, fract(aSeed*17.0 + uTime*0.6)))"}*uSharp;`, .9,
     `attribute vec3 aFrom; attribute vec3 aCFrom; uniform float uMix;`);
   orb.material.uniforms.uMix = { value:1 };
   const oG = orb.geometry;
@@ -886,7 +857,7 @@ g => {
   L0.add(orb);
   let mixT = 1;
   function setOrb(key, instant){
-    const s = sampleEl(key), pa = oG.attributes.position, ca = oG.attributes.aColor, fa = oG.attributes.aFrom, cf = oG.attributes.aCFrom;
+    const s = sampleEl(key); if (OV) OV.set(s.D, instant); const pa = oG.attributes.position, ca = oG.attributes.aColor, fa = oG.attributes.aFrom, cf = oG.attributes.aCFrom;
     const u = orb.material.uniforms.uMix.value;
     // откуда морфим: текущее видимое положение (смесь прежних «откуда» и «куда»)
     for (let k = 0; k < NO*3; k++){ fa.array[k] = fa.array[k] + (pa.array[k] - fa.array[k])*u; cf.array[k] = cf.array[k] + (ca.array[k] - cf.array[k])*u; }
@@ -1029,6 +1000,8 @@ g => {
   const qPos = qRest.map(v => v.clone()), mPos = new THREE.Vector3(), mDir = new THREE.Vector3(), jn = new THREE.Vector3();
   S.pullGo = () => { if (S.pull >= 0) return; S.pull = lt0.v; S.pulls++; if (S.onTick) S.onTick(); };
   S.setEl = (k, instant) => { if (!ATOM_EL[k]) return; S.el = k; setOrb(k, instant); setNuc(k); if (S.onTick) S.onTick(); };
+  S.setHs = k => { S.hs = k; S.setEl("H"); };
+  S.pre = t => { if (OV) OV.pre(camera, renderer.domElement.width*(film && film.k ? film.k/PR : 1), renderer.domElement.height*(film && film.k ? film.k/PR : 1), t); };
   S.setMode = m => { S.mode = m; if (m === "clock") S.restart(); if (S.onTick) S.onTick(); };
   setOrb("C", true); setNuc("C"); S.restart();
   ATOM = S;
@@ -1042,9 +1015,9 @@ g => {
     rotY = (rotY + dt*.12) % TAU; const fz = 1 - sm(.55, .95, d);
     g.rotation.y = (rotY > Math.PI ? rotY - TAU : rotY)*fz; g.rotation.x = (.35 + Math.sin(t*.2)*.1)*fz;
     // ---- облако ----
-    if (mixT < 1){ mixT = Math.min(1, mixT + dt/1.4); orb.material.uniforms.uMix.value = mixT*mixT*(3 - 2*mixT); }
+    if (mixT < 1){ mixT = Math.min(1, mixT + dt/1.4); orb.material.uniforms.uMix.value = mixT*mixT*(3 - 2*mixT); if (OV) OV.mix(mixT*mixT*(3 - 2*mixT)); }
     const o0 = 1 - sm(.12, .62, d);
-    L0.visible = o0 > .004; orb.material.uniforms.uSharp.value = o0;
+    L0.visible = o0 > .004; orb.material.uniforms.uSharp.value = o0; if (OV) OV.op(o0*v);
     L0.scale.setScalar(1 + 6*Math.pow(sm(0, 1, d), 2));
     // ---- ядро: из искры в центре облака до полного кадра, затем расступается ----
     const k01 = sm(.05, .95, d), k12 = sm(1.02, 2, d);

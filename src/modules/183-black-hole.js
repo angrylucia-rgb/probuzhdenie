@@ -13,7 +13,7 @@ const BH = (() => {
   const FS = `
 precision highp float;
 uniform vec2 uOff; uniform float uTime, uGasT, uTan, uAsp, uHotA, uDark, uExp;
-uniform vec3 uCam, uFwd, uRight, uUp, uHot; uniform vec2 uJit;
+uniform vec3 uCam, uFwd, uRight, uUp, uHot; uniform vec2 uJit; uniform float uSk, uTq;
 varying vec2 vUv;
 float h31(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f);
@@ -29,7 +29,8 @@ vec3 sky(vec3 d){
   float b = dot(d, nG);
   float band = exp(-b*b*9.0);
   float dust = fbm(d*5.0 + 3.0);
-  vec3 col = vec3(0.10, 0.055, 0.035)*band*(0.25 + 0.75*smoothstep(0.42, 0.72, dust)) + vec3(0.012, 0.010, 0.014);
+  band *= uSk;                              // у далёкого квазара нет нашей галактической полосы
+  vec3 col = vec3(0.10, 0.055, 0.035)*band*(0.25 + 0.75*smoothstep(0.42, 0.72, dust)) + vec3(0.012, 0.010, 0.014)*(0.35 + 0.65*uSk);
   for (int k = 0; k < 2; k++){
     float sc = k == 0 ? 60.0 : 150.0;
     vec3 q = d*sc, id = floor(q), f = fract(q) - 0.5;
@@ -75,7 +76,7 @@ vec4 disk(vec3 p, vec3 dir){
   float cosT = dot(tang, -normalize(dir));
   float g = sqrt(1.0 - 1.0/r)*sqrt(1.0 - v*v)/(1.0 - v*cosT);    // доплер + гравитационное покраснение
   float pr = prof(r);
-  float Tk = clamp((2100.0 + 4000.0*pr)*g*(1.0 + 0.3*hot), 1500.0, 6900.0);
+  float Tk = clamp((2100.0 + 4000.0*pr)*uTq*g*(1.0 + 0.3*hot), 1500.0, 6900.0*uTq);
   float br = (0.45 + 1.9*pr*pr)*pow(g, 2.6)*(1.0 + 4.2*hot);
   float al = clamp(dens*1.35, 0.0, 0.96)*edge;
   // пыль: плотные холодные сгустки не светятся, а темнеют бурым — как прожилки в настоящем газе
@@ -134,7 +135,7 @@ void main(){
   gl_FragColor = vec4(col*(1.0 - uDark), 1.0);
 }`.replace(/RIN_/g, RIN.toFixed(2)).replace(/ROUT_/g, ROUT.toFixed(2)).replace(/RB_/g, RB.toFixed(2));
 
-  const U = { uOff:{value:new THREE.Vector2()}, uJit:{value:new THREE.Vector2()}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
+  const U = { uOff:{value:new THREE.Vector2()}, uJit:{value:new THREE.Vector2()}, uSk:{value:1}, uTq:{value:1}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
               uHotA:{value:0}, uDark:{value:0}, uExp:{value:1}, uCam:{value:new THREE.Vector3()}, uFwd:{value:new THREE.Vector3()},
               uRight:{value:new THREE.Vector3()}, uUp:{value:new THREE.Vector3()}, uHot:{value:new THREE.Vector3(9, 0, 0)} };
   const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:FS, depthTest:false, depthWrite:false });
@@ -163,6 +164,7 @@ void main(){
         float k = mix(uK*exp(-dot(d, d)*8.0), uK, uMv);
         gl_FragColor = vec4(mix(texture2D(uOld, vUv).rgb, mix(near, soft, uMv), k), 1.0); }` }));
   aq.frustumCulled = false; ascene.add(aq);
+  const ACC_F = aq.material.fragmentShader;
   const halt = (i, b) => { let f = 1, r = 0; while (i > 0){ f /= b; r += f*(i % b); i = Math.floor(i/b); } return r; };
   const target = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, type: film && film.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType });
   function ensureRT(){
@@ -269,9 +271,31 @@ void main(){
     renderer.setRenderTarget(prevRT);
     return { hole:hoverHole, disk, on:true };
   }
+  /* v206: та же дыра для чужого холста (TON 618 в «Атласе чудес»): свой буфер, то же накопление кадров.
+     draw(o): R — расстояние в радиусах горизонта, el, az, half — половина высоты кадра в тех же радиусах, off — сдвиг центра, w, h — буфер кадра, cap — предел пикселей */
+  function view(R3, hdr){
+    const u = {}; for (const k in U){ const v = U[k].value; u[k] = { value: v && v.clone ? v.clone() : v }; } u.uSk.value = 0; u.uTq.value = 1.35; u.uHotA.value = 0;
+    const au = { uNew:{value:null}, uOld:{value:null}, uJ:{value:new THREE.Vector2()}, uSz:{value:new THREE.Vector2()}, uK:{value:1}, uMv:{value:1} };
+    const mk = (f, uu) => new THREE.ShaderMaterial({ uniforms:uu, vertexShader:VS, fragmentShader:f, depthTest:false, depthWrite:false }), m = mk(FS, u), am = mk(ACC_F, au);
+    const T = () => new THREE.WebGLRenderTarget(8, 8, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType });
+    const r0 = T(); let a = T(), b = T(), n = 0, gt = 0, pk = null, st = 0;
+    const show = new THREE.ShaderMaterial({ uniforms:{ uTex:{ value:null }, uGn:{ value: hdr ? 1.45 : 1 }, uD:{ value:new THREE.Vector2() } }, depthTest:false, depthWrite:false, transparent:true,
+      vertexShader:`varying vec2 vUv; void main(){ vUv = position.xy*0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader:`uniform sampler2D uTex; uniform float uGn; uniform vec2 uD; varying vec2 vUv; void main(){ float k = (1.0 - uD.x*(1.0 - smoothstep(0.20, 0.46, vUv.x)))*(1.0 - uD.y*(1.0 - smoothstep(0.40, 0.62, vUv.y)))*mix(1.0, (0.30 + 0.70*smoothstep(0.02, 0.24, vUv.y))*(0.30 + 0.70*smoothstep(1.0, 0.86, vUv.y)), max(uD.x, uD.y)); gl_FragColor = vec4(texture2D(uTex, vUv).rgb*uGn*k, 1.0); }` });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), show); mesh.frustumCulled = false; mesh.renderOrder = 1;
+    return { mesh, draw(o){
+        const f = Math.min(.75, Math.sqrt(o.cap/(o.w*o.h))), w = Math.max(16, Math.round(o.w*f)), h = Math.max(16, Math.round(o.h*f)); let nw = false;
+        if (r0.width !== w || r0.height !== h){ const k = Math.min(1, 1.7*f)/f; r0.setSize(w, h); a.setSize(Math.round(w*k), Math.round(h*k)); b.setSize(Math.round(w*k), Math.round(h*k)); au.uSz.value.set(w, h); nw = true; }
+        const ce = Math.cos(o.el), P = u.uCam.value.set(o.R*ce*Math.sin(o.az), o.R*Math.sin(o.el), o.R*ce*Math.cos(o.az)); u.uFwd.value.copy(P).multiplyScalar(-1).normalize(); u.uRight.value.crossVectors(u.uFwd.value, Y).normalize(); u.uUp.value.crossVectors(u.uRight.value, u.uFwd.value).normalize();
+        if (o.dim) show.uniforms.uD.value.set(o.dim[0], o.dim[1]);   // под панелью текста газ тусклее
+        gt += o.dt; u.uGasT.value = gt; u.uTan.value = o.half/o.R; u.uAsp.value = o.w/o.h; u.uOff.value.set(o.off[0], o.off[1]); u.uExp.value = o.exp || 1;
+        const key = [o.el, o.az, Math.log(o.half), o.off[0], o.off[1]], mv = pk ? key.reduce((s, v, i) => s + Math.abs(v - pk[i]), 0)*60 : 9; pk = key; st += ((mv < .09 ? 1 : 0) - st)*.2; const mk_ = 1 - st;
+        n = (n + 1) % 16; const jx = (halt(n + 1, 2) - .5)*st, jy = (halt(n + 1, 3) - .5)*st; u.uJit.value.set(jx/w, jy/h); au.uJ.value.set(jx, jy);
+        V3D.pass(R3, m, r0); au.uNew.value = r0.texture; au.uOld.value = a.texture; au.uMv.value = nw ? 1 : mk_; au.uK.value = nw ? 1 : .16 + .6*mk_; V3D.pass(R3, am, b); const t = a; a = b; b = t; show.uniforms.uTex.value = a.texture; },
+      free(){ [r0, a, b, m, am].forEach(x => x.dispose()); } };
+  }
   // касание на тач-экране: курсора нет, поэтому проверяем точку в момент касания
   const holeAt = (x, y) => pick(x - U.uOff.value.x, y - U.uOff.value.y).hole;
   const setScale = v => { forcedScale = v; };
-  return { update, holeAt, setScale, get hole(){ return hoverHole; }, get dbg(){ return { scale:+(forcedScale || scale).toFixed(3), w:rw, h:rh, ms:+bhMs.toFixed(1), still:+still.toFixed(2) }; } };
+  return { update, view, holeAt, setScale, get hole(){ return hoverHole; }, get dbg(){ return { scale:+(forcedScale || scale).toFixed(3), w:rw, h:rh, ms:+bhMs.toFixed(1), still:+still.toFixed(2) }; } };
 })();
 

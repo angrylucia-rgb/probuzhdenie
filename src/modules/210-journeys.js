@@ -142,17 +142,29 @@ function renderChakraDetail(){
 const fmtN = x => x >= 1e9 ? (x/1e9).toFixed(x >= 1e10 ? 0 : 1).replace(".", ",") + " млрд" : x >= 1e6 ? (x/1e6).toFixed(1).replace(".", ",") + " млн" : Math.round(x).toLocaleString("ru-RU");
 function atomCtl(kind){
   const A = ATOM, elBtns = () => `<div class="slit-row">${Object.keys(ATOM_EL).map(k => `<button class="btn" data-el="${k}" aria-pressed="${A && A.el === k}" data-hover>${ATOM_EL[k].nm}</button>`).join("")}</div>`;
-  if (kind === "orb") return elBtns() + `<p class="slit-n" id="atInfo"></p>`;
+  if (kind === "orb") return elBtns() + `<div class="slit-row" id="atHs"></div><p class="slit-n" id="atInfo"></p>`;
   if (kind === "nuc") return `<div class="slit-row">${[["nuc", "Ядро"], ["clock", "Часы распада"], ["forge", "Звёздная кузница"]].map(([m, t]) => `<button class="btn" data-am="${m}" aria-pressed="${A && A.mode === m}" data-hover>${t}</button>`).join("")}</div><div id="atMode" class="slit-ctl"></div>`;
   if (kind === "qrk") return `<div class="slit-row"><button class="btn" id="qPull" data-hover>Потянуть кварк</button><button class="btn" id="qPN" aria-pressed="${!A || A.pr}" data-hover>${!A || A.pr ? "Протон · uud" : "Нейтрон · udd"}</button></div><p class="slit-n" id="qR"></p>`;
   if (kind === "sm") return `<div class="sm-grid">${SM_P.map((p, k) => `<button class="sm-c sm-${p[5]}" style="grid-column:${k < 12 ? k % 3 + 1 : k < 16 ? 4 : 5};grid-row:${k < 12 ? Math.floor(k/3) + 1 : k < 16 ? k - 11 : 1}" data-sm="${k}" aria-pressed="${!!SM_STATE && SM_STATE.sel === k}" data-hover><b>${esc(p[0].replace("_", ""))}</b><span>${esc(p[2])}</span></button>`).join("")}</div><div id="smInfo"></div>`;
   return "";
 }
+// v206: облака одного электрона в атоме водорода — от основного состояния до сложных форм
+const ATOM_HS = {
+  "1s":"основное состояние: ровный шар, гуще всего у ядра",
+  "2s":"шар внутри шара. Между ними — тонкая сфера, где электрона не бывает",
+  "2p":"гантель: две доли, а между ними плоскость, где электрона не бывает",
+  "3d":"четырёхлистник. Такие облака есть у железа и других металлов его ряда",
+  "4f":"восемь долей. Такие облака заполняются у редкоземельных элементов — неодима, европия",
+  note:"Золотой и голубой — знак волны, а не заряд: там, где он меняется, проходит узел"
+};
 function atomInfo(){
   const A = ATOM; if (!A) return;
   const E = ATOM_EL[A.el], ai = $("atInfo");
   hdBody.querySelectorAll("button[data-el]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.el === A.el)));
-  if (ai) ai.innerHTML = `<span class="mono"><b>${esc(E.nm)}</b> · Z = ${E.Z} · ${esc(E.cfg)}</span><br>${esc(E.tx)}.`;
+  if (ai) ai.innerHTML = `<span class="mono"><b>${esc(E.nm)}</b> · Z = ${E.Z} · ${esc(E.cfg)}</span><br>${esc(E.tx)}.` + (A.el === "H" ? `<br><br><b>${A.hs}</b> — ${esc(ATOM_HS[A.hs])}. ${esc(ATOM_HS.note)}.` : "");
+  const hb = $("atHs");
+  if (hb){ hb.hidden = A.el !== "H"; if (!hb.children.length){ hb.innerHTML = Object.keys(ORB.HST).map(k => `<button class="btn" data-hs="${k}" data-hover>${k}</button>`).join(""); hb.querySelectorAll("button").forEach(b => b.onclick = () => { A.setHs(b.dataset.hs); atomInfo(); }); }
+    hb.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hs === A.hs))); }
   hdBody.querySelectorAll("button[data-am]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.am === A.mode)));
   const am = $("atMode");
   if (am && am.dataset.m !== A.mode + A.el + A.iso){
