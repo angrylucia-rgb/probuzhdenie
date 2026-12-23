@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-2cZALUPg9u+TBTAMOlaKh/Gtr+mdBqvFkavYujE4UwE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-TOnEpgCqkPsPIoT6+kdiFhHa46eUR6o6TNykO6hnuK8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -17182,7 +17182,7 @@ const NEB = (() => {
       float ds = min((tb - ta)/uSt, 2.6*uH.z/uSt), t = ta + ds*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), T = 1.0; vec3 C = vec3(0.0); vec3 kd = ${DET[k]};
       for (int i = 0; i < 160; i++){ if (t >= tb || T < 0.012) break; vec3 P = o + dir*t, u = P/uH*0.5 + 0.5; vec4 S = texture(uF, u); float h = ds;
         if (S.r + S.g + S.b < 0.012){ t += ds*1.7; continue; }
-        float near = smoothstep(0.0, 1.5, t); vec4 n1 = texture(uNz, P*uDf + vec3(0.0, uT*0.0022, 0.0)), n2 = texture(uNz, P*uDf*2.7 - vec3(uT*0.003, 0.0, 0.0)); vec3 n = abs(n1.xyz*2.0 - 1.0)*1.15 + abs(n2.xyz*2.0 - 1.0)*0.55;
+        float near = smoothstep(0.0, 1.5, t); vec4 n1 = texture(uNz, P*uDf + vec3(0.0, uT*0.0022, 0.0)), n2 = S.r + S.g > 0.05 ? texture(uNz, P*uDf*2.7 - vec3(uT*0.003, 0.0, 0.0)) : vec4(0.62); vec3 n = abs(n1.xyz*2.0 - 1.0)*1.15 + abs(n2.xyz*2.0 - 1.0)*0.55;
         if (t < 7.0){ float q = 1.0 - smoothstep(2.0, 7.0, t); n += (abs(texture(uNz, P*uDf*7.3).xyz*2.0 - 1.0)*0.75 + abs(texture(uNz, P.zxy*uDf*16.0).xyz*2.0 - 1.0)*0.35*smoothstep(4.0, 1.0, t))*q; }   // у самой камеры — ещё две октавы
         vec3 cut = kd*n, e3 = min(u, 1.0 - u)*uH*2.0; S.rgb *= smoothstep(0.0, 1.4, min(e3.x, min(e3.y, e3.z))); S.rgb = clamp((S.rgb - cut*(1.0 - S.rgb*0.7))/(1.0 - cut*0.55), 0.0, 1.0);
         float L = texture(uL, u).r; ${SHADE[k]}
@@ -17228,7 +17228,8 @@ const NEB = (() => {
     const M = new THREE.Matrix4(), CP = new THREE.Vector3();
     return { g, u, H, kind,
       // f — доля разрешения буфера кадра, st — число шагов луча
-      render(cam, t, w, h, f, st){ const a = Math.max(8, Math.round(w*f)), b = Math.max(8, Math.round(h*f)); if (rt.width !== a || rt.height !== b) rt.setSize(a, b);
+      render(cam, t, w, h, f, st){ f = Math.min(f, Math.sqrt(5.6e5/(w*h)));   // облако мягкое: больше полумегапикселя ему не нужно и на большом экране
+        const a = Math.max(8, Math.round(w*f)), b = Math.max(8, Math.round(h*f)); if (rt.width !== a || rt.height !== b) rt.setSize(a, b);
         g.updateWorldMatrix(true, false); cam.updateMatrixWorld(); u.uInv.value.copy(M.copy(g.matrixWorld).invert()).multiply(cam.matrixWorld).multiply(cam.projectionMatrixInverse); u.uSt.value = st; u.uT.value = t; { const d = CP.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(M).length(), q = clamp((d - 2)/10, 0, 1); u.uG.value = .80 + .20*q*q*(3 - 2*q); }   // вблизи свет заполняет кадр — прикрываем диафрагму
         show.uniforms.uP.value.set(1/a, 1/b); pass(mM, rt, 0); },
       erode(e){ if (Math.abs(e - baked) > .006 || e !== baked && (e === 0 || e === 1)){ bake(e); return true; } return false; },
@@ -17266,7 +17267,7 @@ const NEB = (() => {
       // зародыши звёзд внутри столпов: пыль прячет их, пока не испарится
       [[-1.75, 4.0, .1], [-2.35, 3.0, 0], [-2.75, 1.3, .1], [-3.1, -.8, .2], [-3.5, -3.0, .1], [1.25, .82, .85], [.75, -.4, .8], [.3, -2.6, .7], [3.75, -2.3, -.6], [3.2, -4.1, -.7], [.1, -5.2, .7]].forEach(([x, y, z], i) => L.push([x, y, z - .3, 1.5, .52 + .1*(i % 3), .26, 30 + 9*(i % 3), 0]));
       N.stars(L, PX); let n = 0;
-      return (t, dt, v) => { if (n++ % 2 === 0) N.erode(v*.98); };      // свет пересчитывается вместе с формой
+      return (t, dt, v) => { if (n++ % 3 === 0) N.erode(v*.98); };      // свет пересчитывается вместе с формой
     }
   };
   // готовая сцена для главы: upd — каждый кадр, draw — перед отрисовкой кадра. Чем ниже ступень «проявителя», тем меньше буфер и шагов луча
