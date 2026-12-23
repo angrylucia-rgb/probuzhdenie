@@ -153,6 +153,19 @@ test('moon-flight', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v201: ткани — объёмный срез: части называют себя, вход в нейроны через канал остеона без вспышки ---------- */
+test('tissue', async () => {
+  const p = await page(); await p.goto(B + '/#/j/human/9'); await ready(p); let s = await until(p, s => s.h === '#/j/human/9', 60000); await sleep(6000);
+  const v = p.viewportSize(), names = new Set();
+  for (const [x, y] of [[.79, .62], [.90, .26], [.585, .34], [.52, .56], [.75, .45], [.66, .30]]){ await p.mouse.move(v.width*x - 14, v.height*y - 6); await p.mouse.move(v.width*x, v.height*y, { steps: 3 }); await sleep(1500);
+    const n = await p.evaluate(() => { const e = [...document.querySelectorAll('.pk')].find(e => e.textContent === 'Ткани'); return e && +e.parentElement.style.opacity > .5 ? e.parentElement.querySelector('b').textContent : ''; }); if (n) names.add(n); }
+  ok(names.size >= 3, 'карточки частей ткани: ' + [...names].join(', '));
+  await p.evaluate(() => { window.__fx = 0; const fx = document.getElementById('loopFx'); (function f(){ window.__fx = Math.max(window.__fx, +getComputedStyle(fx).opacity || 0); requestAnimationFrame(f); })(); });
+  for (const [b, h] of [['hdDown', '#/j/human/10'], ['hdUp', '#/j/human/9'], ['hdUp', '#/j/human/8']]){ await p.evaluate(b => document.getElementById(b).click(), b); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'ждали ' + h + ': ' + s.h); await sleep(4000); }
+  const fx = await p.evaluate(() => window.__fx); ok(fx < .05, 'была вспышка: ' + fx);
+  clean(p); await p.done();
+});
+
 /* ---------- v198: сквозное погружение нейроны → … → ДНК и обратно: без вспышки, без ошибок шейдеров ---------- */
 test('micro-dive', async () => {
   const p = await page(); await p.goto(B + '/#/j/human/10'); await ready(p); await until(p, s => s.h === '#/j/human/10', 60000);

@@ -242,19 +242,20 @@ function loop(now){
     const nnI = MICRO.pickNeuron(ndc.x, ndc.y, nOn);
     const mOn = humanOpen && jKind === "h" && loopT < 0 && hE > .9 && (pointerIn || humanTouch) && !menuOpen;
     MICRO.pointer(ndc.x, ndc.y, mOn && Math.abs(depth - 11) < .3, mOn && Math.abs(depth - 12) < .3);
+    MICRO.tissue((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, mOn && Math.abs(depth - 9) < .3);
     const hv = hvR || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
     if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
-    if (act < 0 && (depth < 9.7 || depth > 12.3)) humanTouch = false;
+    if (act < 0 && (depth < 8.7 || depth > 12.3)) humanTouch = false;
     cur.classList.toggle("part", !!hv && hv.h > .3 || stations[6].api.lotus() >= 0);
     const tipK = hv ? hv.kind + hv.m.id : null;
     if (tipK !== tipId){
       tipId = tipK;
       if (hv){
         const m = hv.m, TYP = {long:"трубчатая", flat:"плоская", spongy:"губчатая"};
-        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
+        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "tis" ? "Ткани" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
         ptip.querySelector("b").textContent = m.name;
         ptip.querySelector(".pd").textContent = m.desc;
-        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" ? "Интересно: " : "Практика: ") + m.note)}</span>`;
+        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" || hv.kind === "tis" ? "Интересно: " : "Практика: ") + m.note)}</span>`;
       }
     }
     const tOp = hv ? clamp(hv.h*1.6, 0, 1) : 0;

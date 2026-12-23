@@ -33,73 +33,11 @@ const MICRO = (() => {
   /* v198: сквозное погружение. Соседние сцены — части одного мира: следующая лежит внутри предыдущей в точке f, в ZIN раз мельче
      и повёрнута вместе с ней. Сосуд у нейронов и сосуд слоя «Кровь» — один и тот же предмет; клетка слоя «Клетка» — чешуйка его
      стенки; её ядро — сцена «Ядро»; нить из ядра сворачивается в хромосому; из хромосомы выходит петля ДНК. */
-  const ZIN = [5, 5, 2.1/.22, 5, 2.93, 5, 5];
+  const ZIN = [5, 20, 2.1/.22, 5, 2.93, 5, 5];
   // ось сосуда в координатах слоя «Нейроны»
   const VX = 1.6, vAx = x => [x, -2.35 + .22*x + .3*Math.sin(.6*x), .42*Math.sin(.42*(x - VX))];
 
-  /* 1 · ткани: кость (остеоны) | надкостница | мышца */
-  function tissue(){
-    const g = new THREE.Group();
-    const OST = [[-1.9,-.1,.8],[-3.45,.4,.68],[-2.4,1.5,.6],[-.8,1.05,.6],[-2.95,-1.45,.66],[-1.35,-1.75,.62],[-3.95,1.95,.55],[-.55,-.6,.45],[-2.75,2.95,.56],[-1.2,2.65,.58],[-4.1,-2.85,.6],[-2.35,-3.1,.62],[-.75,-2.95,.55],[-4.5,-.95,.55],[-5.2,.9,.5],[-5.1,2.9,.5]];
-    const inOst = (x, y) => OST.some(o => Math.hypot(x - o[0], y - o[1]) < o[2] + .05);
-    const lam = [], lac = [], can = [], cnl = [];
-    OST.forEach((o, k) => {
-      const R = o[2], rc = .12, nr = 6;
-      for (let j = 1; j <= nr; j++){
-        const r = rc + (R - rc)*j/nr, m = Math.round(r*170*Q);
-        for (let q = 0; q < m; q++){ const t = Math.random()*TAU, rr = r + rn()*.012; lam.push([o[0] + Math.cos(t)*rr, o[1] + Math.sin(t)*rr, rn()*.08, j, j === nr ? 1 : 0]); }
-        if (j < nr) for (let q = 0; q < 2 + (j > 2 ? 2 : 0); q++){
-          const t = Math.random()*TAU, r2 = rc + (R - rc)*(j + .5)/nr, cx = o[0] + Math.cos(t)*r2, cy = o[1] + Math.sin(t)*r2;
-          for (let e = -3; e <= 3; e++) lac.push([cx - Math.sin(t)*e*.012, cy + Math.cos(t)*e*.012, 0]);
-          for (let e = 0; e < 4; e++){ const s = (e < 2 ? 1 : -1)*(.02 + Math.random()*.06), tt = t + rn()*.25; cnl.push([cx + Math.cos(tt)*s, cy + Math.sin(tt)*s, 0]); }
-        }
-      }
-      for (let q = 0; q < 26; q++) can.push([o[0], o[1], 0, Math.random()*TAU, .03 + Math.random()*.06, q < 5 ? 1 : 0, k === 0 ? 1 : 0]);
-    });
-    const lamC = [CREAM, mixc(GOLD, CREAM, .45)];
-    g.add(fromArr(lam, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = v[4] ? GOLD : lamC[v[3] % 2]; o.s = .7 + Math.random()*.35; },
-      `a = (0.55 + 0.25*sin(uTime*0.5 + aRnd.x*1.3 + position.x*2.0))*(1.0 + aRnd.y*0.8); ${VIG(6.4, 4.6)}`));
-    g.add(fromArr(lac, o => { o.c = [1, .97, .9]; o.s = .8; }, `a = 0.5; ${VIG(6.4, 4.6)}`));
-    g.add(fromArr(cnl, o => { o.c = CREAM; o.s = .35; }, `a = 0.35; ${VIG(6.4, 4.6)}`));
-    g.add(fromArr(can, (o, v) => { o.rnd = [v[3], v[4], v[5]]; o.c = v[5] ? C(0xffd36a) : C(0xff4d5e); o.s = v[5] ? 1.1 : .8; o.seed = v[6]; },
-      `float an = aRnd.x + uTime*(0.4 + aRnd.y*3.0)*(1.0 - aRnd.z);
-       p.xy += vec2(cos(an), sin(an))*aRnd.y;
-       a = aRnd.z > 0.5 ? 0.6 + 0.4*sin(uTime*2.0 + aRnd.x) : 0.7; a *= 1.0 + aSeed*0.6; ${VIG(6.4, 4.6)}`));
-    // межостеонные пластины
-    g.add(pts(2600*Q, (i, o) => { let x, y; do { x = -6 + Math.random()*6.1; y = rn()*4.6; } while (inOst(x, y)); o.p = [x, y, rn()*.08]; o.c = CREAM; o.s = .5; },
-      `a = 0.24; ${VIG(6.4, 4.6)}`));
-    // надкостница
-    const peri = [];
-    for (let f = 0; f < 18; f++){ const x0 = .22 + .55*f/18; for (let q = 0; q < 170*Q; q++){ const y = rn()*4.6; peri.push([x0 + .03*Math.sin(y*5 + f), y, rn()*.05]); } }
-    g.add(fromArr(peri, o => { o.c = mixc(CREAM, C(0xffb0a8), .35); o.s = .5; }, `p.x += sin(uTime*0.5 + position.y*2.0)*0.012; a = 0.42; ${VIG(6.4, 4.6)}`));
-    g.add(pts(14*14, (i, o) => { const k = Math.floor(i/14); o.p = [.3 + (k*.37) % .4, -4 + k*.62 + (i % 14 - 7)*.012, 0]; o.c = C(0xa99bff); o.s = .8; }, `a = 0.55; ${VIG(6.4, 4.6)}`));
-    // мышечные волокна
-    const mus = [], myo = [], endo = [];
-    for (let b = 0; b < 9; b++){
-      const yc = -4 + b*1.0;
-      for (let q = 0; q < 1500*Q; q++) mus.push([.95 + Math.random()*5.4, yc + rn()*.4, rn()*.12, yc, b]);
-      for (let q = 0; q < 3; q++){ const x = 1.4 + Math.random()*4.5, y = yc + (q % 2 ? .36 : -.36); for (let e = -5; e <= 5; e++) myo.push([x + e*.02, y + rn()*.012, 0]); }
-      for (let q = 0; q < 700*Q; q++){ const x = .95 + Math.random()*5.4; endo.push([x, yc + .5 + .025*Math.sin(x*9 + b), 0]); }
-    }
-    g.add(fromArr(mus, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = C(0xff6f7d); o.s = .85; },
-      `float xs = position.x - 0.95;
-       float wv = 0.5 + 0.5*sin(uTime*0.7 - position.x*0.5 + aRnd.y);
-       p.x = 0.95 + xs*(1.0 - 0.05*wv);
-       float z = fract(xs*5.0);
-       float band = smoothstep(0.08, 0.18, z)*(1.0 - smoothstep(0.55, 0.66, z));
-       float zl = 1.0 - smoothstep(0.0, 0.04, abs(z - 0.82));
-       float eg = abs(position.y - aRnd.x)/0.4;
-       a = (0.14 + 0.5*band + 0.45*zl)*(0.55 + 0.45*(1.0 - smoothstep(0.7, 1.0, eg)))*(0.7 + 0.3*step(0.5, fract((position.y - aRnd.x)*16.0)));
-       a *= 1.8; col = mix(col, vec3(1.0, 0.86, 0.82), zl*0.8);
-       ${VIG(6.4, 4.6)}`));
-    g.add(fromArr(myo, o => { o.c = C(0xb3a2ff); o.s = .75; }, `a = 0.6; ${VIG(6.4, 4.6)}`));
-    g.add(fromArr(endo, o => { o.c = C(0xffe6de); o.s = .5; }, `a = 0.4; ${VIG(6.4, 4.6)}`));
-    g.add(pts(260*Q, (i, o) => { o.p = [Math.random()*5.4, .5 + rn()*.05, 0]; o.c = C(0xff3b50); o.s = .9; },
-      `p.x = 0.95 + mod(position.x + uTime*0.35, 5.4); a = 0.75; ${VIG(6.4, 4.6)}`));
-    const fg = glow(0xffc070, 1.1, .45); fg.position.set(-1.9, -.1, 0); g.add(fg);
-    return { g, f: V3(-1.9, -.1, 0), upd(){} };
-  }
-
+  /* 1 · ткани — 179-tissue.js */
   /* 2 · нейроны */
   function neurons(){
     const g = new THREE.Group();
@@ -619,35 +557,21 @@ const MICRO = (() => {
       const b = 1.5*(1 - smooth(-.55, -.02, x)); uBd.value.set(-Math.sin(a)*b, Math.cos(a)*b); h.rotation.z = .28*smooth(-.6, 0, x); h.position.z = -2.4*(1 - smooth(-.98, -.5, x)); } };
   }
 
-  const SC = [tissue(), neurons(), blood(), cell(), nucleus(), chromosome(), helix()];
+  const SC = [makeTissue(), neurons(), blood(), cell(), nucleus(), chromosome(), helix()];
   // пролёт сквозь губчатое вещество позвонка (переход «Скелет → Ткани»)
   const TUN = (() => {
     const g = new THREE.Group(); mscene.add(g); g.visible = false;
-    const nodes = [];
-    for (let i = 0; i < 300; i++) nodes.push([rn()*6.5, rn()*4.6, -Math.random()*62]);
-    const seg = [];
-    nodes.forEach((a, i) => {
-      const ds = nodes.map((b, j) => [Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] - a[2])*.7), j]).filter(q => q[1] !== i).sort((x, y) => x[0] - y[0]);
-      for (let k = 0; k < 3; k++){ const j = ds[k][1]; if (j > i || k === 0) seg.push([a, nodes[j]]); }
-    });
-    const st = [];
-    seg.forEach(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.min(90, Math.round(L/(.09/Math.sqrt(Q))));
-      const th = .06 + Math.random()*.08;
-      for (let q = 0; q < n; q++){ const u = q/n, w = th*(1 + .8*Math.pow(Math.abs(u - .5)*2, 2)); st.push([a[0] + (b[0] - a[0])*u + rn()*w, a[1] + (b[1] - a[1])*u + rn()*w, a[2] + (b[2] - a[2])*u + rn()*w]); } });
     const fly = { value:0 };
-    const tc = pts(st.length, (i, o) => { o.p = st[i]; o.c = mixc(CREAM, GOLD, Math.random()*.5); o.s = .9 + Math.random()*.8; },
-      `p.z = position.z + uFly;
-       a = 0.75*smoothstep(-62.0, -38.0, p.z)*(1.0 - smoothstep(-1.2, 0.3, p.z));
-       col = mix(col, vec3(1.0, 0.95, 0.85), smoothstep(-8.0, -1.0, p.z)*0.5);`, 1, "uniform float uFly;\n");
-    tc.material.uniforms.uFly = fly; g.add(tc);
+    const tM = makeTrabeculae(g, fly);
     const mc = pts(5000*Q, (i, o) => { o.p = [rn()*7, rn()*5, -Math.random()*62]; o.c = mixc(C(0xff4d5e), C(0xffb070), Math.random()*.4); o.s = .5 + Math.random()*.6; },
       `p.z = position.z + uFly*0.97; p.xy += vec2(sin(uTime*0.6 + aSeed*30.0), cos(uTime*0.5 + aSeed*20.0))*0.05;
        a = 0.45*smoothstep(-62.0, -38.0, p.z)*(1.0 - smoothstep(-1.2, 0.3, p.z));`, 1, "uniform float uFly;\n");
     mc.material.uniforms.uFly = fly; g.add(mc);
-    return { g, mats:[tc.material, mc.material], upd(D, hE, Z0){
+    return { g, mats:[mc.material], upd(D, hE, Z0){
       const o = hE*smooth(8.34, 8.5, D)*(1 - smooth(8.84, 9.05, D));
       g.visible = o > .003; if (!g.visible) return;
       fly.value = smooth(8.34, 9.0, D)*60;
+      tM.uniforms.uOp.value = o; tM.depthWrite = o > .6;
       g.position.z = 0; g.scale.setScalar(Z0 < -12 ? .62 : 1);
       this.mats.forEach(m => { m.uniforms.uOpacity.value = o; m.uniforms.uSize.value = 1; });
     } };
@@ -688,7 +612,8 @@ const MICRO = (() => {
     },
     roots(){ return SC.slice(1).map(q => q.h); },
     cellDbg(){ return SC[3].dbg(); },
-    cellHit(){ const c = CHIT; if (!c) return null; return { kind:"cell", h:Math.max(.35, c.e.ea.value), box:c.box, m:{ id:ELKEY(c.e), name:c.e.name, desc:c.e.desc, note:c.e.note } }; },
+    tissue(mx, my, on){ SC[0].pick(mx, my, on && SC[0].h.visible); },
+    cellHit(){ const T = SC[0].hit; if (T) return { kind:"tis", h:1, box:T.box, m:{ id:T.e.name, name:T.e.name, desc:T.e.desc, note:T.e.note } }; const c = CHIT; if (!c) return null; return { kind:"cell", h:Math.max(.35, c.e.ea.value), box:c.box, m:{ id:ELKEY(c.e), name:c.e.name, desc:c.e.desc, note:c.e.note } }; },
     neuronBox(){ return NH.box; },
     pickNeuron(nx, ny, on){
       NH.nid = -1;
@@ -720,8 +645,8 @@ const MICRO = (() => {
       SC.forEach((sc, k) => {
         const L = LV[k], x = D - L;
         // появление: сосуд виден уже среди нейронов, ядро — как только открылся срез клетки, хромосома проступает на свёрнутой нити
-        const inn = k === 0 ? smooth(8.66, 8.97, D) : k === 2 ? smooth(9.02, 9.55, D) : k === 3 ? smooth(11, 11.2, D) : k === 4 ? smooth(11.36, 11.46, D) : k === 5 ? smooth(13.62, 13.86, D) : k === 6 ? smooth(14.02, 14.2, D) : smooth(L - .98, L - .45, D);
-        const out = k === 6 ? 1 : 1 - smooth(.3, k === 1 ? .66 : .82, x);
+        const inn = k === 0 ? smooth(8.66, 8.97, D) : k === 1 || k === 2 ? smooth(9.10, 9.42, D) : k === 3 ? smooth(11, 11.2, D) : k === 4 ? smooth(11.36, 11.46, D) : k === 5 ? smooth(13.62, 13.86, D) : k === 6 ? smooth(14.02, 14.2, D) : smooth(L - .98, L - .45, D);
+        const out = k === 6 ? 1 : 1 - (k === 0 ? smooth(.60, .94, x) : smooth(.3, k === 1 ? .66 : .82, x));
         const o = hE*inn*out, fT = k === 4 && x > .3 && x < 1, vis = o > .003 || (hE > .003 && fT);
         sc.h.visible = vis; any = any || vis;
         sc.upd(T, vis, D);
@@ -743,7 +668,7 @@ const MICRO = (() => {
         const s = sc.s; sc.h.scale.setScalar(s);
         if (vis){
           for (const m of sc.pm){ m.uniforms.uOpacity.value = o*(sc.pk ?? 1); m.uniforms.uSize.value = s; }
-          for (const [m, b, u] of sc.om){ if (u){ m.uniforms.uOp.value = m.uniforms.uMo ? hE*inn : o; m.depthWrite = m.userData.dw && (o > .7 || k === 2 || k >= 5 || !!m.uniforms.uMo || x < 0); } else m.opacity = b*o; }
+          for (const [m, b, u] of sc.om){ if (u){ m.uniforms.uOp.value = m.uniforms.uMo ? hE*inn : o; m.depthWrite = m.userData.dw && (o > .7 || k === 0 || k === 2 || k >= 5 || !!m.uniforms.uMo || x < 0); } else m.opacity = b*o; }
         }
       });
       mscene.visible = any || TUN.g.visible;
