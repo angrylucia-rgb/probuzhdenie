@@ -334,8 +334,10 @@ const LAB = (() => {
     FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
+  // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.2*bk : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); world.scale.setScalar(port ? .78 : 1); }
+    cam.aspect = w/h; const port = w < 760; vo(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -346,6 +348,7 @@ const LAB = (() => {
     if (cur) cur.upd(t, dt, toyV, toyB);
     hT += dt; if (hT > .2){ hT = 0; hint(); }
     aT += dt; if (aT > 1 && LAB_X[xI].id === "age"){ aT = 0; ageTick(); }
+    if (bkL !== BARE.k) vo();
     FL.render();
   }
   function openL(i){

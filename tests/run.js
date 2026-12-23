@@ -235,6 +235,20 @@ test('shots-bare', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v208: Древо и Лестница измерений — объём и общий «проявитель»; «без текста» в главах ---------- */
+test('tree-dims', async () => {
+  const p = await page(); await p.goto(B + '/#/tree'); await ready(p); await until(p, s => s.h === '#/tree', 60000); await sleep(9000);
+  const t = await zone(p, .4, .1, .5, .75); ok(t.n > .015 && t.rb > 1.2, 'дерева не видно: ' + JSON.stringify(t));
+  const bare = () => p.evaluate(() => ({ b: document.body.classList.contains('bare'), v: getComputedStyle(document.querySelector('.ch-time.open .time-in')).visibility, btn: !document.getElementById('btnBareCh').hidden, h: location.hash }));
+  let s = await bare(); ok(s.btn && s.v === 'visible', 'нет кнопки «без текста» в главе: ' + JSON.stringify(s));
+  await p.evaluate(() => document.getElementById('btnBareCh').click()); await sleep(5000); s = await bare(); ok(s.b && s.v === 'hidden', 'панель главы не спрятана: ' + JSON.stringify(s));
+  const mid = await zone(p, .36, .1, .28, .8); ok(mid.n > .01, 'без текста дерево должно встать в центр: ' + mid.n);
+  await p.keyboard.press('Escape'); await sleep(2000); s = await bare(); ok(!s.b && s.v === 'visible' && s.h.startsWith('#/tree'), 'Esc должен вернуть текст, а не закрыть главу: ' + JSON.stringify(s));
+  for (const [h, q, lo] of [['#/dm/3', null, .004], ['#/dm/4', '[data-m4=net]', .006], ['#/dm/4', '[data-m4=knot]', .006], ['#/dm/5', '[data-m5=hose]', .003], ['#/dm/6', '[data-m6=cy]', .05], ['#/dm/7', '[data-m7=brain]', .0005]]){
+    await p.evaluate(h => { location.hash = h; }, h); await until(p, s => s.h === h, 20000); if (q) await p.evaluate(q => document.querySelector('#dmTools ' + q).click(), q); await sleep(5000); const d = await zone(p, .4, .1, .55, .8); ok(d.n > lo, h + ' ' + (q || '') + ': фигуры не видно ' + d.n); }
+  clean(p); await p.done();
+});
+
 /* ---------- v204: сайт открыт в фоновой вкладке — кадров нет, но загрузка доходит до конца ---------- */
 test('load-hidden', async () => {
   const p = await page(); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await p.goto(B + '/'); await p.waitForFunction(() => document.getElementById('lpct').textContent === '100', null, { timeout: 60000, polling: 400 }); await p.done();

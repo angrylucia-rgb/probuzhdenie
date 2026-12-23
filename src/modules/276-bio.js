@@ -467,7 +467,7 @@ void main(){
     if (ptr.mv){ ptr.mv = false; const q = pick(ptr.x, ptr.y); if (q !== hov){ hov = q; cvs.style.cursor = q >= 0 ? "pointer" : ""; } }
     // камера: лёгкий параллакс за указателем
     ptr.nx += ((ptr.in ? ptr.x/W3*2 - 1 : 0) - ptr.nx)*Math.min(1, dt*2); ptr.ny += ((ptr.in ? ptr.y/H3*2 - 1 : 0) - ptr.ny)*Math.min(1, dt*2);
-    cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17), port ? H3*.24 : 0, W3, H3);
+    { const bk = 1 - BARE.k; cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17)*bk, port ? H3*.24*bk : 0, W3, H3); }
     const D = port ? 21 : 14;
     const intro = cur < 0 && !cmp && !bmOn; cam.position.set(ptr.nx*.35, -ptr.ny*.2 + (intro ? 0 : .2), D); cam.lookAt(0, intro ? 0 : .1, -2);
     // панорама эпохи: камера опускается и отъезжает, параллакс сильнее; переход — вместе с оживанием

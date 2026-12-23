@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-M30ln1s547THxE9cZatmIEmR8XSXOJLSem4xcnZ9D2Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-DgtX6hAJ/YdcG1YSs6J9g63F4ASWnp2u51EKE5ptlZ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -1308,6 +1308,13 @@ body.bare-idle .bare-out{opacity:0}
 body.bare-idle,body.bare-idle *{cursor:none!important}
 body.bare-idle .cur{opacity:0!important}
 @media(max-width:1279px){.lbl-w{display:none}}
+/* v208: «без текста» в главах со своим холстом */
+.bare-ch{position:fixed;right:var(--pad);top:calc(env(safe-area-inset-top,0px) + var(--pad) + 34px);z-index:7;background:none;border:0;color:var(--faint);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:8px 0;cursor:pointer;transition:color .3s,opacity .6s;text-shadow:0 0 8px #04050c,0 0 3px #04050c}
+.bare-ch:hover,.bare-ch:focus-visible{color:var(--ink)}
+body.bare .bare-ch{display:none}
+.ch-time>*{transition:opacity .7s}
+body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:759px){.bare-ch{top:calc(env(safe-area-inset-top,0px) + 34px);font-size:9px}}
 </style>
 </head>
 <body>
@@ -1658,6 +1665,7 @@ body.bare-idle .cur{opacity:0!important}
 </section>
 
 <div class="bare-cap" id="bareCap" aria-live="polite"></div>
+<button class="bare-ch mono" id="btnBareCh" hidden title="Без текста — только сцена (T)" data-hover>Без текста</button>
 <button class="bare-out mono" id="bareOut" hidden data-hover>Вернуть текст</button>
 
 <aside class="cp-invite" id="cpInvite" aria-hidden="true"><span>Не знаете, с чего начать? <b>Компас пути</b> — одна минута.</span><button class="btn" id="cpInvGo" data-hover>Открыть</button><button class="rb-x" id="cpInvX" aria-label="Закрыть приглашение" data-hover>✕</button></aside>
@@ -12717,6 +12725,33 @@ const ALV = [
 ];
 
 JL = HLV;
+/* ---------- v207: режим «без текста» ----------
+   Одна кнопка (или клавиша T) — и остаётся сцена: панели, шкала, подписи гаснут, предмет встаёт по центру кадра.
+   Листать, поворачивать, погружаться можно как обычно; на новой станции или слое внизу ненадолго проступает имя.
+   Без движения мыши гаснут и кнопка возврата, и курсор. Работает на кольце, во всех погружениях и (v208) в главах со
+   своим холстом: там кнопка — под «Вернуться на кольцо», сдвиг кадра каждая глава снимает сама по BARE.k. */
+const BARE = (() => {
+  const b = document.body, btn = $("btnBare"), bch = $("btnBareCh"), out = $("bareOut"), cap = $("bareCap");
+  let on = false, k = 0, key = "", tCap = 0, tIdle = 0, pend = 0;
+  const chap = () => document.querySelector(".ch-time.open");
+  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on) b.classList.add("bare-idle"); }, 2600); };
+  function set(v){
+    if (v === on) return; on = v; b.classList.toggle("bare", on); b.classList.remove("bare-idle"); btn.setAttribute("aria-pressed", String(on)); out.hidden = !on; key = "";
+    if (on){ toggleMenu(false); wake(); out.focus({ preventScroll:true }); } else { clearTimeout(tIdle); cap.classList.remove("on"); (chap() ? bch : btn).focus({ preventScroll:true }); }
+  }
+  btn.onclick = bch.onclick = () => set(true);
+  { const see = () => { bch.hidden = !chap(); }; const mo = new MutationObserver(see); document.querySelectorAll(".ch-time").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); see(); } out.onclick = () => set(false);
+  addEventListener("pointermove", wake, { passive:true }); addEventListener("pointerdown", wake, { passive:true });
+  const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
+  addEventListener("keydown", e => { wake();
+    if (on && e.key === "Escape"){ e.stopImmediatePropagation(); e.preventDefault(); set(false); return; }
+    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman):not(.ch-time)")){ e.preventDefault(); set(!on); } }, true);
+  // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
+  function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
+    pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
+  return { get on(){ return on; }, get k(){ return k; }, set,
+    step(dt, id){ const w = on ? 1 : 0; k += (w - k)*(1 - Math.exp(-dt*2.4)); if (Math.abs(w - k) < .001) k = w; if (on) name(chap() ? "" : id); } };
+})();
 // ===== сквозной путь: каждая станция — путешествие из слоёв; конец одного ведёт внутрь следующего =====
 const GEN = i => [{ short:ST[i].short, kind:"g", st:i, name:ST[i].name, sub:ST[i].sub }];
 // Станция VIII двухслойная: спираль ДНК, затем одна молекула из неё — и уже из атома этой
@@ -14677,6 +14712,68 @@ $("btnTime").onclick = () => CHR.on ? closeTime() : openTime();
 $("timeClose").onclick = () => { if (!chBack("time")) closeTime(); };
 $("mTime").onclick = openTime;
 
+/* ---------- v208: материалы для глав со своим холстом ----------
+   KIT.rods — светящиеся стеклянные стержни: один прямоугольник на стержень, цилиндр «дорисовывает» шейдер (нормаль, блик,
+   кромка, свет внутри, бегущий вдоль). KIT.balls — такие же шары. KIT.panes — тонкие стеклянные грани.
+   KIT.sky — фон главы: мягкое свечение и редкие звёзды. Все буферы динамические: сцена заново набирает их каждый кадр
+   (begin → add → end), поэтому любая фигура, хоть шестимерная, рисуется одним и тем же кодом. */
+const KIT = (() => {
+  const LGT = `vec3 L1 = normalize(vec3(-0.45, 0.75, 0.50)), L2 = normalize(vec3(0.70, -0.15, 0.40));`;
+  const dyn = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n*k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
+  const mat = (vs, fs, u) => new THREE.ShaderMaterial({ uniforms: Object.assign({ uT:{ value:0 }, uK:{ value:1 } }, u || {}), vertexShader:vs, fragmentShader:fs, transparent:true, premultipliedAlpha:true, depthWrite:false, depthTest:true });
+  const quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
+  const V = new THREE.Vector3();
+  function rods(cap){
+    const g = quad(), A = dyn(cap, 3), B = dyn(cap, 3), C = dyn(cap, 4), R = dyn(cap, 4); g.setAttribute("iA", A); g.setAttribute("iB", B); g.setAttribute("iC", C); g.setAttribute("iR", R); g.instanceCount = 0;
+    const m = mat(`attribute vec3 iA, iB; attribute vec4 iC, iR; varying vec4 vC; varying vec2 vQ; varying vec3 vS, vW, vD; varying float vF, vL, v0, vH;
+      void main(){ v0 = max(iR.w, 0.0); vH = step(0.0, iR.w); vec3 a = (modelViewMatrix*vec4(iA, 1.0)).xyz, b = (modelViewMatrix*vec4(iB, 1.0)).xyz, d = b - a; float l = length(d); d /= max(l, 1.0e-4);
+        vec3 c = mix(a, b, position.y), w = normalize(-c), s = normalize(cross(d, w)); float r = mix(iR.x, iR.y, position.y), sc = length(modelViewMatrix[0].xyz);
+        c += s*position.x*r*sc + d*(position.y*2.0 - 1.0)*r*sc*(iR.w < 0.0 ? 0.55 : 0.10); vS = s; vW = normalize(cross(s, d)); vD = d; vQ = vec2(position.x, position.y); vC = iC; vF = iR.z; vL = l; gl_Position = projectionMatrix*vec4(c, 1.0); }`,
+      `uniform float uT, uK; varying vec4 vC; varying vec2 vQ; varying vec3 vS, vW, vD; varying float vF, vL, v0, vH;
+      void main(){ float x = vQ.x, z = sqrt(max(0.0, 1.0 - x*x)); vec3 n = normalize(vS*x + vW*z); ${LGT}
+        float rim = pow(1.0 - z, 1.6), sp = pow(max(0.0, dot(n, normalize(L1 + vec3(0.0, 0.0, 1.0)))), 60.0) + 0.35*pow(max(0.0, dot(n, normalize(L2 + vec3(0.0, 0.0, 1.0)))), 24.0);
+        // свет внутри стекла: тонкая нить и импульсы, бегущие вдоль
+        float s = v0 + vQ.y*vL, run = abs(vF) < 0.01 ? 0.25 : pow(0.5 + 0.5*sin(s*5.0 - uT*vF*3.2), 6.0), core = exp(-x*x*9.0);
+        vec3 c = vC.rgb*(0.10 + 0.55*rim + core*(0.42 + 0.95*run)) + mix(vC.rgb, vec3(1.0), 0.65)*sp*0.55 + vC.rgb*max(0.0, dot(n, L1))*0.12;
+        float al = mix(clamp(0.20 + 0.45*rim + 0.45*core, 0.0, 1.0)*vC.a*0.8, clamp(vC.a*3.0, 0.0, 1.0), vH)*smoothstep(1.0, 0.90, abs(x)); float k = vC.a*uK*smoothstep(1.0, 0.90, abs(x)); gl_FragColor = vec4(c*k, al*uK); }`);
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; let n = 0; const L = [];
+    return { mesh:o, begin(){ n = 0; L.length = 0; }, get n(){ return n; },
+      // s0 — для звеньев цепочки: сколько уже пройдено; без него стержень отдельный, с выступающими концами
+      add(a, b, c, al, r, flow, r2, s0){ if (n >= cap) return; n++; L.push([a, b, c, al, r, r2 == null ? r : r2, flow == null ? 1 : flow, 0, s0 == null ? -1 : s0]); },
+      // дальние — первыми: стекло просвечивает правильно
+      end(cam, t){ for (const q of L) q[7] = V.set((q[0][0] + q[1][0])/2, (q[0][1] + q[1][1])/2, (q[0][2] + q[1][2])/2).distanceToSquared(cam.position); L.sort((x, y) => y[7] - x[7]);
+        L.forEach((q, i) => { A.setXYZ(i, q[0][0], q[0][1], q[0][2]); B.setXYZ(i, q[1][0], q[1][1], q[1][2]); C.setXYZW(i, q[2][0], q[2][1], q[2][2], q[3]); R.setXYZW(i, q[4], q[5], q[6], q[8]); }); A.needsUpdate = B.needsUpdate = C.needsUpdate = R.needsUpdate = true; g.instanceCount = n; o.visible = n > 0; m.uniforms.uT.value = t; } };
+  }
+  function balls(cap){
+    const g = quad(), P = dyn(cap, 4), C = dyn(cap, 4); g.setAttribute("iP", P); g.setAttribute("iC", C); g.instanceCount = 0;
+    const m = mat(`attribute vec4 iP, iC; varying vec4 vC; varying vec2 vQ; void main(){ vec4 c = modelViewMatrix*vec4(iP.xyz, 1.0); float d = length(c.xyz), r = iP.w*length(modelViewMatrix[0].xyz), k = d/sqrt(max(d*d - r*r, d*d*0.05)); vec3 w = normalize(-c.xyz), s = normalize(cross(vec3(0.0, 1.0, 0.0), w)), u = cross(w, s); vQ = vec2(position.x, position.y*2.0 - 1.0); c.xyz += (s*vQ.x + u*vQ.y)*r*k; vC = iC; gl_Position = projectionMatrix*c; }`,
+      `uniform float uT, uK; varying vec4 vC; varying vec2 vQ; void main(){ float r2 = dot(vQ, vQ); if (r2 > 1.0) discard; float z = sqrt(1.0 - r2); vec3 n = vec3(vQ, z); ${LGT}
+        float rim = pow(1.0 - z, 1.8), sp = pow(max(0.0, dot(n, normalize(L1 + vec3(0.0, 0.0, 1.0)))), 70.0), core = exp(-r2*5.0), e = smoothstep(1.0, 0.92, r2);
+        vec3 c = vC.rgb*(0.10 + 0.60*rim + 0.9*core + 0.18*max(0.0, dot(n, L1))) + vec3(1.0)*sp*0.9 + vC.rgb*0.35*pow(max(0.0, dot(n, -L1)), 3.0); float k = vC.a*uK*e; gl_FragColor = vec4(c*k, clamp(0.30 + 0.5*rim + 0.6*core, 0.0, 1.0)*k*0.85); }`);
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 4; let n = 0;
+    return { mesh:o, begin(){ n = 0; }, add(p, r, c, al){ if (n >= cap) return; P.setXYZW(n, p[0], p[1], p[2], r); C.setXYZW(n, c[0], c[1], c[2], al); n++; }, end(){ P.needsUpdate = C.needsUpdate = true; g.instanceCount = n; o.visible = n > 0; } };
+  }
+  // грани: четырёхугольники a, b, c, d по кругу; у кромки стекло светится, в середине почти прозрачно
+  function panes(cap){
+    const g = new THREE.BufferGeometry(), mk = k => { const a = new THREE.BufferAttribute(new Float32Array(cap*6*k), k); a.setUsage(THREE.DynamicDrawUsage); return a; }, P = mk(3), U = mk(2), C = mk(4); g.setAttribute("position", P); g.setAttribute("uv", U); g.setAttribute("aC", C);
+    const m = mat(`attribute vec4 aC; varying vec4 vC; varying vec2 vQ; varying vec3 vP; void main(){ vC = aC; vQ = uv; vec4 p = modelViewMatrix*vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix*p; }`,
+      `uniform float uT, uK; varying vec4 vC; varying vec2 vQ; varying vec3 vP; void main(){ vec3 n = normalize(cross(dFdx(vP), dFdy(vP))); float nv = abs(dot(n, normalize(-vP))), f = pow(1.0 - nv, 3.0); vec2 q = min(vQ, 1.0 - vQ); float e = exp(-min(q.x, q.y)*16.0);
+        float sh = pow(max(0.0, dot(reflect(normalize(vP), n)*sign(dot(n, -vP) + 1.0e-4), normalize(vec3(-0.45, 0.75, 0.50)))), 14.0); vec3 c = vC.rgb*(0.035 + 0.20*e + 0.32*f) + vec3(1.0, 0.96, 0.88)*sh*0.10; gl_FragColor = vec4(c*vC.a*uK, (0.03 + 0.10*e + 0.18*f)*vC.a*uK); }`);
+    m.side = THREE.DoubleSide; m.extensions.derivatives = true; const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 2; let n = 0; const QU = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    return { mesh:o, begin(){ n = 0; }, add(a, b, c, d, col, al){ if (n >= cap) return; const V4 = [a, b, c, d]; [0, 1, 2, 0, 2, 3].forEach((k, j) => { const i = n*6 + j; P.setXYZ(i, ...V4[k]); U.setXY(i, ...QU[k]); C.setXYZW(i, col[0], col[1], col[2], al); }); n++; }, end(){ P.needsUpdate = U.needsUpdate = C.needsUpdate = true; g.setDrawRange(0, n*6); o.visible = n > 0; } };
+  }
+  // фон: свечение с центром в точке uC (доли кадра) и звёзды
+  function sky(scn, PX, tint){
+    const m = new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, uniforms:{ uTi:{ value:new THREE.Color(tint) }, uC:{ value:new THREE.Vector2(.66, .5) }, uAs:{ value:1.8 } }, vertexShader:`varying vec2 vUv; void main(){ vUv = position.xy*0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
+      fragmentShader:`uniform vec3 uTi; uniform vec2 uC; uniform float uAs; varying vec2 vUv; void main(){ float d = length((vUv - uC)*vec2(uAs, 1.0)); gl_FragColor = vec4(vec3(0.0065, 0.0072, 0.0145) + uTi*(exp(-d*d*2.6)*0.16 + exp(-d*d*11.0)*0.07), 1.0); }` });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = -20; scn.add(q);
+    const st = own(pts(900*Q, (i, o) => { const d = dir(); o.p = d.map(v => v*70); o.c = Math.random() < .3 ? [1, .86, .7] : [.8, .88, 1]; o.s = .5 + Math.pow(Math.random(), 5)*2.2; }, `a = 0.42 + 0.25*sin(uTime*0.7 + aSeed*50.0);`, 1), PX); st.renderOrder = -10; scn.add(st);
+    return { u:m.uniforms, stars:st };
+  }
+  // точки общего шейдера в чужом контексте: своя плотность пикселей, без следа курсора с главной сцены
+  function own(p, PX){ p.material.uniforms.uPR = PX; p.material.uniforms.uWake = { value:WAKE0 }; p.material.uniforms.uWk.value = 0; return p; }
+  return { rods, balls, panes, sky, own, LGT };
+})();
 /* ---------- Древо жизни: карточки групп (итерация 8б) ----------
    lead — суть одной фразой; art — мини-статья (абзацы через \n\n); sci — факты с метками ● s / ◐ h / ○ t;
    inh — «что досталось нам» (только для шагов пути к человеку). */
@@ -15066,8 +15163,8 @@ sap:{ tr:["Чхандогья-упанишада: «Тат твам аси» —
 };
 
 /* ---------- Древо жизни (итерация 8) ----------
-   Радиальное 3D-древо из светящихся точек: LUCA в центре, время по радиусу (нелинейная шкала по эрам,
-   кайнозой — логарифмически), внешний край — сегодня. Пять массовых вымираний — концентрические срезы.
+   v208: настоящее дерево — крона-чаша. LUCA у корней, время идёт вверх и наружу (нелинейная шкала по эрам,
+   кайнозой — логарифмически), внешний край кроны — сегодня. Ветви — объёмные, с корой и бегущим внутри светом. Пять массовых вымираний — концентрические срезы.
    Своя глава #chTree со своим WebGL-рендерером: рисуется только пока глава открыта.
    Узлы: [id, родитель, имя, начало (млн лет назад), конец (0 — живут сейчас), группа]. Даты — оценки
    молекулярных часов и окаменелостей; спорные помечаются в карточках (8б). */
@@ -15223,68 +15320,101 @@ const CHT = (() => {
     n.r = RAD(n.t0); n.re = n.ch.length ? null : RAD(n.t1); })(root, 0, Math.PI*2);
   root.r = 0;
   const RS = 6;                                            // радиус древа в единицах сцены
-  const P = (a, r) => [Math.cos(a)*r*RS, Math.sin(a)*r*RS];
+  // точка кроны: угол и доля времени → место в пространстве (z — вверх). Внизу ствол собран, к сегодняшнему дню раскрыт
+  const HZ = r => 6.4*Math.pow(Math.max(0, r), .62) - 3.0, RX = r => RS*(.10*r + .90*Math.pow(r, 1.75));
+  // up — подъём ветви над чашей (у каждой свой, родственные — рядом): крона получается объёмной
+  const P = (a, r, up) => { const q = RX(r); return [Math.cos(a)*q, Math.sin(a)*q, HZ(r) + (up || 0)*smooth(.30, 1, r)]; };
 
   // ---- сцена ----
   const cvs = $("treeCv"), lab = $("treeLab"), lc = lab.getContext("2d");
-  let rend = null, scn, cam, grp, ptsB, ptsN, built = false;
+  let rend = null, scn, cam, grp, ptsN, ptsL, wood, FT = null, FL = null, BG = null, built = false;
+  const PX = { value: 1 };                                 // плотность пикселей буфера кадра (её ведёт KADR)
   let open = false, raf = 0, last = 0, W3 = 0, H3 = 0, DPR3 = 1;
-  let rotY = 0, tilt = .95, dist = 16, distT = 16, tgt = new THREE.Vector3(), tgtT = new THREE.Vector3(), auto = true, sel = root, hov = null;
+  let rotY = 0, tilt = .34, dist = 20, distT = 18, tgt = new THREE.Vector3(0, .45, 0), tgtT = new THREE.Vector3(0, .45, 0), auto = true, sel = root, hov = null;
   const tmp = new THREE.Vector3();
+  const rings = [], foc = new Float32Array(NODES.length*2);
   function build(){
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true });
-    rend.setClearColor(0x000000, 0);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(42, 1, .05, 200);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" });
+    rend.setClearColor(0x04050b, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(42, 1, .05, 200); BG = KIT.sky(scn, PX, 0xd9a45a);
     grp = new THREE.Group(); grp.rotation.x = -Math.PI/2; scn.add(grp);
-    // ветви: дуга на радиусе родителя + радиальный стебель к ребёнку; листья тянутся к краю (или к вымиранию)
-    const seg = [];                                         // [x, y, z, group, path, nodeIdx]
-    const step = .022;
-    const addArc = (r, a0, a1, n, path) => { const L = Math.abs(a1 - a0)*r*RS, m = Math.max(2, Math.ceil(L/step));
-      for (let i = 0; i <= m; i++){ const a = a0 + (a1 - a0)*i/m, [x, y] = P(a, r); seg.push([x, y, n, path]); } };
-    const addRad = (a, r0, r1, n, path) => { const L = Math.abs(r1 - r0)*RS, m = Math.max(2, Math.ceil(L/step));
-      for (let i = 0; i <= m; i++){ const [x, y] = P(a, r0 + (r1 - r0)*i/m); seg.push([x, y, n, path]); } };
-    NODES.forEach((n, ni) => {
-      n.i = ni;
-      if (n.p){ const p = BY[n.p], onPath = PATH.has(n.id) && PATH.has(p.id);
-        addArc(p.r, p.a, n.a, ni, onPath); addRad(n.a, p.r, n.r, ni, onPath); }
-      if (!n.ch.length) addRad(n.a, n.r, n.re, ni, false);
-    });
-    NODES.forEach(n => { const [x, y] = P(n.a, n.r); n.pos = new THREE.Vector3(x, y, 0); });
-    ptsB = pts(seg.length, (i, o) => { const [x, y, ni, path] = seg[i], n = NODES[ni];
-        o.p = [x, y, (Math.random() - .5)*.05]; o.c = C(0xffffff); const rgb = (path ? "255,232,170" : TREE_GRP[n.g][1]).split(",").map(v => +v/255);
-        o.c = rgb; o.s = path ? 1.35 : .8 + Math.random()*.25; o.rnd = [path ? 1 : 0, 1, ni]; },
-      `float tw = 0.75 + 0.25*sin(uTime*2.0 + aSeed*40.0);
-       a = (0.55 + 0.45*aRnd.x)*tw*(0.18 + 0.82*aRnd.y)*uSharp;
-       s *= 0.7 + 0.5*aRnd.y;`, 1);
-    ptsB.geometry.attributes.aRnd.setUsage(THREE.DynamicDrawUsage);
-    ptsN = pts(NODES.length, (i, o) => { const n = NODES[i]; o.p = [n.pos.x, n.pos.y, 0];
-        o.c = (PATH.has(n.id) ? "255,236,190" : TREE_GRP[n.g][1]).split(",").map(v => +v/255); o.s = n === root ? 6 : PATH.has(n.id) ? 3.2 : 2.4; o.rnd = [0, 1, i]; },
-      `a = (0.6 + 0.4*sin(uTime*1.3 + aSeed*20.0))*(0.25 + 0.75*aRnd.y)*uSharp; s *= 1.0 + 0.8*aRnd.x;`, 1);
-    ptsN.geometry.attributes.aRnd.setUsage(THREE.DynamicDrawUsage);
-    grp.add(ptsB); grp.add(ptsN);
+    NODES.forEach((n, i) => { n.i = i; let c = 0; (function f(q){ if (!q.ch.length) c++; q.ch.forEach(f); })(n); n.lv = c; });
+    NODES.forEach(n => { const v = Math.sin(n.i*91.7 + 1.3)*9631.7, h = (v - Math.floor(v))*2 - 1, p = n.p ? BY[n.p] : null; n.up = n === root ? 0 : clamp((p.up || 0)*.72 + h*(1.05 - .35*n.r) + .25, -1.1, 2.1); n.pos = new THREE.Vector3(...P(n.a, n.r, n.up)); });
+    // ветви: от родителя к ребёнку — плавная дуга, толщина падает с числом потомков; лист тянется до сегодня или до вымирания
+    const wd = n => .010 + .165*Math.pow(n.lv/root.lv, .55), hs = i => { const v = Math.sin(i*127.1 + 3.7)*43758.5453; return v - Math.floor(v); };
+    const pos = [], nor = [], aA = [], aB = [], aC = [], aD = [], idx = [];
+    const tube = (pt, rad, m, ni, col, path, L0, end) => {                        // pt(t), rad(t) — t 0…1; L0 — путь света от корня
+      let u = null, L = L0, pp = null; const S = path ? 12 : rad(0) > .03 ? 10 : 6, base = pos.length/3;
+      for (let k = 0; k <= m; k++){ const t = k/m, p = pt(t), q = pt(Math.min(1, t + .01)), o = pt(Math.max(0, t - .01)); let d = [q[0] - o[0], q[1] - o[1], q[2] - o[2]]; const l = Math.hypot(...d) || 1; d = d.map(v => v/l);
+        if (!u){ const h = Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0]; u = [d[1]*h[2] - d[2]*h[1], d[2]*h[0] - d[0]*h[2], d[0]*h[1] - d[1]*h[0]]; }
+        const dt = u[0]*d[0] + u[1]*d[1] + u[2]*d[2]; u = u.map((v, i) => v - d[i]*dt); const ul = Math.hypot(...u) || 1; u = u.map(v => v/ul); const v = [d[1]*u[2] - d[2]*u[1], d[2]*u[0] - d[0]*u[2], d[0]*u[1] - d[1]*u[0]], r = rad(t);
+        if (pp) L += Math.hypot(p[0] - pp[0], p[1] - pp[1], p[2] - pp[2]); pp = p;
+        for (let s = 0; s <= S; s++){ const a = s/S*TAU, ca = Math.cos(a), sa = Math.sin(a), n = [u[0]*ca + v[0]*sa, u[1]*ca + v[1]*sa, u[2]*ca + v[2]*sa]; pos.push(p[0] + n[0]*r, p[1] + n[1]*r, p[2] + n[2]*r); nor.push(...n); aA.push(L, s/S, ni, path ? 1 : 0); aB.push(r, end ? t : 0); aC.push(...col); aD.push(rad(0)); }
+        if (k < m) for (let s = 0; s < S; s++){ const a = base + k*(S + 1) + s, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); } }
+      return L; };
+    const G3 = g => TREE_GRP[g][1].split(",").map(v => +v/255), LEN = {}; LEN.luca = 0;
+    // корни под общим предком
+    for (let k = 0; k < 9; k++){ const a = k/9*TAU + hs(k)*.5, l = 1.1 + hs(k + 9)*1.1, [bx, by, bz] = P(0, 0); tube(t => { const q = l*Math.pow(t, 1.15); return [bx + Math.cos(a + t*.5*(hs(k + 20) - .5))*q, by + Math.sin(a + t*.5*(hs(k + 20) - .5))*q, bz + .05 - .55*Math.pow(t, .8) - .12*Math.sin(t*7 + k)*t]; }, t => .13*Math.pow(1 - t, 1.3) + .004, 22, 0, [.80, .62, .40], false, 0, false); }
+    NODES.forEach(n => { const p = n.p ? BY[n.p] : null, w = wd(n);
+      if (p){ const on = PATH.has(n.id) && PATH.has(p.id), da = n.a - p.a, w0 = Math.min(wd(p)*.92, w*1.5 + .012), sd = hs(n.i)*20, dr = n.r - p.r, c0 = on ? [1, .80, .46] : G3(n.g);
+        const pt = t => { const e = p === root ? 1 : 1 - Math.pow(1 - t, 2.6), wob = Math.sin(t*Math.PI)*.012, a = p.a*(p === root ? 0 : 1) + (p === root ? n.a : da*e), r = p.r + dr*t; const q = P(a + wob*Math.sin(sd + t*5)*2.2, r, p.up + (n.up - p.up)*t); q[2] += wob*2.4*Math.cos(sd + t*4) + (p === root ? 0 : -.10*Math.sin(t*Math.PI)*Math.min(1, Math.abs(da))); return q; };
+        LEN[n.id] = tube(pt, t => w0 + (w - w0)*Math.pow(t, .7), Math.max(10, Math.min(46, Math.round(12 + Math.abs(da)*p.r*40 + dr*70))), n.i, c0, on, LEN[p.id] || 0, false); }
+      if (!n.ch.length){ const on = n.id === "sap", sd = hs(n.i + 50)*20; tube(t => P(n.a + .012*Math.sin(sd + t*9)*t, n.r + (n.re - n.r)*t, n.up + .22*Math.sin(t*1.57)*(n.t1 > 0 ? -.6 : 1)), t => w*(1 - .75*t) + .003, Math.max(8, Math.round((n.re - n.r)*60)), n.i, on ? [1, .80, .46] : G3(n.g), on, LEN[n.id] || 0, n.t1 > 0); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("aA", new THREE.Float32BufferAttribute(aA, 4)); g.setAttribute("aB", new THREE.Float32BufferAttribute(aB, 2)); g.setAttribute("aC", new THREE.Float32BufferAttribute(aC, 3)); g.setAttribute("aD", new THREE.Float32BufferAttribute(aD, 1)); g.setIndex(idx);
+    FT = new THREE.DataTexture(new Float32Array(NODES.length*4), NODES.length, 1, THREE.RGBAFormat, THREE.FloatType); FT.minFilter = FT.magFilter = THREE.NearestFilter; FT.needsUpdate = true;   // r — «в луче внимания», g — выбран
+    wood = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms:{ uT:{ value:0 }, uF:{ value:FT }, uN:{ value:NODES.length } },
+      vertexShader:`attribute vec4 aA; attribute vec2 aB; attribute vec3 aC; attribute float aD; uniform sampler2D uF; uniform float uN; varying vec4 vA; varying vec2 vB; varying vec3 vC, vN, vP, vO; varying vec2 vF; varying float vD;
+        void main(){ vA = aA; vD = aD; vB = aB; vC = aC; vO = position; vF = texture2D(uF, vec2((aA.z + 0.5)/uN, 0.5)).rg; vN = normalMatrix*normal; vec4 p = modelViewMatrix*vec4(position + normal*vF.y*0.012, 1.0); vP = p.xyz; gl_Position = projectionMatrix*p; }`,
+      fragmentShader:`uniform float uT; varying vec4 vA; varying vec2 vB; varying vec3 vC, vN, vP, vO; varying vec2 vF; varying float vD;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+        // борозды коры: шум на цилиндре, вытянутый вдоль ветви; размер борозд — в долях её толщины, поэтому вблизи кора подробна и у тонких
+        float ridge(float a, float l, float s){ vec2 q = vec2(cos(a), sin(a))*2.1; float w = n2(q*1.3 + l*0.5 + s)*1.4; return abs(n2(vec2(q.x*1.6 + w, l + q.y*1.6 + s)) - 0.5)*2.0; }
+        void main(){ vec3 n = normalize(vN), v = normalize(-vP), L = normalize(vec3(-0.45, 0.80, 0.42)); float lit = mix(0.16, 1.0, vF.x), l = vA.x*0.16/max(vD, 0.012), px = clamp(vB.x*900.0/max(-vP.z, 0.5)*0.16 - 0.25, 0.0, 1.0);
+          float a6 = vA.y*6.2832, g = ridge(a6, l, vA.z), g2 = ridge(a6*1.0 + 2.0, l*2.6, vA.z + 7.0), cv = 1.0 - smoothstep(0.02, 0.34, min(g, g2*1.3 + 0.10)), bark = mix(1.0, 1.0 - 0.72*cv, px);
+          n = normalize(n + (vec3(dFdx(g), dFdy(g), 0.0)*vec3(-3.0, -3.0, 0.0) + vec3(g2 - 0.5, g - 0.5, 0.0)*0.30)*px); float df = max(0.0, dot(n, L)), rim = pow(1.0 - max(0.0, dot(n, v)), 3.0), up = 0.5 + 0.5*n.y;
+          vec3 wood = mix(mix(vec3(0.185, 0.110, 0.066), vec3(0.30, 0.205, 0.125), g2), vC*0.34, 0.30 + 0.45*(1.0 - px)); vec3 c = wood*bark*(0.13 + 1.35*df + 0.18*up) + vC*rim*0.26;
+          // сок-свет: волны бегут от корня к кончикам — внутри, поэтому видны в трещинах коры; по нашей линии — золотом
+          float w = vA.x*0.30 - uT*0.085, pl = pow(0.5 + 0.5*cos(6.2832*w), 22.0), cr = mix(1.0, cv*cv, px); c += vC*(0.03 + 0.26*(1.0 - px)) + vC*pl*(0.12 + 1.25*cr)*(0.55 + 0.75*vA.w) + vC*vA.w*(0.95*cr*mix(0.45, 1.0, px) + 0.03);
+          c += vC*vF.y*0.45; c = mix(c, vec3(1.0, 0.36, 0.26)*(0.10 + 0.8*df), vB.y*vB.y*0.65);   // ветвь, которая оборвалась, к концу остывает
+          gl_FragColor = vec4(c*lit, 1.0); }` })); wood.material.extensions.derivatives = true; wood.renderOrder = 1; grp.add(wood);
+    // крона: у живых ветвей — облачко светящихся листьев, у вымерших — один тлеющий уголёк
+    const lf = []; NODES.forEach(n => { if (n.ch.length) return; const m = n.t1 > 0 ? 3 : Math.round(120*Math.sqrt(n.w)), c = n.id === "sap" ? [1, .86, .55] : G3(n.g);
+      for (let k = 0; k < m; k++){ const t = n.t1 > 0 ? 1 : 1 - .34*Math.pow(Math.random(), 1.6), [x, y, z] = P(n.a, n.r + (n.re - n.r)*t, n.up + .22*Math.sin(t*1.57)*(n.t1 > 0 ? -.6 : 1)), q = Math.pow(Math.random(), .6)*(n.t1 > 0 ? .03 : .16 + .34*Math.max(0, (t - .6)/.4)), d = dir(); lf.push([x + d[0]*q + Math.cos(n.a)*q*.4, y + d[1]*q + Math.sin(n.a)*q*.4, z + d[2]*q*.7 + q*.3, n.i, n.t1 > 0 ? [1, .4, .28] : mixc(c, [1, 1, .94], Math.random()*.35), n.t1 > 0 ? 1.8 : .8 + Math.pow(Math.random(), 2)*1.9]); } });
+    ptsL = KIT.own(pts(lf.length/(Q || 1)*Q, (i, o) => { const q = lf[i % lf.length]; o.p = q.slice(0, 3); o.c = q[4]; o.s = q[5]; o.rnd = [0, 1, q[3]]; },
+      `p += vec3(sin(uTime*0.6 + aSeed*40.0), cos(uTime*0.5 + aSeed*31.0), sin(uTime*0.7 + aSeed*17.0))*0.022; a = (0.45 + 0.35*sin(uTime*(0.6 + aSeed) + aSeed*40.0))*(0.10 + 0.90*aRnd.y)*uSharp;`, 1), PX);
+    ptsL.geometry.attributes.aRnd.setUsage(THREE.DynamicDrawUsage); ptsL.renderOrder = 3; grp.add(ptsL);
+    ptsN = KIT.own(pts(NODES.length, (i, o) => { const n = NODES[i]; o.p = [n.pos.x, n.pos.y, n.pos.z];
+        o.c = (PATH.has(n.id) ? "255,236,190" : TREE_GRP[n.g][1]).split(",").map(v => +v/255); o.s = n === root ? 6 : PATH.has(n.id) ? 3.0 : 2.0; o.rnd = [0, 1, i]; },
+      `a = (0.55 + 0.30*sin(uTime*1.3 + aSeed*20.0))*(0.15 + 0.85*aRnd.y)*uSharp; s *= 1.0 + 1.0*aRnd.x;`, 1), PX); ptsN.material.depthTest = false; ptsN.renderOrder = 4;
+    ptsN.geometry.attributes.aRnd.setUsage(THREE.DynamicDrawUsage); grp.add(ptsN);
+    const base = glow(0xffd99a, 3.4, .42); base.position.set(...P(0, 0)); grp.add(base);
     // кольца эр и срезы пяти вымираний
-    const ring = (t, rgb, al, dash) => { const r = RAD(t), m = Math.ceil(TAU*r*RS/.03);
-      const g = pts(m, (i, o) => { const a = i/m*TAU; const [x, y] = P(a, r); o.p = [x, y, 0]; o.c = rgb; o.s = .7; o.rnd = [dash && (i % 6 < 3) ? 0 : 1, 0, 0]; },
-        `a = ${al.toFixed(2)}*aRnd.x*uSharp;`, 1); grp.add(g); };
-    TREE_ERAS.forEach(e => ring(e.t, [.84, .67, .37], .3, false));
-    TREE_EXT.forEach(e => ring(e.t, [1, .42, .4], .85, true));
+    const ring = (t, rgb, al, dash) => { const r = RX(RAD(t)), z = HZ(RAD(t)), w = dash ? .05 : .012;
+      const m = new THREE.Mesh(new THREE.RingGeometry(r - w, r + w, 180, 1), new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, uniforms:{ uC:{ value:new THREE.Color(...rgb) }, uT:{ value:0 } },
+        vertexShader:`varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+        fragmentShader:`uniform vec3 uC; uniform float uT; varying vec2 vP; void main(){ float a = atan(vP.y, vP.x), e = 1.0 - abs(length(vP) - ${r.toFixed(3)})/${w.toFixed(3)}; ${dash ? "float d = smoothstep(0.15, 0.5, abs(fract(a*12.0) - 0.5))*(0.75 + 0.25*sin(a*3.0 + uT*0.6)); gl_FragColor = vec4(uC*e*e*d, " + al.toFixed(2) + ");" : "float d = 0.55 + 0.45*step(0.93, fract(a*180.0/6.2832*0.5)); gl_FragColor = vec4(uC*d*smoothstep(0.0, 0.6, e), " + al.toFixed(2) + ");"} }` }));
+      m.position.z = z; m.renderOrder = 2; grp.add(m); rings.push(m); };
+    TREE_ERAS.forEach(e => ring(e.t, [.84, .67, .37], .34, false));
+    TREE_EXT.forEach(e => ring(e.t, [1, .34, .28], .62, true));
     built = true;
   }
   // ---- выделение: узел и его потомки яркие, остальное приглушено ----
   function isDesc(n, a){ while (n){ if (n === a) return true; n = n.p ? BY[n.p] : null; } return false; }
   function applyFocus(){
-    const ra = ptsB.geometry.attributes.aRnd, na = ptsN.geometry.attributes.aRnd;
+    const ra = ptsL.geometry.attributes.aRnd, na = ptsN.geometry.attributes.aRnd;
     const lit = NODES.map(n => sel === root || isDesc(n, sel) || isDesc(sel, n));
     for (let i = 0; i < ra.count; i++) ra.array[i*3 + 1] = lit[ra.array[i*3 + 2]] ? 1 : 0;
-    for (let i = 0; i < na.count; i++){ na.array[i*3 + 1] = lit[i] ? 1 : 0; na.array[i*3] = NODES[i] === sel ? 1 : 0; }
+    for (let i = 0; i < na.count; i++){ na.array[i*3 + 1] = lit[i] ? 1 : 0; na.array[i*3] = NODES[i] === sel ? 1 : 0; foc[i*2] = lit[i] ? 1 : 0; foc[i*2 + 1] = NODES[i] === sel && sel !== root ? 1 : 0; }
     ra.needsUpdate = na.needsUpdate = true;
   }
+  // свет на ветвях перетекает от прежнего выбора к новому, а не щёлкает
+  function focusStep(dt){ const d = FT.image.data, k = 1 - Math.exp(-dt*4); let ch = false; for (let i = 0; i < NODES.length; i++) for (let q = 0; q < 2; q++){ const w = foc[i*2 + q], j = i*4 + q; if (Math.abs(d[j] - w) > .002){ d[j] += (w - d[j])*k; ch = true; } } if (ch) FT.needsUpdate = true; }
   function select(n){
     sel = n; applyFocus(); auto = false;
-    tgtT.copy(n === root ? new THREE.Vector3() : n.pos).applyEuler(grp.rotation);
+    if (n === root) tgtT.set(0, .45, 0); else tgtT.copy(n.pos).applyEuler(grp.rotation);
     // чем глубже узел (ближе к краю) и мельче его ветвь — тем ближе камера
     const span = (n.a1 - n.a0);
-    distT = n === root ? 16 : clamp(2.2 + span*6 + (1 - n.r)*3, 2, 13);
+    distT = n === root ? 18 : clamp(2.6 + span*6 + (1 - n.r)*3, 2.4, 12);
     card(n); jrMark("tr", n.id, n.nm.replace(" — общий предок", ""));
   }
   // переходы: в календарь — на дату появления; клеточные группы — на станцию «Клетка», люди — на «Человек»
@@ -15343,7 +15473,7 @@ const CHT = (() => {
   cvs.addEventListener("pointermove", e => {
     const r = cvs.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (drag){ const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy);
-      rotY -= dx*.005; tilt = clamp(tilt + dy*.004, .12, 1.45); drag = [e.clientX, e.clientY]; auto = false; }
+      rotY -= dx*.005; tilt = clamp(tilt + dy*.004, -.15, 1.45); drag = [e.clientX, e.clientY]; auto = false; }
     hov = pick(x, y); cvs.style.cursor = hov ? "pointer" : drag ? "grabbing" : "grab";
   });
   cvs.addEventListener("pointerup", e => { const r = cvs.getBoundingClientRect(); if (moved < 6){ const n = pick(e.clientX - r.left, e.clientY - r.top); if (n){ stopWalk(); select(n); } } drag = null; });
@@ -15355,7 +15485,7 @@ const CHT = (() => {
   let scr = [];                                               // экранные координаты узлов этого кадра
   function pick(x, y){ let best = null, bd = W3 < 760 ? 22 : 14; for (const [sx, sy, n] of scr){ const d = Math.hypot(sx - x, sy - y); if (d < bd){ bd = d; best = n; } } return best; }
   function size(){ DPR3 = Math.min(2, devicePixelRatio || 1); W3 = cvs.clientWidth; H3 = cvs.clientHeight;
-    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3;
+    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); FL.size(W3, H3); lab.width = W3*DPR3; lab.height = H3*DPR3;
     cam.aspect = W3/H3; cam.updateProjectionMatrix(); }
   // ---- кадр ----
   const tin = document.querySelector("#chTree .time-in");
@@ -15367,17 +15497,19 @@ const CHT = (() => {
     dist += (distT - dist)*Math.min(1, dt*3); tgt.lerp(tgtT, Math.min(1, dt*3));
     const port = W3 < 760, mxOn = chTree.classList.contains("tm-max");
     // центр кадра правее панели (на телефоне — выше неё): сдвигаем окно камеры
-    cam.setViewOffset(W3, H3, port ? 0 : -W3*(mxOn ? .25 : .16), port ? H3*.24 : 0, W3, H3);
+    const bk = 1 - BARE.k; cam.setViewOffset(W3, H3, port ? 0 : -W3*(mxOn ? .25 : .16)*bk, port ? H3*.24*bk : 0, W3, H3);
+    BG.u.uC.value.set(port ? .5 : .5 + .16*bk, port ? .5 + .24*bk : .46); BG.u.uAs.value = W3/H3;
     const dE = dist*(port ? 1.75 : 1);                         // в портрете кадр уже — отходим дальше
     cam.position.set(tgt.x + Math.sin(rotY)*Math.cos(tilt)*dE, tgt.y + Math.sin(tilt)*dE, tgt.z + Math.cos(rotY)*Math.cos(tilt)*dE);
     cam.lookAt(tgt);
-    ptsB.material.uniforms.uSharp.value = ptsN.material.uniforms.uSharp.value = 1;
-    rend.render(scn, cam);
+    focusStep(dt); wood.material.uniforms.uT.value = now/1000 % 3600; for (const q of rings) q.material.uniforms.uT.value = now/1000 % 3600;
+    FL.render();
     labels(port);
   }
   // подписи: узлы на экране, без наложений; важные — первыми (выбранный, наведённый, наша линия, крупные ветви)
   function labels(port){
     const c = lc; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); c.clearRect(0, 0, W3, H3);
+    if (!BARE.on)                                              // без текста: остаётся только имя под курсором
     // затемнение под панелью — чтобы ветви не спорили с текстом
     { const pb = tin.getBoundingClientRect(), cb = cvs.getBoundingClientRect();
       if (!port){ const pr = pb.right - cb.left, gw = pr + W3*.08, g = c.createLinearGradient(0, 0, gw, 0);
@@ -15392,7 +15524,7 @@ const CHT = (() => {
       if (x < -20 || x > W3 + 20 || y < -20 || y > H3 + 20) continue;
       scr.push([x, y, n]);
       const lit = sel === root || isDesc(n, sel) || isDesc(sel, n);
-      const pri = n === hov ? 5 : n === sel ? 4 : !lit ? -1 : (sel !== root && BY[n.p] === sel) ? 3 : PATH.has(n.id) ? 2 : (n.a1 - n.a0) > .35 ? 1 : 0;
+      const pri = n === hov ? 5 : BARE.on ? -1 : n === sel ? 4 : !lit ? -1 : (sel !== root && BY[n.p] === sel) ? 3 : PATH.has(n.id) ? 2 : (n.a1 - n.a0) > .35 ? 1 : 0;
       if (pri < 0 || (port && pri < 3)) continue;
       L.push({ n, x, y, pri });
     }
@@ -15411,25 +15543,25 @@ const CHT = (() => {
       if (!best) continue;
       placed.push(best);
       const rgb = l.pri >= 4 ? "255,240,210" : PATH.has(l.n.id) ? "255,226,160" : TREE_GRP[l.n.g][1];
-      c.fillStyle = `rgba(5,6,12,.55)`; c.fillRect(best.x0 - 3, best.y0, best.x1 - best.x0 + 6, h);
-      c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = `rgba(${rgb},${l.pri >= 1 ? .95 : .75})`;
+      c.textAlign = "left"; c.textBaseline = "middle"; c.shadowColor = "rgba(3,4,9,.95)"; c.shadowBlur = 7*DPR3; c.lineWidth = 3; c.lineJoin = "round"; c.strokeStyle = "rgba(4,5,10,.62)"; c.strokeText(t, best.x0, (best.y0 + best.y1)/2); c.shadowBlur = 0;
+      c.fillStyle = `rgba(${rgb},${l.pri >= 1 ? .97 : .82})`;
       c.fillText(t, best.x0, (best.y0 + best.y1)/2);
     }
     // подписи колец: эры и вымирания — на дальней стороне кольца, если там свободно
     c.font = `500 ${port ? 9 : 10}px "JetBrains Mono", monospace`;
-    for (const e of [...TREE_ERAS, ...TREE_EXT]){
-      tmp.set(0, RAD(e.t)*RS, 0).applyMatrix4(grp.matrixWorld).project(cam);   // точка кольца на «12 часов» в плоскости древа
+    if (!BARE.on) for (const e of [...TREE_ERAS, ...TREE_EXT]){
+      tmp.set(...P(Math.PI/2, RAD(e.t))).applyMatrix4(grp.matrixWorld).project(cam);   // точка кольца на «12 часов» в плоскости древа
       const x = (tmp.x + 1)/2*W3, y = (1 - tmp.y)/2*H3, w = c.measureText(e.nm).width;
       const b = { x0: x - w/2, x1: x + w/2, y0: y - 7, y1: y + 7 }; if (tmp.z > 1 || hit(b)) continue; placed.push(b);
       c.textAlign = "center"; c.fillStyle = e.ext ? "rgba(255,140,130,.85)" : "rgba(214,172,94,.75)"; c.fillText(e.nm.toUpperCase(), x, y);
     }
   }
-  function openT(){ if (open) return; if (!built) build(); open = treeOn = true; size(); applyFocus(); card(sel); if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function close(){ if (!open) return; open = treeOn = false; chTree.classList.remove("open"); chTree.setAttribute("aria-hidden", "true"); $("btnTree").setAttribute("aria-pressed", "false"); }
+  function openT(){ if (open) return; if (!built) build(); if (!FL) FL = KADR.chapter(rend, scn, cam, { str:.42 }, v => { PX.value = v; }); open = treeOn = true; size(); applyFocus(); card(sel); if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function close(){ if (!open) return; open = treeOn = false; chTree.classList.remove("open"); chTree.setAttribute("aria-hidden", "true"); $("btnTree").setAttribute("aria-pressed", "false"); setTimeout(() => { if (!open && FL){ FL.free(); FL = null; } }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("trMax");
   mxb.onclick = () => { const on = !chTree.classList.contains("tm-max"); chTree.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Древо" : "⤢ Читать"; };
-  $("trHome").onclick = () => { stopWalk(); select(root); distT = 16; tilt = .95; auto = true; };
+  $("trHome").onclick = () => { stopWalk(); select(root); distT = 18; tilt = .34; auto = true; };
   return { open: openT, close, get on(){ return open; }, select: id => BY[id] && select(BY[id]), nodes: NODES, dbg: { sel: () => sel.id, n: NODES.length } };
 })();
 const chTree = $("chTree");
@@ -17710,8 +17842,10 @@ const FLY = (() => {
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
+  // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.18*bk : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.18 : 0, w, h); cam.updateProjectionMatrix(); if (lst.children.length) rulLab(); }
+    cam.aspect = w/h; const port = w < 760; vo(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
   const lst = $("flyDest"), vbox = $("flyVeh"), card = $("flyCard"), hud = $("flyHud"), rul = $("flyRul"), modes = $("flyModes"), ret = $("flyRet");
@@ -17972,6 +18106,7 @@ const FLY = (() => {
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
     const nb = tgt.userData.neb; if (nb){ nb.show(A); nb.upd(now/1000, dt, 0, 0); }
+    if (bkL !== BARE.k) vo();
     FL.render(nb && A > .004 ? k => nb.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0) : null);
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
@@ -18886,7 +19021,7 @@ const ATL = (() => {
     if (ATL_OBJ[oI].id === "and" || ATL_OBJ[oI].id === "ton") toyV = toyT; else toyV += (toyT - toyV)*Math.min(1, dt*3);   // у симуляции — без сглаживания: шаг назад пересчитывает с начала
     const O = ATL_OBJ[oI];
     if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
-    { const pn = pan; pan += ((trip ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
+    { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
@@ -19134,8 +19269,10 @@ const SCL = (() => {
     FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = sky = S = R = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
+  // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.2*bk : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
+    cam.aspect = w/h; const port = w < 760; vo(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
@@ -19150,6 +19287,7 @@ const SCL = (() => {
     else { const r = R.upd(t, rv), pxU = cvs.clientHeight/(2*14*Math.tan(25*Math.PI/180)), bp = 2*(NOWY() - 1921)*13/r.W*pxU;
       if (hint) hint.textContent = (EN ? "Field of view " : "Поле зрения ") + f().fmtD(r.W*FLY_LY) + (EN ? " · the bubble on screen: " : " · пузырь на экране: ") + (bp >= 10 ? Math.round(bp).toLocaleString(EN ? "en-US" : "ru-RU") : bp.toLocaleString(EN ? "en-US" : "ru-RU", { maximumSignificantDigits: 2 })) + (EN ? " px" : " пикс."); }
     sky.rotation.y += dt*.002;
+    if (bkL !== BARE.k) vo();
     FL.render();
   }
   function openS(m){
@@ -19506,8 +19644,10 @@ const LAB = (() => {
     FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
+  // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.2*bk : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); world.scale.setScalar(port ? .78 : 1); }
+    cam.aspect = w/h; const port = w < 760; vo(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
@@ -19518,6 +19658,7 @@ const LAB = (() => {
     if (cur) cur.upd(t, dt, toyV, toyB);
     hT += dt; if (hT > .2){ hT = 0; hint(); }
     aT += dt; if (aT > 1 && LAB_X[xI].id === "age"){ aT = 0; ageTick(); }
+    if (bkL !== BARE.k) vo();
     FL.render();
   }
   function openL(i){
@@ -19699,6 +19840,8 @@ const DIM_LENS = [
    Своя сцена Three.js на #dimCv. Объекты ступеней — n-кубы из потоков частиц: каждое новое измерение рождается
    движением (объект «протягивается» в новом направлении, след светится). Вершины задаются в R^N — движок сразу
    N-мерный (вращения в плоскостях, проекция), чтобы 4D–6D следующих итераций легли на него же.
+   v208: рёбра — светящиеся стеклянные стержни, вершины — шары, грани — тонкое стекло (KIT, 229-chapter-kit.js);
+   форма Калаби — Яу — сплошная переливчатая поверхность, она считается в вершинном шейдере.
    Линляндия и Флатландия: «стать жителем» — полоса-«сетчатка» внизу показывает мир глазами жителя. */
 const DIMS = (() => {
   const box = $("chDims"), cvs = $("dimCv"), lab = $("dimLab"), cardEl = $("dmCard"), scr = $("dmScroll"), tin = box.querySelector(".time-in");
@@ -19716,17 +19859,20 @@ const DIMS = (() => {
   }
   // ---- буферы частиц ----
   const CAP = 15000, VCAP = 72, WCAP = 9000;
-  let pE, pV, pW, glowB, beads = [];
+  let pE, pV, pW, glowB, beads = [], RD, BL, PN, CY = null, FL = null, BG = null;
+  const PX = { value: 1 };                                 // плотность пикселей буфера кадра (её ведёт KADR)
+  const rod = (a, b, c, al, r, fl, r2, s0) => RD.add(a, b, c, al, r, fl, r2, s0), seg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), RW = () => step >= 7 ? .016 : step === 6 ? .017 : step === 5 ? .024 : .042;
   const mkBuf = (n, size, chunk) => { const p = pts(n, (i, o) => { o.p = [0, 0, 0]; o.rnd = [0, 0, 0]; o.s = size; }, chunk);
     const g = p.geometry; ["position", "aColor", "aRnd"].forEach(k => g.attributes[k].setUsage(THREE.DynamicDrawUsage)); return p; };
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true });
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .05, 200);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x04050b, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .05, 200); BG = KIT.sky(scn, PX, 0x6f7bd8);
+    RD = KIT.rods(2600); BL = KIT.balls(2600); PN = KIT.panes(260); scn.add(PN.mesh, RD.mesh, BL.mesh);
     pE = mkBuf(CAP, 1.45, `a = aRnd.x*uSharp*(0.7 + 0.3*sin(uTime*2.2 + aSeed*40.0)); s *= 0.9 + aRnd.y;`);
     pV = mkBuf(VCAP, 3.2, `a = aRnd.x*uSharp*(0.8 + 0.2*sin(uTime*1.6 + aSeed*20.0)); s *= 1.0 + aRnd.y;`);
     pW = mkBuf(WCAP, 1, `a = aRnd.x*uSharp; s *= 0.8 + aRnd.y;`);
-    [pE, pV, pW].forEach(p => scn.add(p));
+    [pE, pV, pW].forEach(p => { KIT.own(p, PX); p.renderOrder = 5; scn.add(p); });
     glowB = glow(0xfff1d6, 1.6, 0); scn.add(glowB);
     for (let k = 0; k < 5; k++){ const g = glow([0xffd88a, 0x7fd0ff, 0xffffff, 0xb49cff, 0xff9f8a][k], .55, 0); scn.add(g); beads.push({ g, x: -4 + k*2, v: (k % 2 ? 1 : -1)*(.5 + Math.random()*.6) }); }
     initFlat();
@@ -19765,16 +19911,17 @@ const DIMS = (() => {
     // камера
     camRY += (camRYT - camRY)*Math.min(1, dt*2.5); camTilt += (camTiltT - camTilt)*Math.min(1, dt*2.5);
     const port = W3 < 760, mx = box.classList.contains("tm-max");
-    cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17), port ? H3*.22 : 0, W3, H3);
+    const bk = 1 - BARE.k; cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17)*bk, port ? H3*.22*bk : 0, W3, H3); BG.u.uC.value.set(port ? .5 : .5 + .17*bk, port ? .5 + .22*bk : .5); BG.u.uAs.value = W3/Math.max(1, H3);
     const D = step === 4 && lens4 === "time" ? (port ? 21 : 13.5) : port ? (step >= 5 ? 20.5 : step >= 2 ? 17.5 : 14) : (step === 2 ? 11.5 : step >= 5 ? 10.8 : 10);
     cam.position.set(Math.sin(camRY)*Math.cos(camTilt)*D, Math.sin(camTilt)*D, Math.cos(camRY)*Math.cos(camTilt)*D); cam.lookAt(0, 0, 0);
     // объект ступени
-    nE = 0; nV = 0;
+    nE = 0; nV = 0; RD.begin(); BL.begin(); PN.begin(); if (CY) CY.off();
     if (step < 4) obj3(dt, T); else if (step === 4) obj4(dt, T); else if (step === 5) obj5(dt, T); else if (step === 6) obj6(dt, T); else obj7(dt, T);
     done(pE, nE, CAP); done(pV, nV, VCAP);
     world(dt, T);
     pE.material.uniforms.uSharp.value = pV.material.uniforms.uSharp.value = pW.material.uniforms.uSharp.value = 1;
-    rend.render(scn, cam);
+    cam.updateMatrixWorld(); RD.end(cam, T % 3600); BL.end(); PN.end();
+    FL.render();
     overlay(T, port);
   }
   function obj3(dt, T){
@@ -19786,16 +19933,19 @@ const DIMS = (() => {
     const dimO = (step === 1 || step === 2) && (dweller || sphereT >= 0) ? .3 : 1;
     for (const [i, j, a] of G.E){
       const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) continue;
-      const K = Math.max(10, Math.round(L*34)), fresh = a === d - 1 && ext < .999;
+      const fresh = a === d - 1 && ext < .999, K = Math.max(2, Math.round(L*(fresh ? 16 : 1.6))); rod(A, B, AXC[a], dimO, .044, a % 2 ? -1 : 1);
       for (let k = 0; k < K && nE < CAP; k++){ const t = ((k + T*(fresh ? 2.2 : .7)*(a % 2 ? -1 : 1)*3) % K + K) % K/K;
-        put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], (fresh ? 1 : .85)*dimO, fresh ? .5 : 0); }
+        put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], (fresh ? 1 : .85)*dimO, fresh ? .5 : .2); }
     }
-    Vs.forEach(p => { if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], [1, .95, .85], .95*dimO, 0); });
+    faces(G, Vs, d, dimO);
+    if (d > 0) Vs.forEach(p => BL.add(p, .10, [1, .93, .80], dimO));
     // стрелка «+1 направление» — пока протягивание не закончено
     if (d > 0 && ext < .985){ const ax = d - 1, dir = [0, 0, 0]; dir[ax] = 1; const pulse = .5 + .5*Math.sin(T*4);
       for (let k = 0; k < 40 && nE < CAP; k++){ const t = k/40, len = 1.6*(1 + ext) + .4 + t*1.4;
         put(pE, nE++, dir[0]*len, dir[1]*len, dir[2]*len, AXC[ax], (.35 + .65*t)*(.5 + .5*pulse), .4); } }
   }
+  // стеклянные грани n-куба: каждая пара направлений даёт по четырёхугольнику на набор остальных знаков
+  function faces(G, Vs, d, al){ for (let a = 0; a < d; a++) for (let b = a + 1; b < d; b++) for (let m = 0; m < (1 << d); m++){ if (m & (1 << a) || m & (1 << b)) continue; PN.add(Vs[m], Vs[m | 1 << a], Vs[m | 1 << a | 1 << b], Vs[m | 1 << b], mixc3(AXC[a], AXC[b], .5), al); } }
   // ======== 4D (12б): тень и 6 плоскостей, срез, развёртка Дали; опыты — гиперсфера, узел, перчатка ========
   let mode4 = "shadow", planes = [false, false, true, true, false, false], ang = [0, 0, 0, 0, 0, 0], dragA = [0, 0];
   const PL = [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]], PLN = ["XY", "XZ", "YZ", "XW", "YW", "ZW"];
@@ -19804,9 +19954,9 @@ const DIMS = (() => {
   const proj4 = (v, dw, sc) => { dw = dw || DW; sc = sc || S4; const f = dw/(dw - v[3]); return [v[0]*f*sc, v[1]*f*sc, v[2]*f*sc]; };
   const WCOL = w => mixc3([1, .86, .56], [1, .42, .78], clamp(Math.abs(w), 0, 1));
   function mixc3(a, b, t){ return [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t]; }
-  function edge(A, B, col, al, spd, T, sz){ const L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) return; const K = Math.max(8, Math.round(L*30));
+  function edge(A, B, col, al, spd, T, sz){ const L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) return; const K = Math.max(1, Math.round(L*(sz > .35 ? 9 : 1.4))); rod(A, B, col, al, RW(), spd < 0 ? -1 : 1);
     for (let k = 0; k < K && nE < CAP; k++){ const t = (((k + T*spd) % K) + K) % K/K; put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, col, al, sz || 0); } }
-  const vert = (p, al) => { if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], [1, .95, .85], al, 0); };
+  const vert = (p, al) => BL.add(p, RW()*2.4, [1, .93, .80], al);
   function rot4(v){ for (let k = 0; k < 6; k++) if (ang[k]) rot(v, PL[k][0], PL[k][1], ang[k]); rot(v, 0, 2, dragA[0]); rot(v, 1, 2, dragA[1]); return v; }
   const CELLC = [[1, .85, .54], [1, .62, .55], [1, .62, .55], [.5, .82, 1], [.5, .82, 1], [.72, .62, 1], [.72, .62, 1], [1, .45, .78]];
   // ======== линза «Время»: мировые трубки жизни ========
@@ -19822,7 +19972,7 @@ const DIMS = (() => {
     { id:"ch", nm:"ребёнок", c:[1, .93, .7], a0:31, a1:84, p:kfp([[31, 1.32, -.46], [48, 1.36, -.48], [52, -.75, -1.75], [84, -.85, -1.85]]) }
   ];
   const T_EV = [[0, "me", "рождение"], [7.5, "fr", "школа и друг"], [18.8, "me", "переезд"], [27, "me", "встреча"], [31, "ch", "рождение ребёнка"], [50, "ch", "ребёнок уходит в свою жизнь"]];
-  function tubePos(T0, a){ const q = T0.p(a), b = a - T0.a0, w = .035*Math.sin(a*2.1 + T0.a0); return [q[0]*.62 + w, q[1]*.62 + .035*Math.cos(a*1.7 + T0.a0)]; }
+  function tubePos(T0, a){ const q = T0.p(a), b = a - T0.a0, w = .012*Math.sin(a*2.1 + T0.a0); return [q[0]*.62 + w, q[1]*.62 + .012*Math.cos(a*1.7 + T0.a0)]; }
   function tubeR(T0, a){ const b = a - T0.a0; return (.05 + .11*smooth(0, 18, b))*(T0.a1 < A1 ? 1 - smooth(T0.a1 - 3, T0.a1, a)*.85 : 1); }
   // «сейчас» другого наблюдателя: наклонный срез — 9 лет на единицу x (наклон сильно преувеличен)
   function nowAt(x){ return tTilt ? tNow + x*9 : tNow; }
@@ -19832,13 +19982,12 @@ const DIMS = (() => {
     for (const T0 of TUBES){
       const lo = Math.max(T0.a0, A0), ca = crossA(T0);
       const me = T0.id === "me", nR = me ? 10 : 7, al = me ? 1 : .42;
-      if (tView !== "now"){ let a = lo, pp = tubePos(T0, a);
+      if (tView !== "now"){ let a = lo, pp = tubePos(T0, a), sL = 0;
         while (a <= T0.a1 + 1e-6){
           if (tView === "grow" && a > nowAt(pp[0])) break;
           const r = tubeR(T0, a), y = TY(a);
-          for (let k = 0; k < nR && nE < CAP; k++){ const t = k/nR*TAU + a*.35; put(pE, nE++, pp[0] + Math.cos(t)*r, y, pp[1] + Math.sin(t)*r, T0.c, al, me ? .45 : 0); }
           let da = .9, np = tubePos(T0, a + da); while (da > .12 && Math.hypot(np[0] - pp[0], np[1] - pp[1]) > .14){ da *= .5; np = tubePos(T0, a + da); }
-          a += da; pp = np; } }
+          if (a + da <= T0.a1 + .2){ const u = [pp[0], y, pp[1]], v = [np[0], TY(a + da), np[1]]; rod(u, v, T0.c, me ? 1.25 : .80, r, me ? .5 : 0, tubeR(T0, a + da), sL); sL += seg(u, v); } a += da; pp = np; } }
       if (ca >= T0.a0 && ca <= T0.a1 && ca >= A0){ const p = tubePos(T0, ca), r = tubeR(T0, ca) + .02, y = TY(ca);
         for (let k = 0; k < 22 && nE < CAP; k++){ const t = k/22*TAU + T*.6; put(pE, nE++, p[0] + Math.cos(t)*r, y, p[1] + Math.sin(t)*r, T0.c, 1, .9); }
         vert([p[0], y, p[1]], T0.id === "me" ? 1 : .7); }
@@ -19856,7 +20005,7 @@ const DIMS = (() => {
     const P = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1)/2*W3, (1 - v.y)/2*H3, v.z]; };
     c.font = "10px " + mono; c.textAlign = "left";
     const V = DIM_TIME.views.find(q => q[0] === tView);
-    c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, Math.min(W3 - x0 - 16, 470), port ? 40 : 44);
+    
     c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(V[1].toUpperCase() + (tTilt ? " · «СЕЙЧАС» ДРУГОГО НАБЛЮДАТЕЛЯ" : ""), x0, yT);
     c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(("Сейчас: " + Math.round(tNow) + " лет · " + (port ? "вверх — время" : "вверх — время, пол — пространство (2 из 3 измерений)")).toUpperCase(), x0, yT + 16);
     // ось времени
@@ -19880,7 +20029,7 @@ const DIMS = (() => {
       if (!sl){
         const Vs = V4.map(v => proj4(v));
         for (const [i, j, a] of G.E){ const fresh = a === 3 && ext < .999; edge(Vs[i], Vs[j], AXC[a], fresh ? 1 : .86, (fresh ? 6.6 : 2.1)*(a % 2 ? -1 : 1), T, fresh ? .5 : 0); }
-        Vs.forEach(p => vert(p, .95));
+        Vs.forEach(p => vert(p, .95)); faces(G, Vs, 4, .75);
         return;
       }
       if (performance.now() - sliceUser > 6000){ sliceW = 1.95*Math.sin(T*.28); const r = $("dmW"); if (r) r.value = sliceW; const o = $("dmWv"); if (o) o.textContent = sliceW.toFixed(2); }
@@ -19903,7 +20052,7 @@ const DIMS = (() => {
       cells.push(m => { const v = [m & 1 ? 1 : -1, m & 2 ? 1 : -1, m & 4 ? 1 : -1, 0]; const u = (m >> 1) & 1 ? 2 : 0; v[1] = -(1 + 2*c + u*c2); v[3] = -1 + 2*s + u*s2; return v; });
       const C3 = cube(3);
       cells.forEach((f, ci) => { const Vs = C3.V.map((_, m) => { const v = f(m); rot(v, 0, 2, dragA[0]); rot(v, 1, 2, dragA[1]); const p = proj4(v, 5.2, 1.08); return [p[0]*sc, (p[1] + oy)*sc, p[2]*sc]; });
-        for (const [i, j] of C3.E) edge(Vs[i], Vs[j], CELLC[ci], .82, ci % 2 ? -1.6 : 1.6, T, 0);
+        for (const [i, j] of C3.E) edge(Vs[i], Vs[j], CELLC[ci], .82, ci % 2 ? -1.6 : 1.6, T, 0); for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (let m = 0; m < 8; m++) if (!(m & (1 << a)) && !(m & (1 << b))) PN.add(Vs[m], Vs[m | 1 << a], Vs[m | 1 << a | 1 << b], Vs[m | 1 << b], CELLC[ci], .8);
         Vs.forEach(p => vert(p, .8)); });
       return;
     }
@@ -19932,16 +20081,17 @@ const DIMS = (() => {
       const G = cube(5);
       const Vs = G.V.map(v => { const u = v.slice(); u[4] *= ext; for (let k = 0; k < 5; k++) if (ang5[k]) rot(u, PL5[k][0], PL5[k][1], ang5[k]); rot(u, 0, 2, dragA[0]); rot(u, 1, 2, dragA[1]); return proj5(u); });
       for (const [i, j, a] of G.E){ const fresh = a === 4 && ext < .999; edge(Vs[i], Vs[j], AXC[a], fresh ? 1 : .7, (fresh ? 6 : 1.8)*(a % 2 ? -1 : 1), T, fresh ? .4 : 0); }
-      Vs.forEach(p => vert(p, .85));
+      Vs.forEach(p => vert(p, .85)); faces(G, Vs, 5, .34);
       return;
     }
     if (mode5 === "hose"){
       if (performance.now() - hoseUser > 7000){ hoseZ = .5 - .5*Math.cos(T*TAU/16); const r = $("dmZ"); if (r) r.value = hoseZ; }
       const z = hoseZ, s = Math.exp(z*Math.log(45)), R = Math.min(.011*s, .55), nR = Math.round(4 + 20*z);
-      for (let k = 0; k < 68; k++){ const x = -6 + k*.18 + ((T*.15*s) % .18); for (let q = 0; q < nR && nE < CAP; q++){ const t = q/nR*TAU; put(pE, nE++, x, R*Math.cos(t), R*Math.sin(t), [1, .86, .56], .55 + .3*(1 - z), z > .4 ? .2 : .5); } }
+      for (let k = 0; k < 12; k++) rod([-6.4 + k*1.07, 0, 0], [-6.4 + (k + 1)*1.07, 0, 0], [1, .80, .46], .60, R, 0, R, k*1.07);
+      for (let k = 0; k < 68; k++){ const x = -6 + k*.18 + ((T*.15*s) % .18); for (let q = 0; q < nR && nE < CAP; q++){ const t = q/nR*TAU; put(pE, nE++, x, R*Math.cos(t), R*Math.sin(t), [1, .86, .56], .30 + .3*(1 - z), z > .4 ? .1 : .4); } }
       for (const A of ANTS){ A.x += dt*.55; if (A.x > 6) A.x -= 12; A.ph += dt*A.w;
         const p = [A.x, R*Math.cos(A.ph), R*Math.sin(A.ph)]; A.tr.push(p); if (A.tr.length > 46) A.tr.shift(); A.p = p;
-        if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], A.c, 1, 1.2); }
+        BL.add(p, .04 + .07*z, A.c, 1); }
       return;
     }
     if (mode5 === "poss"){
@@ -19949,9 +20099,10 @@ const DIMS = (() => {
       PS.t += dt; PS.alts.forEach(b => b.g = Math.min(1, b.g + dt/1.8)); if (PS.t > 4.6 && !drag) possChoose();
       PS.offY += (PS.offT - PS.offY)*Math.min(1, dt*1.5);
       const oy = PS.offY, Y = p => [p[0], p[1] + oy, p[2]];
-      PS.trail.forEach((b, i) => { for (let k = 0; k < 26 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [1, .86, .5], .5 + .5*(i + 1)/PS.trail.length, .5); } });
-      PS.alts.forEach(b => { const n = Math.round(26*b.g); for (let k = 0; k < n && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.75, .7, 1], .55 + .3*Math.sin(T*3 + k*.4), .2); } });
-      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a <= 0) return; for (let k = 0; k < 26 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.6, .6, .85], b.a*.5, 0); } });
+      const cur = (b, c, al, r, m) => { let q = Y(qb(b, 0)), sL = 0; for (let k = 1; k <= m; k++){ const p = Y(qb(b, k/9)); rod(q, p, c, al, r, .8, r, sL); sL += seg(q, p); q = p; } };
+      PS.trail.forEach((b, i) => { cur(b, [1, .86, .5], .55 + .45*(i + 1)/PS.trail.length, .05, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [1, .86, .5], .5 + .5*(i + 1)/PS.trail.length, .5); } });
+      PS.alts.forEach(b => { const n = 0; cur(b, [.72, .68, 1], .75, .028, Math.round(9*b.g)); for (let k = 0; k < n && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.75, .7, 1], .55 + .3*Math.sin(T*3 + k*.4), .2); } });
+      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a <= 0) return; cur(b, [.55, .58, .85], b.a*.7, .018, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.6, .6, .85], b.a*.5, 0); } });
       PS.ghosts = PS.ghosts.filter(b => b.a > 0);
       vert(Y(PS.tip), 1);
     }
@@ -19963,7 +20114,7 @@ const DIMS = (() => {
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460);
     c.font = "10px " + mono; c.textAlign = "left";
-    const cap = (t, t2) => { c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, wT + 16, t2 ? 40 : 22); c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } };
+    const cap = (t, t2) => { c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } };
     if (mode5 === "penta"){ const on = PL5N.filter((_, k) => pl5[k]); cap("ПЕНТЕРАКТ · ТЕНЬ ТЕНИ: 5D → 4D → 3D", (on.length ? "ВРАЩЕНИЕ: " + on.join(" · ") : "ВРАЩЕНИЕ ВЫКЛЮЧЕНО")); 
       const y = port ? yT + 40 : H3 - 34; let x = x0; c.fillStyle = "rgba(5,6,12,.6)"; c.fillRect(x0 - 8, y - 12, 250, 20);
       ["x", "y", "z", "w", "v"].forEach((n, a) => { const k = AXC[a]; c.fillStyle = `rgb(${k[0]*255|0},${k[1]*255|0},${k[2]*255|0})`; c.fillRect(x, y - 4, 14, 3); c.fillText(n, x + 19, y); x += 44; }); return; }
@@ -20004,12 +20155,24 @@ const DIMS = (() => {
     const z1 = cmul(e1, cpow(cz, 2/CY_N)), z2 = cmul(e2, cpow(sz, 2/CY_N));
     return [z1[0], z2[0], Math.cos(al)*z1[1] + Math.sin(al)*z2[1]]; }
   const cyCol = (k1, k2) => mixc3(mixc3([1, .84, .52], [.72, .6, 1], k1/4), [.5, .82, 1], k2/6);
-  function cyDraw(cx, cy, cz, sc, al, gx, gy, alpha, rot0){
-    const c0 = Math.cos(rot0), s0 = Math.sin(rot0);
-    for (let k1 = 0; k1 < CY_N; k1++) for (let k2 = 0; k2 < CY_N; k2++){ const col = cyCol(k1, k2);
-      for (let i = 0; i < gx; i++) for (let j = 0; j < gy; j++){ if (nW >= WCAP) return;
-        const p = cyPt(k1, k2, (i + .5)/gx*Math.PI/2, -1 + (j + .5)/gy*2, al), x = p[0]*c0 - p[2]*s0, z = p[0]*s0 + p[2]*c0;
-        put(pW, nW++, cx + x*sc, cy + p[1]*sc, cz + z*sc, col, alpha, .2); } } }
+  // v208: поверхность целиком: 25 лепестков, точка считается в вершинном шейдере, нормаль — по соседним точкам
+  function cyInit(){
+    const M = innerWidth < 760 ? 20 : 34, P = [], K = [], I = []; for (let k1 = 0; k1 < CY_N; k1++) for (let k2 = 0; k2 < CY_N; k2++){ const b = P.length/2; for (let i = 0; i <= M; i++) for (let j = 0; j <= M; j++){ P.push(i/M, j/M); K.push(k1, k2); if (i < M && j < M){ const a = b + i*(M + 1) + j; I.push(a, a + 1, a + M + 1, a + 1, a + M + 2, a + M + 1); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P.length/2*3), 3)); g.setAttribute("aP", new THREE.Float32BufferAttribute(P, 2)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I);
+    const VS = `attribute vec2 aP, aK; uniform float uAl; varying vec3 vN, vP; varying vec2 vQ, vK;
+      vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); } vec2 cp(vec2 a, float p){ float r = length(a); if (r < 1.0e-6) return vec2(0.0); float t = atan(a.y, a.x)*p; return pow(r, p)*vec2(cos(t), sin(t)); }
+      vec3 S(vec2 q){ float x = q.x*1.5707963, y = q.y*2.0 - 1.0, ch = 0.5*(exp(y) + exp(-y)), sh = 0.5*(exp(y) - exp(-y)); vec2 cz = vec2(cos(x)*ch, -sin(x)*sh), sz = vec2(sin(x)*ch, cos(x)*sh); float a = 6.2831853*aK.x/5.0, b = 6.2831853*aK.y/5.0;
+        vec2 z1 = cm(vec2(cos(a), sin(a)), cp(cz, 0.4)), z2 = cm(vec2(cos(b), sin(b)), cp(sz, 0.4)); return vec3(z1.x, z2.x, cos(uAl)*z1.y + sin(uAl)*z2.y); }
+      void main(){ vec3 p = S(aP); vec2 s = vec2(aP.x > 0.5 ? -1.0 : 1.0, aP.y > 0.5 ? -1.0 : 1.0)*0.012; vec3 n = cross(S(aP + vec2(s.x, 0.0)) - p, S(aP + vec2(0.0, s.y)) - p)*s.x*s.y; vN = normalMatrix*(n/max(length(n), 1.0e-9)); vQ = aP; vK = aK; vec4 m = modelViewMatrix*vec4(p, 1.0); vP = m.xyz; gl_Position = projectionMatrix*m; }`;
+    const FS = `uniform float uT; varying vec3 vN, vP; varying vec2 vQ, vK;
+      void main(){ vec3 v = normalize(-vP), n = normalize(vN); if (dot(n, v) < 0.0) n = -n; ${KIT.LGT} float nv = max(0.0, dot(n, v)), rim = pow(1.0 - nv, 2.6);
+        vec3 base = mix(mix(vec3(1.0, 0.70, 0.34), vec3(0.52, 0.40, 1.0), vK.x/4.0), vec3(0.26, 0.66, 1.0), vK.y/6.0), film = 0.5 + 0.5*cos(6.2832*(vec3(0.0, 0.33, 0.67) + nv*1.15 + vQ.y*0.25 + uT*0.02));   // плёнка: цвет меняется с углом взгляда
+        float df = max(0.0, dot(n, L1)), sp = pow(max(0.0, dot(n, normalize(L1 + v))), 46.0), s2 = pow(max(0.0, dot(n, normalize(L2 + v))), 18.0); vec2 e = min(vQ, 1.0 - vQ); float em = min(e.x, e.y), ed = exp(-em*46.0); sp *= smoothstep(0.0, 0.05, em);
+        vec3 c = base*(0.07 + 0.46*df) + mix(base, film, 0.6)*(0.10 + 0.75*rim) + vec3(1.0, 0.95, 0.86)*(sp*0.75 + s2*0.10) + base*ed*0.35; gl_FragColor = vec4(min(c, vec3(1.6)), 1.0); }`;
+    const L = Array.from({ length:8 }, () => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side:THREE.DoubleSide, uniforms:{ uAl:{ value:0 }, uT:{ value:0 } }, vertexShader:VS, fragmentShader:FS })); m.frustumCulled = false; m.renderOrder = 1; m.visible = false; scn.add(m); return m; }); let n = 0;
+    CY = { off(){ n = 0; for (const m of L) m.visible = false; }, put(x, y, z, sc, al, ro, T){ const m = L[n++]; if (!m) return; m.visible = true; m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = -ro; m.material.uniforms.uAl.value = al; m.material.uniforms.uT.value = T % 3600; } };
+  }
+  function cyDraw(cx, cy, cz, sc, al, gx, gy, alpha, rot0){ if (!CY) cyInit(); CY.put(cx, cy, cz, sc, al, rot0, performance.now()/1000); }
   function obj6(dt, T){
     glowB.material.opacity = 0;
     if (mode6 === "hexa"){
@@ -20025,9 +20188,7 @@ const DIMS = (() => {
       const al = Math.PI/4 + .6*Math.sin(T*.13), r0 = T*.08, c0 = Math.cos(r0), s0 = Math.sin(r0);
       const p = cyPt(0, 0, Math.PI/4 + .55*Math.sin(T*.37), .75*Math.sin(T*.23), al), sc = 1.55;
       const C = [(p[0]*c0 - p[2]*s0)*sc, p[1]*sc, (p[0]*s0 + p[2]*c0)*sc];
-      for (let k = 0; k < 140 && nE < CAP; k++){ const th = k/140*TAU, r = .26*(1 + .32*Math.sin(strM*th - T*5)), q = [C[0] + Math.cos(th)*r, C[1] + Math.sin(th)*r*.9, C[2] + Math.sin(th)*r*.4];
-        put(pE, nE++, q[0], q[1], q[2], [1, .97, .85], 1, .7); }
-      vert(C, .9);
+      { const pt = k => { const th = k/72*TAU, r = .26*(1 + .32*Math.sin(strM*th - T*5)); return [C[0] + Math.cos(th)*r, C[1] + Math.sin(th)*r*.9, C[2] + Math.sin(th)*r*.4]; }; for (let k = 0; k < 72; k++) rod(pt(k), pt(k + 1), [1, .95, .80], 1, .017, 0, .017, 0); }
     }
   }
   function world6(dt, T){
@@ -20058,7 +20219,7 @@ const DIMS = (() => {
       for (let n = 0; n <= 6; n++){ const ang = -1.5 + n*.47, R = 2.6, cx = Math.sin(ang)*R, cz = Math.cos(ang)*R*.5, cy = -2.75 + n*.8, sc = n <= 3 ? .38 : .38/(1 + (n - 3)*.22);
         if (n === 0){ vert([cx, cy, cz], 1); continue; }
         const G = cube(n), Vs = G.V.map(v => { const u = v.slice(); for (let k = 1; k < n; k++) rot(u, k - 1, k, T*.22 + n*.3); if (n >= 2) rot(u, 0, 1, T*.15); const p = projN(u, n); return [cx + p[0]*sc, cy + p[1]*sc, cz + p[2]*sc]; });
-        for (const [i, j, a] of G.E){ const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), K = Math.max(4, Math.round(L*24));
+        for (const [i, j, a] of G.E){ const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), K = 1; rod(A, B, AXC[a], .95, n < 4 ? .018 : .010, 1);
           for (let k = 0; k < K && nE < CAP; k++){ const t = (((k + T*1.4) % K) + K) % K/K; put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], .8, 0); } }
         if (n <= 3) Vs.forEach(p => vert(p, .7)); }
       return;
@@ -20070,7 +20231,7 @@ const DIMS = (() => {
       const PP = BR.P.map(R), cl = BR.order.slice(0, brK), inC = new Set(cl);
       for (const [i, j] of BR.E) edge(PP[i], PP[j], [.6, .7, 1], inC.has(i) && inC.has(j) ? .2 : .18, .8, T, 0);
       for (let a = 0; a < cl.length; a++) for (let b = a + 1; b < cl.length; b++) edge(PP[cl[a]], PP[cl[b]], [1, .86, .52], 1, 2.2, T, .4);
-      PP.forEach((p, i) => { if (inC.has(i)) vert(p, 1); else for (let k = 0; k < 3 && nE < CAP; k++) put(pE, nE++, p[0], p[1], p[2], [.7, .78, 1], .7, 1); });
+      PP.forEach((p, i) => { if (inC.has(i)) vert(p, 1); else BL.add(p, .035, [.6, .7, 1], .8); });
     }
   }
   function world7(dt, T){
@@ -20081,7 +20242,7 @@ const DIMS = (() => {
     for (let i = 0; i < MELT.ball.length && nW < WCAP; i++){ const a = MELT.ball[i], b = MELT.tree[i], x = a[0] + (b[0] - a[0])*m, y = a[1] + (b[1] - a[1])*m, z = a[2] + (b[2] - a[2])*m;
       put(pW, nW++, x*c0 - z*s0, y, x*s0 + z*c0, mixc3([.6, .78, 1], [1, .84, .52], m), .6, .2); }
   }
-  function capBox(c, x0, yT, wT, t, t2){ c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, wT + 16, t2 ? 40 : 22); c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } }
+  function capBox(c, x0, yT, wT, t, t2){ c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } }
   function overlay67(c, pb, cb, port, T){
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460), v = new THREE.Vector3();
@@ -20159,8 +20320,8 @@ const DIMS = (() => {
       hyT += dt/13; if (hyT > 1) hyT = 0;
       const w0 = clamp(-2.9 + 6.2*hyT, -2.9, 2.9), R = 2.0;
       for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) put(pW, nW++, i*1.3, j*1.3, k*1.3, [.7, .76, 1], .1, 0);
-      if (Math.abs(w0) < R){ const r = Math.sqrt(R*R - w0*w0)*1.2, n = 1500;
-        for (let k = 0; k < n; k++){ const [x, y, z] = fib(k, n); put(pW, nW++, x*r, y*r, z*r, [1, .9, .7], .9, .55); } }
+      if (Math.abs(w0) < R){ const r = Math.sqrt(R*R - w0*w0)*1.2, n = 420; BL.add([0, 0, 0], r, [1, .84, .56], .85);
+        for (let k = 0; k < n; k++){ const [x, y, z] = fib(k, n); put(pW, nW++, x*r, y*r, z*r, [1, .9, .7], .8, .3); } }
       return;
     }
     if (mode4 === "knot"){
@@ -20169,10 +20330,11 @@ const DIMS = (() => {
       const wA = smooth(.12, .25, ph)*(1 - smooth(.5, .6, ph)), zS = smooth(.27, .47, ph), mo = smooth(.66, .86, ph), fade = smooth(0, .03, ph)*(1 - smooth(.96, 1, ph));
       knPh = ph < .12 ? 0 : ph < .27 ? 1 : ph < .5 ? 2 : ph < .64 ? 3 : 4;
       const { N, P, i1, dz } = KN;
-      for (let i = 0; i < N && nW < WCAP; i++){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i], t = i/N*TAU;
+      let q0 = null, qF = null, sL = 0;
+      for (let i = 0; i < N; i += 5){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i], t = i/N*TAU;
         const w = g*wA, z = p[2] + g*zS*2*dz;
         const q = [p[0]*.72*(1 - mo) + Math.cos(t)*2*mo, p[1]*.72*(1 - mo) + Math.sin(t)*2*mo, z*.72*(1 - mo)];
-        put(pW, nW++, q[0], q[1], q[2], WCOL(w), fade, .7 + w*1.1); }
+        if (q0){ rod(q0, q, WCOL(w), fade, .10 + w*.05, .35, .10 + w*.05, sL); sL += seg(q0, q); } else qF = q; q0 = q; if (i + 5 >= N) rod(q, qF, WCOL(w), fade, .10, .35, .10, sL); }
       return;
     }
     if (mode4 === "glove"){
@@ -20180,15 +20342,16 @@ const DIMS = (() => {
       glT += dt/12; if (glT > 1) glT = 0;
       glTh = glT < .12 ? 0 : glT < .45 ? smooth(.12, .45, glT)*Math.PI : glT < .62 ? Math.PI : Math.PI + smooth(.62, .95, glT)*Math.PI;
       const c = Math.cos(glTh), s = Math.sin(glTh);
-      for (const p of GLV){ if (nW >= WCAP) break; const v = [p[0]*c, p[1], p[2], p[0]*s]; rot(v, 0, 2, dragA[0]*.3); const q = proj4(v); put(pW, nW++, q[0]/S4*1.1, q[1]/S4*1.1, q[2]/S4*1.1, WCOL(v[3]/1.2), .8, .5); }
+      for (const p of GLV){ if (nW >= WCAP) break; const v = [p[0]*c, p[1], p[2], p[0]*s]; rot(v, 0, 2, dragA[0]*.3); const q = proj4(v); BL.add([q[0]/S4*1.1, q[1]/S4*1.1, q[2]/S4*1.1], .058, WCOL(v[3]/1.2), .85); }
     }
   }
+  function ringRod(x, y, r, c, al, w, n){ for (let k = 0; k < n; k++){ const a = k/n*TAU, b = (k + 1)/n*TAU; rod([x + Math.cos(a)*r, y + Math.sin(a)*r, 0], [x + Math.cos(b)*r, y + Math.sin(b)*r, 0], c, al, w, 0, w, 0); } }
   // ---- миры ступеней: Линляндия, Флатландия, сфера сквозь плоскость ----
   function world(dt, T){
     nW = 0;
     beads.forEach(b => b.g.material.opacity = 0);
     if (step === 1){
-      for (let k = 0; k < 160; k++){ const x = -6 + k/159*12; put(pW, nW++, x, 0, 0, [1, .9, .7], .18, 0); }
+      rod([-6, 0, 0], [6, 0, 0], [1, .84, .56], .34, .012, .3);
       // бусины не могут обогнать друг друга: отскакивают
       beads.forEach(b => { b.x += b.v*dt; });
       beads.sort((a, b) => a.x - b.x);
@@ -20202,18 +20365,17 @@ const DIMS = (() => {
       const sa = dweller ? .95 : .38;
       shapes.forEach(s => { s.x += s.vx*dt; s.y += s.vy*dt; s.a += s.va*dt;
         if (Math.abs(s.x) > 4.4){ s.vx *= -1; s.x = Math.sign(s.x)*4.4; } if (s.y > 4.4){ s.vy = -Math.abs(s.vy); s.y = 4.4; } if (s.y < -2.8){ s.vy = Math.abs(s.vy); s.y = -2.8; }
-        if (s.n){ const P = polyPts(s); for (let k = 0; k < s.n; k++){ const A = P[k], B = P[(k + 1) % s.n]; for (let q = 0; q < 14; q++){ const t = q/14; put(pW, nW++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, 0, s.c, sa, .3); } } }
-        else for (let q = 0; q < 40; q++){ const t = q/40*TAU; put(pW, nW++, s.x + Math.cos(t)*s.r, s.y + Math.sin(t)*s.r, 0, s.c, sa, .3); } });
+        if (s.n){ const P = polyPts(s).map(q => [q[0], q[1], 0]), O = [s.x, s.y, 0]; for (let k = 0; k < s.n; k++){ const A = P[k], B = P[(k + 1) % s.n]; rod(A, B, s.c, sa, .038, .8); PN.add(O, A, B, O, s.c, sa*1.6); } }
+        else ringRod(s.x, s.y, s.r, s.c, sa, .038, 28); });
       // наблюдатель — маленький треугольник; взгляд медленно поворачивается
       you.a = Math.PI/2 + Math.sin(T*.25)*.7;
-      for (let k = 0; k < 3; k++){ const t = you.a + k/3*TAU, t2 = you.a + (k + 1)/3*TAU; for (let q = 0; q < 8; q++){ const u = q/8;
-        put(pW, nW++, you.x + Math.cos(t)*.32*(1 - u) + Math.cos(t2)*.32*u, you.y + Math.sin(t)*.32*(1 - u) + Math.sin(t2)*.32*u, 0, [1, 1, 1], 1, .3); } }
+      for (let k = 0; k < 3; k++){ const t = you.a + k/3*TAU, t2 = you.a + (k + 1)/3*TAU; rod([you.x + Math.cos(t)*.32, you.y + Math.sin(t)*.32, 0], [you.x + Math.cos(t2)*.32, you.y + Math.sin(t2)*.32, 0], [1, .97, .9], 1, .034, 1); }
       if (dweller) for (let k = 0; k < 24; k++){ const f = (k/23 - .5)*1.75 + you.a; put(pW, nW++, you.x + Math.cos(f)*1.2, you.y + Math.sin(f)*1.2, 0, [1, 1, 1], .35, 0); }
       // сфера сквозь плоскость
       if (sphereT >= 0){ sphereT += dt/10; if (sphereT > 1) sphereT = -1; }
       if (sphereT >= 0){ const R = 1.5, z = 3.4 - sphereT*6.8, cx = .8, cy = .2;
-        for (let k = 0; k < 340; k++){ const [x, y, zz] = fib(k, 340); put(pW, nW++, cx + x*R, cy + y*R, z + zz*R, [1, .95, .8], .3, 0); }
-        if (Math.abs(z) < R){ const r = Math.sqrt(R*R - z*z); for (let k = 0; k < 72; k++){ const t = k/72*TAU; put(pW, nW++, cx + Math.cos(t)*r, cy + Math.sin(t)*r, 0, [1, .92, .7], 1, .6); } } }
+        BL.add([cx, cy, z], R, [1, .90, .66], .62);
+        if (Math.abs(z) < R){ const r = Math.sqrt(R*R - z*z); ringRod(cx, cy, r, [1, .92, .7], 1, .055, 44); } }
     }
     if (step === 4) world4(dt, T); else if (step === 5) world5(dt, T); else if (step === 6) world6(dt, T); else if (step === 7) world7(dt, T);
     done(pW, nW, WCAP);
@@ -20221,10 +20383,12 @@ const DIMS = (() => {
   // ---- «сетчатка» жителя (полоса внизу) и подписи осей ----
   const lc = lab.getContext("2d");
   function overlay(T, port){
-    const c = lc; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); c.clearRect(0, 0, W3, H3);
+    const c = lc; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); c.clearRect(0, 0, W3, H3); c.shadowBlur = 0;
+    if (BARE.on) return;                                     // режим «без текста»: ни подписей, ни затемнения
     const pb = tin.getBoundingClientRect(), cb = cvs.getBoundingClientRect();
     if (!port){ const pr = pb.right - cb.left, gw = pr + W3*.08, g = c.createLinearGradient(0, 0, gw, 0);
       g.addColorStop(0, "rgba(5,6,12,.94)"); g.addColorStop(clamp(pr/gw, 0, 1), "rgba(5,6,12,.85)"); g.addColorStop(1, "rgba(5,6,12,0)"); c.fillStyle = g; c.fillRect(0, 0, gw, H3); }
+    c.shadowColor = "rgba(3,4,9,.95)"; c.shadowBlur = 6*DPR3;                 // подписи читаются за счёт тени, без плашек
     // подписи осей у концов рёбер
     if (step === 4){ overlay4(c, pb, cb, port, T); return; }
     if (step === 5){ overlay5(c, pb, cb, port, T); return; }
@@ -20266,7 +20430,7 @@ const DIMS = (() => {
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76;
     c.textAlign = "left"; c.font = "10px " + mono;
-    const back = (y, h, w) => { c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, y - 14, (w || 420) + 16, h); };
+    const back = (y, h, w) => { };
     const capt = (t, y, col) => { c.fillStyle = col || "rgba(214,172,94,.9)"; c.fillText(t, x0, y); };
     const wLegend = y => { const g = c.createLinearGradient(x0, 0, x0 + 150, 0); g.addColorStop(0, "rgb(255,219,143)"); g.addColorStop(1, "rgb(255,107,199)");
       capt("ЦВЕТ — КООРДИНАТА W, ЧЕТВЁРТОЕ НАПРАВЛЕНИЕ", y, "rgba(233,226,208,.55)"); c.fillStyle = g; c.fillRect(x0, y + 8, 150, 4);
@@ -20433,9 +20597,9 @@ const DIMS = (() => {
     else if (e.key === "ArrowRight" || e.key === "ArrowUp"){ e.preventDefault(); go(step + 1); }
     else if (e.key === "ArrowLeft" || e.key === "ArrowDown"){ e.preventDefault(); go(step - 1); } }, true);
   function size(){ DPR3 = Math.min(2, devicePixelRatio || 1); W3 = cvs.clientWidth; H3 = cvs.clientHeight;
-    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
-  function openD(n){ if (!built) build(); open = dimsOn = true; size(); if (n != null) go(n); else { card(); jrMark("dm", step, DIM_STEPS[step].nm); } if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function close(){ if (!open) return; open = dimsOn = false; if (practiceTm){ clearInterval(practiceTm); practiceTm = 0; } box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); FL.size(W3, H3); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
+  function openD(n){ if (!built) build(); if (!FL) FL = KADR.chapter(rend, scn, cam, { str:.40 }, v => { PX.value = v; }); open = dimsOn = true; size(); if (n != null) go(n); else { card(); jrMark("dm", step, DIM_STEPS[step].nm); } if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function close(){ if (!open) return; open = dimsOn = false; if (practiceTm){ clearInterval(practiceTm); practiceTm = 0; } box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open && FL){ FL.free(); FL = null; } }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("dmMax");
   mxb.onclick = () => { const on = !box.classList.contains("tm-max"); box.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Сцена" : "⤢ Читать"; };
@@ -23454,7 +23618,7 @@ void main(){
     if (ptr.mv){ ptr.mv = false; const q = pick(ptr.x, ptr.y); if (q !== hov){ hov = q; cvs.style.cursor = q >= 0 ? "pointer" : ""; } }
     // камера: лёгкий параллакс за указателем
     ptr.nx += ((ptr.in ? ptr.x/W3*2 - 1 : 0) - ptr.nx)*Math.min(1, dt*2); ptr.ny += ((ptr.in ? ptr.y/H3*2 - 1 : 0) - ptr.ny)*Math.min(1, dt*2);
-    cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17), port ? H3*.24 : 0, W3, H3);
+    { const bk = 1 - BARE.k; cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17)*bk, port ? H3*.24*bk : 0, W3, H3); }
     const D = port ? 21 : 14;
     const intro = cur < 0 && !cmp && !bmOn; cam.position.set(ptr.nx*.35, -ptr.ny*.2 + (intro ? 0 : .2), D); cam.lookAt(0, intro ? 0 : .1, -2);
     // панорама эпохи: камера опускается и отъезжает, параллакс сильнее; переход — вместе с оживанием
@@ -24909,30 +25073,6 @@ const FLOW = (() => {
     const i = Math.floor(s), f = s - i, v = e*(1 - k)*Math.min(1, Math.sin(f*Math.PI)*3); o.visible = v > .01; if (!o.visible) return;
     if (i !== last){ last = i; col(i, u.uC1.value); col(i + 1, u.uC2.value); }
     u.uF.value = f; u.uTh.value.set(i/N*TAU, (i + 1)/N*TAU); u.uK.value = v*.9; } };
-})();
-/* ---------- v207: режим «без текста» ----------
-   Одна кнопка (или клавиша T) — и остаётся сцена: панели, шкала, подписи гаснут, предмет встаёт по центру кадра.
-   Листать, поворачивать, погружаться можно как обычно; на новой станции или слое внизу ненадолго проступает имя.
-   Без движения мыши гаснут и кнопка возврата, и курсор. Работает на кольце и во всех погружениях основной сцены. */
-const BARE = (() => {
-  const b = document.body, btn = $("btnBare"), out = $("bareOut"), cap = $("bareCap");
-  let on = false, k = 0, key = "", tCap = 0, tIdle = 0, pend = 0;
-  const wake = () => { if (!on) return; b.classList.remove("bare-idle"); clearTimeout(tIdle); tIdle = setTimeout(() => { if (on) b.classList.add("bare-idle"); }, 2600); };
-  function set(v){
-    if (v === on) return; on = v; b.classList.toggle("bare", on); b.classList.remove("bare-idle"); btn.setAttribute("aria-pressed", String(on)); out.hidden = !on; key = "";
-    if (on){ toggleMenu(false); wake(); out.focus({ preventScroll:true }); } else { clearTimeout(tIdle); cap.classList.remove("on"); btn.focus({ preventScroll:true }); }
-  }
-  btn.onclick = () => set(true); out.onclick = () => set(false);
-  addEventListener("pointermove", wake, { passive:true }); addEventListener("pointerdown", wake, { passive:true });
-  const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
-  addEventListener("keydown", e => { wake();
-    if (on && e.key === "Escape"){ e.stopImmediatePropagation(); e.preventDefault(); set(false); return; }
-    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman)")){ e.preventDefault(); set(!on); } }, true);
-  // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
-  function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
-    pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
-  return { get on(){ return on; }, get k(){ return k; }, set,
-    step(dt, id){ const w = on ? 1 : 0; k += (w - k)*(1 - Math.exp(-dt*2.4)); if (Math.abs(w - k) < .001) k = w; if (on) name(id); } };
 })();
 /* ---------- v207: мизансцены — у каждой станции на кольце свой кадр ----------
    Раньше все двенадцать были сняты одинаково: предмет в 13,5 от камеры, латунь понизу. Теперь станция задаёт кадр сама:

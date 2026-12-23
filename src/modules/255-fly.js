@@ -283,8 +283,10 @@ const FLY = (() => {
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
+  // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.18*bk : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.18 : 0, w, h); cam.updateProjectionMatrix(); if (lst.children.length) rulLab(); }
+    cam.aspect = w/h; const port = w < 760; vo(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
   const lst = $("flyDest"), vbox = $("flyVeh"), card = $("flyCard"), hud = $("flyHud"), rul = $("flyRul"), modes = $("flyModes"), ret = $("flyRet");
@@ -545,6 +547,7 @@ const FLY = (() => {
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
     const nb = tgt.userData.neb; if (nb){ nb.show(A); nb.upd(now/1000, dt, 0, 0); }
+    if (bkL !== BARE.k) vo();
     FL.render(nb && A > .004 ? k => nb.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0) : null);
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;

@@ -2,6 +2,8 @@
    Своя сцена Three.js на #dimCv. Объекты ступеней — n-кубы из потоков частиц: каждое новое измерение рождается
    движением (объект «протягивается» в новом направлении, след светится). Вершины задаются в R^N — движок сразу
    N-мерный (вращения в плоскостях, проекция), чтобы 4D–6D следующих итераций легли на него же.
+   v208: рёбра — светящиеся стеклянные стержни, вершины — шары, грани — тонкое стекло (KIT, 229-chapter-kit.js);
+   форма Калаби — Яу — сплошная переливчатая поверхность, она считается в вершинном шейдере.
    Линляндия и Флатландия: «стать жителем» — полоса-«сетчатка» внизу показывает мир глазами жителя. */
 const DIMS = (() => {
   const box = $("chDims"), cvs = $("dimCv"), lab = $("dimLab"), cardEl = $("dmCard"), scr = $("dmScroll"), tin = box.querySelector(".time-in");
@@ -19,17 +21,20 @@ const DIMS = (() => {
   }
   // ---- буферы частиц ----
   const CAP = 15000, VCAP = 72, WCAP = 9000;
-  let pE, pV, pW, glowB, beads = [];
+  let pE, pV, pW, glowB, beads = [], RD, BL, PN, CY = null, FL = null, BG = null;
+  const PX = { value: 1 };                                 // плотность пикселей буфера кадра (её ведёт KADR)
+  const rod = (a, b, c, al, r, fl, r2, s0) => RD.add(a, b, c, al, r, fl, r2, s0), seg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), RW = () => step >= 7 ? .016 : step === 6 ? .017 : step === 5 ? .024 : .042;
   const mkBuf = (n, size, chunk) => { const p = pts(n, (i, o) => { o.p = [0, 0, 0]; o.rnd = [0, 0, 0]; o.s = size; }, chunk);
     const g = p.geometry; ["position", "aColor", "aRnd"].forEach(k => g.attributes[k].setUsage(THREE.DynamicDrawUsage)); return p; };
   function build(){
     built = true;
-    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true });
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .05, 200);
+    rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x04050b, 1);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .05, 200); BG = KIT.sky(scn, PX, 0x6f7bd8);
+    RD = KIT.rods(2600); BL = KIT.balls(2600); PN = KIT.panes(260); scn.add(PN.mesh, RD.mesh, BL.mesh);
     pE = mkBuf(CAP, 1.45, `a = aRnd.x*uSharp*(0.7 + 0.3*sin(uTime*2.2 + aSeed*40.0)); s *= 0.9 + aRnd.y;`);
     pV = mkBuf(VCAP, 3.2, `a = aRnd.x*uSharp*(0.8 + 0.2*sin(uTime*1.6 + aSeed*20.0)); s *= 1.0 + aRnd.y;`);
     pW = mkBuf(WCAP, 1, `a = aRnd.x*uSharp; s *= 0.8 + aRnd.y;`);
-    [pE, pV, pW].forEach(p => scn.add(p));
+    [pE, pV, pW].forEach(p => { KIT.own(p, PX); p.renderOrder = 5; scn.add(p); });
     glowB = glow(0xfff1d6, 1.6, 0); scn.add(glowB);
     for (let k = 0; k < 5; k++){ const g = glow([0xffd88a, 0x7fd0ff, 0xffffff, 0xb49cff, 0xff9f8a][k], .55, 0); scn.add(g); beads.push({ g, x: -4 + k*2, v: (k % 2 ? 1 : -1)*(.5 + Math.random()*.6) }); }
     initFlat();
@@ -68,16 +73,17 @@ const DIMS = (() => {
     // камера
     camRY += (camRYT - camRY)*Math.min(1, dt*2.5); camTilt += (camTiltT - camTilt)*Math.min(1, dt*2.5);
     const port = W3 < 760, mx = box.classList.contains("tm-max");
-    cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17), port ? H3*.22 : 0, W3, H3);
+    const bk = 1 - BARE.k; cam.setViewOffset(W3, H3, port ? 0 : -W3*(mx ? .25 : .17)*bk, port ? H3*.22*bk : 0, W3, H3); BG.u.uC.value.set(port ? .5 : .5 + .17*bk, port ? .5 + .22*bk : .5); BG.u.uAs.value = W3/Math.max(1, H3);
     const D = step === 4 && lens4 === "time" ? (port ? 21 : 13.5) : port ? (step >= 5 ? 20.5 : step >= 2 ? 17.5 : 14) : (step === 2 ? 11.5 : step >= 5 ? 10.8 : 10);
     cam.position.set(Math.sin(camRY)*Math.cos(camTilt)*D, Math.sin(camTilt)*D, Math.cos(camRY)*Math.cos(camTilt)*D); cam.lookAt(0, 0, 0);
     // объект ступени
-    nE = 0; nV = 0;
+    nE = 0; nV = 0; RD.begin(); BL.begin(); PN.begin(); if (CY) CY.off();
     if (step < 4) obj3(dt, T); else if (step === 4) obj4(dt, T); else if (step === 5) obj5(dt, T); else if (step === 6) obj6(dt, T); else obj7(dt, T);
     done(pE, nE, CAP); done(pV, nV, VCAP);
     world(dt, T);
     pE.material.uniforms.uSharp.value = pV.material.uniforms.uSharp.value = pW.material.uniforms.uSharp.value = 1;
-    rend.render(scn, cam);
+    cam.updateMatrixWorld(); RD.end(cam, T % 3600); BL.end(); PN.end();
+    FL.render();
     overlay(T, port);
   }
   function obj3(dt, T){
@@ -89,16 +95,19 @@ const DIMS = (() => {
     const dimO = (step === 1 || step === 2) && (dweller || sphereT >= 0) ? .3 : 1;
     for (const [i, j, a] of G.E){
       const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) continue;
-      const K = Math.max(10, Math.round(L*34)), fresh = a === d - 1 && ext < .999;
+      const fresh = a === d - 1 && ext < .999, K = Math.max(2, Math.round(L*(fresh ? 16 : 1.6))); rod(A, B, AXC[a], dimO, .044, a % 2 ? -1 : 1);
       for (let k = 0; k < K && nE < CAP; k++){ const t = ((k + T*(fresh ? 2.2 : .7)*(a % 2 ? -1 : 1)*3) % K + K) % K/K;
-        put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], (fresh ? 1 : .85)*dimO, fresh ? .5 : 0); }
+        put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], (fresh ? 1 : .85)*dimO, fresh ? .5 : .2); }
     }
-    Vs.forEach(p => { if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], [1, .95, .85], .95*dimO, 0); });
+    faces(G, Vs, d, dimO);
+    if (d > 0) Vs.forEach(p => BL.add(p, .10, [1, .93, .80], dimO));
     // стрелка «+1 направление» — пока протягивание не закончено
     if (d > 0 && ext < .985){ const ax = d - 1, dir = [0, 0, 0]; dir[ax] = 1; const pulse = .5 + .5*Math.sin(T*4);
       for (let k = 0; k < 40 && nE < CAP; k++){ const t = k/40, len = 1.6*(1 + ext) + .4 + t*1.4;
         put(pE, nE++, dir[0]*len, dir[1]*len, dir[2]*len, AXC[ax], (.35 + .65*t)*(.5 + .5*pulse), .4); } }
   }
+  // стеклянные грани n-куба: каждая пара направлений даёт по четырёхугольнику на набор остальных знаков
+  function faces(G, Vs, d, al){ for (let a = 0; a < d; a++) for (let b = a + 1; b < d; b++) for (let m = 0; m < (1 << d); m++){ if (m & (1 << a) || m & (1 << b)) continue; PN.add(Vs[m], Vs[m | 1 << a], Vs[m | 1 << a | 1 << b], Vs[m | 1 << b], mixc3(AXC[a], AXC[b], .5), al); } }
   // ======== 4D (12б): тень и 6 плоскостей, срез, развёртка Дали; опыты — гиперсфера, узел, перчатка ========
   let mode4 = "shadow", planes = [false, false, true, true, false, false], ang = [0, 0, 0, 0, 0, 0], dragA = [0, 0];
   const PL = [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]], PLN = ["XY", "XZ", "YZ", "XW", "YW", "ZW"];
@@ -107,9 +116,9 @@ const DIMS = (() => {
   const proj4 = (v, dw, sc) => { dw = dw || DW; sc = sc || S4; const f = dw/(dw - v[3]); return [v[0]*f*sc, v[1]*f*sc, v[2]*f*sc]; };
   const WCOL = w => mixc3([1, .86, .56], [1, .42, .78], clamp(Math.abs(w), 0, 1));
   function mixc3(a, b, t){ return [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t]; }
-  function edge(A, B, col, al, spd, T, sz){ const L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) return; const K = Math.max(8, Math.round(L*30));
+  function edge(A, B, col, al, spd, T, sz){ const L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); if (L < .01) return; const K = Math.max(1, Math.round(L*(sz > .35 ? 9 : 1.4))); rod(A, B, col, al, RW(), spd < 0 ? -1 : 1);
     for (let k = 0; k < K && nE < CAP; k++){ const t = (((k + T*spd) % K) + K) % K/K; put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, col, al, sz || 0); } }
-  const vert = (p, al) => { if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], [1, .95, .85], al, 0); };
+  const vert = (p, al) => BL.add(p, RW()*2.4, [1, .93, .80], al);
   function rot4(v){ for (let k = 0; k < 6; k++) if (ang[k]) rot(v, PL[k][0], PL[k][1], ang[k]); rot(v, 0, 2, dragA[0]); rot(v, 1, 2, dragA[1]); return v; }
   const CELLC = [[1, .85, .54], [1, .62, .55], [1, .62, .55], [.5, .82, 1], [.5, .82, 1], [.72, .62, 1], [.72, .62, 1], [1, .45, .78]];
   // ======== линза «Время»: мировые трубки жизни ========
@@ -125,7 +134,7 @@ const DIMS = (() => {
     { id:"ch", nm:"ребёнок", c:[1, .93, .7], a0:31, a1:84, p:kfp([[31, 1.32, -.46], [48, 1.36, -.48], [52, -.75, -1.75], [84, -.85, -1.85]]) }
   ];
   const T_EV = [[0, "me", "рождение"], [7.5, "fr", "школа и друг"], [18.8, "me", "переезд"], [27, "me", "встреча"], [31, "ch", "рождение ребёнка"], [50, "ch", "ребёнок уходит в свою жизнь"]];
-  function tubePos(T0, a){ const q = T0.p(a), b = a - T0.a0, w = .035*Math.sin(a*2.1 + T0.a0); return [q[0]*.62 + w, q[1]*.62 + .035*Math.cos(a*1.7 + T0.a0)]; }
+  function tubePos(T0, a){ const q = T0.p(a), b = a - T0.a0, w = .012*Math.sin(a*2.1 + T0.a0); return [q[0]*.62 + w, q[1]*.62 + .012*Math.cos(a*1.7 + T0.a0)]; }
   function tubeR(T0, a){ const b = a - T0.a0; return (.05 + .11*smooth(0, 18, b))*(T0.a1 < A1 ? 1 - smooth(T0.a1 - 3, T0.a1, a)*.85 : 1); }
   // «сейчас» другого наблюдателя: наклонный срез — 9 лет на единицу x (наклон сильно преувеличен)
   function nowAt(x){ return tTilt ? tNow + x*9 : tNow; }
@@ -135,13 +144,12 @@ const DIMS = (() => {
     for (const T0 of TUBES){
       const lo = Math.max(T0.a0, A0), ca = crossA(T0);
       const me = T0.id === "me", nR = me ? 10 : 7, al = me ? 1 : .42;
-      if (tView !== "now"){ let a = lo, pp = tubePos(T0, a);
+      if (tView !== "now"){ let a = lo, pp = tubePos(T0, a), sL = 0;
         while (a <= T0.a1 + 1e-6){
           if (tView === "grow" && a > nowAt(pp[0])) break;
           const r = tubeR(T0, a), y = TY(a);
-          for (let k = 0; k < nR && nE < CAP; k++){ const t = k/nR*TAU + a*.35; put(pE, nE++, pp[0] + Math.cos(t)*r, y, pp[1] + Math.sin(t)*r, T0.c, al, me ? .45 : 0); }
           let da = .9, np = tubePos(T0, a + da); while (da > .12 && Math.hypot(np[0] - pp[0], np[1] - pp[1]) > .14){ da *= .5; np = tubePos(T0, a + da); }
-          a += da; pp = np; } }
+          if (a + da <= T0.a1 + .2){ const u = [pp[0], y, pp[1]], v = [np[0], TY(a + da), np[1]]; rod(u, v, T0.c, me ? 1.25 : .80, r, me ? .5 : 0, tubeR(T0, a + da), sL); sL += seg(u, v); } a += da; pp = np; } }
       if (ca >= T0.a0 && ca <= T0.a1 && ca >= A0){ const p = tubePos(T0, ca), r = tubeR(T0, ca) + .02, y = TY(ca);
         for (let k = 0; k < 22 && nE < CAP; k++){ const t = k/22*TAU + T*.6; put(pE, nE++, p[0] + Math.cos(t)*r, y, p[1] + Math.sin(t)*r, T0.c, 1, .9); }
         vert([p[0], y, p[1]], T0.id === "me" ? 1 : .7); }
@@ -159,7 +167,7 @@ const DIMS = (() => {
     const P = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1)/2*W3, (1 - v.y)/2*H3, v.z]; };
     c.font = "10px " + mono; c.textAlign = "left";
     const V = DIM_TIME.views.find(q => q[0] === tView);
-    c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, Math.min(W3 - x0 - 16, 470), port ? 40 : 44);
+    
     c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(V[1].toUpperCase() + (tTilt ? " · «СЕЙЧАС» ДРУГОГО НАБЛЮДАТЕЛЯ" : ""), x0, yT);
     c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(("Сейчас: " + Math.round(tNow) + " лет · " + (port ? "вверх — время" : "вверх — время, пол — пространство (2 из 3 измерений)")).toUpperCase(), x0, yT + 16);
     // ось времени
@@ -183,7 +191,7 @@ const DIMS = (() => {
       if (!sl){
         const Vs = V4.map(v => proj4(v));
         for (const [i, j, a] of G.E){ const fresh = a === 3 && ext < .999; edge(Vs[i], Vs[j], AXC[a], fresh ? 1 : .86, (fresh ? 6.6 : 2.1)*(a % 2 ? -1 : 1), T, fresh ? .5 : 0); }
-        Vs.forEach(p => vert(p, .95));
+        Vs.forEach(p => vert(p, .95)); faces(G, Vs, 4, .75);
         return;
       }
       if (performance.now() - sliceUser > 6000){ sliceW = 1.95*Math.sin(T*.28); const r = $("dmW"); if (r) r.value = sliceW; const o = $("dmWv"); if (o) o.textContent = sliceW.toFixed(2); }
@@ -206,7 +214,7 @@ const DIMS = (() => {
       cells.push(m => { const v = [m & 1 ? 1 : -1, m & 2 ? 1 : -1, m & 4 ? 1 : -1, 0]; const u = (m >> 1) & 1 ? 2 : 0; v[1] = -(1 + 2*c + u*c2); v[3] = -1 + 2*s + u*s2; return v; });
       const C3 = cube(3);
       cells.forEach((f, ci) => { const Vs = C3.V.map((_, m) => { const v = f(m); rot(v, 0, 2, dragA[0]); rot(v, 1, 2, dragA[1]); const p = proj4(v, 5.2, 1.08); return [p[0]*sc, (p[1] + oy)*sc, p[2]*sc]; });
-        for (const [i, j] of C3.E) edge(Vs[i], Vs[j], CELLC[ci], .82, ci % 2 ? -1.6 : 1.6, T, 0);
+        for (const [i, j] of C3.E) edge(Vs[i], Vs[j], CELLC[ci], .82, ci % 2 ? -1.6 : 1.6, T, 0); for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (let m = 0; m < 8; m++) if (!(m & (1 << a)) && !(m & (1 << b))) PN.add(Vs[m], Vs[m | 1 << a], Vs[m | 1 << a | 1 << b], Vs[m | 1 << b], CELLC[ci], .8);
         Vs.forEach(p => vert(p, .8)); });
       return;
     }
@@ -235,16 +243,17 @@ const DIMS = (() => {
       const G = cube(5);
       const Vs = G.V.map(v => { const u = v.slice(); u[4] *= ext; for (let k = 0; k < 5; k++) if (ang5[k]) rot(u, PL5[k][0], PL5[k][1], ang5[k]); rot(u, 0, 2, dragA[0]); rot(u, 1, 2, dragA[1]); return proj5(u); });
       for (const [i, j, a] of G.E){ const fresh = a === 4 && ext < .999; edge(Vs[i], Vs[j], AXC[a], fresh ? 1 : .7, (fresh ? 6 : 1.8)*(a % 2 ? -1 : 1), T, fresh ? .4 : 0); }
-      Vs.forEach(p => vert(p, .85));
+      Vs.forEach(p => vert(p, .85)); faces(G, Vs, 5, .34);
       return;
     }
     if (mode5 === "hose"){
       if (performance.now() - hoseUser > 7000){ hoseZ = .5 - .5*Math.cos(T*TAU/16); const r = $("dmZ"); if (r) r.value = hoseZ; }
       const z = hoseZ, s = Math.exp(z*Math.log(45)), R = Math.min(.011*s, .55), nR = Math.round(4 + 20*z);
-      for (let k = 0; k < 68; k++){ const x = -6 + k*.18 + ((T*.15*s) % .18); for (let q = 0; q < nR && nE < CAP; q++){ const t = q/nR*TAU; put(pE, nE++, x, R*Math.cos(t), R*Math.sin(t), [1, .86, .56], .55 + .3*(1 - z), z > .4 ? .2 : .5); } }
+      for (let k = 0; k < 12; k++) rod([-6.4 + k*1.07, 0, 0], [-6.4 + (k + 1)*1.07, 0, 0], [1, .80, .46], .60, R, 0, R, k*1.07);
+      for (let k = 0; k < 68; k++){ const x = -6 + k*.18 + ((T*.15*s) % .18); for (let q = 0; q < nR && nE < CAP; q++){ const t = q/nR*TAU; put(pE, nE++, x, R*Math.cos(t), R*Math.sin(t), [1, .86, .56], .30 + .3*(1 - z), z > .4 ? .1 : .4); } }
       for (const A of ANTS){ A.x += dt*.55; if (A.x > 6) A.x -= 12; A.ph += dt*A.w;
         const p = [A.x, R*Math.cos(A.ph), R*Math.sin(A.ph)]; A.tr.push(p); if (A.tr.length > 46) A.tr.shift(); A.p = p;
-        if (nV < VCAP) put(pV, nV++, p[0], p[1], p[2], A.c, 1, 1.2); }
+        BL.add(p, .04 + .07*z, A.c, 1); }
       return;
     }
     if (mode5 === "poss"){
@@ -252,9 +261,10 @@ const DIMS = (() => {
       PS.t += dt; PS.alts.forEach(b => b.g = Math.min(1, b.g + dt/1.8)); if (PS.t > 4.6 && !drag) possChoose();
       PS.offY += (PS.offT - PS.offY)*Math.min(1, dt*1.5);
       const oy = PS.offY, Y = p => [p[0], p[1] + oy, p[2]];
-      PS.trail.forEach((b, i) => { for (let k = 0; k < 26 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [1, .86, .5], .5 + .5*(i + 1)/PS.trail.length, .5); } });
-      PS.alts.forEach(b => { const n = Math.round(26*b.g); for (let k = 0; k < n && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.75, .7, 1], .55 + .3*Math.sin(T*3 + k*.4), .2); } });
-      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a <= 0) return; for (let k = 0; k < 26 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.6, .6, .85], b.a*.5, 0); } });
+      const cur = (b, c, al, r, m) => { let q = Y(qb(b, 0)), sL = 0; for (let k = 1; k <= m; k++){ const p = Y(qb(b, k/9)); rod(q, p, c, al, r, .8, r, sL); sL += seg(q, p); q = p; } };
+      PS.trail.forEach((b, i) => { cur(b, [1, .86, .5], .55 + .45*(i + 1)/PS.trail.length, .05, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [1, .86, .5], .5 + .5*(i + 1)/PS.trail.length, .5); } });
+      PS.alts.forEach(b => { const n = 0; cur(b, [.72, .68, 1], .75, .028, Math.round(9*b.g)); for (let k = 0; k < n && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.75, .7, 1], .55 + .3*Math.sin(T*3 + k*.4), .2); } });
+      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a <= 0) return; cur(b, [.55, .58, .85], b.a*.7, .018, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.6, .6, .85], b.a*.5, 0); } });
       PS.ghosts = PS.ghosts.filter(b => b.a > 0);
       vert(Y(PS.tip), 1);
     }
@@ -266,7 +276,7 @@ const DIMS = (() => {
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460);
     c.font = "10px " + mono; c.textAlign = "left";
-    const cap = (t, t2) => { c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, wT + 16, t2 ? 40 : 22); c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } };
+    const cap = (t, t2) => { c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } };
     if (mode5 === "penta"){ const on = PL5N.filter((_, k) => pl5[k]); cap("ПЕНТЕРАКТ · ТЕНЬ ТЕНИ: 5D → 4D → 3D", (on.length ? "ВРАЩЕНИЕ: " + on.join(" · ") : "ВРАЩЕНИЕ ВЫКЛЮЧЕНО")); 
       const y = port ? yT + 40 : H3 - 34; let x = x0; c.fillStyle = "rgba(5,6,12,.6)"; c.fillRect(x0 - 8, y - 12, 250, 20);
       ["x", "y", "z", "w", "v"].forEach((n, a) => { const k = AXC[a]; c.fillStyle = `rgb(${k[0]*255|0},${k[1]*255|0},${k[2]*255|0})`; c.fillRect(x, y - 4, 14, 3); c.fillText(n, x + 19, y); x += 44; }); return; }
@@ -307,12 +317,24 @@ const DIMS = (() => {
     const z1 = cmul(e1, cpow(cz, 2/CY_N)), z2 = cmul(e2, cpow(sz, 2/CY_N));
     return [z1[0], z2[0], Math.cos(al)*z1[1] + Math.sin(al)*z2[1]]; }
   const cyCol = (k1, k2) => mixc3(mixc3([1, .84, .52], [.72, .6, 1], k1/4), [.5, .82, 1], k2/6);
-  function cyDraw(cx, cy, cz, sc, al, gx, gy, alpha, rot0){
-    const c0 = Math.cos(rot0), s0 = Math.sin(rot0);
-    for (let k1 = 0; k1 < CY_N; k1++) for (let k2 = 0; k2 < CY_N; k2++){ const col = cyCol(k1, k2);
-      for (let i = 0; i < gx; i++) for (let j = 0; j < gy; j++){ if (nW >= WCAP) return;
-        const p = cyPt(k1, k2, (i + .5)/gx*Math.PI/2, -1 + (j + .5)/gy*2, al), x = p[0]*c0 - p[2]*s0, z = p[0]*s0 + p[2]*c0;
-        put(pW, nW++, cx + x*sc, cy + p[1]*sc, cz + z*sc, col, alpha, .2); } } }
+  // v208: поверхность целиком: 25 лепестков, точка считается в вершинном шейдере, нормаль — по соседним точкам
+  function cyInit(){
+    const M = innerWidth < 760 ? 20 : 34, P = [], K = [], I = []; for (let k1 = 0; k1 < CY_N; k1++) for (let k2 = 0; k2 < CY_N; k2++){ const b = P.length/2; for (let i = 0; i <= M; i++) for (let j = 0; j <= M; j++){ P.push(i/M, j/M); K.push(k1, k2); if (i < M && j < M){ const a = b + i*(M + 1) + j; I.push(a, a + 1, a + M + 1, a + 1, a + M + 2, a + M + 1); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P.length/2*3), 3)); g.setAttribute("aP", new THREE.Float32BufferAttribute(P, 2)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I);
+    const VS = `attribute vec2 aP, aK; uniform float uAl; varying vec3 vN, vP; varying vec2 vQ, vK;
+      vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); } vec2 cp(vec2 a, float p){ float r = length(a); if (r < 1.0e-6) return vec2(0.0); float t = atan(a.y, a.x)*p; return pow(r, p)*vec2(cos(t), sin(t)); }
+      vec3 S(vec2 q){ float x = q.x*1.5707963, y = q.y*2.0 - 1.0, ch = 0.5*(exp(y) + exp(-y)), sh = 0.5*(exp(y) - exp(-y)); vec2 cz = vec2(cos(x)*ch, -sin(x)*sh), sz = vec2(sin(x)*ch, cos(x)*sh); float a = 6.2831853*aK.x/5.0, b = 6.2831853*aK.y/5.0;
+        vec2 z1 = cm(vec2(cos(a), sin(a)), cp(cz, 0.4)), z2 = cm(vec2(cos(b), sin(b)), cp(sz, 0.4)); return vec3(z1.x, z2.x, cos(uAl)*z1.y + sin(uAl)*z2.y); }
+      void main(){ vec3 p = S(aP); vec2 s = vec2(aP.x > 0.5 ? -1.0 : 1.0, aP.y > 0.5 ? -1.0 : 1.0)*0.012; vec3 n = cross(S(aP + vec2(s.x, 0.0)) - p, S(aP + vec2(0.0, s.y)) - p)*s.x*s.y; vN = normalMatrix*(n/max(length(n), 1.0e-9)); vQ = aP; vK = aK; vec4 m = modelViewMatrix*vec4(p, 1.0); vP = m.xyz; gl_Position = projectionMatrix*m; }`;
+    const FS = `uniform float uT; varying vec3 vN, vP; varying vec2 vQ, vK;
+      void main(){ vec3 v = normalize(-vP), n = normalize(vN); if (dot(n, v) < 0.0) n = -n; ${KIT.LGT} float nv = max(0.0, dot(n, v)), rim = pow(1.0 - nv, 2.6);
+        vec3 base = mix(mix(vec3(1.0, 0.70, 0.34), vec3(0.52, 0.40, 1.0), vK.x/4.0), vec3(0.26, 0.66, 1.0), vK.y/6.0), film = 0.5 + 0.5*cos(6.2832*(vec3(0.0, 0.33, 0.67) + nv*1.15 + vQ.y*0.25 + uT*0.02));   // плёнка: цвет меняется с углом взгляда
+        float df = max(0.0, dot(n, L1)), sp = pow(max(0.0, dot(n, normalize(L1 + v))), 46.0), s2 = pow(max(0.0, dot(n, normalize(L2 + v))), 18.0); vec2 e = min(vQ, 1.0 - vQ); float em = min(e.x, e.y), ed = exp(-em*46.0); sp *= smoothstep(0.0, 0.05, em);
+        vec3 c = base*(0.07 + 0.46*df) + mix(base, film, 0.6)*(0.10 + 0.75*rim) + vec3(1.0, 0.95, 0.86)*(sp*0.75 + s2*0.10) + base*ed*0.35; gl_FragColor = vec4(min(c, vec3(1.6)), 1.0); }`;
+    const L = Array.from({ length:8 }, () => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side:THREE.DoubleSide, uniforms:{ uAl:{ value:0 }, uT:{ value:0 } }, vertexShader:VS, fragmentShader:FS })); m.frustumCulled = false; m.renderOrder = 1; m.visible = false; scn.add(m); return m; }); let n = 0;
+    CY = { off(){ n = 0; for (const m of L) m.visible = false; }, put(x, y, z, sc, al, ro, T){ const m = L[n++]; if (!m) return; m.visible = true; m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = -ro; m.material.uniforms.uAl.value = al; m.material.uniforms.uT.value = T % 3600; } };
+  }
+  function cyDraw(cx, cy, cz, sc, al, gx, gy, alpha, rot0){ if (!CY) cyInit(); CY.put(cx, cy, cz, sc, al, rot0, performance.now()/1000); }
   function obj6(dt, T){
     glowB.material.opacity = 0;
     if (mode6 === "hexa"){
@@ -328,9 +350,7 @@ const DIMS = (() => {
       const al = Math.PI/4 + .6*Math.sin(T*.13), r0 = T*.08, c0 = Math.cos(r0), s0 = Math.sin(r0);
       const p = cyPt(0, 0, Math.PI/4 + .55*Math.sin(T*.37), .75*Math.sin(T*.23), al), sc = 1.55;
       const C = [(p[0]*c0 - p[2]*s0)*sc, p[1]*sc, (p[0]*s0 + p[2]*c0)*sc];
-      for (let k = 0; k < 140 && nE < CAP; k++){ const th = k/140*TAU, r = .26*(1 + .32*Math.sin(strM*th - T*5)), q = [C[0] + Math.cos(th)*r, C[1] + Math.sin(th)*r*.9, C[2] + Math.sin(th)*r*.4];
-        put(pE, nE++, q[0], q[1], q[2], [1, .97, .85], 1, .7); }
-      vert(C, .9);
+      { const pt = k => { const th = k/72*TAU, r = .26*(1 + .32*Math.sin(strM*th - T*5)); return [C[0] + Math.cos(th)*r, C[1] + Math.sin(th)*r*.9, C[2] + Math.sin(th)*r*.4]; }; for (let k = 0; k < 72; k++) rod(pt(k), pt(k + 1), [1, .95, .80], 1, .017, 0, .017, 0); }
     }
   }
   function world6(dt, T){
@@ -361,7 +381,7 @@ const DIMS = (() => {
       for (let n = 0; n <= 6; n++){ const ang = -1.5 + n*.47, R = 2.6, cx = Math.sin(ang)*R, cz = Math.cos(ang)*R*.5, cy = -2.75 + n*.8, sc = n <= 3 ? .38 : .38/(1 + (n - 3)*.22);
         if (n === 0){ vert([cx, cy, cz], 1); continue; }
         const G = cube(n), Vs = G.V.map(v => { const u = v.slice(); for (let k = 1; k < n; k++) rot(u, k - 1, k, T*.22 + n*.3); if (n >= 2) rot(u, 0, 1, T*.15); const p = projN(u, n); return [cx + p[0]*sc, cy + p[1]*sc, cz + p[2]*sc]; });
-        for (const [i, j, a] of G.E){ const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), K = Math.max(4, Math.round(L*24));
+        for (const [i, j, a] of G.E){ const A = Vs[i], B = Vs[j], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), K = 1; rod(A, B, AXC[a], .95, n < 4 ? .018 : .010, 1);
           for (let k = 0; k < K && nE < CAP; k++){ const t = (((k + T*1.4) % K) + K) % K/K; put(pE, nE++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, A[2] + (B[2] - A[2])*t, AXC[a], .8, 0); } }
         if (n <= 3) Vs.forEach(p => vert(p, .7)); }
       return;
@@ -373,7 +393,7 @@ const DIMS = (() => {
       const PP = BR.P.map(R), cl = BR.order.slice(0, brK), inC = new Set(cl);
       for (const [i, j] of BR.E) edge(PP[i], PP[j], [.6, .7, 1], inC.has(i) && inC.has(j) ? .2 : .18, .8, T, 0);
       for (let a = 0; a < cl.length; a++) for (let b = a + 1; b < cl.length; b++) edge(PP[cl[a]], PP[cl[b]], [1, .86, .52], 1, 2.2, T, .4);
-      PP.forEach((p, i) => { if (inC.has(i)) vert(p, 1); else for (let k = 0; k < 3 && nE < CAP; k++) put(pE, nE++, p[0], p[1], p[2], [.7, .78, 1], .7, 1); });
+      PP.forEach((p, i) => { if (inC.has(i)) vert(p, 1); else BL.add(p, .035, [.6, .7, 1], .8); });
     }
   }
   function world7(dt, T){
@@ -384,7 +404,7 @@ const DIMS = (() => {
     for (let i = 0; i < MELT.ball.length && nW < WCAP; i++){ const a = MELT.ball[i], b = MELT.tree[i], x = a[0] + (b[0] - a[0])*m, y = a[1] + (b[1] - a[1])*m, z = a[2] + (b[2] - a[2])*m;
       put(pW, nW++, x*c0 - z*s0, y, x*s0 + z*c0, mixc3([.6, .78, 1], [1, .84, .52], m), .6, .2); }
   }
-  function capBox(c, x0, yT, wT, t, t2){ c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, yT - 14, wT + 16, t2 ? 40 : 22); c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } }
+  function capBox(c, x0, yT, wT, t, t2){ c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } }
   function overlay67(c, pb, cb, port, T){
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460), v = new THREE.Vector3();
@@ -462,8 +482,8 @@ const DIMS = (() => {
       hyT += dt/13; if (hyT > 1) hyT = 0;
       const w0 = clamp(-2.9 + 6.2*hyT, -2.9, 2.9), R = 2.0;
       for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) put(pW, nW++, i*1.3, j*1.3, k*1.3, [.7, .76, 1], .1, 0);
-      if (Math.abs(w0) < R){ const r = Math.sqrt(R*R - w0*w0)*1.2, n = 1500;
-        for (let k = 0; k < n; k++){ const [x, y, z] = fib(k, n); put(pW, nW++, x*r, y*r, z*r, [1, .9, .7], .9, .55); } }
+      if (Math.abs(w0) < R){ const r = Math.sqrt(R*R - w0*w0)*1.2, n = 420; BL.add([0, 0, 0], r, [1, .84, .56], .85);
+        for (let k = 0; k < n; k++){ const [x, y, z] = fib(k, n); put(pW, nW++, x*r, y*r, z*r, [1, .9, .7], .8, .3); } }
       return;
     }
     if (mode4 === "knot"){
@@ -472,10 +492,11 @@ const DIMS = (() => {
       const wA = smooth(.12, .25, ph)*(1 - smooth(.5, .6, ph)), zS = smooth(.27, .47, ph), mo = smooth(.66, .86, ph), fade = smooth(0, .03, ph)*(1 - smooth(.96, 1, ph));
       knPh = ph < .12 ? 0 : ph < .27 ? 1 : ph < .5 ? 2 : ph < .64 ? 3 : 4;
       const { N, P, i1, dz } = KN;
-      for (let i = 0; i < N && nW < WCAP; i++){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i], t = i/N*TAU;
+      let q0 = null, qF = null, sL = 0;
+      for (let i = 0; i < N; i += 5){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i], t = i/N*TAU;
         const w = g*wA, z = p[2] + g*zS*2*dz;
         const q = [p[0]*.72*(1 - mo) + Math.cos(t)*2*mo, p[1]*.72*(1 - mo) + Math.sin(t)*2*mo, z*.72*(1 - mo)];
-        put(pW, nW++, q[0], q[1], q[2], WCOL(w), fade, .7 + w*1.1); }
+        if (q0){ rod(q0, q, WCOL(w), fade, .10 + w*.05, .35, .10 + w*.05, sL); sL += seg(q0, q); } else qF = q; q0 = q; if (i + 5 >= N) rod(q, qF, WCOL(w), fade, .10, .35, .10, sL); }
       return;
     }
     if (mode4 === "glove"){
@@ -483,15 +504,16 @@ const DIMS = (() => {
       glT += dt/12; if (glT > 1) glT = 0;
       glTh = glT < .12 ? 0 : glT < .45 ? smooth(.12, .45, glT)*Math.PI : glT < .62 ? Math.PI : Math.PI + smooth(.62, .95, glT)*Math.PI;
       const c = Math.cos(glTh), s = Math.sin(glTh);
-      for (const p of GLV){ if (nW >= WCAP) break; const v = [p[0]*c, p[1], p[2], p[0]*s]; rot(v, 0, 2, dragA[0]*.3); const q = proj4(v); put(pW, nW++, q[0]/S4*1.1, q[1]/S4*1.1, q[2]/S4*1.1, WCOL(v[3]/1.2), .8, .5); }
+      for (const p of GLV){ if (nW >= WCAP) break; const v = [p[0]*c, p[1], p[2], p[0]*s]; rot(v, 0, 2, dragA[0]*.3); const q = proj4(v); BL.add([q[0]/S4*1.1, q[1]/S4*1.1, q[2]/S4*1.1], .058, WCOL(v[3]/1.2), .85); }
     }
   }
+  function ringRod(x, y, r, c, al, w, n){ for (let k = 0; k < n; k++){ const a = k/n*TAU, b = (k + 1)/n*TAU; rod([x + Math.cos(a)*r, y + Math.sin(a)*r, 0], [x + Math.cos(b)*r, y + Math.sin(b)*r, 0], c, al, w, 0, w, 0); } }
   // ---- миры ступеней: Линляндия, Флатландия, сфера сквозь плоскость ----
   function world(dt, T){
     nW = 0;
     beads.forEach(b => b.g.material.opacity = 0);
     if (step === 1){
-      for (let k = 0; k < 160; k++){ const x = -6 + k/159*12; put(pW, nW++, x, 0, 0, [1, .9, .7], .18, 0); }
+      rod([-6, 0, 0], [6, 0, 0], [1, .84, .56], .34, .012, .3);
       // бусины не могут обогнать друг друга: отскакивают
       beads.forEach(b => { b.x += b.v*dt; });
       beads.sort((a, b) => a.x - b.x);
@@ -505,18 +527,17 @@ const DIMS = (() => {
       const sa = dweller ? .95 : .38;
       shapes.forEach(s => { s.x += s.vx*dt; s.y += s.vy*dt; s.a += s.va*dt;
         if (Math.abs(s.x) > 4.4){ s.vx *= -1; s.x = Math.sign(s.x)*4.4; } if (s.y > 4.4){ s.vy = -Math.abs(s.vy); s.y = 4.4; } if (s.y < -2.8){ s.vy = Math.abs(s.vy); s.y = -2.8; }
-        if (s.n){ const P = polyPts(s); for (let k = 0; k < s.n; k++){ const A = P[k], B = P[(k + 1) % s.n]; for (let q = 0; q < 14; q++){ const t = q/14; put(pW, nW++, A[0] + (B[0] - A[0])*t, A[1] + (B[1] - A[1])*t, 0, s.c, sa, .3); } } }
-        else for (let q = 0; q < 40; q++){ const t = q/40*TAU; put(pW, nW++, s.x + Math.cos(t)*s.r, s.y + Math.sin(t)*s.r, 0, s.c, sa, .3); } });
+        if (s.n){ const P = polyPts(s).map(q => [q[0], q[1], 0]), O = [s.x, s.y, 0]; for (let k = 0; k < s.n; k++){ const A = P[k], B = P[(k + 1) % s.n]; rod(A, B, s.c, sa, .038, .8); PN.add(O, A, B, O, s.c, sa*1.6); } }
+        else ringRod(s.x, s.y, s.r, s.c, sa, .038, 28); });
       // наблюдатель — маленький треугольник; взгляд медленно поворачивается
       you.a = Math.PI/2 + Math.sin(T*.25)*.7;
-      for (let k = 0; k < 3; k++){ const t = you.a + k/3*TAU, t2 = you.a + (k + 1)/3*TAU; for (let q = 0; q < 8; q++){ const u = q/8;
-        put(pW, nW++, you.x + Math.cos(t)*.32*(1 - u) + Math.cos(t2)*.32*u, you.y + Math.sin(t)*.32*(1 - u) + Math.sin(t2)*.32*u, 0, [1, 1, 1], 1, .3); } }
+      for (let k = 0; k < 3; k++){ const t = you.a + k/3*TAU, t2 = you.a + (k + 1)/3*TAU; rod([you.x + Math.cos(t)*.32, you.y + Math.sin(t)*.32, 0], [you.x + Math.cos(t2)*.32, you.y + Math.sin(t2)*.32, 0], [1, .97, .9], 1, .034, 1); }
       if (dweller) for (let k = 0; k < 24; k++){ const f = (k/23 - .5)*1.75 + you.a; put(pW, nW++, you.x + Math.cos(f)*1.2, you.y + Math.sin(f)*1.2, 0, [1, 1, 1], .35, 0); }
       // сфера сквозь плоскость
       if (sphereT >= 0){ sphereT += dt/10; if (sphereT > 1) sphereT = -1; }
       if (sphereT >= 0){ const R = 1.5, z = 3.4 - sphereT*6.8, cx = .8, cy = .2;
-        for (let k = 0; k < 340; k++){ const [x, y, zz] = fib(k, 340); put(pW, nW++, cx + x*R, cy + y*R, z + zz*R, [1, .95, .8], .3, 0); }
-        if (Math.abs(z) < R){ const r = Math.sqrt(R*R - z*z); for (let k = 0; k < 72; k++){ const t = k/72*TAU; put(pW, nW++, cx + Math.cos(t)*r, cy + Math.sin(t)*r, 0, [1, .92, .7], 1, .6); } } }
+        BL.add([cx, cy, z], R, [1, .90, .66], .62);
+        if (Math.abs(z) < R){ const r = Math.sqrt(R*R - z*z); ringRod(cx, cy, r, [1, .92, .7], 1, .055, 44); } }
     }
     if (step === 4) world4(dt, T); else if (step === 5) world5(dt, T); else if (step === 6) world6(dt, T); else if (step === 7) world7(dt, T);
     done(pW, nW, WCAP);
@@ -524,10 +545,12 @@ const DIMS = (() => {
   // ---- «сетчатка» жителя (полоса внизу) и подписи осей ----
   const lc = lab.getContext("2d");
   function overlay(T, port){
-    const c = lc; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); c.clearRect(0, 0, W3, H3);
+    const c = lc; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); c.clearRect(0, 0, W3, H3); c.shadowBlur = 0;
+    if (BARE.on) return;                                     // режим «без текста»: ни подписей, ни затемнения
     const pb = tin.getBoundingClientRect(), cb = cvs.getBoundingClientRect();
     if (!port){ const pr = pb.right - cb.left, gw = pr + W3*.08, g = c.createLinearGradient(0, 0, gw, 0);
       g.addColorStop(0, "rgba(5,6,12,.94)"); g.addColorStop(clamp(pr/gw, 0, 1), "rgba(5,6,12,.85)"); g.addColorStop(1, "rgba(5,6,12,0)"); c.fillStyle = g; c.fillRect(0, 0, gw, H3); }
+    c.shadowColor = "rgba(3,4,9,.95)"; c.shadowBlur = 6*DPR3;                 // подписи читаются за счёт тени, без плашек
     // подписи осей у концов рёбер
     if (step === 4){ overlay4(c, pb, cb, port, T); return; }
     if (step === 5){ overlay5(c, pb, cb, port, T); return; }
@@ -569,7 +592,7 @@ const DIMS = (() => {
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76;
     c.textAlign = "left"; c.font = "10px " + mono;
-    const back = (y, h, w) => { c.fillStyle = "rgba(5,6,12,.72)"; c.fillRect(x0 - 8, y - 14, (w || 420) + 16, h); };
+    const back = (y, h, w) => { };
     const capt = (t, y, col) => { c.fillStyle = col || "rgba(214,172,94,.9)"; c.fillText(t, x0, y); };
     const wLegend = y => { const g = c.createLinearGradient(x0, 0, x0 + 150, 0); g.addColorStop(0, "rgb(255,219,143)"); g.addColorStop(1, "rgb(255,107,199)");
       capt("ЦВЕТ — КООРДИНАТА W, ЧЕТВЁРТОЕ НАПРАВЛЕНИЕ", y, "rgba(233,226,208,.55)"); c.fillStyle = g; c.fillRect(x0, y + 8, 150, 4);
@@ -736,9 +759,9 @@ const DIMS = (() => {
     else if (e.key === "ArrowRight" || e.key === "ArrowUp"){ e.preventDefault(); go(step + 1); }
     else if (e.key === "ArrowLeft" || e.key === "ArrowDown"){ e.preventDefault(); go(step - 1); } }, true);
   function size(){ DPR3 = Math.min(2, devicePixelRatio || 1); W3 = cvs.clientWidth; H3 = cvs.clientHeight;
-    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
-  function openD(n){ if (!built) build(); open = dimsOn = true; size(); if (n != null) go(n); else { card(); jrMark("dm", step, DIM_STEPS[step].nm); } if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function close(){ if (!open) return; open = dimsOn = false; if (practiceTm){ clearInterval(practiceTm); practiceTm = 0; } box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+    rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); FL.size(W3, H3); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
+  function openD(n){ if (!built) build(); if (!FL) FL = KADR.chapter(rend, scn, cam, { str:.40 }, v => { PX.value = v; }); open = dimsOn = true; size(); if (n != null) go(n); else { card(); jrMark("dm", step, DIM_STEPS[step].nm); } if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function close(){ if (!open) return; open = dimsOn = false; if (practiceTm){ clearInterval(practiceTm); practiceTm = 0; } box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open && FL){ FL.free(); FL = null; } }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("dmMax");
   mxb.onclick = () => { const on = !box.classList.contains("tm-max"); box.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Сцена" : "⤢ Читать"; };

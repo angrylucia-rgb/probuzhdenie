@@ -357,3 +357,10 @@ body.bare-idle .bare-out{opacity:0}
 body.bare-idle,body.bare-idle *{cursor:none!important}
 body.bare-idle .cur{opacity:0!important}
 @media(max-width:1279px){.lbl-w{display:none}}
+/* v208: «без текста» в главах со своим холстом */
+.bare-ch{position:fixed;right:var(--pad);top:calc(env(safe-area-inset-top,0px) + var(--pad) + 34px);z-index:7;background:none;border:0;color:var(--faint);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:8px 0;cursor:pointer;transition:color .3s,opacity .6s;text-shadow:0 0 8px #04050c,0 0 3px #04050c}
+.bare-ch:hover,.bare-ch:focus-visible{color:var(--ink)}
+body.bare .bare-ch{display:none}
+.ch-time>*{transition:opacity .7s}
+body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:759px){.bare-ch{top:calc(env(safe-area-inset-top,0px) + 34px);font-size:9px}}

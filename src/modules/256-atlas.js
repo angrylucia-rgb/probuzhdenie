@@ -884,7 +884,7 @@ const ATL = (() => {
     if (ATL_OBJ[oI].id === "and" || ATL_OBJ[oI].id === "ton") toyV = toyT; else toyV += (toyT - toyV)*Math.min(1, dt*3);   // у симуляции — без сглаживания: шаг назад пересчитывает с начала
     const O = ATL_OBJ[oI];
     if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
-    { const pn = pan; pan += ((trip ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
+    { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
