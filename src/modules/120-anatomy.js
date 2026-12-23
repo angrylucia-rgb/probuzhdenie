@@ -114,10 +114,11 @@ void main(){
   vec4 base = texture2D(uTex, G);
   vec3 col = base.rgb; float al = base.a; float hit = 0.0;
   #ifdef RELIEF
-  vec3 nl = nrm(G); vec3 N = normalize(normalMatrix*nl); vec3 A0 = pow(max(col, 0.0), vec3(uKind < 0.5 ? 1.32 : uKind < 1.5 ? 1.25 : 1.16)); vec3 lit;
-  if (uKind < 0.5){ lit = light(A0*1.02, N, 0.30, 40.0, 0.10); vec2 fd = fibre(G); vec3 Tn = normalize(normalMatrix*vec3(fd, -dot(fd, nl.xy)/nl.z)), H = normalize(normalize(vec3(-0.50, 0.62, 0.62)) + normalize(-vVp)); float th = dot(Tn, H); lit += vec3(1.0, 0.80, 0.66)*pow(max(1.0 - th*th, 0.0), 30.0)*max(dot(N, normalize(vec3(-0.5, 0.62, 0.62))), 0.0)*0.17; }
-  else if (uKind < 1.5) lit = light(A0*1.06, N, 0.42, 58.0, 0.26);
-  else lit = light(A0*vec3(0.84, 0.88, 0.96), N, 0.34, 16.0, 0.040);
+  vec3 nl = nrm(G); vec3 N = normalize(normalMatrix*nl); vec3 A0 = pow(max(col, 0.0), vec3(uKind < 0.5 ? 1.14 : uKind < 1.5 ? 1.12 : 1.16)); vec3 lit;
+  if (uKind < 1.5) N = normalize(normalMatrix*normalize(vec3(nl.xy*0.66, nl.z + 0.10)));      // мелкий рельеф уже нарисован тенями — усиливать его не нужно
+  if (uKind < 0.5){ lit = light(A0*vec3(0.86, 0.80, 0.80), N, 0.46, 34.0, 0.055); vec2 fd = fibre(G); vec3 Tn = normalize(normalMatrix*vec3(fd, -dot(fd, nl.xy)/nl.z)), H = normalize(normalize(vec3(-0.50, 0.62, 0.62)) + normalize(-vVp)); float th = dot(Tn, H); lit += vec3(1.0, 0.80, 0.66)*pow(max(1.0 - th*th, 0.0), 30.0)*max(dot(N, normalize(vec3(-0.5, 0.62, 0.62))), 0.0)*0.12; }
+  else if (uKind < 1.5) lit = light(A0*0.90, N, 0.56, 48.0, 0.15);
+  else { N = normalize(normalMatrix*normalize(vec3(nl.xy*0.78, nl.z + 0.10))); lit = light(A0*vec3(0.80, 0.85, 0.95), N, 0.68, 10.0, 0.012); }      // кость матовая: мягкий полутон, почти без блика
   col = mix(col, lit, uRk);
   #endif
   apply(uId0, uH0, uFx0, uP0, col, al, hit);
@@ -274,7 +275,7 @@ function makeBody(g, plx, SZ){
         col = col*1.2/(1.0 + 0.35*col);
         #ifdef RELIEF
         { vec3 N = normalize(normalMatrix*nrm(vUv)); float mx = max(b.r, max(b.g, b.b)), mn = min(b.r, min(b.g, b.b)), skin = smoothstep(0.12, 0.34, (mx - mn)/max(mx, 1e-3));
-          vec3 a = pow(b.rgb, vec3(mix(1.5, 1.12, skin)))*mix(vec3(0.52, 0.52, 0.54), vec3(0.74, 0.74, 0.76), skin);          // белая ткань приглушена, кожа — нет
+          vec3 a = pow(b.rgb, vec3(mix(1.5, 1.12, skin)))*mix(vec3(0.52, 0.52, 0.54), vec3(0.68, 0.74, 0.82), skin);          // белая ткань приглушена, кожа — нет
           vec3 l = light(a, N, mix(0.75, 0.80, skin), 22.0, 0.040); l += a*vec3(1.0, 0.40, 0.24)*skin*pow(1.0 - abs(dot(N, normalize(-vVp))), 1.6)*0.22;      // свет, прошедший сквозь кожу у края
           col = mix(col, l*0.98, uRk*0.80); col += lamp(a, N, uLk*uRk, 20.0, 0.08); }
         #endif
