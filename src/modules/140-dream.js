@@ -197,6 +197,7 @@ function makeDream(root, fig, figObjs){
       const mk = le*kr; morph.visible = lie < .999 || kr < 1;
       morph.material.uniforms.uM.value = lie; morph.material.uniforms.uA.value = v*smooth(0, .05, lie)*(1 - mk);
       const pres = smooth(.6, 1, lie);
+      { const as = W/H, k = as > 1 ? clamp((as - .55)/1.15, .67, 1) : 1, m = smooth(.25, .85, lie), sc = 1 + (k - 1)*m; grp.scale.setScalar(sc); grp.position.set((1 - k)*2.5*m, (1 - k)*-.35*m, 0); }      // узкое окно: сцена меньше и правее, чтобы голова не уходила под текст
       if (on) for (let k = 0; k < 4; k++) W4[k] = Math.max(0, 1 - Math.abs(clamp(d, 0, 3) - k));
       // пелена опускается медленно: и при входе, и от слоя к слою
       const tL = on && lie > .55 ? W4[0]*VL[0] + (1 - W4[0])*VL[1] : 0;
