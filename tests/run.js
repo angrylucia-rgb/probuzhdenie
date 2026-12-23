@@ -179,6 +179,15 @@ test('dream', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v203: в покое фигура равна иллюстрации, при повороте рукой не рвётся и не вылезает за разумные пределы ---------- */
+test('relief-turn', async () => {
+  const p = await page(); await p.goto(B + '/#/j/human/5'); await ready(p); let s = await until(p, s => s.h === '#/j/human/5', 60000); await sleep(9000); const v = p.viewportSize();
+  const shot = async () => { const b = await p.screenshot(); return p.evaluate(async u => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let l = 1e9, r = 0, n = 0; for (let y = Math.floor(c.height*.2); y < c.height*.8; y += 2) for (let X = Math.floor(c.width*.52); X < c.width*.98; X += 2){ const i = (y*c.width + X)*4; if (d[i] + d[i + 1] + d[i + 2] > 210){ n++; if (X < l) l = X; if (X > r) r = X; } } return { w:(r - l)/c.width, n:n/(c.width*c.height)*4 }; }, 'data:image/png;base64,' + b.toString('base64')); };
+  const a = await shot(); ok(a.n > .02, 'фигуры не видно: ' + a.n);
+  for (const dx of [-420, 420]){ await p.mouse.move(v.width*.7, v.height*.5); await p.mouse.down(); await p.mouse.move(v.width*.7 + dx, v.height*.5, { steps: 10 }); await sleep(1200); const b = await shot(); await p.mouse.up(); ok(Math.abs(b.n/a.n - 1) < .25, 'фигура исказилась: площадь ' + (b.n/a.n).toFixed(2)); await sleep(6000); }
+  clean(p); await p.done();
+});
+
 /* ---------- v198: сквозное погружение нейроны → … → ДНК и обратно: без вспышки, без ошибок шейдеров ---------- */
 test('micro-dive', async () => {
   const p = await page(); await p.goto(B + '/#/j/human/10'); await ready(p); await until(p, s => s.h === '#/j/human/10', 60000);

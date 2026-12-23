@@ -114,11 +114,8 @@ void main(){
   vec4 base = texture2D(uTex, G);
   vec3 col = base.rgb; float al = base.a; float hit = 0.0;
   #ifdef RELIEF
-  vec3 nl = nrm(G); vec3 N = normalize(normalMatrix*nl); vec3 A0 = pow(max(col, 0.0), vec3(uKind < 0.5 ? 1.14 : uKind < 1.5 ? 1.12 : 1.16)); vec3 lit;
-  if (uKind < 1.5) N = normalize(normalMatrix*normalize(vec3(nl.xy*0.66, nl.z + 0.10)));      // мелкий рельеф уже нарисован тенями — усиливать его не нужно
-  if (uKind < 0.5){ lit = light(A0*vec3(0.86, 0.80, 0.80), N, 0.46, 34.0, 0.055); vec2 fd = fibre(G); vec3 Tn = normalize(normalMatrix*vec3(fd, -dot(fd, nl.xy)/nl.z)), H = normalize(normalize(vec3(-0.50, 0.62, 0.62)) + normalize(-vVp)); float th = dot(Tn, H); lit += vec3(1.0, 0.80, 0.66)*pow(max(1.0 - th*th, 0.0), 30.0)*max(dot(N, normalize(vec3(-0.5, 0.62, 0.62))), 0.0)*0.12; }
-  else if (uKind < 1.5) lit = light(A0*0.90, N, 0.56, 48.0, 0.15);
-  else { N = normalize(normalMatrix*normalize(vec3(nl.xy*0.78, nl.z + 0.10))); lit = light(A0*vec3(0.80, 0.85, 0.95), N, 0.68, 10.0, 0.012); }      // кость матовая: мягкий полутон, почти без блика
+  vec3 nl = nrm(G), N = normalize(normalMatrix*nl), A0 = col, lit = keep(col*(uKind < 1.5 ? 0.96 : 0.92), nl, uKind < 0.5 ? 0.45 : uKind < 1.5 ? 0.40 : 0.55);
+  if (uKind < 0.5){ vec2 fd = fibre(G); vec3 Tn = normalize(normalMatrix*vec3(fd, -dot(fd, nl.xy)/nl.z)), H = normalize(normalize(vec3(-0.50, 0.62, 0.62)) + normalize(-vVp)); float th = dot(Tn, H); lit += vec3(1.0, 0.80, 0.66)*pow(max(1.0 - th*th, 0.0), 30.0)*max(dot(N, normalize(vec3(-0.5, 0.62, 0.62))), 0.0)*0.10; }
   col = mix(col, lit, uRk);
   #endif
   apply(uId0, uH0, uFx0, uP0, col, al, hit);
@@ -131,21 +128,14 @@ void main(){
   col *= 1.0 - 0.30*hm*(1.0 - clamp(hit*1.3, 0.0, 1.0))*(1.0 - in1)*(uKind > 1.5 ? 0.35 : 1.0);
   if (uKind < 0.5) col *= mix(0.8, 0.95, uRk);
   else if (uKind < 1.5){
-    float mx = max(col.r, max(col.g, col.b)), mn = min(col.r, min(col.g, col.b));
-    float sat = (mx - mn)/max(mx, 1e-3);
-    float shell = 1.0 - smoothstep(0.1, 0.28, sat);
+    vec3 cb = texture2D(uTex, G, 2.6).rgb; float mx = max(cb.r, max(cb.g, cb.b)), mn = min(cb.r, min(cb.g, cb.b)), shell = (1.0 - smoothstep(0.10, 0.28, (mx - mn)/max(mx, 1e-3)))*(1.0 - smoothstep(0.06, 0.13, cb.r - cb.b));      // «стекло» тела — бледное и не розовое; цвет размыт, чтобы блики на лёгких им не считались
     col *= mix(vec3(0.92), vec3(0.5, 0.56, 0.64), shell);
     col = col*1.25/(1.0 + 0.45*col);
   }
   else col *= mix(0.72, 0.92, uRk);
-  vec2 o = uTx*9.0;
-  float ha = texture2D(uTex, G + vec2(o.x, 0.0)).a + texture2D(uTex, G - vec2(o.x, 0.0)).a
-           + texture2D(uTex, G + vec2(0.0, o.y)).a + texture2D(uTex, G - vec2(0.0, o.y)).a
-           + texture2D(uTex, G + o*0.7).a + texture2D(uTex, G - o*0.7).a
-           + texture2D(uTex, G + vec2(o.x, -o.y)*0.7).a + texture2D(uTex, G + vec2(-o.x, o.y)*0.7).a;
-  ha /= 8.0;
+  float ha = smoothstep(0.02, 0.9, texture2D(uTex, G, 4.2).a);      // мягкий ореол — из размытой картинки, без ступенек
   vec3 hc = uKind < 0.5 ? vec3(1.0, 0.5, 0.4) : (uKind < 1.5 ? vec3(0.6, 0.85, 1.0) : vec3(1.0, 0.9, 0.7));
-  float hA = (1.0 - al)*ha*0.16*(1.0 - in1);
+  float hA = (1.0 - al)*ha*0.13*(1.0 - in1);
   float A = al + hA;
   vec3 C = (col*al + hc*hA)/max(A, 1e-4);
   // стекло линзы: тёмная подложка, блик и виньетка у кромки
@@ -168,7 +158,7 @@ function makeRefs(g, plx, SZ){
       vertexShader:RL_V,
       fragmentShader:REF_FRAG, transparent:true, depthWrite:false, extensions:{ derivatives:true } });
     const pl = new THREE.Mesh(RL_GEO(RSZ), mat); pl.frustumCulled = false;
-    pl.position.set(0, 0, .02*(ki + 2)); pl.renderOrder = ki + 2; pl.userData.self = true; pl.visible = false; g.add(pl);
+    pl.position.set(0, 0, .02*(ki + 2)); pl.renderOrder = ki + 2; pl.userData.self = true; pl.visible = false; g.add(pl); rlPre(pl, mat, RL_PRE);
     const byId = {}; REGIONS[kind].forEach(m => byId[m.id] = m);
     const R = { kind, slot:ki + 1, pl, mat, byId, ids:null, W:0, ready:false, fail:false, n:0,
       s0:{key:-1, id:0, h:0, fx:0}, s1:{key:-1, id:0, h:0, fx:0}, cur:new THREE.Vector2(.5, .5), curT:new THREE.Vector2(.5, .5) };
@@ -276,16 +266,12 @@ function makeBody(g, plx, SZ){
         #ifdef RELIEF
         { vec3 N = normalize(normalMatrix*nrm(vUv)); float mx = max(b.r, max(b.g, b.b)), mn = min(b.r, min(b.g, b.b)), skin = smoothstep(0.12, 0.34, (mx - mn)/max(mx, 1e-3));
           vec3 a = pow(b.rgb, vec3(mix(1.5, 1.12, skin)))*mix(vec3(0.52, 0.52, 0.54), vec3(0.68, 0.74, 0.82), skin);          // белая ткань приглушена, кожа — нет
-          vec3 l = light(a, N, mix(0.75, 0.80, skin), 22.0, 0.040); l += a*vec3(1.0, 0.40, 0.24)*skin*pow(1.0 - abs(dot(N, normalize(-vVp))), 1.6)*0.22;      // свет, прошедший сквозь кожу у края
-          col = mix(col, l*0.98, uRk*0.80); col += lamp(a, N, uLk*uRk, 20.0, 0.08); }
+          vec3 l = keep(mix(b.rgb, vec3(dot(b.rgb, vec3(0.30, 0.59, 0.11))), 0.16*skin)*mix(0.70, 0.88, skin), nrm(vUv), 0.50); l += a*vec3(1.0, 0.40, 0.24)*skin*pow(1.0 - abs(dot(N, normalize(-vVp))), 1.6)*0.22;      // свет, прошедший сквозь кожу у края
+          col = mix(col, l, uRk); col += lamp(a, N, uLk*uRk, 20.0, 0.08); }
         #endif
         float sweep = pow(0.5 + 0.5*sin(vUv.y*34.0 - uT*0.9), 8.0);
         col += vec3(1.0, 0.86, 0.62)*sweep*0.05;
-        vec2 o = uTx*10.0;
-        float ha = (texture2D(uTex, vUv + vec2(o.x, 0.0)).a + texture2D(uTex, vUv - vec2(o.x, 0.0)).a
-                  + texture2D(uTex, vUv + vec2(0.0, o.y)).a + texture2D(uTex, vUv - vec2(0.0, o.y)).a
-                  + texture2D(uTex, vUv + o*0.7).a + texture2D(uTex, vUv - o*0.7).a
-                  + texture2D(uTex, vUv + vec2(o.x, -o.y)*0.7).a + texture2D(uTex, vUv + vec2(-o.x, o.y)*0.7).a)/8.0;
+        float ha = smoothstep(0.02, 0.9, texture2D(uTex, vUv, 4.2).a);
         // проявление из света: зёрна материи появляются одно за другим (и распадаются обратно)
         vec2 q = vUv*46.0; vec2 qi = floor(q), qf = fract(q); qf = qf*qf*(3.0 - 2.0*qf);
         float h00 = fract(sin(dot(qi, vec2(12.9898, 78.233)))*43758.5453), h10 = fract(sin(dot(qi + vec2(1.0, 0.0), vec2(12.9898, 78.233)))*43758.5453);
@@ -298,7 +284,7 @@ function makeBody(g, plx, SZ){
         float eg = exp(-x*x*260.0);
         col += vec3(1.0, 0.9, 0.72)*((1.0 - uRev)*0.35 + eg*0.8);
         float al = b.a*max(rv, eg*0.7);
-        float hA = (1.0 - al)*ha*(0.2 + 0.05*sin(uT*0.5))*uRev;
+        float hA = (1.0 - al)*ha*(0.13 + 0.03*sin(uT*0.5))*uRev;
         float A = al + hA;
         vec3 C = (col*al + vec3(1.0, 0.8, 0.58)*hA)/max(A, 1e-4);
         C += vec3(1.0, 0.80, 0.50)*((uOut > 0.001 ? exp(-xo*xo*5200.0)*0.55 : 0.0) + (uIn < 0.999 ? exp(-xi*xi*2600.0)*1.1 : 0.0))*al; A *= vis;
@@ -308,7 +294,7 @@ function makeBody(g, plx, SZ){
       }`,
     transparent:true, depthWrite:false });
   const pl = new THREE.Mesh(RL_GEO(SZ*1.2), mat); pl.frustumCulled = false;
-  pl.position.set(0, 0, .03); pl.renderOrder = 1.5; pl.userData.self = true; pl.visible = false; g.add(pl);
+  pl.position.set(0, 0, .03); pl.renderOrder = 1.5; pl.userData.self = true; pl.visible = false; g.add(pl); rlPre(pl, mat, RL_PRE);
   const B = { pl, mat, ready:false };
   new THREE.TextureLoader().load(REFIMG.body, tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; mat.uniforms.uTex.value = tx; B.ready = true; });
   return B;

@@ -1,43 +1,16 @@
 """v199: рельеф для слоёв «Тело», «Мышцы», «Органы», «Скелет».
 Из плоских иллюстраций (113-data-anatomy.js) считает:
   maps/human-n-<слой>.webp — нормали 1024 px: слева nx, справа ny (серый 2048×1024, без потерь на цветности);
-  maps/human-z.webp        — глубина четырёх слоёв, атлас 2×2 по 512 px (тело, мышцы / органы, кость);
+  maps/human-z.webp        — глубина четырёх слоёв, атлас 2×2 по 1024 px (тело, мышцы / органы, кость);
   maps/human-fib.webp      — направление мышечных волокон: слева cos2θ, справа sin2θ;
   maps/human-bone-2048.webp — скелет в полном размере; карты частей скелета — прямо в 113-data-anatomy.js.
-Фигура — сглаженное объединение капсул и эллипсоидов; совпадение с силуэтом ≈ 91 %.
+С v203 глубина — не из капсул, а от нейросети: depth/*.png (как получена — ../relief/README.md).
 Запуск: cd src/tools/human && python3 build.py [папка для проверочных картинок]"""
 import numpy as np, cv2, json, re, base64, io, sys, os
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../relief')); import relief as RL
 from PIL import Image
 from scipy import ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.join(HERE,'../..'); DATA=os.path.join(SRC,'modules/113-data-anatomy.js'); MAPS=os.path.join(SRC,'maps'); DBG=sys.argv[1] if len(sys.argv)>1 else None
-S=[]
-def cap(a,b,r1,r2,k=10): S.append(('c',np.array(a,float),np.array(b,float),r1,r2,k))
-def ell(c,r,k=10): S.append(('e',np.array(c,float),np.array(r,float),0,0,k))
-ell((259,86,8),(35,45,42),4); ell((259,116,18),(25,28,30),8); ell((259,97,50),(5,11,7),5)
-for s in(-1,1): ell((259+s*37,93,2),(4,11,7),3)
-cap((259,135,2),(259,172,-4),23,26,10)
-for s in(-1,1): cap((259+s*18,160,-10),(259+s*66,186,-6),17,24,14)
-ell((259,222,4),(66,58,40),20); ell((259,300,0),(56,60,36),24); ell((259,362,2),(64,40,42),22)
-for s in(-1,1): ell((259+s*29,214,32),(29,21,14),12)
-for s in(-1,1):
-    cap((259+s*78,196,-4),(259+s*88,295,-14),24,19,10); cap((259+s*88,295,-14),(259+s*103,374,-8),19,13,8)
-    cap((259+s*30,388,22),(259+s*146,424,48),40,35,14)
-cap((114,428,60),(275,440,96),31,18,10); cap((404,428,52),(262,444,66),31,18,10)
-cap((275,436,98),(352,394,84),17,14,8); cap((262,444,66),(172,396,72),14,13,8)
-def sdf(P):
-    d=None
-    for t,a,b,r1,r2,k in S:
-        if t=='c':
-            ab=b-a; u=np.clip(((P-a)@ab)/(ab@ab),0,1); q=np.linalg.norm(P-a-u[...,None]*ab,axis=-1)-(r1+(r2-r1)*u)
-        else:
-            p=(P-a); k0=np.linalg.norm(p/b,axis=-1); k1=np.linalg.norm(p/(b*b),axis=-1)+1e-9; q=k0*(k0-1)/k1
-        if d is None: d=q; continue
-        h=np.clip(.5+.5*(d-q)/k,0,1); d=d*(1-h)+q*h-k*h*(1-h)
-    return d
-N=512; yy,xx=np.mgrid[0:N,0:N].astype(np.float32); dep=np.full((N,N),np.nan,np.float32)
-for z in np.arange(-60,150,2.):
-    q=sdf(np.stack([xx,yy,np.full_like(xx,z)],-1)); dep=np.where(q<0,z+np.clip(-q,0,2),dep)
-sil=~np.isnan(dep)
 txt=open(DATA,encoding='utf-8').read(); m=re.search(r'const REFIMG = (\{.*?\});\n',txt); REF=json.loads(m.group(1)); m2=re.search(r'const REGIONS = (\{.*\});\n?',txt); REG=json.loads(m2.group(1))
 def img(k): return Image.open(io.BytesIO(base64.b64decode(REF[k].split(',',1)[1])))
 def enc(im,fmt,**kw): b=io.BytesIO(); im.save(b,fmt,**kw); return b.getvalue()
@@ -88,43 +61,29 @@ bw=bone.copy(); REF['bone']=b64(enc(bw,'WEBP',quality=88,method=6),'webp'); REF[
 open(DATA,'w',encoding='utf-8').write(txt[:m.start(1)]+json.dumps(REF)+txt[m.end(1):m2.start(1)]+json.dumps(REG,ensure_ascii=False)+txt[m2.end(1):])
 bone2.save(os.path.join(MAPS,'human-bone-2048.webp'),quality=84,method=6)
 # ---- рельеф ----
-idx=nd.distance_transform_edt(~sil,return_distances=False,return_indices=True); base=cv2.resize(dep[idx[0],idx[1]],(1024,1024),interpolation=cv2.INTER_CUBIC)   # глубина в шкале 512, сетка 1024
-ATL=np.zeros((1024,1024),np.uint8)
-def limit(d,m,s=1.25):   # спереди нет отвесных стенок: нижняя огибающая с ограниченным наклоном
-    d=np.where(m,d,1e3).astype(np.float32)
-    for _ in range(200):
-        q=d.copy()
-        for dx,dy,w in((1,0,1),(-1,0,1),(0,1,1),(0,-1,1),(1,1,1.414),(-1,1,1.414),(1,-1,1.414),(-1,-1,1.414)): q=np.minimum(q,np.roll(np.roll(d,dx,1),dy,0)+s*.5*w)
-        if np.abs(q-d).max()<.01: break
-        d=q
-    f=nd.distance_transform_edt(~m,return_distances=False,return_indices=True); return cv2.GaussianBlur(d[f[0],f[1]],(0,0),2.2)      # снаружи — глубина ближайшего края
-def relief(name,im,slot,det,sig,dd=None):
-    a=np.asarray(im.convert('RGBA')).astype(np.float32)/255; al=a[...,3]; m=al>.4; L=(a[...,:3]@np.float32([.3,.59,.11]))*al
-    e=cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)
-    if dd is None: w=np.clip(e/32,0,1); d=base-(1-np.sqrt(np.clip(1-(1-w)**2,0,1)))*34
-    else: d=dd
-    d=limit(d,m); z=np.clip((d+90)/250,0,1)
-    zz=cv2.resize(z,(512,512),interpolation=cv2.INTER_AREA); ATL[(slot//2)*512:(slot//2+1)*512,(slot%2)*512:(slot%2+1)*512]=(zz*255).round()
-    f=nd.distance_transform_edt(~m,return_distances=False,return_indices=True); Lf=L[f[0],f[1]]; hi=cv2.GaussianBlur(Lf,(0,0),sig)-cv2.GaussianBlur(Lf,(0,0),sig*11)
-    h=cv2.GaussianBlur(d,(0,0),11 if name=='body' else 3)+np.clip(hi,-.25,.25)*det
-    gx=cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)/8*2; gy=cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3)/8*2   # шкала 512: шаг сетки — полпикселя
-    n=np.dstack([-gx,gy,np.ones_like(gx)]); n/=np.linalg.norm(n,axis=-1,keepdims=True); n[...,:2]=n[f[0],f[1],:2]
-    o=np.hstack([n[...,0],n[...,1]]); Image.fromarray(((o*.5+.5)*255).round().astype(np.uint8)).save(os.path.join(MAPS,f'human-n-{name}.webp'),quality=80,method=6)
-    if DBG: Image.fromarray((z*255).astype(np.uint8)).save(f'{DBG}/z_{name}.png'); im.save(f'{DBG}/{name}.png')
-relief('body',img('body'),0,9,2.2)
-relief('mus',img('mus'),1,34,1.0)
-# органы лежат глубже кожи и сами выпуклые
-od=np.asarray(img('org_d').convert('RGB'))[...,0]; oid=np.round(od/10).astype(int); do=base.copy(); oa=np.asarray(img('org').convert('RGBA'))[...,3]>100
-e=cv2.distanceTransform(oa.astype(np.uint8),cv2.DIST_L2,5); w=np.clip(e/32,0,1); do-= (1-np.sqrt(np.clip(1-(1-w)**2,0,1)))*34
-off={2:-9,3:-14,4:-12,5:-5,6:-11,7:-9,8:-9,9:-11,10:-8,11:-14}; amp={2:9,3:5,4:13,5:15,6:12,7:12,8:9,9:8,10:6,11:4}
-for i in off:
-    q=(oid==i).astype(np.uint8); t=cv2.distanceTransform(q,cv2.DIST_L2,5); R=max(t.max(),1); do=np.where(q>0,do+off[i]+amp[i]*np.sqrt(np.clip(1-(1-np.clip(t/(R*.8),0,1))**2,0,1)),do)
-relief('org',img('org'),2,26,1.0,do)
-zb=np.where(np.isnan(zc),base-16,zc); zb=np.where(lab>0,zb,0)
-bz=zb+np.sqrt(np.clip(loc**2-(loc-np.minimum(dt,loc))**2,0,None))*.5
-bz=np.where((lab==1),base-5-(1-np.sqrt(np.clip(1-(1-np.clip(dt/34,0,1))**2,0,1)))*24,bz)
-relief('bone',bone,3,22,1.0,bz.astype(np.float32))
-Image.fromarray(ATL).save(os.path.join(MAPS,'human-z.webp'),quality=92,method=6)
+# масштаб — по голове: от кончика носа до уха ≈ 0,55 ширины головы с ушами (чуть площе жизни: край не тянется); единицы карты — пиксели шкалы 512
+KZ=265; Z0=-90; ZR=250; D={}; M={}
+for k in('body','mus','org','bone'): D[k],M[k]=RL.load(os.path.join(HERE,'depth',k+'.png'))
+zb=(.545-D['body'])*KZ
+def fit2(k,reg=None,off=0):   # остальные слои — в ту же систему: подгонка по общей части без выбросов
+    q=M['body']&M[k]; q=cv2.erode(q.astype(np.uint8),np.ones((5,5),np.uint8))>0 if k!='bone' else q
+    if reg is not None: q&=reg
+    x,y=D[k][q],zb[q]; a,b=np.polyfit(x,y,1)
+    for _ in range(8): r=np.abs(a*x+b-y); u=r<=np.quantile(r,.75); a,b=np.polyfit(x[u],y[u],1)
+    print(k,'масштаб',round(a,1),'сдвиг',round(b,1),'расхождение',round(float(np.median(np.abs(a*x+b-y))),1)); return a*D[k]+b+off
+yy,xx=np.mgrid[0:1024,0:1024]; lim=(yy<300)|(yy>760)|(np.abs(xx-519)>125)      # органы лежат глубже кожи: их по коже не равняем
+Z={'body':zb,'mus':fit2('mus',off=-1.5),'org':fit2('org',lim,-1),'bone':fit2('bone',off=-9)}
+ATL=np.zeros((2048,2048),np.uint8)
+for i,k in enumerate(('body','mus','org','bone')):
+    m=M[k]; z=RL.smooth(Z[k],m,2.0,4 if k!='bone' else 2); print(k,'высоты',round(float(z[m].min())),round(float(z[m].max())))
+    n=RL.normals(z*2,m,1.0 if k!='bone' else .7); Image.fromarray(RL.pack(n)).save(os.path.join(MAPS,f'human-n-{k}.webp'),quality=82,method=6)
+    e=RL.fill(RL.edges(z,m,3.),m); ATL[(i//2)*1024:(i//2+1)*1024,(i%2)*1024:(i%2+1)*1024]=(np.clip((e-Z0)/ZR,0,1)*255).round()
+    if DBG: l=np.array([-.4,.6,.7]); l/=np.linalg.norm(l); Image.fromarray(np.hstack([(np.clip((e-Z0)/ZR,0,1)*255*m).astype(np.uint8),(np.clip(n@l,0,1)*255*m).astype(np.uint8)])).save(f'{DBG}/rl_{k}.png')
+Image.fromarray(ATL).save(os.path.join(MAPS,'human-z.webp'),quality=93,method=6)
+open(os.path.join(SRC,'modules/118-data-cells.js'),'w',encoding='utf-8').write(f"""
+// v203: где в квадрате картинки есть фигура (64×64 бита) — сетка строится только там (src/tools/human/build.py)
+const RL_CELLS = "{RL.cells([M[k] for k in M])}";
+""")
 # волокна мышц: направление наименьшего изменения яркости (тензор структуры)
 a=np.asarray(img('mus').convert('RGBA')).astype(np.float32)/255; L=(a[...,:3].mean(-1)*a[...,3]); gx=cv2.Sobel(L,cv2.CV_32F,1,0,ksize=5); gy=cv2.Sobel(L,cv2.CV_32F,0,1,ksize=5); g=lambda v:cv2.GaussianBlur(v,(0,0),9)
 Jxx,Jyy,Jxy=g(gx*gx),g(gy*gy),g(gx*gy); c=-(Jxx-Jyy); s=-2*Jxy; r=np.sqrt(c*c+s*s)+1e-6; coh=np.clip(r/(Jxx+Jyy+1e-5),0,1)

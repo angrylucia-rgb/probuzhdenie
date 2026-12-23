@@ -170,7 +170,7 @@ function makeDream(root, fig, figObjs){
     N1:["Стадия N1 · порог сна", "Мысли теряют порядок, вспыхивают узоры и обрывки сцен. Разбудить легко.", "занимает лишь несколько минут за раз"],
     N2:["Стадия N2 · лёгкий сон", "На записи появляются сонные веретёна и K-комплексы, сердце и дыхание замедляются.", "на неё приходится около половины ночи"],
     N3:["Стадия N3 · глубокий сон", "Большие медленные дельта-волны. Разбудить труднее всего.", "больше всего её в первой половине ночи"] };
-  const va = new THREE.Vector3(), eu = new THREE.Euler(), gq = new THREE.Quaternion();
+  const va = new THREE.Vector3(), eu = new THREE.Euler(), gq = new THREE.Quaternion(), bM = new THREE.Matrix4(), bT = new THREE.Matrix4();
   return {
     grp, get dim(){ return 1 - smooth(.02, .22, lie); },      // видимость сидящей фигуры
     // курсор над гипнограммой: ночь идёт за ним, стадия называет себя
@@ -215,6 +215,8 @@ function makeDream(root, fig, figObjs){
       const te = 5 + t; slp.set(v, mk < .999 ? mk : 1, le*kr*v*.95, eog(te), W4[2]*v*pres*eA(te)*.9, W4[2]*v*pres*.95);
       // фигура чуть поворачивается сама, за курсором и рукой
       const f = reduce ? 0 : 1; eu.set(Math.sin(t*.13)*.012*f, Math.sin(t*.19)*.045*f + (pointerIn && W > 760 ? ndc.x*.05 : 0), 0); bed.quaternion.setFromEuler(eu); if (GRAB.lim2 && on) bed.quaternion.premultiply(gq.copy(GRAB.q));
+      // камера в осях неповёрнутой фигуры: сдвиг рельефа идёт вдоль её лучей
+      bM.copy(grp.matrixWorld).multiply(bT.makeTranslation(bed.position.x, bed.position.y, bed.position.z)); sh.uM0.value.getNormalMatrix(bT.multiplyMatrices(camera.matrixWorldInverse, bM)); sh.uCb.value.copy(camera.position).applyMatrix4(bM.invert());
       slp.mini.position.y = CY - .10 + .03*Math.sin(t*.3); slp.mini.rotation.y = Math.sin(t*.19 + .6)*.12*f;
       sAura.material.uniforms.uSharp.value = le*v*(1 - .6*W4[3]);
       // перо прибора: на гипнограмме — у текущей минуты, на живых записях — у правого края

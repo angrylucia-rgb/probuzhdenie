@@ -1,6 +1,8 @@
 /* ---------- v199: тело обретает глубину ----------
    Слои «Тело», «Мышцы», «Органы» и «Скелет» — те же иллюстрации, но на сетке, сдвинутой по карте глубины, и под настоящим светом.
    Карты готовит src/tools/human/build.py: глубина (атлас 2×2), нормали каждого слоя, направление мышечных волокон.
+   v203: глубина — от нейросети, увидевшей объём в самих иллюстрациях (src/tools/relief/README.md); раньше её лепили из капсул, и фигуру вело при повороте.
+   Свет только меняет нарисованное (keep): в покое кадр равен иллюстрации. Рука перед телом закрывает его честно — через буфер глубины (rlPre).
    В покое кадр совпадает с плоским: вершина сдвигается вдоль луча из камеры. Объём виден, когда фигура чуть поворачивается:
    сама, за курсором или рукой (GRAB, до 10°). Дальше 15° поворачивать нельзя — спины и боков у рельефа нет.
    Пока карты не загрузились (или не загрузятся), uRk = 0 и всё выглядит как раньше. */
@@ -8,7 +10,7 @@ const HMAP = (() => {
   const T = {}; let st = 0, left = 6, at = 0, Z = null, s1 = 0, l1 = 2, at1 = 0;      // s1, l1 — первая очередь: глубина и нормали тела (для световой фигуры)
   const load = (k, src, mip) => { const im = new Image(); im.decoding = "async";
     im.onload = () => { const t = new THREE.Texture(im); t.format = THREE.LuminanceFormat; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; t.anisotropy = mip ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; T[k] = t;
-      if (k === "z") try { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 512); const d = x.getImageData(0, 0, 512, 512).data; Z = new Uint8Array(512*512); for (let i = 0; i < Z.length; i++) Z[i] = d[i*4]; } catch(e){}
+      if (k === "z") try { const c = document.createElement("canvas"); c.width = c.height = 1024; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 1024, 1024); const d = x.getImageData(0, 0, 1024, 1024).data; Z = new Uint8Array(1024*1024); for (let i = 0; i < Z.length; i++) Z[i] = d[i*4]; } catch(e){}
       try { renderer.initTexture(t); } catch(e){}
       if ((k === "z" || k === "body") && !--l1){ s1 = 2; at1 = performance.now(); } if (!--left){ st = 2; at = performance.now(); } };
     im.onerror = () => { st = -1; }; im.src = src; };
@@ -17,10 +19,10 @@ const HMAP = (() => {
     get on1(){ return s1 === 2; }, get k1(){ return s1 === 2 ? smooth(0, 1, (performance.now() - at1)/900) : 0; },
     get on(){ return st === 2; }, get busy(){ return st === 1; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/900) : 0; },
     // глубина точки (u, v снизу вверх) слоя s в пикселях шкалы 512
-    depth(s, u, v){ if (!Z) return 0; const x = clamp(Math.floor(((s % 2) + clamp(u, .004, .996))*256), 0, 511), y = clamp(Math.floor(((s >> 1) + 1 - clamp(v, .004, .996))*256), 0, 511); return Z[y*512 + x]/255*250 - 90; } };
+    depth(s, u, v){ if (!Z) return 0; const x = clamp(Math.floor(((s % 2) + clamp(u, .004, .996))*512), 0, 1023), y = clamp(Math.floor(((s >> 1) + 1 - clamp(v, .004, .996))*512), 0, 1023); return Z[y*1024 + x]/255*250 - 90; } };
 })();
 // общие для четырёх слоёв величины: камера в осях неповёрнутой фигуры, вдох, линза
-const RLU = { uRk:{ value:0 }, uCm:{ value:new THREE.Vector3(0, 0, 8) }, uBr:{ value:0 }, uRay:U.ray, uLk:U.lampK, uPx:{ value:.0131 }, uLc:{ value:new THREE.Vector4(0, 0, .3, 0) }, uAsp:{ value:1.6 } };
+const RLU = { uRk:{ value:0 }, uCm:{ value:new THREE.Vector3(0, 0, 8) }, uBr:{ value:0 }, uRay:U.ray, uLk:U.lampK, uPx:{ value:.0131 }, uLc:{ value:new THREE.Vector4(0, 0, .3, 0) }, uAsp:{ value:1.6 }, uM0:{ value:new THREE.Matrix3() } };
 const RL_V = `uniform sampler2D uZ; uniform float uSl, uRk, uBr, uPx; uniform vec3 uCm; varying vec2 vUv; varying vec3 vVp; varying vec4 vCp; varying float vDp;
   void main(){ vUv = uv; vec2 q = clamp(uv, 0.004, 0.996); float sx = mod(uSl, 2.0), sy = floor(uSl*0.5);
     float z = 0.0; vec3 p = position;
@@ -47,12 +49,24 @@ const RL_F = `uniform sampler2D uN; uniform mat3 normalMatrix; uniform float uRk
     vec3 c = a*(vec3(0.17, 0.175, 0.225) + vec3(1.42, 1.24, 1.04)*d*d*(1.6 - 0.6*d));
     c += (a*0.6 + 0.4)*(vec3(1.0, 0.66, 0.30)*f*max(dot(n, normalize(vec3(0.95, 0.30, -0.15))) + 0.25, 0.0)*0.62 + vec3(0.30, 0.42, 0.85)*f*max(dot(n, normalize(vec3(-0.92, 0.05, -0.30))) + 0.25, 0.0)*0.34);
     c += vec3(1.0, 0.94, 0.85)*pow(max(dot(n, normalize(L1 + V)), 0.0), gl)*sp; return c; }
+  // v203: яркость меняется лишь настолько, насколько поворот меняет освещённость; uM0 — нормали неповёрнутой фигуры
+  uniform mat3 uM0;
+  float shd(vec3 n){ return 0.34 + 0.66*max(dot(n, normalize(vec3(-0.50, 0.62, 0.62)))*0.80 + 0.20, 0.0); }
+  vec3 keep(vec3 a, vec3 nl, float g){ vec3 n = normalize(normalMatrix*nl), r = normalize(uM0*nl), V = normalize(-vVp); float k = clamp(shd(n)/shd(r), 0.62, 1.55), s = shd(r); vec3 c = a*k*mix(1.0, 0.62 + 0.52*s, g);      // g — чуть подчеркнуть форму
+    float f = pow(1.0 - max(dot(n, V), 0.0), 3.0); c *= mix(vec3(0.88, 0.91, 1.00), vec3(1.01, 1.00, 0.97), smoothstep(0.08, 0.95, vUv.y));
+    return c + (a*0.7 + 0.12)*(vec3(1.0, 0.70, 0.36)*f*max(dot(n, normalize(vec3(0.95, 0.35, -0.10))), 0.0)*0.55 + vec3(0.32, 0.44, 0.90)*f*max(dot(n, normalize(vec3(-0.92, 0.10, -0.25))), 0.0)*0.40); }
   vec3 lamp(vec3 a, vec3 n, float k, float gl, float sp){ if (k < 0.003) return vec3(0.0); vec3 V = normalize(-vVp), q = uRay*(dot(uRay, vVp) - 0.75) - vVp; float d2 = dot(q, q); q *= inversesqrt(d2); float at = 1.0/(1.0 + d2*1.1);
     return k*at*(a*vec3(1.0, 0.78, 0.50)*max(dot(n, q)*0.85 + 0.15, 0.0)*1.35 + vec3(1.0, 0.84, 0.62)*pow(max(dot(n, normalize(q + V)), 0.0), gl)*sp); }`;
 const RL_U = (kind, slot) => ({ uZ:{ value:null }, uN:{ value:null }, uSl:{ value:slot }, uIn:{ value:1 }, uOut:{ value:0 }, ...RLU });
-const RL_GEO = sz => new THREE.PlaneGeometry(sz, sz, mobile ? 130 : 200, mobile ? 130 : 200);
+// сетка только там, где есть фигура (118-data-cells.js, 64×64): те же треугольники, но втрое мельче
+function rlCut(geo, cells, sx, sy){ const b = atob(cells), on = (x, y) => b.charCodeAt((y*64 + x) >> 3) >> (7 - (x & 7)) & 1, ix = geo.index.array, out = []; for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) if (on(Math.min(63, Math.floor((i + .5)/sx*64)), Math.min(63, Math.floor((j + .5)/sy*64)))){ const k = (j*sx + i)*6; for (let e = 0; e < 6; e++) out.push(ix[k + e]); } geo.setIndex(out); return geo; }
+let rlG = null; const RL_GEO = sz => { if (rlG && rlG.userData.sz === sz) return rlG; const n = mobile ? 192 : 341; rlG = rlCut(new THREE.PlaneGeometry(sz, sz, n, n), RL_CELLS, n, n); rlG.userData.sz = sz; return rlG; };
+// невидимый проход: только глубина. Передние части закрывают дальние, где бы те ни оказались при повороте
+function rlPre(pl, mat, body){ const m = new THREE.ShaderMaterial({ uniforms:mat.uniforms, vertexShader:mat.vertexShader, fragmentShader:body, defines:mat.defines, extensions:{ derivatives:true }, transparent:true, depthWrite:true, depthTest:true, colorWrite:false, polygonOffset:true, polygonOffsetFactor:1.5, polygonOffsetUnits:4 });
+  const o = new THREE.Mesh(pl.geometry, m); o.frustumCulled = false; o.userData.self = true; o.renderOrder = pl.renderOrder - .01; pl.add(o); mat.userData.pre = m; return m; }
+const RL_PRE = RL_F + `uniform sampler2D uTex; void main(){ if (texture2D(uTex, vUv).a < 0.55) discard; float s0 = front(); if (uIn < 0.999 && wave(uIn, s0) < 0.0 || uOut > 0.001 && wave(uOut, s0) > 0.0) discard; gl_FragColor = vec4(1.0); }`;
 // карты слоя подключаются, как только загружены все; до этого — прежний плоский вид
-function rlBind(mat, name){ if (mat.userData.rl || !HMAP.T.z || !HMAP.T[name] || mat.uniforms.uFib && !HMAP.T.fib) return; mat.userData.rl = true; mat.uniforms.uZ.value = HMAP.T.z; mat.uniforms.uN.value = HMAP.T[name]; if (mat.uniforms.uFib) mat.uniforms.uFib.value = HMAP.T.fib; mat.defines = Object.assign(mat.defines || {}, { RELIEF:1 }); mat.needsUpdate = true; }
+function rlBind(mat, name){ if (mat.userData.rl || !HMAP.T.z || !HMAP.T[name] || mat.uniforms.uFib && !HMAP.T.fib) return; mat.userData.rl = true; mat.uniforms.uZ.value = HMAP.T.z; mat.uniforms.uN.value = HMAP.T[name]; if (mat.uniforms.uFib) mat.uniforms.uFib.value = HMAP.T.fib; mat.defines = Object.assign(mat.defines || {}, { RELIEF:1 }); mat.needsUpdate = true; if (mat.userData.pre){ mat.userData.pre.defines = mat.defines; mat.userData.pre.needsUpdate = true; } }
 
 /* Латунная линза: кольцо с делениями и внешней дугой. Рисуется прямо в экранных координатах, поэтому стоит ровно, как прибор в руке */
 function makeLens(scn){

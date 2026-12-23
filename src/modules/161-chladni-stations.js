@@ -750,7 +750,7 @@ g => {
         relK = RLU.uRk.value = D > 5.15 && h > .5 ? HMAP.k : HMAP.k1; const still = 1 - smooth(8.0, 8.25, D), f = relK*still*(reduce ? 0 : 1);
         relE.set((Math.sin(t*.17)*.014 - H.y*.035*(H.h || 0))*f, (Math.sin(t*.23)*.060 + H.x*.075*(H.h || 0))*f, 0); rel.quaternion.setFromEuler(relE); if (GRAB.lim2) rel.quaternion.premultiply(relQ.copy(GRAB.q).slerp(RLQ0, 1 - relK*still));
         RLU.uBr.value = reduce ? 0 : (.5 - .5*Math.cos(t*TAU/10))*still;                        // вдох 5 с, выдох 5 с
-        rel.updateWorldMatrix(true, false); relM.copy(rel.matrixWorld); { const e = relM.elements; } g.updateWorldMatrix(true, false); relM.copy(g.matrixWorld).multiply(RLT.makeTranslation(mcx, 0, 0)).invert(); RLU.uCm.value.copy(camera.position).applyMatrix4(relM);
+        rel.updateWorldMatrix(true, false); relM.copy(rel.matrixWorld); { const e = relM.elements; } g.updateWorldMatrix(true, false); relM.copy(g.matrixWorld).multiply(RLT.makeTranslation(mcx, 0, 0)); RLU.uM0.value.getNormalMatrix(RLT.multiplyMatrices(camera.matrixWorldInverse, relM)); relM.invert(); RLU.uCm.value.copy(camera.position).applyMatrix4(relM);
         // линза: в экранных координатах; при погружении раскрывается за край кадра
         const B2 = refs[2], dv = smooth(8.0, 8.42, D), lz = (B2.lz || 0)*(w3 > .98 ? 1 : 0); RLU.uAsp.value = camera.aspect;
         if (lz > .004){ if (dv > 0) lensV.copy(upd.api.spinePt(lensV)).project(camera); else lensV.copy(B2.scr || lensV.set(0, 0, 0)); RLU.uLc.value.set(lensV.x, lensV.y, (W < 760 ? .17 : .245)*(.72 + .28*lz)*Math.exp(dv*dv*2.6), lz*h); } else RLU.uLc.value.w = 0;
