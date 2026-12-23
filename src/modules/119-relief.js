@@ -5,14 +5,16 @@
    сама, за курсором или рукой (GRAB, до 10°). Дальше 15° поворачивать нельзя — спины и боков у рельефа нет.
    Пока карты не загрузились (или не загрузятся), uRk = 0 и всё выглядит как раньше. */
 const HMAP = (() => {
-  const T = {}; let st = 0, left = 6, at = 0, Z = null;
+  const T = {}; let st = 0, left = 6, at = 0, Z = null, s1 = 0, l1 = 2, at1 = 0;      // s1, l1 — первая очередь: глубина и нормали тела (для световой фигуры)
   const load = (k, src, mip) => { const im = new Image(); im.decoding = "async";
     im.onload = () => { const t = new THREE.Texture(im); t.format = THREE.LuminanceFormat; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; t.anisotropy = mip ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; T[k] = t;
       if (k === "z") try { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 512); const d = x.getImageData(0, 0, 512, 512).data; Z = new Uint8Array(512*512); for (let i = 0; i < Z.length; i++) Z[i] = d[i*4]; } catch(e){}
       try { renderer.initTexture(t); } catch(e){}
-      if (!--left){ st = 2; at = performance.now(); } };
+      if ((k === "z" || k === "body") && !--l1){ s1 = 2; at1 = performance.now(); } if (!--left){ st = 2; at = performance.now(); } };
     im.onerror = () => { st = -1; }; im.src = src; };
-  return { T, want(){ if (st) return; st = 1; if (!renderer.capabilities.maxVertexTextures){ st = -1; return; } load("z", "maps/human-z.webp"); load("fib", "maps/human-fib.webp"); load("body", "maps/human-n-body.webp", 1); load("mus", "maps/human-n-mus.webp", 1); load("org", "maps/human-n-org.webp", 1); load("bone", "maps/human-n-bone.webp", 1); },
+  const VT = () => renderer.capabilities.maxVertexTextures > 0, want1 = () => { if (s1 || !VT()) return; s1 = 1; load("z", "maps/human-z.webp"); load("body", "maps/human-n-body.webp", 1); };
+  return { T, want1, want(){ if (st) return; st = 1; if (!VT()){ st = -1; return; } want1(); load("fib", "maps/human-fib.webp"); load("mus", "maps/human-n-mus.webp", 1); load("org", "maps/human-n-org.webp", 1); load("bone", "maps/human-n-bone.webp", 1); },
+    get on1(){ return s1 === 2; }, get k1(){ return s1 === 2 ? smooth(0, 1, (performance.now() - at1)/900) : 0; },
     get on(){ return st === 2; }, get busy(){ return st === 1; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/900) : 0; },
     // глубина точки (u, v снизу вверх) слоя s в пикселях шкалы 512
     depth(s, u, v){ if (!Z) return 0; const x = clamp(Math.floor(((s % 2) + clamp(u, .004, .996))*256), 0, 511), y = clamp(Math.floor(((s >> 1) + 1 - clamp(v, .004, .996))*256), 0, 511); return Z[y*512 + x]/255*250 - 90; } };
@@ -50,7 +52,7 @@ const RL_F = `uniform sampler2D uN; uniform mat3 normalMatrix; uniform float uRk
 const RL_U = (kind, slot) => ({ uZ:{ value:null }, uN:{ value:null }, uSl:{ value:slot }, uIn:{ value:1 }, uOut:{ value:0 }, ...RLU });
 const RL_GEO = sz => new THREE.PlaneGeometry(sz, sz, mobile ? 130 : 200, mobile ? 130 : 200);
 // карты слоя подключаются, как только загружены все; до этого — прежний плоский вид
-function rlBind(mat, name){ if (mat.userData.rl || !HMAP.on) return; mat.userData.rl = true; mat.uniforms.uZ.value = HMAP.T.z; mat.uniforms.uN.value = HMAP.T[name]; if (mat.uniforms.uFib) mat.uniforms.uFib.value = HMAP.T.fib; mat.defines = Object.assign(mat.defines || {}, { RELIEF:1 }); mat.needsUpdate = true; }
+function rlBind(mat, name){ if (mat.userData.rl || !HMAP.T.z || !HMAP.T[name] || mat.uniforms.uFib && !HMAP.T.fib) return; mat.userData.rl = true; mat.uniforms.uZ.value = HMAP.T.z; mat.uniforms.uN.value = HMAP.T[name]; if (mat.uniforms.uFib) mat.uniforms.uFib.value = HMAP.T.fib; mat.defines = Object.assign(mat.defines || {}, { RELIEF:1 }); mat.needsUpdate = true; }
 
 /* Латунная линза: кольцо с делениями и внешней дугой. Рисуется прямо в экранных координатах, поэтому стоит ровно, как прибор в руке */
 function makeLens(scn){

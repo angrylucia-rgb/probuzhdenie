@@ -187,6 +187,7 @@ function makeDream(root, fig, figObjs){
     if (q > 1 && q < 3) v += .42*clamp(Math.sin(TAU*(q - 1))*4, -1, 1)*smooth(1, 1.12, q)*(1 - smooth(2.88, 3, q)); return v; };
   const delta = (tt) => .34*Math.sin(TAU*1.1*tt + .3) + .1*Math.sin(TAU*.55*tt + 1.9) + .035*Math.sin(TAU*7*tt);
   return {
+    get dim(){ return 1 - smooth(.02, .22, lie); },      // видимость сидящей фигуры
     update(t, on, d, v){
       const dt = Math.min(.1, Math.max(0, t - lastT)); lastT = t;
       // переход без вспышки: сидящая фигура рассыпается облаком, облако собирается в лежащую (и обратно при выходе)

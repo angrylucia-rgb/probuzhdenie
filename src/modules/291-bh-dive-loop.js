@@ -119,7 +119,7 @@ function loop(now){
     const b4 = Math.max(0, 1 - Math.abs(depth - 4));
     const fyT = hSel >= 0 ? stations[6].api.y[hSel]*b4 + .15*(1 - b4) : .15;
     fy += (fyT - fy)*Math.min(1, dt*2.2);
-    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 + .55*smooth(4, 5, depth)*(1 - smooth(7.95, 8.3, depth)) : 1) * (1 - .95*smooth(7.95, 8.42, depth));
+    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .95*b4*b4 + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 + (.38 + .17*smooth(4, 5, depth))*(1 - smooth(7.95, 8.3, depth)) : 1) * (1 - .95*smooth(7.95, 8.42, depth));
     HP.tgt.set(g7.x, g7.y + fy, g7.z);
     const spK = smooth(7.9, 8.3, depth);
     if (spK > 0){ stations[6].api.spinePt(tmpV); HP.tgt.lerp(tmpV, spK); }
@@ -245,7 +245,7 @@ function loop(now){
     const hv = hvR || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
     if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
     if (act < 0 && (depth < 9.7 || depth > 12.3)) humanTouch = false;
-    cur.classList.toggle("part", !!hv && hv.h > .3);
+    cur.classList.toggle("part", !!hv && hv.h > .3 || stations[6].api.lotus() >= 0);
     const tipK = hv ? hv.kind + hv.m.id : null;
     if (tipK !== tipId){
       tipId = tipK;

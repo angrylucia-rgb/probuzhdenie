@@ -270,7 +270,7 @@ function makeBody(g, plx, SZ){
     fragmentShader:RL_F + `uniform sampler2D uTex; uniform float uOp; uniform float uRev; uniform float uT; uniform vec2 uTx; uniform float uLk;
       void main(){
         vec4 b = texture2D(uTex, vUv);
-        float xo = wave(uOut, front()), vis = uOut > 0.001 ? 1.0 - smoothstep(-0.012, 0.012, xo) : 1.0; if (vis < 0.003) discard;
+        float s0 = front(), xi = wave(uIn, s0), xo = wave(uOut, s0), vis = (uOut > 0.001 ? 1.0 - smoothstep(-0.012, 0.012, xo) : 1.0)*(uIn < 0.999 ? smoothstep(-0.012, 0.012, xi) : 1.0); if (vis < 0.003) discard;
         vec3 col = b.rgb*0.8;
         col = col*1.2/(1.0 + 0.35*col);
         #ifdef RELIEF
@@ -301,7 +301,7 @@ function makeBody(g, plx, SZ){
         float hA = (1.0 - al)*ha*(0.2 + 0.05*sin(uT*0.5))*uRev;
         float A = al + hA;
         vec3 C = (col*al + vec3(1.0, 0.8, 0.58)*hA)/max(A, 1e-4);
-        C += vec3(1.0, 0.80, 0.50)*(uOut > 0.001 ? exp(-xo*xo*5200.0)*0.55 : 0.0)*al; A *= vis;
+        C += vec3(1.0, 0.80, 0.50)*((uOut > 0.001 ? exp(-xo*xo*5200.0)*0.55 : 0.0) + (uIn < 0.999 ? exp(-xi*xi*2600.0)*1.1 : 0.0))*al; A *= vis;
         A *= uOp;
         if (A < 0.003) discard;
         gl_FragColor = vec4(C, A);

@@ -89,7 +89,7 @@ const GRAB = (() => {
   let key = "";
   S.step = (dt, now) => {
     const st = humanOpen ? jId + Math.round(depth) : "r" + Math.round(pos), can = S.can() || S.on;
-    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? (depth < 8.5 ? .175 : .85) : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? (depth < 8.5 ? .175 : .85) : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? (stopOf(mod(Math.round(pos), 14)).st === 6 ? .26 : .7) : 0;
     S.lim2 = humanOpen && jKind === "h" && depth < 8.5; const plim = S.lim2 ? .10 : 1.15;      // рельеф Человека: до 10° вбок и 6° вверх-вниз
     if (!S.on){
       S.yaw += S.vy*dt; S.pit += S.vp*dt; const f = Math.exp(-dt*1.15); S.vy *= f; S.vp *= Math.exp(-dt*2.4);

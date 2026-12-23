@@ -706,6 +706,7 @@ g => {
   const rel = new THREE.Group(); rel.position.x = mcx; g.add(rel);
   const refs = makeRefs(rel, 0, SZ);
   const bodyP = makeBody(rel, 0, SZ), floor = makeFloor(g, mcx, -2.72), lensM = makeLens(g); RLU.uPx.value = SZ*1.2/512;
+  const SUB = makeSubtle(rel, SZ, HM.chakraY); let subT = 0, subK = 0;
   const relE = new THREE.Euler(), relQ = new THREE.Quaternion(), relM = new THREE.Matrix4(), lensV = new THREE.Vector3(); let relK = 0, bone2 = 0;
   const showRef = (k, a, i, o) => { refs[k].mat.uniforms.uIn.value = i; refs[k].mat.uniforms.uOut.value = o; const Rf = refs[k]; if (Rf.ready){ Rf.pl.visible = a > .004; Rf.mat.uniforms.uOp.value = a; } else if (Rf.fail){ if (!Rf.fb) Rf.fb = layer(Rf.kind, k + 2); setOp(Rf.fb, a*.95); } };
   const CC = [0xD9453B,0xE8833A,0xE9C548,0x4FA66A,0x3F8FD1,0x6464D2,0xA06BD0];
@@ -719,33 +720,34 @@ g => {
     const sharp = mixh(1, smooth(-.3, 4, D));
     const cont = mixh(1, 1 - smooth(3.3, 4, D));
     const chak = mixh(1, D <= 4 ? .22 + .78*smooth(2.6, 4, D) : 1 - smooth(4.25, 4.75, D));
-    const gq = clamp((D - 4.05)/.9, 0, 1);
+    const gq = clamp((D - 4.05)/.9, 0, 1), w0 = h*smooth(4.30, 4.94, D), sk = subK;      // w0 — волна «свет → плоть», sk — световая фигура готова
     const sol = bodyP.ready ? h*smooth(.72, .97, gq) : h*smooth(4.3, 5, D);
     body.material.uniforms.uProg.value = h*gq; aura.material.uniforms.uProg.value = h*gq;
     gather.material.uniforms.uProg.value = gq;
     if (bloomHook) bloomHook(smooth(.35, .72, gq)*(1 - smooth(.8, 1, gq))*h); gather.visible = h*gq > .002 && gq < .999;
-    const la = h*LV*smooth(.35, .72, gq)*(1 - smooth(.82, 1, gq))*.46;
+    const la = h*LV*smooth(.35, .72, gq)*(1 - smooth(.82, 1, gq))*.46*(1 - sk);
     lum.visible = la > .003; lumM.uniforms.uA.value = la;
-    body.material.uniforms.uSharp.value = sharp; body.material.uniforms.uSolid.value = sol; aura.material.uniforms.uSolid.value = sol;
-    kosha.material.uniforms.uProg.value = cont;
+    body.material.uniforms.uSharp.value = sharp; body.material.uniforms.uSolid.value = Math.max(sol, .80*sk); aura.material.uniforms.uSolid.value = Math.max(sol, .45*sk);
+    kosha.material.uniforms.uProg.value = cont*(1 - sk);
     kosha.material.uniforms.uFocus.value = h > .5 && D < 3.6 ? 4 - Math.round(D) : -1;
-    kund.material.uniforms.uProg.value = chak;
-    shells.forEach((pl, k) => { const L = 4 - k, w = k === 0 ? 0 : Math.max(0, 1 - Math.abs(D - L)*1.15); const a = h*w*LV; pl.visible = a > .004; pl.material.uniforms.uA.value = a; });
+    kund.material.uniforms.uProg.value = chak*(1 - .8*sk);
+    shells.forEach((pl, k) => { const L = 4 - k, w = k === 0 ? 0 : Math.max(0, 1 - Math.abs(D - L)*1.15); const a = h*w*LV*(1 - sk); pl.visible = a > .004; pl.material.uniforms.uA.value = a; });
     const refOn = refs.every(Rf => Rf.ready);
     solid.visible = sol > .004 && !bodyP.ready; solidM.uniforms.uA.value = sol*(1 - (refOn ? .92 : .45)*smooth(5.3, 6, D))*LV;
     // смена слоёв — общей волной: пока идёт волна, оба слоя стоят на месте целиком, между ними только светящаяся кромка
     const w1 = smooth(5.22, 5.86, D), w2 = smooth(6.22, 6.86, D), w3 = smooth(7.22, 7.86, D);
-    const bo = bodyP.ready && w1 < 1 ? h*LV : 0, brv = smooth(.62, .98, gq);
-    bodyP.pl.visible = bo*brv > .003; bodyP.mat.uniforms.uOp.value = bo; bodyP.mat.uniforms.uRev.value = brv; bodyP.mat.uniforms.uOut.value = w1;
+    const bo = bodyP.ready && w1 < 1 ? h*LV : 0, brv = sk > .5 ? (w0 > 0 ? 1 : 0) : smooth(.62, .98, gq);
+    bodyP.mat.uniforms.uIn.value = sk > .5 ? w0 : 1; bodyP.pl.visible = bo*brv > .003; bodyP.mat.uniforms.uOp.value = bo; bodyP.mat.uniforms.uRev.value = brv; bodyP.mat.uniforms.uOut.value = w1;
     showRef(0, w1 > 0 && w2 < 1 ? h*LV : 0, w1, w2);
     showRef(1, w2 > 0 && w3 < 1 ? h*LV : 0, w2, w3);
     showRef(2, w3 > 0 ? h*LV : 0, w3, 0);
     { const an = h*LV*smooth(4.55, 5, D); floor.visible = an > .004; floor.material.uniforms.uA.value = an*.8*(1 - smooth(8, 8.2, D)); floor.position.y = -2.62;
-      if (h > .5) HMAP.want();
-      if (HMAP.on && h > 0){ rlBind(bodyP.mat, "body"); rlBind(refs[0].mat, "mus"); rlBind(refs[1].mat, "org"); rlBind(refs[2].mat, "bone"); }
-      if (an > 0 || relK > 0){
+      if (h > .5) HMAP.want(); else if (LV > .5) HMAP.want1();
+      if (bodyP.ready && !SUB.figM.uniforms.uTex.value) SUB.figM.uniforms.uTex.value = bodyP.mat.uniforms.uTex.value;
+      if (LV > .02 || h > 0){ rlBind(SUB.figM, "body"); rlBind(bodyP.mat, "body"); rlBind(refs[0].mat, "mus"); rlBind(refs[1].mat, "org"); rlBind(refs[2].mat, "bone"); }
+      if (an > 0 || relK > 0 || LV > .02){
         if (!bone2 && HMAP.on && refs[2].ready && MAPS_BIG()){ bone2 = 1; new THREE.TextureLoader().load("maps/human-bone-2048.webp", tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 4; refs[2].mat.uniforms.uTex.value = tx; }); }
-        relK = RLU.uRk.value = HMAP.k; const still = 1 - smooth(8.0, 8.25, D), f = relK*still*(reduce ? 0 : 1);
+        relK = RLU.uRk.value = D > 5.15 && h > .5 ? HMAP.k : HMAP.k1; const still = 1 - smooth(8.0, 8.25, D), f = relK*still*(reduce ? 0 : 1);
         relE.set((Math.sin(t*.17)*.014 - H.y*.035*(H.h || 0))*f, (Math.sin(t*.23)*.060 + H.x*.075*(H.h || 0))*f, 0); rel.quaternion.setFromEuler(relE); if (GRAB.lim2) rel.quaternion.premultiply(relQ.copy(GRAB.q).slerp(RLQ0, 1 - relK*still));
         RLU.uBr.value = reduce ? 0 : (.5 - .5*Math.cos(t*TAU/10))*still;                        // вдох 5 с, выдох 5 с
         rel.updateWorldMatrix(true, false); relM.copy(rel.matrixWorld); { const e = relM.elements; } g.updateWorldMatrix(true, false); relM.copy(g.matrixWorld).multiply(RLT.makeTranslation(mcx, 0, 0)).invert(); RLU.uCm.value.copy(camera.position).applyMatrix4(relM);
@@ -754,12 +756,13 @@ g => {
         if (lz > .004){ if (dv > 0) lensV.copy(upd.api.spinePt(lensV)).project(camera); else lensV.copy(B2.scr || lensV.set(0, 0, 0)); RLU.uLc.value.set(lensV.x, lensV.y, (W < 760 ? .17 : .245)*(.72 + .28*lz)*Math.exp(dv*dv*2.6), lz*h); } else RLU.uLc.value.w = 0;
         lensM.visible = RLU.uLc.value.w > .004; } }
     let near = -1; if (H && H.h > .2 && fc < 0){ let bd = 9; HM.chakraY.forEach((y, k) => { const d = Math.abs(y - H.y); if (d < bd){ bd = d; near = k; } }); }
-    chs.forEach((s,k) => { const f = fc < 0 ? (k === near ? 1 + .9*H.h : 1) : (fc === k ? 1.55 : .6); const v = (1.05 + .3*Math.sin(t*1.6 - k*.7))*f*chak; s.scale.set(v,v,1); s.visible = chak > .01; });
+    chs.forEach((s,k) => { const f = fc < 0 ? (k === near ? 1 + .9*H.h : 1) : (fc === k ? 1.55 : .6); const v = (1.05 + .3*Math.sin(t*1.6 - k*.7))*f*chak; s.scale.set(v,v,1); s.visible = chak*(1 - sk) > .01; });
+    { const dt = Math.min(.05, Math.max(0, t - subT)); subT = t; subK = SUB.ready ? HMAP.k1 : 0; SUB.upd(t, dt, LV*subK*DREAM.dim, h > 0 ? D : 0, h, w0, chak, near, H ? H.h : 0, fc); }
     if (H){ const le = DREAM.update(t, !!H.dr, H.drd || 0, H.v === undefined ? 1 : H.v);
             // спящий — приглушённый силуэт: иначе тысячи сложенных точек сливаются в белое пятно
             if (H.dr){ kosha.material.uniforms.uProg.value *= 1 - le; kund.material.uniforms.uProg.value *= 1 - le; body.material.uniforms.uSolid.value = .8*le; aura.material.uniforms.uSolid.value = .8*le; } }
   };
-  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, relief: rel, lensM, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
+  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, relief: rel, lensM, lotus: () => SUB.pick, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
     spinePt(out){ const Rb = refs[2], w = Rb.pl.geometry.parameters.width, c = RLU.uCm.value, k = HMAP.depth(3, SPINE_UV[0], 1 - SPINE_UV[1])*RLU.uPx.value*RLU.uRk.value/Math.max(c.z, .5), x = (SPINE_UV[0] - .5)*w, y = (.5 - SPINE_UV[1])*w; out.set(x + (c.x - x)*k, y + (c.y - y)*k, c.z*k); return Rb.pl.localToWorld(out); } };
   return upd;
 },

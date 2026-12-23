@@ -134,7 +134,7 @@ function renderChakraDetail(){
   const c = DATA.centers[hSel];
   box.innerHTML = `<span class="mono" style="color:${c.c}">Центр ${c.k} из 7 · ${esc(c.ray)} луч</span>
     <p class="quote">«${esc(c.i)}»</p>
-    <dl class="facts"><dt>Тема</dt><dd>${esc(c.theme)}</dd><dt>Тень</dt><dd>${esc(c.shadow)}</dd><dt>Стихия</dt><dd>${esc(c.el)} · биджа ${esc(c.bija)}</dd><dt>Тело</dt><dd>${esc(c.body)}</dd><dt>Даосизм</dt><dd>${esc(c.dt)}</dd><dt>Каббала</dt><dd>${esc(c.sef)}</dd><dt>Закон Одного</dt><dd>${esc(c.lo)}</dd><dt>Практика</dt><dd>${esc(c.prac)}</dd></dl>
+    <dl class="facts"><dt>Тема</dt><dd>${esc(c.theme)}</dd><dt>Тень</dt><dd>${esc(c.shadow)}</dd><dt>Стихия</dt><dd>${esc(c.el)} · биджа ${esc(c.bija)}</dd><dt>Лотос</dt><dd>${["4 лепестка", "6 лепестков", "10 лепестков", "12 лепестков", "16 лепестков", "2 лепестка", "«тысяча» лепестков"][hSel]}</dd><dt>Тело</dt><dd>${esc(c.body)}</dd><dt>Даосизм</dt><dd>${esc(c.dt)}</dd><dt>Каббала</dt><dd>${esc(c.sef)}</dd><dt>Закон Одного</dt><dd>${esc(c.lo)}</dd><dt>Практика</dt><dd>${esc(c.prac)}</dd></dl>
     <p class="note">${mk("t")}<span>Чакры — модель внутреннего опыта; как анатомические органы наука их не находит. Но в этих зонах лежат крупные нервные сплетения, а практики дыхания и внимания измеримо влияют на нервную систему.</span></p>`;
   hdBody.querySelectorAll(".hlist button").forEach((b, k) => b.setAttribute("aria-current", String(k === hSel)));
 }
@@ -266,12 +266,14 @@ function renderLevel(L){
     const k = DATA.koshas[v.k]; name = k.name; sub = k.ru;
     h = `<p class="hd-lead">${esc(k.what)}</p>
       <dl class="facts"><dt>Даосизм</dt><dd>${esc(k.tao)}</dd><dt>Закон Одного</dt><dd>${esc(k.lo)}</dd><dt>Запад</dt><dd>${esc(k.west)}</dd><dt>Наука</dt><dd>${mk(k.sci[0])} ${esc(k.sci[1])}</dd><dt>Практика</dt><dd>${esc(k.prac)}</dd></dl>
-      <p class="note">${mk("t")}<span>В классической Веданте Аннамайя — внешняя оболочка, Анандамайя — самая внутренняя, ближе всего к Атману. На карте оболочки показаны как слои поля: чем тоньше тело, тем шире его свечение — поэтому путь идёт от тонкого к плотному.</span></p>`;
+      <p class="note">${mk("t")}<span>В классической Веданте Аннамайя — внешняя оболочка, Анандамайя — самая внутренняя, ближе всего к Атману. На карте оболочки показаны как слои поля: чем тоньше тело, тем шире его свечение — поэтому путь идёт от тонкого к плотному. Вид каждой оболочки — художественный образ; сцена дышит 6 раз в минуту, можно дышать вместе с ней.</span></p>`;
     hSel = -1;
   } else if (v.kind === "chakras"){
     name = v.name; sub = v.sub;
-    h = `<ol class="hlist">${DATA.centers.map((c, i) => `<li><button data-i="${i}" aria-current="${i === hSel}" data-hover><span class="dotc" style="background:${c.c};box-shadow:0 0 12px ${c.c}"></span><span class="nm">${esc(c.name)}</span><span class="im">${esc(c.i)}</span></button></li>`).join("")}</ol>
-      <div class="hdetail" id="hdChakra"></div>`;
+    h = `<p class="mono hd-try" style="margin-top:10px">${coarse ? "Коснитесь центра на фигуре — лотос раскроется" : "Наведите на центр фигуры — лотос раскроется"}</p><ol class="hlist">${DATA.centers.map((c, i) => `<li><button data-i="${i}" aria-current="${i === hSel}" data-hover><span class="dotc" style="background:${c.c};box-shadow:0 0 12px ${c.c}"></span><span class="nm">${esc(c.name)}</span><span class="im">${esc(c.i)}</span></button></li>`).join("")}</ol>
+      <div class="hdetail" id="hdChakra"></div>
+      <p class="note">${mk("t")}<span>Лотосы нарисованы с числом лепестков, принятым в традиции тантры. Число центров в разных школах разное. Радужные цвета — поздняя западная традиция: их добавил Чарльз Ледбитер в 1927 году.</span></p>
+      <p class="note">${mk("t")}<span>Серебряная и золотая нити — каналы Ида и Пингала, прямая между ними — Сушумна. Их вид и цвет здесь — художественный образ.</span></p>`;
   } else {
     name = v.name; sub = v.sub; hSel = -1;
     h = `<p class="hd-lead">${esc(v.lead)}</p>` + (v.kind === "micro" ? `<p class="mono hd-scale">Масштаб ${esc(v.scale)}</p>` : "") + (v.hint ? `<p class="mono hd-try">${esc(coarse ? (v.hintT || v.hint) : v.hint)}</p>` : "") + listHTML("Наука", v.sci) + listHTML("Традиции", v.trad) + listHTML("Практики", v.prac, "d t") + listHTML("Упражнения", v.ex, "d t") + `<p class="note">${mk("h")}<span>${PHYS_NOTE}</span></p>`;

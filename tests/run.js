@@ -168,7 +168,11 @@ test('micro-dive', async () => {
 /* ---------- v199: тело с глубиной: карты рельефа пришли, слои сменяются, линза открывает кость, рука поворачивает фигуру ---------- */
 test('human-relief', async () => {
   const p = await page(); const got = new Set(); p.on('response', r => { const m = /maps\/(human-[\w-]+)\.webp/.exec(r.url()); if (m && r.status() === 200) got.add(m[1]); });
-  await p.goto(B + '/#/j/human/5'); await ready(p); let s = await until(p, s => s.h === '#/j/human/5', 60000);
+  await p.goto(B + '/#/j/human/4'); await ready(p); let s = await until(p, s => s.h === '#/j/human/4', 60000);
+  // v200: лотос на фигуре выбирается щелчком
+  await p.waitForFunction(() => document.querySelectorAll('.hlist button').length === 7, null, { timeout: 30000 }); await sleep(6000);
+  { const v = p.viewportSize(); let sel = false; for (const y of [.43, .5, .36, .58]){ await p.mouse.move(v.width*.69, v.height*y - 8); await sleep(200); await p.mouse.move(v.width*.70, v.height*y, { steps: 3 }); await sleep(1500); await p.mouse.down(); await p.mouse.up(); await sleep(800); sel = await p.evaluate(() => !!document.querySelector('.hlist button[aria-current="true"]')); if (sel) break; } ok(sel, 'центр не выбрался щелчком по фигуре'); }
+  await p.evaluate(() => document.getElementById('hdDown').click()); s = await until(p, s => s.h === '#/j/human/5', 60000); ok(s.h === '#/j/human/5', 'центры → тело: ' + s.h);
   for (const h of ['#/j/human/6', '#/j/human/7', '#/j/human/8']){ await p.evaluate(() => document.getElementById('hdDown').click()); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'ждали ' + h + ': ' + s.h); }
   for (const k of ['human-z', 'human-fib', 'human-n-body', 'human-n-mus', 'human-n-org', 'human-n-bone']) ok(got.has(k), 'не загрузилась карта ' + k + ': ' + [...got]);
   await sleep(4000); const v = p.viewportSize(); let tip = '';
