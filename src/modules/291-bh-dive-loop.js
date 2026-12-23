@@ -35,7 +35,7 @@ function bhTick(dt){
     bhDv.opened = bhDv.done = true;
     // экран уже чёрный: тихо сворачиваем панель, чтобы после выхода вернуться к дыре с чистого листа.
     // Дальше Астролябия спит — пока полотно Изнанки непрозрачно, цикл кадров её не рисует
-    humanOpen = false; jHist = []; hm = 0; chHuman.classList.remove("open"); chHuman.setAttribute("aria-hidden", "true"); syncBtns();
+    humanOpen = false; jHist = []; hm = 0; chHuman.classList.remove("open"); chHuman.setAttribute("aria-hidden", "true");
     izEnter(true);
   }
 }
@@ -528,7 +528,11 @@ function loop(now){
   // снова рисуется ещё до того, как глава погаснет. Поиск полупрозрачный — под ним кольцо рисуется как обычно
   coverT = bioOn || flyOn || atlOn || sclOn || labOn || timeOn || treeOn || thoughtOn || dimsOn || compassOn || mineOn || pathOpen || refOpen || menuOpen
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
-  if (typeof BSC !== "undefined" && BSC.covers()){}
+  if (NAVI.frame(dt, T)){                                                // v210: открыто меню-прибор
+    const un = NAVI.under(); if (composer){ film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.24 - bloom.strength)*NAVM.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
+    else { renderer.clear(); if (un) renderer.render(scene, camera); renderer.clearDepth(); renderer.render(nscene, ncam); }
+  }
+  else if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
   else if (composer){ if (ATOM) ATOM.pre(T); film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }

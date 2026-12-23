@@ -35,23 +35,11 @@ body:has(#chHuman.open) .brand{opacity:0;pointer-events:none}
 .act{display:inline-flex;align-items:center;gap:10px;color:var(--muted);transition:color .3s}
 .act:hover,.act[aria-pressed="true"]{color:var(--ink)}
 /* v158: «Разделы» — короткие входы в главы свёрнуты в одну кнопку */
-.qk{position:relative}
-.qk-list{position:absolute;top:calc(100% + 14px);right:-12px;min-width:340px;display:grid;gap:2px;padding:8px;background:rgba(8,9,18,.95);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .25s,visibility 0s linear .25s;z-index:30}
-.qk.open .qk-list{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s,visibility 0s}
-.qk-list .act{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;width:100%;padding:10px 12px;border-radius:6px;text-align:left;text-transform:none;letter-spacing:normal}
-.qk-list .act:hover,.qk-list .act:focus-visible{background:rgba(214,172,94,.08);color:var(--ink)}
-.qk-list .act svg{justify-self:center;color:var(--brass)}
-.qk-tx{display:grid;gap:1px}
-.qk-list .lbl{display:inline!important;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase}
-.qk-tx small{font:13px var(--body);color:var(--faint);letter-spacing:0}
-.qk-list .act:hover small{color:var(--muted)}
-.qk.open #qkBtn{color:var(--ink)}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
 .eq i{width:2px;background:currentColor;height:3px}
 .on .eq i{animation:eq 1.6s ease-in-out infinite}
 .on .eq i:nth-child(2){animation-delay:.3s}.on .eq i:nth-child(3){animation-delay:.6s}.on .eq i:nth-child(4){animation-delay:.9s}
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
-.burger{width:22px;display:grid;gap:5px}.burger i{height:1px;background:currentColor;display:block}
 
 /* интро */
 .intro{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;pointer-events:none;padding:var(--pad)}

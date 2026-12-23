@@ -3,8 +3,8 @@ let composer = null, bloom = null, glowPeak = 0;
 const bloomHook = v => { glowPeak = v; };
 let film = null, filmQ = null, bhMs = 0;       // film — проходы кадра, filmQ — лестница качества (см. 189-kadr.js)
 try {
-  film = KADR.make(renderer, [[scene, camera], [mscene, mcam], [tscene, tcam]], { str: mobile ? .65 : .8, rad:.55, thr:.35, wid:.75 });
-  if (film){ composer = film.C; bloom = film.B;
+  film = KADR.make(renderer, [[scene, camera], [mscene, mcam], [tscene, tcam], [nscene, ncam]], { str: mobile ? .65 : .8, rad:.55, thr:.35, wid:.75 });
+  if (film){ composer = film.C; bloom = film.B; film.show(3, false);
     filmQ = KADR.ladder(renderer, v => { film.samples(v.m); film.k = PR*v.s; film.size(innerWidth, innerHeight, film.k); U.pr.value = film.k; }); }
 } catch(e){ composer = null; bloom = null; film = null; filmQ = null; }
 const BLOOM_K = film && film.hdr ? .5 : 1;

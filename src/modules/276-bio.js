@@ -451,7 +451,7 @@ void main(){
   // ---- кадр ----
   function setEra(cu, fl, e){ if (e < 0) fl.value = 1; else { fl.value = 0; const c = ERA_C[e]; cu.value.set(c[0], c[1], c[2]); } }
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0; fc++;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } fc++;
     if (FILM.opaque){ last = now; return; }   // v153: под фильмом сцена Биосферы не рисуется
     const dt = Math.min(.1, (now - last)/1000 || 0); last = now; const T = now/1000;
     if (mechOn){ mechFrame(dt, T); return; }
@@ -731,7 +731,7 @@ void main(){
     const port = W3 < 760, mx = box.classList.contains("tm-max"), r = box.querySelector(".time-in").getBoundingClientRect();
     if (port) return { x: 18, y: 78, w: W3 - 70, h: Math.max(120, r.top - 110) };
     const x0 = mx ? r.right + 50 : Math.max(r.right + 60, W3*.36);
-    return { x: x0, y: 110, w: W3 - x0 - 90, h: H3 - 190 };
+    const w = W3 - x0 - 90; return w >= 220 ? { x: x0, y: 110, w, h: H3 - 190 } : { x: Math.min(x0, W3 - 240), y: 110, w: Math.max(200, W3 - Math.min(x0, W3 - 240) - 24), h: Math.max(160, H3 - 190) };   // узкое окно: схема не сжимается в ноль
   }
   // фон опыта — фото того места, где механизм виден в природе; список опытов — «журнал натуралиста»
   let mbgEl = null, mbgK = "", jrEl = null, mOrigin = null, bOrigin = null, gOrigin = null, xOrigin = null;
@@ -1203,7 +1203,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     else if (cmp || mechOn || bmOn) return;
     else if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); if (cur !== 0) go(cur < 0 ? NE - 1 : cur - 1); }
     else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); up(); } }, true);
-  function size(){ DPR3 = Math.min(1.6, devicePixelRatio || 1); W3 = cvs.clientWidth; H3 = cvs.clientHeight;
+  function size(){ DPR3 = Math.min(1.6, devicePixelRatio || 1); W3 = cvs.clientWidth || box.clientWidth || innerWidth; H3 = cvs.clientHeight || box.clientHeight || innerHeight;   // в опытах этот холст скрыт (ширина 0)
     rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
   function openB(target){
     if (!built) build(); open = bioOn = true; size(); artPreload();
@@ -1243,8 +1243,6 @@ function openBio(t, then){ chFrom("bio"); closeChapters(); toggleMenu(false); su
   if (bioDataOk) go(); else { chBio.classList.add("bio-wait"); bioData().then(() => { chBio.classList.remove("bio-wait"); go(); }); } }
 function closeBio(){ BIO.close(); }
 $("bioClose").onclick = () => { if (!chBack("bio")) closeBio(); };
-$("mBio").onclick = () => openBio();
-$("mJournal").onclick = () => openBio(undefined, () => BIO.journal());
 // ---- 13ж · связи: из Древа и Календаря — в «Биосферу» ----
 // начало каждого пласта, лет назад (порядок BIO_ERAS); событие на границе относим к пласту, который оно открывает,
 // кроме вымираний — они закрывают свой пласт

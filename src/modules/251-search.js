@@ -2,16 +2,19 @@
    Ctrl+K, «/» или кнопка-лупа. Индекс собирается в браузере при первом открытии: станции кольца, слои всех
    погружений, события Космического календаря, группы Древа жизни, маршруты и главы. Без сервера. */
 const SRCH = (() => {
+  // типы мест: код → название; код от языка не зависит, на него опираются меню-прибор (287) и веса поиска
+  const TY = { st:"Станция", lv:"Слой", ev:"Календарь", tr:"Древо", ch:"Глава", bio:"Биосфера", sp:"Существо", fg:"Нить мысли", rt:"Маршрут", lab:"Опыт", atl:"Атлас чудес", fly:"Полёт", sky:"Свет из прошлого", dm:"Измерение", ref:"Справочник" };
   const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
   const flat = x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y[1] : y).join(" ") : (x || "");
   let IDX = null;
   function build(){
     IDX = [];
-    const add = (type, nm, ctx, text, act) => IDX.push({ type, nm, ctx, text, n: norm(nm), t: norm(nm + " " + ctx + " " + text), act });
+    // key — ключ «Моей астролябии» (было / не было), g — подгруппа в оглавлении, st — станция, к которой относится место
+    const add = (type, nm, ctx, text, act, key, g, st) => IDX.push({ type, nm, ctx, text, n: norm(nm), t: norm(nm + " " + ctx + " " + text), act, key, g, st });
     // станции кольца
-    ST.forEach((r, i) => add("Станция", r.name, `${r.n} · ${r.scale || ""}`, [r.sub, r.short, flat(r.trad), flat(r.sci), r.prac, r.q].join(" "), () => RT.go({ t:"j", id: jidOf(i), d: 0 })));
+    ST.forEach((r, i) => add(TY.st, r.name, `${r.n} · ${r.scale || ""}`, [r.sub, r.short, flat(r.trad), flat(r.sci), r.prac, r.q].join(" "), () => RT.go({ t:"s", i }), "st:" + i, null, i));
     // слои погружений
-    const JT = { abs:"Абсолют", g1:"Первоимпульс", g3:"Галактика", bh:"Чёрная дыра", g4:"Солнечная система", moon:"Луна", jup:"Юпитер и Европа", earth:"Земля", human:"Человек", dream:"Сон и сознание", g7:"Клетка", g9:"Кванты" };
+    const JT = { abs:"Абсолют", g1:"Первоимпульс", g3:"Галактика", bh:"Чёрная дыра", g4:"Солнечная система", moon:"Луна", jup:"Юпитер и Европа", earth:"Земля", human:"Человек", dream:"Сон и сознание", g7:"Клетка", g8:"Атом", g9:"Кванты" };
     for (const id of Object.keys(JT)){
       let L; try { L = JOURNEYS[id].levels(); } catch(e){ continue; }
       if (!L || L.length < 2) continue;
@@ -20,49 +23,52 @@ const SRCH = (() => {
         let nm = v.name || v.short, more = "";
         if (v.kind === "kosha" && DATA.koshas[v.k]){ const k = DATA.koshas[v.k]; nm = k.name; more = [k.ru, k.what, k.tao, k.west, k.prac].join(" "); }
         if (v.kind === "chakras") more = DATA.centers.map(c => c.name + " " + c.i).join(" ");
-        add("Слой", nm, JT[id], [v.short, v.sub, v.cat, v.lead, v.par, flat(v.sci), flat(v.trad), flat(v.prac), flat(v.ex), more].join(" "), () => RT.go({ t:"j", id, d }));
+        add(TY.lv, nm, JT[id], [v.short, v.sub, v.cat, v.lead, v.par, flat(v.sci), flat(v.trad), flat(v.prac), flat(v.ex), more].join(" "), () => RT.go({ t:"j", id, d, now:true }), "lv:" + id + ":" + d, JT[id], JOURNEYS[id].st);
       });
     }
-    try { add("Слой", BIO_LV.name, "Земля · Биосфера", [BIO_LV.lead, flat(BIO_LV.sci), flat(BIO_LV.trad), BIO_LV.par].join(" "), () => RT.go({ t:"j", id:"earth", d:7, br:"bio" })); } catch(e){}
+    try { BIO_LVS.forEach((v, k) => add(TY.lv, v.name || v.short, "Земля · Биосфера", [v.lead, flat(v.sci), flat(v.trad), v.par].join(" "), () => RT.go({ t:"j", id:"earth", d:7 + k, br:"bio", now:true }), "", "Земля · Биосфера", 5)); } catch(e){}
+    [2, 10, 11].forEach(i => add(TY.lv, ST[i].name, ST[i].short, "", () => RT.go({ t:"j", id:"g" + i, d:0, now:true }), "lv:g" + i + ":0", ST[i].short, i));
     // календарь
-    CHR_EV.forEach(e => add("Календарь", e.nm, "Космический календарь", [e.lead, e.art, flat(e.sci), flat(e.tr), e.pr].join(" "), () => RT.go({ t:"cal", ago: e.ago })));
+    CHR_EV.forEach(e => add(TY.ev, e.nm, "Космический календарь", [e.lead, e.art, flat(e.sci), flat(e.tr), e.pr].join(" "), () => RT.go({ t:"cal", ago: e.ago }), "ev:" + e.id, { cos:"Космос", ear:"Земля и жизнь", hum:"Становление человека", civ:"История", spi:"Мысль, дух и наука" }[e.c]));
     // древо
-    TREE_ROWS.forEach(([id, , nm]) => { const I = TREE_INFO[id] || {}; add("Древо", nm.replace(" — общий предок", ""), "Древо жизни", [I.lead, I.art, flat(I.sci), flat(I.tr), I.inh].join(" "), () => RT.go({ t:"tree", id })); });
+    TREE_ROWS.forEach(([id, , nm, , , gr]) => { const I = TREE_INFO[id] || {}; add(TY.tr, nm.replace(" — общий предок", ""), "Древо жизни", [I.lead, I.art, flat(I.sci), flat(I.tr), I.inh].join(" "), () => RT.go({ t:"tree", id }), "tr:" + id, TREE_GRP[gr][0]); });
     // биосфера
     try {
-      add("Глава", "Биосфера", "учебник жизни · пласты камня", "эволюция палеонтология окаменелости эпохи существа динозавры биология", () => openBio());
-      BIO_ERAS.forEach(E => add("Биосфера", E.nm, "пласт · " + E.t, [E.sub, E.lead, E.what, E.inv, E.legacy, flat(E.sci)].join(" "), () => RT.go({ t:"bio", e: E.id })));
-      Object.keys(BIO_SP).forEach(k => { const S = BIO_SP[k]; add("Существо", S.ru, S.lat + " · " + S.grp, [S.inv, S.wow, S.legacy, flat(S.sci)].join(" "), () => RT.go({ t:"bio", sp: k })); });
-      BIO_MECH.forEach((M, i) => add("Биосфера", M.nm, "механизм эволюции", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", m: i })));
-      BIO_BASICS.forEach((M, i) => add("Биосфера", M.nm, "основы биологии", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", b: i })));
-      BIO_BIOMES.forEach((B, i) => add("Биосфера", B.nm, "биом Земли", [B.where, B.lead, B.who, B.wow, B.threat].join(" "), () => RT.go({ t:"bio", bm: i })));
+      add(TY.ch, "Биосфера", "учебник жизни · пласты камня", "эволюция палеонтология окаменелости эпохи существа динозавры биология", () => openBio());
+      BIO_ERAS.forEach(E => add(TY.bio, E.nm, "пласт · " + E.t, [E.sub, E.lead, E.what, E.inv, E.legacy, flat(E.sci)].join(" "), () => RT.go({ t:"bio", e: E.id }), "bio:" + E.id, "Пласты"));
+      const eraOf = k => { const E = BIO_ERAS.find(E => E.sp && E.sp.includes(k)); return E ? E.nm : "Другие эпохи и наше время"; };
+      Object.keys(BIO_SP).forEach(k => { const S = BIO_SP[k]; add(TY.sp, S.ru, S.lat + " · " + S.grp, [S.inv, S.wow, S.legacy, flat(S.sci)].join(" "), () => RT.go({ t:"bio", sp: k }), "bio:sp:" + k, eraOf(k)); });
+      BIO_MECH.forEach((M, i) => add(TY.bio, M.nm, "механизм эволюции", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", m: i }), "bio:mech:" + M.id, "Механизмы эволюции"));
+      BIO_BASICS.forEach((M, i) => add(TY.bio, M.nm, "основы биологии", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", b: i }), "bio:basics:" + M.id, "Основы биологии"));
+      BIO_BIOMES.forEach((B, i) => add(TY.bio, B.nm, "биом Земли", [B.where, B.lead, B.who, B.wow, B.threat].join(" "), () => RT.go({ t:"bio", bm: i }), "bio:biome:" + B.id, "Биомы Земли"));
     } catch(e){}
     // нить мысли
-    TH_FIG.forEach(f => add("Нить мысли", f.nm, f.yr, [f.tg, f.pl, f.key, f.art.join(" ")].join(" "), () => openThought(f.id)));
+    TH_FIG.forEach(f => add(TY.fg, f.nm, f.yr, [f.tg, f.pl, f.key, f.art.join(" ")].join(" "), () => openThought(f.id), "fg:" + f.id, f.b === "o" ? "Опыт: традиции" : "Измерение: наука"));
     // маршруты и главы
-    ROUTES.forEach(r => add("Маршрут", r.nm, `${r.steps.length} шагов`, r.sub + " " + r.steps.map(s => s.h + " " + s.tx).join(" "), () => RT.start(r.id)));
-    add("Глава", "Путь из восьми этапов", "дыхание сердца", "узнать почувствовать прожить осмыслить практика дыхание", () => RT.go({ t:"path" }));
-    add("Глава", "Изнанка", "вторая часть сайта", "опыт без слов звук цвет движение миры", () => RT.go({ t:"iz" }));
-    add("Глава", "Сколько лететь", "глубокий космос · полёт к звёздам", "расстояние скорость свет световой год вояджер корабль ракета луна марс солнце проксима андромеда галактика относительность парадокс близнецов", () => openFly(null, null, "fly"));
-    add("Глава", "Опыты · тело как вселенная", "станция «Человек» · интерактивы", "тело атомы элементы звёзды дыхание сердце пульс эритроцит кровь нейрон импульс миелин возраст", () => RT.go({ t:"lab" }));
-    LAB_X.forEach(o => add("Опыт", o.nm, o.sub, o.sci.join(" "), () => RT.go({ t:"lab", id: o.id })));
-    add("Глава", "Размеры", "глубокий космос · от Луны до TON 618", "размер радиус звезда солнце юпитер бетельгейзе стивенсон сверхгигант сравнение масштаб", () => RT.go({ t:"scl", m:"size" }));
-    add("Глава", "Наш радиопузырь", "глубокий космос · куда долетели наши сигналы", "радио сигнал послание аресибо пузырь тишина ферми инопланетяне seti", () => RT.go({ t:"scl", m:"radio" }));
-    add("Глава", "Атлас чудес", "глубокий космос · страницы объектов", "квазар туманность орион краб пульсар бетельгейзе сверхновая андромеда столкновение пуля тёмная материя", () => RT.go({ t:"atl" }));
-    ATL_OBJ.forEach(o => add("Атлас чудес", o.nm, o.sub, o.sci.join(" "), () => RT.go({ t:"atl", id: o.id })));
-    add("Глава", "Свет из прошлого", "глубокий космос · телескоп — машина времени", "свет прошлое время телескоп звезда туманность галактика реликтовое излучение световой год календарь", () => RT.go({ t:"sky" }));
-    add("Глава", "Звезда вашего рождения", "глубокий космос · личное", "звезда рождения год возраст свет вега арктур альтаир капелла альдебаран", () => RT.go({ t:"sky", d:"born" }));
-    FLY_DEST.forEach(d => add("Полёт", "Сколько лететь: " + d.nm, d.ly ? "световых лет: " + d.ly : "", d.note, () => RT.go({ t:"fly", d: d.id })));
-    FLY_DEST.forEach(d => add("Свет из прошлого", "Когда вышел свет: " + d.nm, "", FLY_THEN[d.id] || d.note, () => RT.go({ t:"sky", d: d.id })));
-    add("Глава", "Космический календарь", "13,8 млрд лет в одном году", "календарь Саган время история", () => openTime());
-    add("Глава", "Древо жизни", "4 млрд лет родства", "эволюция родство филогения виды", () => openTree());
-    add("Глава", "Моя астролябия", "личная карта", "пройдено посещено дневник практики мой путь история", () => openMine());
-    add("Глава", "Компас пути", "минута вопросов", "с чего начать маршрут на сегодня интерес состояние время практика", () => openCompass());
-    add("Глава", "Лестница измерений", "0D → 6D", "измерения размерность точка линия плоскость пространство куб тессеракт четвертое измерение флатландия линляндия абботт хинтон тетрактида", () => openDims());
-    add("Измерение", "Пространство-время", "Лестница измерений · 4D", [DIM_TIME.lead, DIM_TIME.see, flat(DIM_TIME.sci), DIM_TIME.trad.join(" "), DIM_TIME.views.map(v => v[1] + " " + v[2]).join(" "), "мировая линия блочная вселенная время четвёртое измерение вечность"].join(" "), () => { openDims(4); DIMS.lens("time"); });
-    DIM_STEPS.forEach(st => add("Измерение", st.n < 7 ? st.n + "D · " + st.nm : "Эпилог лестницы измерений", "Лестница измерений", [st.sub, st.lead, st.see, flat(st.sci), st.trad.join(" "), st.prac.tx].join(" "), () => openDims(st.n)));
-    add("Глава", "Нить мысли", "история идей", "опыт измерение философы мистики учёные история науки река", () => openThought());
-    [["guide","Как пользоваться"],["rosetta","Розеттский камень"],["principles","Десять принципов"],["sounds","Звуки кольца"],["sources","Источники"]].forEach(([tab, nm]) => add("Справочник", nm, "Справочник", nm, () => openRef(tab)));
+    ROUTES.forEach(r => add(TY.rt, r.nm, `${r.steps.length} шагов`, r.sub + " " + r.steps.map(s => s.h + " " + s.tx).join(" "), () => RT.start(r.id), "rt:" + r.id));
+    add(TY.ch, "Путь из восьми этапов", "дыхание сердца", "узнать почувствовать прожить осмыслить практика дыхание", () => RT.go({ t:"path" }));
+    add(TY.ch, "Изнанка", "вторая часть сайта", "опыт без слов звук цвет движение миры", () => RT.go({ t:"iz" }));
+    add(TY.ch, "Сколько лететь", "глубокий космос · полёт к звёздам", "расстояние скорость свет световой год вояджер корабль ракета луна марс солнце проксима андромеда галактика относительность парадокс близнецов", () => openFly(null, null, "fly"));
+    add(TY.ch, "Опыты · тело как вселенная", "станция «Человек» · интерактивы", "тело атомы элементы звёзды дыхание сердце пульс эритроцит кровь нейрон импульс миелин возраст", () => RT.go({ t:"lab" }));
+    LAB_X.forEach(o => add(TY.lab, o.nm, o.sub, o.sci.join(" "), () => RT.go({ t:"lab", id: o.id }), "lab:" + o.id, null, 6));
+    add(TY.ch, "Размеры", "глубокий космос · от Луны до TON 618", "размер радиус звезда солнце юпитер бетельгейзе стивенсон сверхгигант сравнение масштаб", () => RT.go({ t:"scl", m:"size" }));
+    add(TY.ch, "Наш радиопузырь", "глубокий космос · куда долетели наши сигналы", "радио сигнал послание аресибо пузырь тишина ферми инопланетяне seti", () => RT.go({ t:"scl", m:"radio" }));
+    add(TY.ch, "Атлас чудес", "глубокий космос · страницы объектов", "квазар туманность орион краб пульсар бетельгейзе сверхновая андромеда столкновение пуля тёмная материя", () => RT.go({ t:"atl" }));
+    ATL_OBJ.forEach(o => add(TY.atl, o.nm, o.sub, o.sci.join(" "), () => RT.go({ t:"atl", id: o.id }), "atl:" + o.id));
+    add(TY.ch, "Свет из прошлого", "глубокий космос · телескоп — машина времени", "свет прошлое время телескоп звезда туманность галактика реликтовое излучение световой год календарь", () => RT.go({ t:"sky" }));
+    add(TY.ch, "Звезда вашего рождения", "глубокий космос · личное", "звезда рождения год возраст свет вега арктур альтаир капелла альдебаран", () => RT.go({ t:"sky", d:"born" }));
+    FLY_DEST.forEach(d => add(TY.fly, "Сколько лететь: " + d.nm, d.ly ? "световых лет: " + d.ly : "", d.note, () => RT.go({ t:"fly", d: d.id }), "fly:" + d.id));
+    FLY_DEST.forEach(d => add(TY.sky, "Когда вышел свет: " + d.nm, "", FLY_THEN[d.id] || d.note, () => RT.go({ t:"sky", d: d.id }), "sky:" + d.id));
+    add(TY.ch, "Космический календарь", "13,8 млрд лет в одном году", "календарь Саган время история", () => openTime());
+    add(TY.ch, "Древо жизни", "4 млрд лет родства", "эволюция родство филогения виды", () => openTree());
+    add(TY.ch, "Моя астролябия", "личная карта", "пройдено посещено дневник практики мой путь история", () => openMine());
+    add(TY.ch, "Компас пути", "минута вопросов", "с чего начать маршрут на сегодня интерес состояние время практика", () => openCompass());
+    add(TY.ch, "Лестница измерений", "0D → 6D", "измерения размерность точка линия плоскость пространство куб тессеракт четвертое измерение флатландия линляндия абботт хинтон тетрактида", () => openDims());
+    add(TY.dm, "Пространство-время", "Лестница измерений · 4D", [DIM_TIME.lead, DIM_TIME.see, flat(DIM_TIME.sci), DIM_TIME.trad.join(" "), DIM_TIME.views.map(v => v[1] + " " + v[2]).join(" "), "мировая линия блочная вселенная время четвёртое измерение вечность"].join(" "), () => { openDims(4); DIMS.lens("time"); }, "dm:4t");
+    DIM_STEPS.forEach(st => add(TY.dm, st.n < 7 ? st.n + "D · " + st.nm : "Эпилог лестницы измерений", "Лестница измерений", [st.sub, st.lead, st.see, flat(st.sci), st.trad.join(" "), st.prac.tx].join(" "), () => openDims(st.n), "dm:" + st.n));
+    add(TY.ch, "Нить мысли", "история идей", "опыт измерение философы мистики учёные история науки река", () => openThought());
+    [["guide","Как пользоваться"],["rosetta","Розеттский камень"],["principles","Десять принципов"],["sounds","Звуки кольца"],["sources","Источники"]].forEach(([tab, nm]) => add(TY.ref, nm, "Справочник", nm, () => openRef(tab)));
+    [["lg-terms", "Пользовательское соглашение"], ["lg-priv", "Конфиденциальность"], [null, "Правовая информация"]].forEach(([id, nm]) => add(TY.ref, nm, "документы", "права лицензии данные", () => openLegal(id || undefined)));
   }
   // ---- поиск: все слова запроса должны встретиться; имя весит больше текста ----
   function find(q){
@@ -73,10 +79,10 @@ const SRCH = (() => {
       if (!ws.every(w => d.t.includes(w))) continue;
       let sc = 0;
       for (const w of ws){ if (d.n.startsWith(w)) sc += 100; else if (d.n.includes(w)) sc += 60; else sc += 10; }
-      sc += { "Станция":8, "Маршрут":7, "Глава":6, "Слой":5, "Древо":4, "Календарь":4, "Нить мысли":4, "Измерение":5, "Биосфера":4, "Существо":3, "Справочник":2 }[d.type] || 0;
+      sc += ({ [TY.st]:8, [TY.rt]:7, [TY.ch]:6, [TY.lv]:5, [TY.lab]:6, [TY.tr]:4, [TY.ev]:4, [TY.fg]:4, [TY.dm]:5, [TY.bio]:4, [TY.sp]:3, [TY.atl]:5, [TY.ref]:2 })[d.type] || 0;
       out.push([sc, d]);
     }
-    return out.sort((a, b) => b[0] - a[0]).slice(0, 40).map(x => x[1]);
+    return out.sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
   }
   function snippet(d, q){
     const ws = norm(q).split(/\s+/).filter(w => w.length > 1), t = norm(d.text);
@@ -93,7 +99,7 @@ const SRCH = (() => {
   function show(){
     const q = inp.value.trim();
     if (!q){
-      items = ROUTES.map(r => IDX.find(d => d.type === "Маршрут" && d.nm === r.nm));
+      items = ROUTES.map(r => IDX.find(d => d.type === TY.rt && d.nm === r.nm));
       res.innerHTML = `<p class="mono sr-hint">Маршруты — или начните вводить: «митохондрии», «Будда», «чёрная дыра», «сон»…</p>` + list(items, "");
     } else {
       items = find(q);
@@ -124,6 +130,6 @@ const SRCH = (() => {
     else if (e.key === "/" && !typing && !IZ.active){ e.preventDefault(); openS(); }
   }, true);
   $("btnSearch").onclick = openS;
-  return { open: openS, close, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
+  return { TY, open: openS, close, list: snippet, query: q => { if (!IDX) build(); return find(q); }, get all(){ if (!IDX) build(); return IDX; }, find: q => { if (!IDX) build(); return find(q).map(d => d.type + ": " + d.nm); } };
 })();
 

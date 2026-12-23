@@ -94,7 +94,7 @@ function zoomTick(dt, now){
     depth = depthT = zm.dir > 0 ? 0 : DMAX - 1;
     shownLevel = -1; hSel = -1; lastDepthInput = now;
     jumpRing(jSt, zm.dir || 1);
-    drawDepth(); renderLevel(Math.round(depth)); depthMark(); syncBtns();
+    drawDepth(); renderLevel(Math.round(depth)); depthMark();
     Music.end();
   }
   if (zm.t > zm.dur){ zoomEnd(); return; }
@@ -125,8 +125,6 @@ function zoomTick(dt, now){
   }
 }
 $("hBack").onclick = closeHuman;
-$("btnHuman").onclick = () => humanOpen && jKind === "h" ? closeHuman() : openHuman();
-$("btnEarth").onclick = () => humanOpen && jKind === "e" ? closeHuman() : openEarth();
 $("toEarth").onclick = openEarth;
 $("moonBtn").onclick = () => jGo("moon");   // с Земли — полёт (213-moon-flight.js), см. flashTo
 // значок Луны — из частиц, как все объекты сайта: точки сферы, моря темнее, фаза — серп, свет справа.
@@ -199,8 +197,6 @@ function openBH(){
   setTimeout(() => { if (humanOpen && jId === "g3" && !tr && !zm) startTransit(1); }, 1500);
 }
 $("toBH").onclick = openBH;
-$("mBH").onclick = () => { toggleMenu(false); openBH(); };
-$("btnIz").onclick = () => izEnter(false);
 $("toHuman").onclick = openHuman;
 $("toDims").onclick = () => openDims(0);
 addEventListener("resize", () => { if (humanOpen){ drawDepth(); depthMark(); } });
@@ -240,9 +236,8 @@ $("stages").innerHTML = DATA.stages.map((s, k) => `
     <dl><dt>Узнать</dt><dd>${esc(s.know)}</dd><dt>Почувствовать</dt><dd>${esc(s.prac)}</dd><dt>Прожить</dt><dd>${esc(s.life)}</dd><dt>Осмыслить</dt><dd class="qq">${esc(s.q)}</dd></dl>
   </article>`).join("");
 $("stages").querySelectorAll(".go").forEach(b => b.onclick = () => { const k = +b.dataset.k; closePath(); if (k === 4) openHuman(); else pendingDive = {i:STAGE_ST[k], moved:false}; });
-function openPath(){ chFrom("path"); closeChapters(); toggleMenu(false); surface(); pathOpen = true; chPath.classList.add("open"); chPath.setAttribute("aria-hidden","false"); $("btnPath").setAttribute("aria-pressed","true"); $("pathClose").focus(); }
-function closePath(){ if (!pathOpen) return; pathOpen = false; chPath.classList.remove("open"); chPath.setAttribute("aria-hidden","true"); $("btnPath").setAttribute("aria-pressed","false"); }
+function openPath(){ chFrom("path"); closeChapters(); toggleMenu(false); surface(); pathOpen = true; chPath.classList.add("open"); chPath.setAttribute("aria-hidden","false"); $("pathClose").focus(); }
+function closePath(){ if (!pathOpen) return; pathOpen = false; chPath.classList.remove("open"); chPath.setAttribute("aria-hidden","true"); }
 $("pathClose").onclick = () => { if (!chBack("path")) closePath(); };
-$("btnPath").onclick = () => pathOpen ? closePath() : openPath();
 function closeSide(){ closePath(); closeRef(); closeTime(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeRouteList(); }   // все главы, кроме погружения
 function closeChapters(){ closeHuman(); closeSide(); }

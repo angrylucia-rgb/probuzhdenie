@@ -355,7 +355,7 @@ const CHR = (() => {
     const sec = ageY/AGE*YS; o.textContent = `ваша жизнь — последние ${nf(sec, sec < .1 ? 3 : 2)} с года`; $("tmAgeGo").hidden = false; }
   $("tmAgeGo").onclick = () => { if (!ageY) return; play = false; syncPlay(); setS(sOf(YS - ageY/AGE*YS)); };
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; }
     const dt = Math.min(.1, (now - last)/1000 || 0); last = now;
     if (play){ sT = Math.min(SMAX, sT + dt/12); if (sT >= SMAX){ play = false; syncPlay(); } }
     s += (sT - s)*Math.min(1, dt*(play ? 12 : 5));
@@ -367,14 +367,12 @@ const CHR = (() => {
     if (open) return; open = timeOn = true; size(); syncPlay(); lastTxt = "";
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  function close(){ if (!open) return; open = timeOn = false; play = false; chTime.classList.remove("open"); chTime.setAttribute("aria-hidden", "true"); $("btnTime").setAttribute("aria-pressed", "false"); }
+  function close(){ if (!open) return; open = timeOn = false; play = false; chTime.classList.remove("open"); chTime.setAttribute("aria-hidden", "true"); }
   addEventListener("resize", () => { if (open) size(); });
   return { open: openT, close, get on(){ return open; }, get ago(){ return AGE*(1 - timeOf(s)/YS); }, goAgo: y => { play = false; syncPlay(); s = sT = sOf(YS*(1 - clamp(y, 0, AGE)/AGE)) + 1e-7; }, dbg: { set: v => { s = sT = v; }, time: () => timeOf(s), ago: () => agoStr(timeOf(s)) } };
 })();
 const chTime = $("chTime");
 function closeTime(){ CHR.close(); }
-function openTime(){ chFrom("time"); closeHuman(); closePath(); closeRef(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); toggleMenu(false); surface(); chTime.classList.add("open"); chTime.setAttribute("aria-hidden", "false"); $("btnTime").setAttribute("aria-pressed", "true"); CHR.open(); $("timeClose").focus({preventScroll:true}); }
-$("btnTime").onclick = () => CHR.on ? closeTime() : openTime();
+function openTime(){ chFrom("time"); closeHuman(); closePath(); closeRef(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); toggleMenu(false); surface(); chTime.classList.add("open"); chTime.setAttribute("aria-hidden", "false"); CHR.open(); $("timeClose").focus({preventScroll:true}); }
 $("timeClose").onclick = () => { if (!chBack("time")) closeTime(); };
-$("mTime").onclick = openTime;
 

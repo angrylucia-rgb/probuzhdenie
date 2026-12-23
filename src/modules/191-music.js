@@ -332,6 +332,8 @@ const Music = (() => {
     vtest(i){ clearTimeout(vPend); voiceSet("st:" + i, true); },
     // «Послушать» из Справочника: включает музыку и сразу ставит нужный голос (с фразой станции)
     preview(key){ const sb = $("sound"); if (sb.getAttribute("aria-pressed") !== "true") sb.click(); clearTimeout(vPend); if (vcur && vcur.key === key){ vStop(vcur); vcur = null; } voiceSet(key, true); },
+    // v210: щелчок механизма меню — короткий сухой удар; громче на станции, тише между ними
+    click(big){ if (!ac || !on || omOn || ac.currentTime - (this._ck || -9) < .03) return; const t = this._ck = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(); f.type = "bandpass"; f.frequency.value = big ? 2300 : 3600; f.Q.value = 5; g.gain.setValueAtTime(big ? .34 : .13, t); g.gain.exponentialRampToValueAtTime(.0001, t + (big ? .06 : .03)); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random()*2); s.stop(t + .08); },
     portal(rise){ if (ac && on && !omOn) whoosh(ac.currentTime + .05, rise); },
     // v145: под водой (k = 1) фон эпохи глухой, над водой (0) — открытый
     muffle(k){ if (!ac || !vcur || !vcur.mf) return; vcur.mf.frequency.setTargetAtTime(k ? 520 : 16000, ac.currentTime, k ? .12 : .25); },

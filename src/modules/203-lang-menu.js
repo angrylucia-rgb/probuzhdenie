@@ -29,46 +29,16 @@ const LANGS = (() => {
   return { lang:SITE_LANG };
 })();
 function mpHere(){ if (typeof insideOpen !== "undefined" && insideOpen && diveSt >= 0) return diveSt; if (pos < -.5) return -1; const m = mod(Math.round(pos), 14); return m <= 6 ? m : m >= 8 && m <= 12 ? m - 1 : -1; }
-function mpMarks(){ const db = jrLoad(), h = mpHere();
-  list.querySelectorAll(".mp-st").forEach(li => { const i = +li.dataset.i; li.classList.toggle("seen", !!db.seen["st:" + i]); li.classList.toggle("here", i === h); });
-  // v179: внутри погружения список слоёв текущей станции открыт сразу; открытые списки обновляют «вы здесь»
-  const inJ = typeof humanOpen !== "undefined" && humanOpen;
-  if (!mpMarks.cnt){ mpMarks.cnt = 1; list.querySelectorAll(".mp-st.haslv").forEach(li => { const n = mpLvGroups(+li.dataset.i).reduce((a, g) => a + g.items.length, 0), tg = li.querySelector(".mp-lvt"); if (n) tg.firstChild.textContent = tg.firstChild.textContent.replace(/\d+/, n); }); }
-  list.querySelectorAll(".mp-st.haslv").forEach(li => { const i = +li.dataset.i, tg = li.querySelector(".mp-lvt");
-    if (inJ && i === jSt && !li.classList.contains("lvo")){ li.classList.add("lvo"); tg.setAttribute("aria-expanded", "true"); tg.querySelector("span").textContent = "▴"; }
-    if (li.classList.contains("lvo")) mpLvFill(i, li.querySelector(".mp-lvin")); });
-  return h; }
-// v158: «Разделы» — выпадающая колонка коротких входов в главы
-const QK = (() => { const box = $("qk"), btn = $("qkBtn"), lst = $("qkList");
-  const set = v => { box.classList.toggle("open", v); btn.setAttribute("aria-expanded", String(v)); if (v) setTimeout(() => lst.querySelector(".act").focus({ preventScroll: true }), 30); };
-  btn.onclick = e => { e.stopPropagation(); set(!box.classList.contains("open")); };
-  lst.addEventListener("click", () => set(false));
-  document.addEventListener("pointerdown", e => { if (box.classList.contains("open") && !box.contains(e.target)) set(false); }, true);
-  addEventListener("keydown", e => { if (!box.classList.contains("open")) return;
-    if (e.key === "Escape"){ set(false); btn.focus(); e.stopPropagation(); }
-    else if (e.key === "ArrowDown" || e.key === "ArrowUp"){ const a = [...lst.querySelectorAll(".act")], k = a.indexOf(document.activeElement); a[(k + (e.key === "ArrowDown" ? 1 : a.length - 1)) % a.length].focus(); e.preventDefault(); e.stopPropagation(); } }, true);
-  return { close: () => set(false) };
-})();
-// v157: кнопка «← Станции» видна, пока открыта любая глава; ведёт обратно в меню (глава остаётся под ним)
+// v157: кнопка «← Меню» видна, пока открыта любая глава; ведёт обратно в меню (глава остаётся под ним)
 const toMenu = $("toMenu");
 function syncToMenu(){ toMenu.hidden = menuOpen || !document.querySelector(".chapter.open"); }
 toMenu.onclick = () => toggleMenu(true);
 { const mo = new MutationObserver(syncToMenu); document.querySelectorAll(".chapter").forEach(el => mo.observe(el, { attributes: true, attributeFilter: ["class"] })); }
 let menuOpen = false;
-function toggleMenu(on){ menuOpen = on; if (on) QK.close(); menu.classList.toggle("open", on); menu.setAttribute("aria-hidden", String(!on));
-  if (on){ let h = -1; try { h = mpMarks(); } catch(e){} const f = h >= 0 ? list.querySelector(`.mp-st[data-i="${h}"] .mp-sb`) : $("mCompass"); menu.scrollTop = 0; if (f) setTimeout(() => { if (menuOpen) f.focus({ preventScroll: true }); }, 60); }   // меню ещё скрыто visibility в первый кадр — фокус после
-  else { mpSpine.classList.remove("hl"); }
-  syncToMenu(); }
-// стрелки ↑/↓ — по пунктам меню в порядке чтения
-menu.addEventListener("keydown", e => { if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-  const all = [...menu.querySelectorAll(".mp-srch, .mp-abs, .mp-sb, .mp-lvt, .mp-lvb, .mp-chip, .mp-it")].filter(x => x.offsetParent); const k = all.indexOf(document.activeElement);
-  const n = all[Math.max(0, Math.min(all.length - 1, k + (e.key === "ArrowDown" ? 1 : -1)))]; if (n){ n.focus(); e.preventDefault(); } });
+// v210: меню — прибор (173 — модель, 287-navi — панель и управление)
+function toggleMenu(on){ if (on === menuOpen) return; menuOpen = on; menu.classList.toggle("open", on); menu.setAttribute("aria-hidden", String(!on)); document.body.classList.toggle("nv-on", on); NAVI.toggle(on); syncToMenu(); }
 $("menuBtn").onclick = () => toggleMenu(true);
 $("menuClose").onclick = () => toggleMenu(false);
-$("mHuman").onclick = () => { toggleMenu(false); openHuman(); };
-$("mEarth").onclick = () => { toggleMenu(false); openEarth(); };
-$("mAbs").onclick = () => { toggleMenu(false); openJourney("abs"); };
-$("mPath").onclick = () => { toggleMenu(false); openPath(); };
 
 // погружение в станцию
 const interior = $("interior"), inBody = $("inBody"), reticle = $("reticle"), reveal = $("reveal"), rlab = $("rlab");

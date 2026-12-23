@@ -70,6 +70,22 @@ const BRASS = (() => {
     if (fv > 0.0 && fv < 1.0) g = max(g, texture2D(uTz, vec2(fract(s), (k + 1.0 - fv)/12.0)).r);
     return g; }
   #endif
+  #if ENG == 3
+  uniform sampler2D uTn; uniform float uHi, uSe; float g3 = 0.0;                    // лимб меню-прибора: имена двенадцати станций, шкала по краю
+  float eng(float deg, float r){
+    float g = 0.0;
+    g = max(g, tick(deg, 1.0, r, 0.010)*band(r, 10.06, 10.20)); g = max(g, tick(deg, 5.0, r, 0.014)*band(r, 9.99, 10.20)); g = max(g, tick(deg + 15.0, 30.0, r, 0.020)*band(r, 8.42, 10.20));
+    g = max(g, ln(abs(r - 10.21), 0.009)); g = max(g, ln(abs(r - 9.96), 0.007)); g = max(g, ln(abs(r - 8.40), 0.009));
+    float s = deg/30.0 + 0.5, k = mod(floor(s), 12.0), fu = fract(s), fv = (r - 9.555)/0.47;
+    if (fv > 0.0 && fv < 1.0) {
+      #if GL2 == 1
+        g3 = max(g3, texture2DGradEXT(uTn, vec2(fu, (k + 1.0 - fv)/12.0), vec2(dFdx(s), -dFdx(fv)/12.0), vec2(dFdy(s), -dFdy(fv)/12.0)).r);
+      #else
+        g3 = max(g3, texture2D(uTn, vec2(fu, (k + 1.0 - fv)/12.0)).r);
+      #endif
+    }
+    return g; }
+  #endif
   void main(){
     vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot(N, V) < 0.0) N = -N;
     vec3 B = normalize(vR - N*dot(vR, N) + vec3(1e-5)); vec3 T = cross(N, B);
@@ -88,6 +104,14 @@ const BRASS = (() => {
     vec3 I = -V; float spr = mix(0.10, 0.30, top);
     vec3 ref = env(reflect(I, N))*0.40 + env(reflect(I, normalize(N + B*spr*0.95)))*0.30 + env(reflect(I, normalize(N - B*spr*0.95)))*0.30;
     float fr = pow(1.0 - max(dot(N, V), 0.0), 5.0);
+    #if NV == 1
+      // точёная поверхность: свет ложится клиньями от центра детали; клинья поворачиваются за курсором
+      { vec2 rd = normalize(vR.xz + vec2(1e-5)); float w0 = -0.92 + uMs.x*0.55 + uMs.y*0.25, w1 = w0 + 1.75, w2 = w0 + 2.55; float c0 = abs(dot(rd, vec2(sin(w0), -cos(w0)))), c1 = abs(dot(rd, vec2(sin(w1), -cos(w1)))), c2 = abs(dot(rd, vec2(sin(w2), -cos(w2))));
+        #if BRUSH == 1
+          c0 = 0.90; c1 = 0.2; c2 = 0.2;
+        #endif
+        vec3 q = vec3(0.115, 0.108, 0.112) + vec3(1.00, 0.93, 0.80)*(pow(c0, 22.0)*0.62 + pow(c0, 5.0)*0.17) + vec3(1.0, 0.86, 0.66)*pow(c1, 30.0)*0.30 + vec3(0.55, 0.68, 1.0)*pow(c2, 12.0)*0.085; float fa = clamp(dot(normalize(vN), normalize(vec3(-0.55 + uMs.x*0.3, 0.55, -0.45 + uMs.y*0.3)))*0.9 + 0.25, 0.0, 1.0); ref = mix(vec3(0.055, 0.050, 0.055) + vec3(0.62, 0.55, 0.45)*fa*fa, q*(1.0 + gr*0.55), top); }
+    #endif
     vec3 tone = uTone*mix(1.0, 0.62, smoothstep(0.42, 0.85, pat)*0.8);
     tone = mix(tone, vec3(1.0, 0.92, 0.80), fr*0.6);
     vec3 col = tone*ref*(1.55 + gr*0.5);
@@ -120,15 +144,22 @@ const BRASS = (() => {
       float bk = mod(uSw - deg + 720.0, 360.0);
       col += vec3(1.0, 0.72, 0.36)*g*uSwK*(3.2*exp(-bk*bk/90.0) + 0.55*exp(-bk/70.0));
     #endif
+    #if ENG == 3
+      float st3 = mod(floor(deg/30.0 + 0.5), 12.0); float b3 = band(r, 9.55, 10.03)*top, s3 = 1.0 - step(0.5, abs(st3 - uSe)), h3 = 1.0 - step(0.5, abs(st3 - uHi)); col = mix(col, col*0.10 + vec3(0.006, 0.007, 0.016), b3); col += mix(vec3(0.80, 0.70, 0.52), vec3(1.25, 0.78, 0.30), max(s3, h3*0.7))*g3*top*(0.85 + 0.45*max(s3, h3));   // имена — светлая эмаль на чернёной полосе
+    #endif
+    #if NV == 1
+      { float ra = length(vW.xz), lowK = smoothstep(-0.02, -0.12, vW.y);         col *= mix(1.0, mix(0.42, 1.0, smoothstep(6.0, 5.1, ra)*smoothstep(2.7, 3.7, ra)), lowK); }                                              // тень от борта кольца и от оправы ока
+      col *= mix(0.16, 1.0, smoothstep(-1.05, 0.02, vW.y));                            // чем глубже колесо, тем темнее: видно, что механизм в несколько этажей
+    #endif
     // под заголовком титула латунь в тени — буквы читаются
     col *= mix(1.0, 0.34, uTi*(1.0 - smoothstep(7.0, 17.0, abs(vW.z))));
     gl_FragColor = vec4(col*uLum*uDim, uOpacity); }`;
   const mats = [];
   function mat(o){
-    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
-      uniforms:{ ...U0, uOpacity:{ value:1 }, uDim:{ value:o.dim || 1 }, uTone:{ value:new THREE.Color(...(o.tone || [1.0, .79, .45])) } },
+    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, NV:o.nv ? 1 : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
+      uniforms:{ ...U0, ...(o.u || {}), uOpacity:{ value:1 }, uDim:{ value:o.dim || 1 }, uTone:{ value:new THREE.Color(...(o.tone || [1.0, .79, .45])) } },
       vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:true, side:THREE.DoubleSide });
-    m.extensions = { derivatives:true }; mats.push(m); return m;
+    m.extensions = { derivatives:true }; if (!o.nv) mats.push(m); return m;
   }
   const mesh = (g, m, o) => { const x = new THREE.Mesh(g, m); x.renderOrder = o || -8; x.frustumCulled = false; return x; };
   // тело вращения по профилю [r, y]: у каждой грани своя нормаль — фаски остаются острыми
@@ -239,8 +270,12 @@ const BRASS = (() => {
     rete.rotation.y = -w*.0035; const rf = 1 - smooth(.35, .85, o.e); rete.visible = rf > .01;   // к станциям «паук» тает: он заслонял бы кадр снизу
     reteM.uniforms.uOpacity.value = reteP.uniforms.uOpacity.value = rf*astroF;
   }
+  // v210: при открытии меню-прибора кольца расходятся по этажам (q: 0 — собрана, 1 — разобрана)
+  function apart(q){ const e = q*q*(3 - 2*q), f = (a, b) => { const t = clamp((q - a)/(b - a), 0, 1); return t*t; };
+    ald.position.y = 95*f(0, .5); ald.rotation.y = -1.6*e; rete.position.y = .30 + 95*f(.08, .62); rete.rotation.y -= 1.2*e; limb.position.y = 95*f(.22, .85); limb.rotation.y = .35*e; gear.position.y = 95*f(.34, 1); gear.rotation.y += .6*e;
+    for (const h of cogs.children){ const a = h.userData.a, r = 46.2 - cogR + 70*f(.10, .8); h.position.set(Math.sin(a)*r, -.16 + 60*f(.10, .8), -Math.cos(a)*r); h.rotation.y += 5*e; } }
   const aldMs = []; ald.traverse(o => { if (o.material) aldMs.push(o.material); });
   const aldFade = f => { ald.visible = f > .01; for (const m of aldMs) m.uniforms.uOpacity.value = f; };
   const lamp = (o, d, t, k) => { U0.uLp.value.copy(o).addScaledVector(d, t); U0.uLp.value.y += 1.5; U0.uLk.value = k; };
-  return { lamp, G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
+  return { apart, mat, ring, geo, flat, atlas, lamp, G, limb, gear, cogs, rete, ald, wire, cut, mats, U:U0, engrave, update, aldFade };
 })();

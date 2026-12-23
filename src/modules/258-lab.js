@@ -340,7 +340,7 @@ const LAB = (() => {
     cam.aspect = w/h; const port = w < 760; vo(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
     toyV += (toyT - toyV)*Math.min(1, dt*(LAB_X[xI].id === "breath" ? 1.2 : 4));
     world.rotation.y = LAB_X[xI].id === "age" ? .5 + Math.sin(t*.1)*.15 : Math.sin(t*.15)*.12;
@@ -368,4 +368,3 @@ function openLab(id){ chFrom("lab"); closeChapters(); toggleMenu(false); surface
   LAB.open(typeof id === "string" ? LAB.idx(id) : id); $("labClose").focus({ preventScroll:true }); }
 function closeLab(){ LAB.close(); }
 $("labClose").onclick = () => { if (!chBack("lab")) closeLab(); };
-$("mLab").onclick = () => openLab();

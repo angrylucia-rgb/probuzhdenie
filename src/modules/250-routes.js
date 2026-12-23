@@ -158,7 +158,8 @@ const RT = (() => {
     const from = s.t !== "j" && !NAV_SKIP ? navHere() : null, ext = from ? { t:"ext", go:from, nm:from.nm } : null;
     NAV_PENDING = from; setTimeout(() => { NAV_PENDING = undefined; }, 0);
     closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab();
-    if (s.t === "cal"){ closeTree(); openTime(); CHR.goAgo(s.ago); }
+    if (s.t === "s"){ closeChapters(); surface(); goTo(s.i); }
+    else if (s.t === "cal"){ closeTree(); openTime(); CHR.goAgo(s.ago); }
     else if (s.t === "tree"){ openTree(s.id); }
     else if (s.t === "th"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openThought(); if (s.br) CTH.bridgeBy(s.br); else if (s.id) CTH.select(s.id); }
     else if (s.t === "in"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); travelDive(s.i); }
@@ -210,5 +211,4 @@ function openRouteList(){ closeChapters(); toggleMenu(false); surface(); chRoute
   $("routesClose").focus({preventScroll:true}); }
 function closeRouteList(){ chRoutes.classList.remove("open"); chRoutes.setAttribute("aria-hidden", "true"); }
 $("routesClose").onclick = closeRouteList;
-$("mRoutes").onclick = openRouteList;
 

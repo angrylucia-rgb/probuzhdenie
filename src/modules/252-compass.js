@@ -194,6 +194,5 @@ const CP = (() => {
 })();
 function openCompass(){ CP.open(); }
 function closeCompass(){ CP.close(); }
-$("mCompass").onclick = openCompass;
 $("rtCompass").onclick = openCompass;
 

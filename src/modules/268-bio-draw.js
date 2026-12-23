@@ -7,9 +7,9 @@ const BDR = (() => {
   // шарик: картинка на цвет, поэтому сотни штук не стоят почти ничего
   function spr(c){ if (SPR[c]) return SPR[c]; const s = document.createElement("canvas"); s.width = s.height = 64; const g = s.getContext("2d"), q = g.createRadialGradient(24, 21, 1, 32, 32, 30);
     q.addColorStop(0, rg(up(c, .75), 1)); q.addColorStop(.28, rg(c, 1)); q.addColorStop(.78, rg(dn(c, .42), 1)); q.addColorStop(.95, rg(dn(c, .75), .95)); q.addColorStop(1, rg(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(32, 32, 30, 0, TAU); g.fill(); return SPR[c] = s; }
-  function ball(g, x, y, r, c, a){ if (r < 1.7){ g.fillStyle = rg(c, a == null ? 1 : a); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); return; } const o = g.globalAlpha; g.globalAlpha = o*(a == null ? 1 : a); g.drawImage(spr(c), x - r*1.07, y - r*1.07, r*2.14, r*2.14); g.globalAlpha = o; }
+  function ball(g, x, y, r, c, a){ if (!(r > 0)) return; if (r < 1.7){ g.fillStyle = rg(c, a == null ? 1 : a); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); return; } const o = g.globalAlpha; g.globalAlpha = o*(a == null ? 1 : a); g.drawImage(spr(c), x - r*1.07, y - r*1.07, r*2.14, r*2.14); g.globalAlpha = o; }
   // полупрозрачное тело с кромкой: path — Path2D, x, y, r — центр и размер
-  function body(g, path, x, y, r, c, o = {}){
+  function body(g, path, x, y, r, c, o = {}){ if (!(r > .5)) return;
     const f = o.f == null ? 1 : o.f, q = g.createRadialGradient(x - r*.25, y - r*.3, r*.05, x, y, r*1.06); q.addColorStop(0, rg(up(c, .25), .20*f)); q.addColorStop(.55, rg(c, .13*f)); q.addColorStop(.86, rg(c, .26*f)); q.addColorStop(1, rg(up(c, .15), .40*f));
     g.save(); if (o.base){ g.fillStyle = rg(dn(c, .16), o.base); g.fill(path); } g.fillStyle = q; g.fill(path); g.clip(path);
     g.lineWidth = r*.16; g.strokeStyle = rg(c, .13*f); g.stroke(path); g.lineWidth = r*.07; g.strokeStyle = rg(up(c, .4), .12*f); g.stroke(path);

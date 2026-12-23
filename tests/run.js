@@ -112,17 +112,35 @@ test('nav-hash', async () => {
   clean(q); await q.done();
 });
 
-/* ---------- меню: списки слоёв станций ---------- */
+/* ---------- меню-прибор (v210): кинематика шестерён, вкладки, оглавление, поиск, переходы, клавиатура ---------- */
+test('gears', async () => { require('child_process').execFileSync('node', [path.join(__dirname, 'gears.js')], { stdio: 'pipe' }); });   // без браузера: числа зубьев, передаточные отношения, зубья не врезаются друг в друга
 test('menu-layers', async () => {
   const p = await page(); await p.goto(B + '/'); await ready(p); await sleep(1500);
-  await p.evaluate(() => document.getElementById('menuBtn').click()); await sleep(1200);
-  const n = await p.evaluate(() => document.querySelectorAll('.mp-lvt').length); ok(n >= 8, 'кнопок «слои» ' + n);
-  await p.evaluate(() => document.querySelector('.mp-st[data-i="5"] .mp-lvt').click()); await sleep(600);
-  const lv = await p.evaluate(() => document.querySelectorAll('.mp-st[data-i="5"] .mp-lvb').length); ok(lv >= 7, 'слоёв Земли в меню ' + lv);
-  await p.evaluate(() => document.querySelectorAll('.mp-st[data-i="5"] .mp-lvb')[3].click());
-  const s = await until(p, s => s.open.includes('chHuman') && /^#\/j\/earth\//.test(s.h)); ok(s.open.includes('chHuman') && s.h === '#/j/earth/3', 'переход к слою: ' + JSON.stringify(s));
-  ok(await p.evaluate(() => !!document.getElementById('mpShare')), 'нет кнопки «Ссылка на это место»');
-  clean(p); await p.done();
+  const E = f => p.evaluate(f), open = () => E(() => { const m = document.getElementById('menu'); return m.classList.contains('open') && document.body.classList.contains('nv-on'); });
+  await E(() => document.getElementById('menuBtn').click()); await sleep(5000); ok(await open(), 'меню не открылось');
+  ok(await E(() => document.querySelector('#nvTabs [aria-selected="true"]').dataset.tab) === 'all', 'первая вкладка — не оглавление');
+  // оглавление: раскрываем всё и считаем страницы
+  for (let k = 0; k < 6; k++){ const n = await E(() => { const c = [...document.querySelectorAll('.nv-toc .nv-gt[aria-expanded="false"]')].filter(b => b.querySelector('em')).length; for (let g = 0; g < c; g++){ const b = [...document.querySelectorAll('.nv-toc .nv-gt[aria-expanded="false"]')].find(b => b.querySelector('em')); if (b) b.click(); } return c; }); if (!n) break; }
+  const t = await E(() => { const r = [...document.querySelectorAll('.nv-toc .nv-row')], go = document.querySelectorAll('.nv-toc .nv-gg').length; return { sec: document.querySelectorAll('.nv-g.l0').length, n: r.length, uniq: new Set(r.map(b => b.dataset.i)).size, bad: r.filter(b => !(+b.dataset.i >= 0) || !b.querySelector('b').textContent.trim()).length, said: +/\d+/.exec(document.querySelector('.nv-note').textContent)[0], go }; });
+  ok(t.sec === 12 && t.n > 680 && t.n === t.uniq && !t.bad, 'оглавление: ' + JSON.stringify(t)); ok(t.said - t.n <= 24, 'в оглавлении не хватает страниц: ' + JSON.stringify(t));
+  // остальные вкладки не пустые
+  for (const [id, sel, min] of [['th', '.nv-c', 5], ['ex', '.nv-c', 25], ['go', '.nv-row', 8], ['st', '.nv-go button', 2]]){ await E('document.getElementById("nvT-' + id + '").click()'); const n = await E('document.querySelectorAll("#nvBody ' + sel + '").length'); ok(n >= min, 'вкладка ' + id + ': ' + n); }
+  // станция VI: слои; переход к слою
+  await E(() => document.querySelector('.nv-dial [data-pick="5"]').click()); await sleep(500);
+  const lv = await E(() => document.querySelectorAll('#nvBody [data-l]').length); ok(lv >= 16, 'слоёв Земли в меню ' + lv);
+  await p.keyboard.press('ArrowRight'); ok(await E(() => document.querySelector('.nv-dial [aria-current]').dataset.pick) === '6', 'стрелка на клавиатуре не выбирает станцию'); await p.keyboard.press('ArrowLeft');
+  await E(() => document.querySelectorAll('#nvBody [data-g="0"][data-l]')[3].click());
+  let s = await until(p, s => s.open.includes('chHuman') && /^#\/j\/earth\//.test(s.h)); ok(s.open.includes('chHuman') && s.h === '#/j/earth/3', 'переход к слою: ' + JSON.stringify(s)); ok(!(await open()), 'меню осталось открытым');
+  // из главы: кнопка «← Меню», отметка «вы здесь», поиск, Esc
+  await sleep(1500); await E(() => document.getElementById('toMenu').click()); await sleep(3000); ok(await open(), 'меню не открылось из погружения');
+  await E(() => document.getElementById('nvQ').focus()); await p.keyboard.type('митохондр'); await sleep(600); ok(await E(() => document.querySelectorAll('#nvBody .nv-row').length) >= 5, 'поиск в меню');
+  await p.keyboard.press('Escape'); ok(await open() && await E(() => document.getElementById('nvQ').value) === '', 'Esc не очистил поиск'); await p.keyboard.press('Escape'); await sleep(2500); ok(!(await open()), 'Esc не закрыл меню'); s = await st(p); ok(s.h === '#/j/earth/3', 'после закрытия место потеряно: ' + JSON.stringify(s));
+  // стрелку поворачивают рукой: прибор стоит слева, центр — посередине свободного места
+  await E(() => document.getElementById('toMenu').click()); await sleep(4000); const c = await E(() => { const q = document.getElementById('nvPanel').getBoundingClientRect(); return [q.left/2, innerHeight/2, Math.min(q.left/2, innerHeight/2)*.66, +(document.querySelector('.nv-dial [aria-current]') || { dataset: {} }).dataset.pick]; });
+  await p.mouse.move(c[0] + c[2], c[1]); await p.mouse.down(); for (let i = 1; i <= 10; i++){ const a = i*.105; await p.mouse.move(c[0] + Math.cos(a)*c[2], c[1] + Math.sin(a)*c[2]); await sleep(60); } await p.mouse.up(); await sleep(1200);
+  const pk = await E(() => { const q = document.querySelector('.nv-dial [aria-current]'); return q ? +q.dataset.pick : -1; }); ok(pk === 7, 'поворот стрелки рукой: станция ' + (pk + 1) + ' вместо 8');
+  ok(await E(() => !!document.getElementById('mpShare')), 'нет кнопки «Ссылка на это место»');
+  clean(p); await p.done(); return t.n + ' страниц в оглавлении, всего ' + t.said;
 });
 
 /* ---------- «Назад» в главе возвращает туда, откуда пришли ---------- */
@@ -270,6 +288,9 @@ test('bio-lab', async () => {
   for (const [btn, n] of [['#bioBasB', 5], ['#bioMechB', 9]]){ await p.evaluate(b => document.querySelector(b).click(), btn); await sleep(1500); await p.evaluate(() => document.querySelector('[data-mi="0"]').click());
     for (let i = 0; i < n; i++){ await sleep(2500); const v = await ink(); ok(v > .002, `${btn}, опыт ${i + 1}: пусто (${v})`); if (i < n - 1) await p.evaluate(() => document.getElementById('bioMNext').click()); }
     await p.evaluate(() => document.getElementById('bioMList').click()); await sleep(800); }
+  // v210: узкое окно (схема не выходит из строя) и переход к опыту из меню, когда Биосфера уже открыта
+  await p.setViewportSize({ width: 860, height: 700 }); await sleep(1500);
+  for (const th of [33, 29]){ await p.evaluate(() => document.getElementById('toMenu').click()); await sleep(1500); await p.evaluate(t => { document.getElementById('nvT-ex').click(); document.querySelector('#nvBody [data-th="' + t + '"]').click(); }, th); await sleep(5000); const v = await ink(); ok(v > .002, 'опыт ' + th + ' из меню в узком окне: пусто (' + v + ')'); }
   clean(p); await p.done();
 });
 

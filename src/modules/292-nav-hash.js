@@ -132,5 +132,6 @@ NAVH.start();
 INTRO.start();
 requestAnimationFrame(t => { last = t; loop(t); });
 setTimeout(() => $("loader").classList.add("done"), 250);
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => NAVI.warm()), 5000);
 })();
 </script>

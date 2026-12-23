@@ -326,7 +326,7 @@ const CHT = (() => {
   // ---- кадр ----
   const tin = document.querySelector("#chTree .time-in");
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; }
     const dt = Math.min(.1, (now - last)/1000 || 0); last = now;
     if (auto) rotY += dt*.03;
     if (walk){ walkT += dt; if (walkT > 8){ walkT = 0; const i = TREE_STEPS.indexOf(sel.id); if (i >= TREE_STEPS.length - 1) stopWalk(); else step(i + 1); } }
@@ -393,7 +393,7 @@ const CHT = (() => {
     }
   }
   function openT(){ if (open) return; if (!built) build(); if (!FL) FL = KADR.chapter(rend, scn, cam, { str:.42 }, v => { PX.value = v; }); open = treeOn = true; size(); applyFocus(); card(sel); if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function close(){ if (!open) return; open = treeOn = false; chTree.classList.remove("open"); chTree.setAttribute("aria-hidden", "true"); $("btnTree").setAttribute("aria-pressed", "false"); setTimeout(() => { if (!open && FL){ FL.free(); FL = null; } }, 900); }
+  function close(){ if (!open) return; open = treeOn = false; chTree.classList.remove("open"); chTree.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open && FL){ FL.free(); FL = null; } }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("trMax");
   mxb.onclick = () => { const on = !chTree.classList.contains("tm-max"); chTree.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Древо" : "⤢ Читать"; };
@@ -401,9 +401,7 @@ const CHT = (() => {
   return { open: openT, close, get on(){ return open; }, select: id => BY[id] && select(BY[id]), nodes: NODES, dbg: { sel: () => sel.id, n: NODES.length } };
 })();
 const chTree = $("chTree");
-function openTree(id){ chFrom("tree"); closeHuman(); closePath(); closeRef(); closeTime(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); toggleMenu(false); surface(); chTree.classList.add("open"); chTree.setAttribute("aria-hidden", "false"); $("btnTree").setAttribute("aria-pressed", "true"); CHT.open(); if (id) CHT.select(id); $("treeClose").focus({preventScroll:true}); }
+function openTree(id){ chFrom("tree"); closeHuman(); closePath(); closeRef(); closeTime(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); toggleMenu(false); surface(); chTree.classList.add("open"); chTree.setAttribute("aria-hidden", "false"); CHT.open(); if (id) CHT.select(id); $("treeClose").focus({preventScroll:true}); }
 function closeTree(){ CHT.close(); }
-$("btnTree").onclick = () => CHT.on ? closeTree() : openTree();
 $("treeClose").onclick = () => { if (!chBack("tree")) closeTree(); };
-$("mTree").onclick = () => openTree();
 

@@ -184,5 +184,4 @@ const MINE = (() => {
 })();
 function openMine(){ MINE.open(); }
 function closeMine(){ MINE.close(); }
-$("mMine").onclick = openMine;
 

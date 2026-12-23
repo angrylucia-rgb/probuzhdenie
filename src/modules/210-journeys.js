@@ -411,7 +411,7 @@ function setJourney(id){
   chHuman.setAttribute("aria-label", "Погружение · " + ST[jSt].name);
   $("hdHint").textContent = id === "bh" ? "Листайте — ближе к горизонту" : JHINT[jKind];
 }
-function syncBtns(){ $("btnHuman").setAttribute("aria-pressed", String(humanOpen && jKind === "h")); $("btnEarth").setAttribute("aria-pressed", String(humanOpen && jKind === "e")); }
+
 function openJourney(id){
   if (humanOpen && jId === id) return;
   if (tr || zm) return;
@@ -422,13 +422,13 @@ function openJourney(id){
   // прямой вход в главу — с её «лицевого» слоя: у Галактики это сам диск, а не Ланиакея над ним
   humanOpen = true; hSel = -1; depth = depthT = JOURNEYS[id].start || 0; shownLevel = -1;
   stations[6].api.focus("c", -1);
-  chHuman.classList.add("open"); chHuman.setAttribute("aria-hidden","false"); syncBtns();
+  chHuman.classList.add("open"); chHuman.setAttribute("aria-hidden","false");
   requestAnimationFrame(() => { drawDepth(); renderLevel(Math.round(depth)); depthMark(); });
   if (kbUser) $("hBack").focus({preventScroll:true});
   Music.dive();
 }
 const openEarth = () => openJourney("earth"), openHuman = () => openJourney("human");
-function closeHuman(){ if (!humanOpen) return; if (SOLAR){ SOLAR.sel = -1; Music.planet(null); } humanOpen = false; jHist = []; zoomEnd(); if (tr){ tr = null; $("loopFx").style.opacity = "0"; } chHuman.classList.remove("open"); chHuman.setAttribute("aria-hidden","true"); syncBtns(); stations[6].api.focus("c", -1); Music.om(false); Music.surface(); if (shown >= 0) Music.voice("st:" + shown, false); }
+function closeHuman(){ if (!humanOpen) return; if (SOLAR){ SOLAR.sel = -1; Music.planet(null); } humanOpen = false; jHist = []; zoomEnd(); if (tr){ tr = null; $("loopFx").style.opacity = "0"; } chHuman.classList.remove("open"); chHuman.setAttribute("aria-hidden","true"); stations[6].api.focus("c", -1); Music.om(false); Music.surface(); if (shown >= 0) Music.voice("st:" + shown, false); }
 // переход вглубь следующей станции (dir = 1) или назад по пройденному пути (dir = −1)
 // переход вглубь в ответвление (Луна, Юпитер) — как обычный шаг вперёд по пути, со вспышкой
 // куда вернуться из ветки: глубина, на которой из неё ушли (иначе назад из Луны — сразу к ядру Земли)
@@ -532,7 +532,7 @@ function transitTick(dt, now){
     shownLevel = -1; hSel = -1; lastDepthInput = now;
     stations[6].api.focus("c", -1);
     jumpRing(jSt, tr.dir || 1);
-    drawDepth(); renderLevel(clamp(Math.round(depth), 0, DMAX - 1)); depthMark(); syncBtns();
+    drawDepth(); renderLevel(clamp(Math.round(depth), 0, DMAX - 1)); depthMark();
     if (tr.mf) MF.jumped();
     Music.end();
   }

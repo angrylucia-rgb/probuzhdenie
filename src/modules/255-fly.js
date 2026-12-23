@@ -514,7 +514,7 @@ const FLY = (() => {
   /* ---------- кадр ---------- */
   const V3 = new THREE.Vector3();
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } if (!open) return;
     const dt = Math.min(.12, (now - last)/1000 || 0); last = now;   // на медленной видеокарте полёт не растягивается вдвое
     const D = curD(), V = FLY_VEH[vI], sky = md !== "fly";
     if (flying && u < 1){ u = Math.min(1, u + dt/(sky ? (md === "born" ? 9 : flyLt(D) < 2 ? 6 : 10) : V.acc ? 11 : 9)); if (u >= 1){ flying = false; goLab(); } }
@@ -572,7 +572,3 @@ function openFly(d, v, m){ chFrom("fly"); closeChapters(); toggleMenu(false); su
   FLY.open(typeof d === "string" ? Math.max(0, FLY.idx(d)) : d, typeof v === "string" ? Math.max(0, FLY.vdx(v)) : v, m || "fly"); $("flyClose").focus({ preventScroll:true }); }
 function closeFly(){ FLY.close(); }
 $("flyClose").onclick = () => { if (!chBack("fly")) closeFly(); };
-$("mFly").onclick = () => openFly(null, null, "fly");
-$("mSky").onclick = () => openFly(null, null, "sky");
-$("mBorn").onclick = () => openFly(null, null, "born");
-$("btnFly").onclick = () => FLY.on ? closeFly() : openFly(null, null, "fly");

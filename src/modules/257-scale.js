@@ -222,7 +222,7 @@ const SCL = (() => {
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; vo(); }
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
     if (playing){ if (md === "size"){ svT = Math.min(SCL_SIZE.length - 1, svT + dt*.42); if (svT >= SCL_SIZE.length - 1) playing = false; }
       else { rvT = Math.min(1, rvT + dt/18); if (rvT >= 1) playing = false; } syncToy(); }
@@ -254,5 +254,3 @@ function openScl(m){ chFrom("scl"); closeChapters(); toggleMenu(false); surface(
   SCL.open(m); $("sclClose").focus({ preventScroll:true }); }
 function closeScl(){ SCL.close(); }
 $("sclClose").onclick = () => { if (!chBack("scl")) closeScl(); };
-$("mSize").onclick = () => openScl("size");
-$("mRadio").onclick = () => openScl("radio");

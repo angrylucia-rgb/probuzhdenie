@@ -83,12 +83,8 @@ const miniNums = ST.map((s, i) => { const a = i/N*TAU; const t = sv("text", {x:M
 function miniMarks(){ miniNums.forEach((t, i) => t.setAttribute("class", i === shown ? "c" : visited.has(i) ? "v" : "")); }
 miniMarks();
 
-// меню
-const menu = $("menu"), list = $("menuList");
-// v156: меню — шкала масштабов. Станции сверху вниз, погружения веточками у своей станции, сквозные темы подсвечивают свой диапазон
-const MP_BR = { 3: ["mBH"], 5: ["mEarth"], 6: ["mHuman"] };
-// v179: число слоёв у станции вместе с ветками (для кнопки «слои · N»); сами списки — в mpLvGroups
-const MP_LVN = [3, 2, 1, 6, 20, 20, 19, 2, 3, 3, 1, 1];   // уточняется при первом открытии меню (mpMarks)
+const menu = $("menu");
+// слои станции с ветками: [{ nm — имя ветки, items:[{ id, d, br, nm, full }] }]
 function mpLvGroups(i){
   const J = id => { try { return JOURNEYS[id].levels(); } catch(e){ return []; } };
   const mk = (id, L, from, br) => L.map((v, k) => ({ id, d: (from || 0) + k, br, nm: v.short || v.name || "", full: v.name || v.short || "" }));
@@ -100,37 +96,4 @@ function mpLvGroups(i){
               6:[["human"], ["dream", "Сон и сознание"]], 7:[["g7"]], 8:[["g8"]], 9:[["g9"]], 10:[["g10"]], 11:[["g11"]] }[i] || [];
   return G.map(([id, nm]) => ({ nm, items: mk(id, J(id)) }));
 }
-function mpLvFill(i, box){
-  const G = mpLvGroups(i), cur = typeof humanOpen !== "undefined" && humanOpen ? { id: jId, d: Math.round(depth), br: earthBranch } : null;
-  box.innerHTML = G.map(g => (g.nm ? `<h4>${esc(g.nm)}</h4>` : "") + `<div class="mp-lvl">` + g.items.map((it, k) => {
-      const here = cur && cur.id === it.id && cur.d === it.d && (!it.br || it.br === cur.br);
-      return `<button class="mp-lvb${here ? " here" : ""}" data-lid="${it.id}" data-ld="${it.d}"${it.br ? ` data-lbr="${it.br}"` : ""} title="${esc(it.full)}" data-hover><i>${(g.nm ? k + 1 : it.d + 1)}</i>${esc(it.nm)}</button>`; }).join("") + `</div>`).join("");
-  box.querySelectorAll(".mp-lvb").forEach(b => b.onclick = e => { e.stopPropagation(); toggleMenu(false);
-    const st = { t:"j", id: b.dataset.lid, d: +b.dataset.ld, now:true }; if (b.dataset.lbr) st.br = b.dataset.lbr; RT.go(st); });
-}
-ST.forEach((s, i) => { const li = document.createElement("li"); li.className = "mp-st"; li.dataset.i = i; li.style.setProperty("--i", i);
-  li.innerHTML = `<button class="mp-sb" data-hover><span class="n">${s.n}</span><span class="t">${esc(s.name)}<small>${esc(s.sub || "")}</small></span><span class="s">${esc(s.sc)}</span></button>`;
-  li.querySelector("button").onclick = () => { toggleMenu(false); closeChapters(); goTo(i); };
-  if (MP_LVN[i] > 1){
-    // v179: раскрывающийся список слоёв станции (строится при первом раскрытии — к этому моменту все слои уже объявлены)
-    li.classList.add("haslv");
-    const tg = document.createElement("button"); tg.className = "mp-lvt mono"; tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.setAttribute("data-hover", "");
-    tg.setAttribute("aria-label", "Слои станции «" + s.name + "»"); tg.innerHTML = `слои · ${MP_LVN[i]} <span aria-hidden="true">▾</span>`;
-    const pn = document.createElement("div"); pn.className = "mp-lv"; pn.innerHTML = `<div class="mp-lvin"></div>`;
-    tg.onclick = e => { e.stopPropagation(); const on = !li.classList.contains("lvo"); li.classList.toggle("lvo", on); tg.setAttribute("aria-expanded", String(on));
-      tg.querySelector("span").textContent = on ? "▴" : "▾"; if (on) mpLvFill(i, pn.firstChild); };
-    li.appendChild(tg); li.appendChild(pn);
-  }
-  if (MP_BR[i]){ const br = document.createElement("div"); br.className = "mp-br"; MP_BR[i].forEach(id => br.appendChild($(id))); li.appendChild(br); }
-  list.appendChild(li); });
-const mpSpine = menu.querySelector(".mp-spine");
-const mpSpan = el => { const s = el.dataset.span; if (!s) return []; const out = []; s.split(",").forEach(p => { const [a, z] = p.split("-").map(Number); for (let k = a; k <= (isNaN(z) ? a : z); k++) out.push(k); }); return out; };
-menu.querySelectorAll(".mp-it[data-span]").forEach(el => {
-  const on = new Set(mpSpan(el)), rng = el.querySelector(".mp-rng");
-  if (rng) rng.innerHTML = ST.map((_, k) => `<b class="${on.has(k) ? "on" : ""}" title="${esc(ST[k].name)}"></b>`).join("");
-  const hl = v => { mpSpine.classList.toggle("hl", v); list.querySelectorAll(".mp-st").forEach(li => li.classList.toggle("on", v && on.has(+li.dataset.i))); };
-  el.addEventListener("pointerenter", () => hl(true)); el.addEventListener("pointerleave", () => hl(false));
-  el.addEventListener("focus", () => hl(true)); el.addEventListener("blur", () => hl(false));
-});
-$("mSrch").onclick = () => SRCH.open();
 

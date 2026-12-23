@@ -63,7 +63,7 @@ const DIMS = (() => {
   function project(v){ return [v[0]*1.6, v[1]*1.6, v[2]*1.6]; }
   // ---- кадр ----
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; }
     const dt = Math.min(.1, (now - last)/1000 || 0); last = now; const T = now/1000;
     // протягивание: само, если человек не тянет 4 секунды
     if (ext < 1 && !drag){ idle += dt; if (idle > 4 && !extAuto) extAuto = 1; }
@@ -771,5 +771,4 @@ const chDims = $("chDims");
 function openDims(n){ chFrom("dm"); closeChapters(); toggleMenu(false); surface(); chDims.classList.add("open"); chDims.setAttribute("aria-hidden", "false"); DIMS.open(n); $("dmClose").focus({ preventScroll:true }); }
 function closeDims(){ DIMS.close(); }
 $("dmClose").onclick = () => { if (!chBack("dm")) closeDims(); };
-$("mDims").onclick = () => openDims();
 

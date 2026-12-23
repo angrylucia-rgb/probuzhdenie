@@ -44,10 +44,6 @@
   "<title>Cosmolabe · Atlas of Awakening</title>"
  ],
  [
-  "content:\"вы здесь\"",
-  "content:\"you are here\""
- ],
- [
   "content:\"Загружаем пласты…\"",
   "content:\"Loading the layers…\""
  ],
@@ -56,11 +52,11 @@
   "const smMass = s => { const m = /([\\d.]+)\\s*(eV|MeV|GeV)/.exec(s); if (!m) return s === \"0\" ? 0 : .05; return parseFloat(m[1])*{ \"eV\":1, \"MeV\":1e6, \"GeV\":1e9 }[m[2]]; };"
  ],
  [
-  "add(\"Измерение\", ",
-  "add(\"Dimension\", "
+  "dm:\"Измерение\"",
+  "dm:\"Dimension\""
  ],
  [
-  "sc += { \"Станция\":8, \"Маршрут\":7, \"Глава\":6, \"Слой\":5, \"Древо\":4, \"Календарь\":4, \"Нить мысли\":4, \"Измерение\":5, \"Биосфера\":4, \"Существо\":3, \"Справочник\":2 }[d.type] || 0;",
-  "sc += { \"Station\":8, \"Tour\":7, \"Chapter\":6, \"Layer\":5, \"Tree\":4, \"Calendar\":4, \"Thread of Thought\":4, \"Dimension\":5, \"Biosphere\":4, \"Creature\":3, \"Reference\":2 }[d.type] || 0;"
+  "lab:\"Опыт\"",
+  "lab:\"Experiment\""
  ]
 ]

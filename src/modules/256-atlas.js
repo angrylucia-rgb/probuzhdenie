@@ -878,7 +878,7 @@ const ATL = (() => {
   // сдвиг кадра от панели; в полёте (pan → 0) картинка встаёт по центру
   function shift(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16*pan, port ? h*.2*pan : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
-    raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
+    raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
     if (playing){ toyT = Math.min(1, toyT + dt/(ATL_OBJ[oI].id === "m16" ? 16 : 22)); const r = $("atlR"); if (r) r.value = Math.round(toyT*1000); if (toyT >= 1){ playing = false; syncPlay(); } }
     if (ATL_OBJ[oI].id === "and" || ATL_OBJ[oI].id === "ton") toyV = toyT; else toyV += (toyT - toyV)*Math.min(1, dt*3);   // у симуляции — без сглаживания: шаг назад пересчитывает с начала
@@ -912,4 +912,3 @@ function openAtl(id){ chFrom("atl"); closeChapters(); toggleMenu(false); surface
   ATL.open(typeof id === "string" ? ATL.idx(id) : id); $("atlClose").focus({ preventScroll:true }); }
 function closeAtl(){ ATL.close(); }
 $("atlClose").onclick = () => { if (!chBack("atl")) closeAtl(); };
-$("mAtl").onclick = () => openAtl();
