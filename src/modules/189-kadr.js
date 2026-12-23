@@ -139,10 +139,10 @@ const KADR = (() => {
   // setPR(k) — сообщить сцене плотность пикселей буфера: от неё зависят размеры точек
   function chapter(R, scn, cam, o, setPR){
     const P = make(R, [[scn, cam]], { str:.34, rad:.5, thr:.55, wid:.8, ...o }); let w = 4, h = 4, pr = 1, k = 1, L = null;
-    if (!P) return { size(a, b){ setPR && setPR(R.getPixelRatio()); }, render(){ R.render(scn, cam); }, free(){}, bloom:null };
+    if (!P) return { size(a, b){ setPR && setPR(R.getPixelRatio()); }, render(pre){ if (pre) pre(R.getPixelRatio()); R.render(scn, cam); }, free(){}, bloom:null };
     const fit = () => { P.size(w, h, pr*k); setPR && setPR(pr*k); };
     L = ladder(R, v => { k = v.s; P.samples(v.m); fit(); });
-    return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, render(){ L.begin(); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
+    return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, render(pre){ L.begin(); if (pre) pre(pr*k); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
   }
   return { LV, make, ladder, chapter, timer, forced };
 })();

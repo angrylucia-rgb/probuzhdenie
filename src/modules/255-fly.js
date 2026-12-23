@@ -208,6 +208,9 @@ const FLY = (() => {
     const G = new THREE.Group(), add = o => { G.add(o); return o; }, c = col3(d.col || 0xffffff);
     G.userData.parts = [];
     const glowP = (hex, s, op) => { const g = add(glow(hex, s, op)); G.userData.parts.push([g, op]); return g; };
+    // v205: туманности — объёмные облака (254-nebula.js); точки остаются запасным видом без WebGL2
+    const N = (d.kind === "neb" || d.kind === "crab") && NEB.scene(rend, d.id, PX, { hdr: FL.hdr !== false });
+    if (N){ add(N.g); N.g.scale.setScalar(.8); G.userData.neb = N; return G; }
     if (d.kind === "body"){
       const tx = BMAP.get(d.map);
       if (tx){ const b = add(bodyMesh(d.map, tx)); b.scale.setScalar(3.2); b.material.uniforms.uSolid.value = 1.0; G.userData.mesh = b; }
@@ -274,6 +277,7 @@ const FLY = (() => {
   function teardown(){
     // освобождаем видеопамять и сам контекст: глава — гость, а не жилец
     if (!built) return;
+    if (tgt && tgt.userData.neb) tgt.userData.neb.free();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });   // текстуры (карты тел, GLOW) общие — их не трогаем
     FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
     // у потерянного контекста холст повторно не оживить — ставим свежий
@@ -515,13 +519,13 @@ const FLY = (() => {
     const p = sky ? u : u < 1 ? .5 - .5*Math.cos(Math.PI*u) : 1;                   // мягкий старт и подлёт
     const R = hudAny(p);
     // цель: строится, когда выбрана; растёт на подлёте (в «Свете» — наводка телескопа: из точки в кадр)
-    if (tgtKind !== D.id + (BMAP.has(D.map) ? "+" : "")){ if (tgt){ scn.remove(tgt); tgt.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } tgt = makeTarget(D); tgt.position.set(0, 0, -18); scn.add(tgt); tgtKind = D.id + (BMAP.has(D.map) ? "+" : ""); }
+    if (tgtKind !== D.id + (BMAP.has(D.map) ? "+" : "")){ if (tgt){ scn.remove(tgt); if (tgt.userData.neb) tgt.userData.neb.free(); tgt.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } tgt = makeTarget(D); tgt.position.set(0, 0, -18); scn.add(tgt); tgtKind = D.id + (BMAP.has(D.map) ? "+" : ""); }
     const aim = sky ? (u > 0 ? smooth(0, .15, p) : 0) : 0;
     if (sky) arr += ((.3 + .7*aim) - arr)*Math.min(1, dt*3);
     else arr += ((p > .82 ? 1 : 0) - arr)*Math.min(1, dt*(p > .82 ? 1.2 : 4));
     const A = smooth(0, 1, arr);
     tgt.scale.setScalar(Math.exp((A - 1)*3.2)); tgt.rotation.y += dt*.05;
-    tgt.traverse(o => { if (o.isPoints && o.material.uniforms.uA){ o.material.uniforms.uA.value = A; o.material.uniforms.uT.value = now/1000; } });
+    tgt.traverse(o => { if (o.isPoints && o.material.uniforms.uT){ o.material.uniforms.uA.value = A; o.material.uniforms.uT.value = now/1000; } });
     for (const [g, op] of tgt.userData.parts) g.material.opacity = op*A;
     if (tgt.userData.mesh){ bodyA(tgt.userData.mesh, A); tgt.userData.mesh.material.uniforms.uSpin.value = now/1000*.05; }
     if (tgt.userData.star) tgt.userData.star.userData.show(A);
@@ -540,7 +544,8 @@ const FLY = (() => {
       c.setRGB(t <= 66 ? 1 : clamp(1.293*Math.pow(t - 60, -.1332), 0, 1), t <= 66 ? clamp(.39*Math.log(t) - .632, 0, 1) : clamp(1.13*Math.pow(t - 60, -.0755), 0, 1), t >= 66 ? 1 : t <= 19 ? 0 : clamp(.543*Math.log(t - 10) - 1.196, 0, 1));
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
-    FL.render();
+    const nb = tgt.userData.neb; if (nb){ nb.show(A); nb.upd(now/1000, dt, 0, 0); }
+    FL.render(nb && A > .004 ? k => nb.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0) : null);
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
       ret.style.transform = `translate(${((V3.x + 1)/2*w).toFixed(1)}px,${((1 - V3.y)/2*hh).toFixed(1)}px) scale(${(1 + 1.6*(1 - aim)).toFixed(3)})`; ret.style.opacity = (u > 0 ? .35 + .65*aim : .3).toFixed(2); }

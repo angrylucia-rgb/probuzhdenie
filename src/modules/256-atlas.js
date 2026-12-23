@@ -25,7 +25,7 @@ const ATL_OBJ = [
     tr:"◐ У майя-киче три звезды Ориона — Альнитак, Саиф и Ригель — три камня очага в центре мира, а туманность между ними — дым и огонь творения. Огонь в очаге рождает мир так же, как здесь рождаются звёзды.",
     hum:"◐ Солнце, вероятно, родилось в похожем звёздном скоплении. Атомы вашего тела когда-то были таким же светящимся газом.",
     pr:"Дыхание очага. На вдохе тепло собирается в центре груди, как свет в Трапеции. На выдохе оно мягко расходится и освещает всё вокруг. Шесть-восемь медленных дыханий.",
-    toy:{ kind:"toggle", lab:"Инфракрасный взгляд", hint:"Включите инфракрасный — туман станет прозрачным, проступят рождающиеся звёзды ●" } },
+    toy:{ kind:"toggle", lab:"Инфракрасный взгляд", hint:"Включите инфракрасный — туман станет прозрачным, проступят рождающиеся звёзды ●. Объём облака — модель по снимкам ◐" } },
   { id:"crab", fly:"crab", nm:"Крабовидная туманность", sub:"M1 — остаток сверхновой 1054 года и пульсар в её сердце", ly:6500, size:"около 11 световых лет ◐",
     sci:[
       "● 4 июля 1054 года китайские астрономы записали «звезду-гостью»: 23 дня её было видно даже днём, ночью — почти два года.",
@@ -36,7 +36,7 @@ const ATL_OBJ = [
     tr:"● В китайской «Истории Сун» вспышка названа «звездой-гостьей». ◐ В Чако-Каньоне (США) на скале нарисованы полумесяц, звезда и ладонь — возможно, предки пуэбло тоже видели эту сверхновую.",
     hum:"● Многие тяжёлые атомы нашего тела родились в звёздах и разлетелись по Галактике такими взрывами. Мы в буквальном смысле — пепел звёзд.",
     pr:"Слушать ритм. Включите звук пульсара и найдите свой пульс на запястье: около одного удара в секунду. За это время пульсар успевает обернуться 30 раз.",
-    toy:{ kind:"sound", lab:"Слушать пульсар", hint:"● Пульсар Краба — 30 оборотов в секунду: каждый щелчок — луч, прошедший по Земле. Луч на экране замедлен" } },
+    toy:{ kind:"sound", lab:"Слушать пульсар", hint:"● Пульсар Краба — 30 оборотов в секунду: каждый щелчок — луч, прошедший по Земле. Луч на экране замедлен. Объём облака — модель по снимкам ◐" } },
   { id:"bet", fly:"bet", nm:"Бетельгейзе", sub:"Красный сверхгигант в плече Ориона — звезда накануне взрыва", ly:550, size:"радиус ◐ около 760 солнечных — почти до орбиты Юпитера",
     sci:[
       "● Одна из крупнейших звёзд, видимых глазом: на месте Солнца она поглотила бы Меркурий, Венеру, Землю и Марс ◐.",
@@ -92,7 +92,7 @@ const ATL_OBJ = [
     tr:"Столп, соединяющий землю и небо, есть у многих народов: мировая ось, древо мира, гора Меру. Эти столпы буквально рождают звёзды — новое небо.",
     hum:"Свет, который рождает звёзды, одновременно разрушает их колыбель. Рост почти всегда так устроен: что-то испаряется, чтобы появилось новое.",
     pr:"Стоять как столп. Встаньте, стопы на ширине плеч, почувствуйте опору снизу и макушку, которая тянется вверх. Минуту стойте неподвижно, как гора, внутри которой зреет свет.",
-    toy:{ kind:"range", lab:"Время", v0:0, hint:"Ускорьте время ◐: свет молодых звёзд съедает столпы, и наружу выходят зародыши звёзд" } },
+    toy:{ kind:"range", lab:"Время", v0:0, hint:"Ускорьте время ◐: свет молодых звёзд съедает столпы, и наружу выходят зародыши звёзд. Объём облака — модель по снимкам ◐" } },
   { id:"vela", fly:null, nm:"Пульсар Паруса", sub:"Маяк в созвездии Паруса — 11 вспышек в секунду", ly:950, size:"звезда ≈20 км; облако взрыва ≈100 световых лет ◐", flat:true,
     sci:[
       "● Нейтронная звезда — сжатое ядро звезды, взорвавшейся сверхновой около 11 тысяч лет назад ◐. Масса больше солнечной, а поперечник — около 20 км.",
@@ -699,6 +699,10 @@ const ATL = (() => {
     }
   };
 
+  // v205: объёмные туманности (254-nebula.js); если WebGL2 нет — остаются прежние сцены из точек
+  const volume = id => { const N = NEB.scene(rend, id, PX, { hdr: FL.hdr !== false }); if (!N) return null;
+    N.pre = k => N.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0); return N; };
+
   /* ---------- интерфейс ---------- */
   const grid = $("atlGrid"), card = $("atlCard"), toy = $("atlToy");
   const fm = () => FLY.fmt;
@@ -734,6 +738,7 @@ const ATL = (() => {
     else if (t.kind === "catch") h = `<button class="btn at-tb" id="atlB" data-hover>${esc(t.lab)}</button><span class="mono at-tv" id="atlTv"></span><button class="tm-link" id="atlB2" aria-pressed="false" data-hover>${esc(t.lab2)}</button>`;
     else if (t.kind === "two") h = `<button class="btn at-tb" id="atlB" aria-pressed="false" data-hover>${esc(t.lab)}</button><button class="tm-link" id="atlB2" aria-pressed="false" data-hover>${esc(t.lab2)}</button>`;
     else if (t.kind === "toggle2") h = `<button class="btn at-tb" id="atlB" aria-pressed="false" data-hover>${esc(t.lab)}</button><span class="mono at-tl">${esc(t.lab2)}</span><input type="range" id="atlR" min="0" max="1000" value="1000" aria-label="${esc(t.lab2)}">`;
+    if (TRIP[o.id] && NEB.ok(rend)) h += `<button class="tm-link at-trip" id="atlTrip" data-hover>${esc(EN ? "Fly through the cloud →" : "Пролететь сквозь облако →")}</button>`;
     toy.innerHTML = `<div class="at-tr">${h}</div><p class="at-hint">${esc(t.hint)}</p>`;
     const r = $("atlR"); toyT = toyV = r ? +r.value/1000 : 1; toyB = 0;
     if (r) r.oninput = () => { toyT = +r.value/1000; playing = false; syncPlay(); };
@@ -744,7 +749,24 @@ const ATL = (() => {
       if (t.alt) b.textContent = toyB ? t.alt : t.lab; };
     const b2 = $("atlB2"); if (b2) b2.onclick = () => { const on = b2.getAttribute("aria-pressed") !== "true"; b2.setAttribute("aria-pressed", String(on));
       if (!on) pulsarOff(); else if (t.snd === "cmb") cmbOn(); else if (t.snd === "trap") blipOn(); else if (t.snd === "gw") chirpOn(); else pulsarOn(11.19); };
+    const tb = $("atlTrip"); if (tb) tb.onclick = () => trip ? tripEnd() : tripGo();
     const pl = $("atlPlay"); if (pl) pl.onclick = () => { playing = !playing; if (playing && toyT >= .999){ toyT = 0; r.value = 0; } syncPlay(); };
+  }
+  /* полёт сквозь облако: ключи [расстояние, вбок, вверх, поворот, наклон], между ними — плавная кривая. Панель на это время гаснет */
+  const TRIP = {
+    ori:[[8, .4, .2, .35, .05], [3.6, .7, .3, .75, -.12], [1.7, .5, .55, 1.25, -.22], [2.3, -.9, .3, 1.75, -.1], [5.5, -.4, 0, 1.2, .12], [16, 0, 0, .3, .15]],
+    crab:[[8, .5, .2, .4, .1], [4, .8, .3, .95, -.1], [1.9, .5, .2, 1.7, -.2], [2.4, -.6, -.3, 2.5, .1], [6, -.3, 0, 3.2, .2], [16, 0, 0, 3.6, .15]],
+    m16:[[9, -1.2, -3.2, .15, .02], [4.6, -1.6, -2.6, -.15, -.12], [3.3, -1.2, .4, -.55, -.16], [3.4, -1.5, 3.4, -.25, .05], [7, .8, 1.5, .35, .15], [16, 0, 0, .3, .15]]
+  };
+  let trip = null, off = [0, 0], pan = 1;
+  function tripGo(){ const K0 = TRIP[ATL_OBJ[oI].id]; if (!K0 || !cur || !cur.vol) return; const a = [16*zoom, 0, 0, yaw, pitch], y0 = yaw - .3, m = innerWidth < 760 ? 1.5 : 1; trip = { t:0, T:40, k:[a, ...K0.map(q => [q[0]*m, q[1], q[2], q[3] + y0, q[4]])] }; box.classList.add("at-fly-on"); tripLab(); }
+  function tripEnd(){ if (!trip) return; trip = null; yawT = yaw; pitchT = pitch; zoomT = clamp(zoom, .12, 2.2); box.classList.remove("at-fly-on"); tripLab(); }
+  const tripLab = () => { const b = $("atlTrip"); if (b) b.textContent = trip ? (EN ? "Stop the flight" : "Остановить полёт") : (EN ? "Fly through the cloud →" : "Пролететь сквозь облако →"); };
+  function tripStep(dt){
+    trip.t += dt/trip.T; if (trip.t >= 1){ const e = trip.k[trip.k.length - 1]; zoom = zoomT = e[0]/16; yaw = yawT = e[3]; pitch = pitchT = e[4]; off = [0, 0]; tripEnd(); return; }
+    const k = trip.k, n = k.length - 1, e = trip.t*trip.t*(3 - 2*trip.t)*.35 + trip.t*.65, x = e*n, i = Math.min(n - 1, Math.floor(x)), f = x - i, p = j => k[clamp(j, 0, n)], A0 = p(i - 1), A1 = p(i), A2 = p(i + 1), A3 = p(i + 2);
+    const c = j => { const L = j ? v => v : Math.log, a = L(A0[j]), b = L(A1[j]), d = L(A2[j]), g = L(A3[j]), v = b + .5*f*(d - a + f*(2*a - 5*b + 4*d - g + f*(3*(b - d) + g - a))); return j ? v : Math.exp(v); };   // расстояние — в логарифме: у облака камера замедляется
+    zoom = zoomT = c(0)/16; off = [c(1), c(2)]; yaw = yawT = c(3); pitch = pitchT = c(4);
   }
   let playing = false; const syncPlay = () => { const pl = $("atlPlay"); if (pl) pl.textContent = playing ? "❚❚" : "▶"; };
   // звук пульсара Краба: щелчок каждые 33,7 мс (29,6 оборота в секунду ●) — короткий шумовой импульс, петля в 1 с
@@ -808,10 +830,10 @@ const ATL = (() => {
   }
   function pick(i){
     oI = i; grid.querySelectorAll("[data-i]").forEach(b => b.classList.toggle("on", +b.dataset.i === oI));
-    pulsarOff(); playing = false;
+    pulsarOff(); playing = false; if (trip) tripEnd(); off = [0, 0];
     page(); toyUI(); syncPlay();
-    if (built){ if (cur){ world.remove(cur.g); cur.g.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-      cur = SCENE[ATL_OBJ[oI].id](); world.add(cur.g); const id0 = ATL_OBJ[oI].id; yaw = yawT = id0 === "bet" ? 0 : .3; pitch = pitchT = id0 === "trap" || id0 === "gw" ? .55 : id0 === "vis" ? 1.45 : .15; zoom = zoomT = ATL_OBJ[oI].id === "and" ? 1.45 : 1; }
+    if (built){ if (cur){ world.remove(cur.g); if (cur.free) cur.free(); cur.g.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      cur = volume(ATL_OBJ[oI].id) || SCENE[ATL_OBJ[oI].id](); world.add(cur.g); const id0 = ATL_OBJ[oI].id; yaw = yawT = id0 === "bet" ? 0 : .3; pitch = pitchT = id0 === "trap" || id0 === "gw" ? .55 : id0 === "vis" ? 1.45 : .15; zoom = zoomT = ATL_OBJ[oI].id === "and" ? 1.45 : cur.vol && innerWidth < 760 ? 1.7 : 1; }
     jrMark("atl", ATL_OBJ[oI].id, ATL_OBJ[oI].nm);
   }
   /* ---------- сцена ---------- */
@@ -826,33 +848,37 @@ const ATL = (() => {
     const aim = e => { if (!cur || !cur.aim) return false; const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
       ray.setFromCamera(ndc, cam); const hit = ray.intersectObject(cur.plane)[0]; if (hit){ const p = cur.plane.worldToLocal(hit.point.clone()); cur.aim(p.x, p.y); } return true; };
     cvs.addEventListener("pointerdown", e => { if (aim(e)) return; if (ATL_OBJ[oI].flat) return; drag = { x: e.clientX, y: e.clientY, a: yawT, b: pitchT }; try { cvs.setPointerCapture(e.pointerId); } catch(_){} });
-    cvs.addEventListener("pointermove", e => { if (aim(e)) return; if (!drag) return; yawT = drag.a + (e.clientX - drag.x)*.006; pitchT = clamp(drag.b + (e.clientY - drag.y)*.004, -1.2, 1.2); });
+    cvs.addEventListener("pointermove", e => { if (aim(e)) return; if (!drag) return; if (trip) tripEnd(); yawT = drag.a + (e.clientX - drag.x)*.006; pitchT = clamp(drag.b + (e.clientY - drag.y)*.004, -1.2, 1.2); });
     cvs.addEventListener("pointerup", () => { drag = null; }); cvs.addEventListener("pointercancel", () => { drag = null; });
-    cvs.addEventListener("wheel", e => { e.preventDefault(); if (ATL_OBJ[oI].still) return; zoomT = clamp(zoomT*Math.exp(e.deltaY*.0012), .45, 2.2); }, { passive: false });
+    cvs.addEventListener("wheel", e => { e.preventDefault(); if (ATL_OBJ[oI].still) return; if (trip) tripEnd(); zoomT = clamp(zoomT*Math.exp(e.deltaY*.0012), cur && cur.vol ? .12 : .45, 2.2); }, { passive: false });
   }
   function teardown(){
-    if (!built) return; pulsarOff();
+    if (!built) return; pulsarOff(); if (cur && cur.free) cur.free();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = world = sky = cur = null; built = false;
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
-    cam.aspect = w/h; const port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16, port ? h*.2 : 0, w, h); cam.updateProjectionMatrix(); }
+    cam.aspect = w/h; shift(); }
+  // сдвиг кадра от панели; в полёте (pan → 0) картинка встаёт по центру
+  function shift(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16*pan, port ? h*.2*pan : 0, w, h); cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
     if (playing){ toyT = Math.min(1, toyT + dt/(ATL_OBJ[oI].id === "m16" ? 16 : 22)); const r = $("atlR"); if (r) r.value = Math.round(toyT*1000); if (toyT >= 1){ playing = false; syncPlay(); } }
     if (ATL_OBJ[oI].id === "and" || ATL_OBJ[oI].id === "ton") toyV = toyT; else toyV += (toyT - toyV)*Math.min(1, dt*3);   // у симуляции — без сглаживания: шаг назад пересчитывает с начала
     const O = ATL_OBJ[oI];
-    if (!drag && !O.flat) yawT += dt*.03;
+    if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
+    { const pn = pan; pan += ((trip ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
+    if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
     if (cur && cur.view && !drag) pitchT = cur.view();
-    world.rotation.set(flat ? 0 : pitch, flat ? 0 : yaw, 0); world.position.z = -16*(O.still ? 1 : zoom);
+    world.rotation.set(flat ? 0 : pitch, flat ? 0 : yaw, 0); world.position.set(-off[0], -off[1], -16*(O.still ? 1 : zoom));
     if (cur){ cur.upd(t, dt, toyV, toyB); cur.g.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uT && o !== sky) o.material.uniforms.uT.value = t; }); }
     if (ATL_OBJ[oI].id === "and") hudAnd(); else if (ATL_OBJ[oI].id === "ton") hudTon();
     sky.rotation.y += dt*.002;
-    FL.render();
+    FL.render(cur && cur.pre);
   }
   function openA(i){
     if (!built) build();
@@ -861,9 +887,9 @@ const ATL = (() => {
     pick(i != null && i >= 0 ? i : oI);
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  function close(){ if (!open) return; open = atlOn = false; pulsarOff(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
+  function close(){ if (!open) return; open = atlOn = false; pulsarOff(); tripEnd(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("atl")) closeAtl(); } }, true);
+  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
   return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; } };
 })();
 const chAtl = $("chAtl");

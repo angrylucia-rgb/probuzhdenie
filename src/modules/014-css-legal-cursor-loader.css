@@ -288,6 +288,12 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
 .at-tb[aria-pressed="true"]{border-color:#9fd0ff;color:#cfe6ff}
 .at-tv{font-size:11px;color:var(--ink);min-width:15em;text-align:left}
 .at-play{font-size:14px}
+@media(max-width:759px){#chAtl .time-in{isolation:isolate}#chAtl .time-in::before{content:"";position:absolute;inset:0 -40px -40px;z-index:-1;pointer-events:none;background:linear-gradient(#02030900,#020309b8 26%,#020309d9)}}
+/* v205: полёт сквозь туманность — панель гаснет, остаётся кнопка остановки */
+.ch-atl .time-in,.at-hint,.at-tr>*{transition:opacity .9s}
+.at-fly-on .time-in,.at-fly-on .at-hint{opacity:0;pointer-events:none}
+.at-fly-on .time-in *{pointer-events:none}
+.at-fly-on .at-tr>:not(.at-trip){opacity:0;pointer-events:none;position:absolute}
 .at-hint{max-width:560px;font-size:12.5px;color:var(--muted);text-shadow:0 0 12px #020309}
 .fl-dest{display:grid;gap:10px;max-height:30vh;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.35) transparent;padding-right:6px;border-top:1px solid var(--line);padding-top:10px}
 .fl-g{display:grid;gap:2px}

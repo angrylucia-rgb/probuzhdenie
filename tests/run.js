@@ -188,6 +188,21 @@ test('relief-turn', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v205: объёмные туманности — облако сплошное, полёт сквозь него прячет панель и возвращает, время съедает столпы ---------- */
+test('nebula', async () => {
+  const p = await page(); await p.goto(B + '/#/atl/ori'); await ready(p); await until(p, s => s.h === '#/atl/ori', 60000); await sleep(12000); const v = p.viewportSize();
+  const shot = async () => { const b = await p.screenshot(); return p.evaluate(async u => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const X = im.width*.45 | 0, W = im.width*.42 | 0, Y = im.height*.12 | 0, H = im.height*.62 | 0, d = x.getImageData(X, Y, W, H).data; let n = 0, r = 0, g = 0; for (let i = 0; i < d.length; i += 4){ if (Math.max(d[i], d[i + 1], d[i + 2]) > 45) n++; r += d[i]; g += d[i + 2]; } return { n: n/(d.length/4), rb: r/(g + 1) }; }, 'data:image/png;base64,' + b.toString('base64')); };
+  const a = await shot(); ok(a.n > .22 && a.rb > 1.1, 'Орион: облако не видно ' + JSON.stringify(a));
+  await p.evaluate(() => document.getElementById('atlTrip').click()); await sleep(5000);
+  let f = await p.evaluate(() => [document.getElementById('chAtl').classList.contains('at-fly-on'), +getComputedStyle(document.querySelector('#chAtl .time-in')).opacity]); ok(f[0] && f[1] < .1, 'полёт не спрятал панель: ' + f);
+  await p.keyboard.press('Escape'); await sleep(2500); f = await p.evaluate(() => [document.getElementById('chAtl').classList.contains('at-fly-on'), +getComputedStyle(document.querySelector('#chAtl .time-in')).opacity, location.hash]); ok(!f[0] && f[1] > .9 && f[2] === '#/atl/ori', 'Esc должен остановить полёт, а не закрыть главу: ' + f);
+  await p.evaluate(() => { location.hash = '#/atl/m16'; }); await until(p, s => s.h === '#/atl/m16', 20000); await sleep(9000); const m0 = await shot(); ok(m0.n > .3, 'Столпы: облако не видно ' + JSON.stringify(m0));
+  await p.evaluate(() => { const r = document.getElementById('atlR'); r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(9000); const m1 = await shot(); ok(m1.rb < m0.rb*.93, 'Столпы не испаряются: ' + m0.rb + ' → ' + m1.rb);
+  await p.evaluate(() => { location.hash = '#/atl/crab'; }); await sleep(9000); const c = await shot(); ok(c.n > .12, 'Краб не виден ' + JSON.stringify(c));
+  clean(p); await p.done();
+});
+
 /* ---------- v204: сайт открыт в фоновой вкладке — кадров нет, но загрузка доходит до конца ---------- */
 test('load-hidden', async () => {
   const p = await page(); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await p.goto(B + '/'); await p.waitForFunction(() => document.getElementById('lpct').textContent === '100', null, { timeout: 60000, polling: 400 }); await p.done();
