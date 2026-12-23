@@ -16,16 +16,18 @@ const DNT = (() => {
   return {
     pair: (x, y) => (x === "human" && y === "g7") || (x === "g7" && y === "human"),
     TJ: dir => dir > 0 ? .02 : .95, DUR: dir => dir > 0 ? 2.7 : 2.5,
-    begin(){ S.ok = false; S.d0 = clamp(depth, 14, 15); },
+    begin(){ S.ok = false; S.d0 = clamp(this.md(depth), 14, 15); },
+    // v204: слой 15 «Нуклеосома» стоит внутри прежнего пути 14 → 15 (спираль станции VIII)
+    md: d => d <= 14 ? d : 14 + .66*(d - 14),
     // состояние для MICRO.update; null — обычный ход
     state(hE){
       if (!tr || !tr.dna) return null;
       const t = tr.t;
       if (tr.dir > 0){
-        S.d = tr.jumped ? S.d0 + (15 - S.d0)*smooth(0, 1.3, t) : S.d0;
+        S.d = tr.jumped ? S.d0 + (15 - S.d0)*smooth(0, 1.5, t) : S.d0;
         S.w = smooth(.35, 1.75, t); S.o = hE*(1 - smooth(1.7, 2.6, t)); if (tr.jumped) rect();
       } else if (!tr.jumped){ rect(); S.d = 15; S.w = 1; S.o = hE*smooth(0, .85, t); }
-      else { S.d = Math.max(0, depth); S.w = 1 - smooth(.95, 2.3, t); S.o = hE; }
+      else { S.d = 15 - (15 - this.md(Math.max(0, depth)))*smooth(.95, 2.4, t); S.w = 1 - smooth(.95, 2.3, t); S.o = hE; }
       if (!S.ok) S.w = 0;
       return S;
     } };

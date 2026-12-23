@@ -244,20 +244,21 @@ function loop(now){
     const mOn = humanOpen && jKind === "h" && loopT < 0 && hE > .9 && (pointerIn || humanTouch) && !menuOpen;
     MICRO.pointer(ndc.x, ndc.y, mOn && Math.abs(depth - 11) < .3, mOn && Math.abs(depth - 12) < .3);
     MICRO.tissue((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, mOn && Math.abs(depth - 9) < .3);
+    MICRO.nuc((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, mOn && Math.abs(depth - 15) < .3);
     const slH = stations[6].api.sleep((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, humanOpen && jId === "dream" && hE > .9 && Math.abs(depth - 1) < .2 && (pointerIn || humanTouch) && !menuOpen && !tr);
     const hv = hvR || slH || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
     if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
-    if (jId !== "dream" && act < 0 && (depth < 8.7 || depth > 12.3)) humanTouch = false;
+    if (jId !== "dream" && act < 0 && (depth < 8.7 || depth > 12.3 && depth < 14.7)) humanTouch = false;
     cur.classList.toggle("part", !!hv && hv.h > .3 || stations[6].api.lotus() >= 0);
     const tipK = hv ? hv.kind + hv.m.id : null;
     if (tipK !== tipId){
       tipId = tipK;
       if (hv){
         const m = hv.m, TYP = {long:"трубчатая", flat:"плоская", spongy:"губчатая"};
-        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "slp" ? "Гипнограмма" : hv.kind === "tis" ? "Ткани" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
+        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "slp" ? "Гипнограмма" : hv.kind === "nuc" ? "Нить хромосомы" : hv.kind === "tis" ? "Ткани" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
         ptip.querySelector("b").textContent = m.name;
         ptip.querySelector(".pd").textContent = m.desc;
-        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" || hv.kind === "tis" ? "Интересно: " : hv.kind === "slp" ? "За ночь: " : "Практика: ") + m.note)}</span>`;
+        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" || hv.kind === "tis" || hv.kind === "nuc" ? "Интересно: " : hv.kind === "slp" ? "За ночь: " : "Практика: ") + m.note)}</span>`;
       }
     }
     const tOp = hv ? clamp(hv.h*1.6, 0, 1) : 0;
@@ -472,7 +473,7 @@ function loop(now){
   if (!coarse){ const kc = 1 - Math.exp(-dt*20); cx += (mx - cx)*kc; cy += (my - cy)*kc; cur.style.transform = `translate(${cx}px,${cy}px)`; }
 
   const dnS = DNT.state(hE), hM = dnS ? dnS.o : hH;      // v198: на переходе к станции VIII микромир ведёт 214-dna-transit.js
-  const Mh = hM > .001 ? MICRO.update(dnS ? dnS.d : dPos, hM, T, px, py, portrait, dnS) : (MICRO.update(0, 0, T, px, py, portrait), 0);
+  const Mh = hM > .001 ? MICRO.update(dnS ? dnS.d : DNT.md(dPos), hM, T, px, py, portrait, dnS) : (MICRO.update(0, 0, T, px, py, portrait), 0);
   // на мягком переходе «Железо → Атом» сцена Земли не гаснет в один кадр: глубину замораживаем
   // на последнем слое, а видимость уводим плавно — ровно пока разгорается станция «Атом»
   const softTr = tr && tr.soft;
@@ -524,7 +525,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); filmQ.begin(); composer.render(dt); filmQ.end(); }
+  else if (composer){ film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, on = mscene.visible && !mobile && !portrait && filmQ.level < 5 ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; d.uFc.value.set(.69, .5, W/H); } filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

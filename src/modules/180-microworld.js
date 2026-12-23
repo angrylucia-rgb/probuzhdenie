@@ -33,7 +33,7 @@ const MICRO = (() => {
   /* v198: сквозное погружение. Соседние сцены — части одного мира: следующая лежит внутри предыдущей в точке f, в ZIN раз мельче
      и повёрнута вместе с ней. Сосуд у нейронов и сосуд слоя «Кровь» — один и тот же предмет; клетка слоя «Клетка» — чешуйка его
      стенки; её ядро — сцена «Ядро»; нить из ядра сворачивается в хромосому; из хромосомы выходит петля ДНК. */
-  const ZIN = [5, 20, 2.1/.22, 5, 2.93, 5, 5];
+  const ZIN = [5, 20, 2.1/.22, 5, 2.93, 5, 40];
   // ось сосуда в координатах слоя «Нейроны»
   const VX = 1.6, vAx = x => [x, -2.35 + .22*x + .3*Math.sin(.6*x), .42*Math.sin(.42*(x - VX))];
 
@@ -170,15 +170,17 @@ const MICRO = (() => {
     for (let i = 0; i <= NP; i++){ const r = Math.sin(i/NP*Math.PI/2); prof.push(new THREE.Vector2(Math.max(r, 1e-3), hz(r) + (i === NP ? 0 : 0))); }
     for (let i = NP - 1; i >= 0; i--){ const r = Math.sin(i/NP*Math.PI/2); prof.push(new THREE.Vector2(Math.max(r, 1e-3), -hz(r))); }
     const lathe = (pr, seg) => { const q = new THREE.LatheGeometry(pr, seg), n = q.attributes.position.count, c = new Float32Array(n*3); for (let i = 0; i < n; i++) c.set([.80, .085, .11], i*3); q.setAttribute("aCol", new THREE.BufferAttribute(c, 3)); q.setAttribute("aX", new THREE.BufferAttribute(new Float32Array(n*4), 4)); return q; };
-    const rbcM = SOLID.mat({ side: THREE.DoubleSide, fs: `float pal = 1.0 - smoothstep(0.0, 0.62, length(vO.xz)); c = mix(c, vec3(0.96, 0.34, 0.36), pal*0.42); wet = 0.45; sss = 0.95;` });
+    // v204: мембрана мягкая ●: клетка выгибается чашей от толчка курсора и чуть — от течения; aB — направление и сила в осях клетки
+    const rbcM = SOLID.mat({ side: THREE.DoubleSide, attr: "attribute vec3 aB;", vs: `float k = length(aB); if (k > 0.002){ vec3 d = aB/k; float r2 = dot(p, p), pd = dot(p, d); p += d*k*(0.42 - 0.95*r2) - d*pd*k*0.30; n = normalize(n + 1.9*k*p*dot(n, d)); }`, fs: `float pal = 1.0 - smoothstep(0.0, 0.62, length(vO.xz)); c = mix(c, vec3(0.96, 0.34, 0.36), pal*0.42); wet = 0.45; sss = 0.95;` });
     // ближние (вокруг точки входа) — подробные, дальние видны только среди нейронов и проще
     const NEAR = 10.5, NRn = Math.round((mobile ? 120 : 180)*Math.min(1, Q + .2)), NRf = Math.round((mobile ? 480 : 940)*Math.min(1, Q + .2));
     const rbc = new THREE.InstancedMesh(lathe(prof, mobile ? 18 : 26), rbcM, NRn), rbcF = new THREE.InstancedMesh(lathe(prof.filter((q, i) => i % 4 === 0 || i === prof.length - 1), 10), rbcM, NRf);
+    const aB = new THREE.InstancedBufferAttribute(new Float32Array(NRn*3), 3); aB.setUsage(THREE.DynamicDrawUsage); rbc.geometry.setAttribute("aB", aB); rbcF.geometry.setAttribute("aB", new THREE.InstancedBufferAttribute(new Float32Array(NRf*3), 3));
     for (const q of [rbc, rbcF]){ q.frustumCulled = false; q.renderOrder = -1.8; v.add(q); }
     const RB = [], mkR = (L, near) => { const r = Math.sqrt(Math.random())*1.48, t = Math.random()*TAU; return { near, x0: Math.random()*L, y: Math.cos(t)*r, z: Math.sin(t)*r, v: .5 + 1.1*(1 - r*r/4), ax: new THREE.Vector3(rn(), rn(), rn()).normalize(), w: .2 + Math.random()*.5, ph: Math.random()*TAU, q0: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*TAU, Math.random()*TAU, 0)), off: new THREE.Vector3(), sp: 0 }; };
     for (let i = 0; i < NRn; i++) RB.push(mkR(NEAR*2, true));
     const RF = []; for (let i = 0; i < NRf; i++) RF.push(mkR(sL - NEAR*2, false));
-    const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3(), wv = new THREE.Vector3(), tg = new THREE.Vector3();
+    const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3(), wv = new THREE.Vector3(), tg = new THREE.Vector3(), tq = new THREE.Quaternion();
     // точка погружения — клетка стенки, обращённая к зрителю: центр той клетки мозаики, что лежит в ряду 1 (см. endo)
     const FA = axis(2.9*.139), fv = V3(...add(FA.p, FA.B, R)), f = fv.applyQuaternion(v.quaternion);
     // клетка лежит в стенке: x — вдоль потока, z — наружу сосуда
@@ -189,7 +191,8 @@ const MICRO = (() => {
         if (on){ wv.copy(pp).sub(ro); const tp = wv.dot(rd); wv.addScaledVector(rd, -tp); const d = wv.length(), RAD = 1.25;
           if (tp > 0 && d < RAD){ const k = 1 - d/RAD; if (d > 1e-4) wv.multiplyScalar(1/d); else wv.set(0, 1, 0); tg.copy(wv).multiplyScalar(1.05*k*k*BH.on.value); tg.x *= .35; } }
         b.off.lerp(tg, Math.min(1, dt*3.4)); pp.add(b.off); wv.set(...A.p); wv.subVectors(pp, wv); const rr = Math.hypot(wv.y, wv.z); if (rr > 1.72){ const k = 1.72/rr; pp.y = A.p[1] + wv.y*k; pp.z = A.p[2] + wv.z*k; } b.sp += b.off.length()*dt*2.2; }
-      qq.setFromAxisAngle(b.ax, run*b.w + b.ph + b.sp).multiply(b.q0); ss.setScalar(Math.max(sc, 1e-3)); mm.compose(pp, qq, ss); m.setMatrixAt(i, mm); };
+      qq.setFromAxisAngle(b.ax, run*b.w + b.ph + b.sp).multiply(b.q0); ss.setScalar(Math.max(sc, 1e-3)); mm.compose(pp, qq, ss); m.setMatrixAt(i, mm);
+      if (b.near){ const o = b.off.length(), f = .10 + .07*Math.sin(run*.8 + b.ph*2); wv.copy(b.off).multiplyScalar(Math.min(.62, o*.85)/Math.max(o, 1e-4)); wv.x += f; wv.applyQuaternion(tq.copy(qq).conjugate()); aB.setXYZ(i, wv.x, wv.y, wv.z); } };
     return { g, f, fq, v, pk: 1, upd(t, vis, D){
       if (!vis) return;
       const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t; run += dt*(1 + 1.9*(1 - smooth(10.05, 10.8, D)));       // издали поток кажется медленнее — слегка ускоряем
@@ -198,7 +201,7 @@ const MICRO = (() => {
       RB.forEach((b, i) => { const s = mod2(b.x0 + run*b.v, NEAR*2) - NEAR; put(rbc, i, b, s, .5*(far ? smooth(NEAR, NEAR - .5, Math.abs(s)) : 1), dt, on); });
       // дальние обходят ближний участок: s бежит по остальной длине сосуда
       if (far) RF.forEach((b, i) => { const q = mod2(b.x0 + run*b.v, sL - NEAR*2), a = q - s0, s = a < -NEAR ? a : a + NEAR*2; put(rbcF, i, b, s, .5*smooth(NEAR, NEAR + .5, Math.abs(s))*smooth(2, 28, s + s0)*smooth(2, 28, sL - s0 - s), dt, false); });
-      rbc.instanceMatrix.needsUpdate = true; if (far) rbcF.instanceMatrix.needsUpdate = true;
+      rbc.instanceMatrix.needsUpdate = true; aB.needsUpdate = true; if (far) rbcF.instanceMatrix.needsUpdate = true;
     } };
   }
 
@@ -442,12 +445,12 @@ const MICRO = (() => {
   function nucleus(){
     const g = new THREE.Group(), RE = [3.8, 3.4, 3.3];
     // v197: чаша двойной оболочки, вскрытая спереди; изнутри на ней — кольца ядерных пор
-    const uDm = { value: 1 }, ZC = .9, NF = { fog:[.030, .018, .085, 1], fogZ:[-13.8, -9.4], u:{ uDm }, decl:"uniform float uDm;" };
+    const PORE = [], uDm = { value: 1 }, ZC = .9, NF = { fog:[.030, .018, .085, 1], fogZ:[-13.8, -9.4], u:{ uDm }, decl:"uniform float uDm;" };
     { const m = SOLID.mb(), mI = SOLID.mb(); m.ball([0, 0, 0], RE.map(x => x + .13), [.44, .36, .78], [1, 0, 0, 0], { u: 110, v: 70 }); mI.ball([0, 0, 0], RE, [.24, .18, .50], [0, 0, 0, 0], { u: 110, v: 70 });
       g.add(SOLID.mesh(m.geo(), SOLID.mat({ side:SOLID.OUT, ...NF, fs:`c *= uDm; if (vO.z > ${ZC.toFixed(2)}) discard; c *= 0.62 + 0.62*vn(vO*2.4); wet = 0.4; sss = 1.0;` }), -1.2));
       g.add(SOLID.mesh(mI.geo(), SOLID.mat({ side:SOLID.IN, ...NF, fs:`c *= uDm; if (vO.z > ${ZC.toFixed(2)}) discard; float q = fbm(vO*2.4); c *= 0.62 + 0.62*q; n = bumpN(n, q*0.11, 1.0); wet = 0.18; sss = 0.12;` }), -1.2));
       const mR = SOLID.mb(), hz = (r, k) => r*Math.sqrt(1 - (ZC/(RE[2] + k))**2); for (const [k, col] of [[.125, [.72, .64, 1.0]], [.005, [.60, .50, .94]]]){ const pt = []; for (let j = 0; j < 150; j++){ const a = j/150*TAU; pt.push([Math.cos(a)*hz(RE[0] + k, k), Math.sin(a)*hz(RE[1] + k, k), ZC]); } mR.tube(pt, .042, col, [0, 0, 0, 0], { sides: 9, loop: true }); }
-      for (let k = 0; k < 210; k++){ const d = fib(k, 210); if (d[2]*RE[2] > ZC - .15) continue; const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = [d[0]*(RE[0] - .02), d[1]*(RE[1] - .02), d[2]*(RE[2] - .02)];
+      for (let k = 0; k < 210; k++){ const d = fib(k, 210); if (d[2]*RE[2] > ZC - .15) continue; if (d[2]*RE[2] > -.2 && d[2]*RE[2] < .62) PORE.push(d); const e1 = nrm([-d[1], d[0], .001]), e2 = [d[1]*e1[2] - d[2]*e1[1], d[2]*e1[0] - d[0]*e1[2], d[0]*e1[1] - d[1]*e1[0]], c0 = [d[0]*(RE[0] - .02), d[1]*(RE[1] - .02), d[2]*(RE[2] - .02)];
         // пора: кольцо из восьми одинаковых частей ●
         for (let j = 0; j < 8; j++){ const a = j/8*TAU; mR.ball(add(add(c0, e1, Math.cos(a)*.105), e2, Math.sin(a)*.105), .044, [.84, .78, 1.0], [0, 0, 0, 0], { u: 7, v: 5 }); } }
       g.add(SOLID.mesh(mR.geo(), SOLID.mat({ ...NF, fs:`c *= uDm; wet = 0.55; sss = 0.8;` }))); }
@@ -481,6 +484,13 @@ const MICRO = (() => {
         fs:`if (abs(x.w - 0.5) < 0.000565) discard; c *= uDm; wet = 0.38; sss = 0.9; em = c*0.10; al *= uTo;` }), -2)); }
     g.add(fromArr(chr, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = [1, .95, .8]; o.s = .7; },
       `p += vec3(sin(uTime*0.5 + aRnd.x*0.8 + aRnd.y), cos(uTime*0.43 + aRnd.x*0.7), sin(uTime*0.37 + aRnd.x*0.6))*0.03; p += normalize(position)*0.06; float sp = step(0.93, fract(sin(floor(uTime*0.7 + aSeed*7.0)*12.9898 + aSeed*78.233)*43758.5453)); a = sp*0.9; s *= 1.0 + sp;`));
+    // v204: копии генов — мРНК — уходят из ядра через поры ●. Вперёд идёт «шапочка» (5′-конец) ●; размеры и частота условны ○
+    const MR = (() => { const L = mobile ? 20 : 30, m = SOLID.mb(); m.ball([0, 0, 0], 1, [1, .74, .34], [0, 0, 0, 0], { u: 9, v: 7 }); const want = [[-1, .35], [1, -.45], [.75, .7]], paths = want.map(([x, y], i) => { const W2 = nrm([x, y, 0]); let d = PORE[0], bd = -9; PORE.forEach(q => { const e = q[0]*W2[0] + q[1]*W2[1]; if (e > bd){ bd = e; d = q; } }); const at = k => [d[0]*(RE[0]*k), d[1]*(RE[1]*k), d[2]*(RE[2]*k)], s0 = TER[[3, 8, 2][i]], n = nrm(d), sd = nrm([-n[1], n[0], .4]);
+        const cv = new THREE.CatmullRomCurve3([add(s0, dir(), .25), add(s0, sd, .55), add(at(.62), sd, .42), at(.84), at(1), at(1.14), add(at(1.36), sd, -.35), add(at(1.62), sd, .15), add(at(1.95), sd, -.5)].map(p => V3(...p)), false, "centripetal"); const len = cv.getLength(), N = 260, P = cv.getSpacedPoints(N); let sp = 0, bb = 9; const pp = V3(...at(1)); P.forEach((q, j) => { const e = q.distanceTo(pp); if (e < bb){ bb = e; sp = j/N; } }); return { P, N, len, sp, ph: i*.37, T: 21 + i*4 }; });
+      const im = new THREE.InstancedMesh(m.geo(), SOLID.mat({ ...NF, fs:`c *= uDm; wet = 0.4; sss = 1.0; em = vec3(1.0, 0.62, 0.22)*0.42*uDm;` }), L*paths.length); im.frustumCulled = false; im.renderOrder = .5; g.add(im);
+      const mt = new THREE.Matrix4(), q = V3(), a = V3();
+      return { upd(t){ paths.forEach((p, i) => { const u = (t/p.T + p.ph) % 1, ln = 1.25/p.len, hd = u*(1 + ln); for (let j = 0; j < L; j++){ const s = hd - ln*j/(L - 1), k = clamp(s, 0, 1)*p.N, i0 = Math.min(p.N - 1, Math.floor(k)); q.copy(p.P[i0]).lerp(p.P[i0 + 1], k - i0);
+          const fr = smooth(.012, .06, Math.abs(s - p.sp)), w = .13*fr, ph = j*.62 - t*.55; a.set(Math.sin(ph + i), Math.cos(ph*1.23 + i*2), Math.sin(ph*.81 + 1.7)).multiplyScalar(w); q.add(a); const on = s > 0 && s < 1 ? smooth(0, .05, s)*smooth(1, .90, s) : 0, r = (j === 0 ? .072 : .040 + .008*Math.sin(j*2.4))*on; mt.makeScale(r || 1e-5, r || 1e-5, r || 1e-5).setPosition(q); im.setMatrixAt(i*L + j, mt); } }); im.instanceMatrix.needsUpdate = true; } }; })();
     const NO = [-.8, .6, .2];
     const gNO = new THREE.Group(); gNO.position.set(...NO); g.add(gNO);
     { const m = SOLID.mb(); m.ball([0, 0, 0], .56, [.92, .34, .60], [0, 0, 0, 0], { u: 56, v: 38, bump: d => 1 + .11*Math.sin(d[0]*6 + 1)*Math.sin(d[1]*7 + 2) + .06*Math.sin(d[2]*12 + d[0]*8) });
@@ -490,6 +500,7 @@ const MICRO = (() => {
       `p += vec3(sin(uTime*0.2 + aSeed*30.0), cos(uTime*0.17 + aSeed*20.0), 0.0)*0.06; a = 0.1;`));
     const fg = glow(0xff8fcf, 1.4, .3); fg.position.set(...TER[FT]); g.add(fg);
     return { g, f: V3(...TER[FT]), upd(t, vis, D){
+      if (vis) MR.upd(t);
       const x = D - 13, w = smooth(-.35, .1, x); g.rotation.y = Math.sin(t*.08)*.3*w; g.rotation.x = Math.sin(t*.06)*.1*w;
       uMo.value = smooth(.08, .74, x); uTo.value = 1 - smooth(.84, .98, x); fg.material.opacity *= 1 - smooth(.2, .7, x);
       // на слое «Клетка» ядро откликается на курсор вместе с остальными органоидами
@@ -552,9 +563,11 @@ const MICRO = (() => {
     const g = new THREE.Group(), h = new THREE.Group(); g.add(h);
     // v198: издали это петля, торчащая из хроматиды: концы загнуты внутрь неё; вблизи петля распрямляется в ту же спираль, что на станции VIII
     const uBd = { value: new THREE.Vector2() }, D0 = SOLID.dna({ bp: 22, bend: uBd }); h.add(D0);
+    // v204: спираль — свободный участок нити между двумя нуклеосомами; фаза вращения общая
+    const uPh = { value: 0 }, uFd = { value: 1 }, NU = makeNucleosomes(uPh, uFd); h.add(NU.g);
     const gl = glow(0xd060a0, 7, .12); h.add(gl); 
-    return { g, f: V3(0, 0, 0), upd(t, vis, D){ const x = D - 15, a = t*.16; D0.rotation.y = a;      // фаза общая со станцией VIII
-      const b = 1.5*(1 - smooth(-.55, -.02, x)); uBd.value.set(-Math.sin(a)*b, Math.cos(a)*b); h.rotation.z = .28*smooth(-.6, 0, x); h.position.z = -2.4*(1 - smooth(-.98, -.5, x)); } };
+    return { g, f: V3(0, 0, 0), NU, upd(t, vis, D){ const x = D - 15, a = t*.16; D0.rotation.y = a;      // фаза общая со станцией VIII
+      uPh.value = a; uFd.value = 1 - smooth(-.20, -.05, x); NU.g.visible = uFd.value > .004; NU.g.rotation.z = 0; uBd.value.set(0, 0); h.rotation.z = .28*smooth(-.6, 0, x); h.rotation.y = Math.sin(t*.10)*.10*smooth(-.9, -.6, x)*(1 - smooth(-.35, -.05, x)); } };
   }
 
   const SC = [makeTissue(), neurons(), blood(), cell(), nucleus(), chromosome(), helix()];
@@ -593,6 +606,10 @@ const MICRO = (() => {
   });
   const tmp = new THREE.Vector3(), qR = new THREE.Quaternion(), qI = new THREE.Quaternion(), qP = new THREE.Quaternion(), qT = new THREE.Quaternion(), eP = new THREE.Euler(), pv = new THREE.Vector3();
   const rcM = new THREE.Raycaster(), nd = new THREE.Vector2(), inv = new THREE.Matrix4();
+  let NHT = null; const NUC = [
+    { name:"Нуклеосома", desc:"Восемь белков-гистонов, а вокруг — чуть больше полутора витков ДНК.", note:"таких бусин в каждой клетке около 30 миллионов" },
+    { name:"Хвост гистона с меткой", desc:"Гибкий конец белка. На нём клетка ставит и снимает химические метки.", note:"одни метки связаны с активными генами, другие — с молчащими" },
+    { name:"Свободный участок ДНК", desc:"Отрезок двойной спирали между двумя бусинами, обычно от 10 до 80 пар оснований.", note:"дальше мы войдём именно в него" }];
   let CHIT = null; const ekeys = new Map(); const ELKEY = e => { if (!ekeys.has(e)) ekeys.set(e, ekeys.size + 1); return ekeys.get(e); };
   return {
     somScreen(i){ const sc = SC[1]; sc.h.updateMatrixWorld(true); const c = sc.som[i]; pv.set(c[0], c[1], c[2]).applyMatrix4(sc.g.matrixWorld).project(mcam); return [(pv.x + 1)/2*W, (1 - pv.y)/2*H]; },
@@ -613,7 +630,11 @@ const MICRO = (() => {
     roots(){ return SC.slice(1).map(q => q.h); },
     cellDbg(){ return SC[3].dbg(); },
     tissue(mx, my, on){ SC[0].pick(mx, my, on && SC[0].h.visible); },
-    cellHit(){ const T = SC[0].hit; if (T) return { kind:"tis", h:1, box:T.box, m:{ id:T.e.name, name:T.e.name, desc:T.e.desc, note:T.e.note } }; const c = CHIT; if (!c) return null; return { kind:"cell", h:Math.max(.35, c.e.ea.value), box:c.box, m:{ id:ELKEY(c.e), name:c.e.name, desc:c.e.desc, note:c.e.note } }; },
+    // слой «Нуклеосома»: бусина, хвост с меткой, свободный участок
+    nuc(mx, my, on){ NHT = null; const N = SC[6].NU; if (!on || !SC[6].h.visible || !N.g.visible) return null; N.g.updateMatrixWorld(true); const sc = N.g.matrixWorld.getMaxScaleOnAxis(); let bs = -1e9;
+      const tryP = (c, r, pri, e, key) => { pv.set(...c).applyMatrix4(N.g.matrixWorld); const z = -pv.z; pv.project(mcam); if (pv.z > 1) return; const x = (pv.x + 1)/2*W, y = (1 - pv.y)/2*H, R = r*sc/(z*Math.tan(mcam.fov*Math.PI/360))*H/2, d = Math.hypot(mx - x, my - y)/R; if (d < 1){ const k = pri*2 - d - z*.12; if (k > bs){ bs = k; NHT = { kind:"nuc", h:1, box:{ x, y, r:Math.max(24, R*.8) }, m:{ id:key, ...e } }; } } };
+      N.beads.forEach(b => tryP(b.C, 4.6, 0, NUC[0], "b")); N.marks.forEach(c => tryP(c, 1.2, 1, NUC[1], "m")); for (const y of [-3, -1.5, 0, 1.5, 3]) tryP([0, y, 0], 1.3, 1, NUC[2], "l"); return NHT; },
+    cellHit(){ if (NHT) return NHT; const T = SC[0].hit; if (T) return { kind:"tis", h:1, box:T.box, m:{ id:T.e.name, name:T.e.name, desc:T.e.desc, note:T.e.note } }; const c = CHIT; if (!c) return null; return { kind:"cell", h:Math.max(.35, c.e.ea.value), box:c.box, m:{ id:ELKEY(c.e), name:c.e.name, desc:c.e.desc, note:c.e.note } }; },
     neuronBox(){ return NH.box; },
     pickNeuron(nx, ny, on){
       NH.nid = -1;
@@ -643,10 +664,10 @@ const MICRO = (() => {
       let any = M > .003;
       eP.set(-py*.06, px*.1, 0); qP.setFromEuler(eP); if (D > 8.8) qP.premultiply(GRAB.q);     // v197: микромир тоже можно повернуть рукой
       SC.forEach((sc, k) => {
-        const L = LV[k], x = D - L;
+        const L = LV[k], x = D - L; let cn = smooth(0, 1, x);
         // появление: сосуд виден уже среди нейронов, ядро — как только открылся срез клетки, хромосома проступает на свёрнутой нити
-        const inn = k === 0 ? smooth(8.66, 8.97, D) : k === 1 || k === 2 ? smooth(9.10, 9.42, D) : k === 3 ? smooth(11, 11.2, D) : k === 4 ? smooth(11.36, 11.46, D) : k === 5 ? smooth(13.62, 13.86, D) : k === 6 ? smooth(14.02, 14.2, D) : smooth(L - .98, L - .45, D);
-        const out = k === 6 ? 1 : 1 - (k === 0 ? smooth(.60, .94, x) : smooth(.3, k === 1 ? .66 : .82, x));
+        const inn = k === 0 ? smooth(8.66, 8.97, D) : k === 1 || k === 2 ? smooth(9.10, 9.42, D) : k === 3 ? smooth(11, 11.2, D) : k === 4 ? smooth(11.36, 11.46, D) : k === 5 ? smooth(13.62, 13.86, D) : k === 6 ? smooth(14.10, 14.28, D) : smooth(L - .98, L - .45, D);
+        const out = k === 6 ? 1 : 1 - (k === 0 ? smooth(.60, .94, x) : k === 5 ? smooth(.34, .60, x) : smooth(.3, k === 1 ? .66 : .82, x));
         const o = hE*inn*out, fT = k === 4 && x > .3 && x < 1, vis = o > .003 || (hE > .003 && fT);
         sc.h.visible = vis; any = any || vis;
         sc.upd(T, vis, D);
@@ -656,11 +677,11 @@ const MICRO = (() => {
         if (x < 0 && P){ sc.s = P.s/ZIN[k]; sc.h.quaternion.copy(P.h.quaternion).multiply(P.g.quaternion); if (P.fq) sc.h.quaternion.multiply(P.fq); sc.h.position.copy(P.a); }
         else {
           sc.s = Math.pow(x < 0 ? 5 : ZIN[Math.min(6, k + 1)], clamp(x, -1.4, 1.1));
-          qR.copy(sc.g.quaternion); if (sc.fq) qR.multiply(sc.fq); qR.conjugate(); qT.copy(qI).slerp(qR, smooth(0, 1, x)); sc.h.quaternion.copy(qP).multiply(qT);
+          qR.copy(sc.g.quaternion); if (sc.fq) qR.multiply(sc.fq); qR.conjugate(); cn = smooth(0, k === 5 ? .46 : 1, x); qT.copy(qI).slerp(qR, cn); sc.h.quaternion.copy(qP).multiply(qT);
         }
         sc.g.updateMatrixWorld(true); sc.g.updateMatrix();
         tmp.copy(sc.f).applyMatrix4(sc.g.matrix).multiplyScalar(sc.s).applyQuaternion(sc.h.quaternion);
-        if (x >= 0 || !P) sc.h.position.set(0, 0, Z0).addScaledVector(tmp, -smooth(0, 1, x));
+        if (x >= 0 || !P) sc.h.position.set(0, 0, Z0).addScaledVector(tmp, -cn);      // cn — как скоро точка погружения приходит в центр: к нити нуклеосом зум ×40, поэтому раньше
         sc.a.copy(sc.h.position).add(tmp);
         // переход к станции VIII: спираль переезжает туда, где её рисует станция
         if (dn && k === 6 && dn.w > 0){ pv.set(dn.x, dn.y, .5).unproject(mcam); pv.multiplyScalar(Z0/pv.z); sc.h.position.lerp(pv, dn.w); sc.h.quaternion.slerp(dn.q, dn.w);
@@ -668,7 +689,7 @@ const MICRO = (() => {
         const s = sc.s; sc.h.scale.setScalar(s);
         if (vis){
           for (const m of sc.pm){ m.uniforms.uOpacity.value = o*(sc.pk ?? 1); m.uniforms.uSize.value = s; }
-          for (const [m, b, u] of sc.om){ if (u){ m.uniforms.uOp.value = m.uniforms.uMo ? hE*inn : o; m.depthWrite = m.userData.dw && (o > .7 || k === 0 || k === 2 || k >= 5 || !!m.uniforms.uMo || x < 0); } else m.opacity = b*o; }
+          for (const [m, b, u] of sc.om){ if (u){ m.uniforms.uOp.value = m.uniforms.uMo ? hE*inn : o; m.depthWrite = m.userData.dw && (o > .7 || k === 0 || k === 2 || k === 6 || k === 5 && o > .5 || !!m.uniforms.uMo || x < 0); } else m.opacity = b*o; }
         }
       });
       mscene.visible = any || TUN.g.visible;
