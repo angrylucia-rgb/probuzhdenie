@@ -4,122 +4,81 @@
 // становится спящим, над ним — облако сна, под ним — «монитор» с записью: ЭЭГ засыпания, гипнограмма
 // ночи, сигнал глазами из осознанного сна, медленные дельта-волны. Всё перетекает по глубине плавно:
 // вес каждого слоя — треугольная функция от глубины, облако и запись смешиваются по весам.
-// узоры Клювера для фосфенов порога сна: k — номер узора, u — свой номер точки, r — случайный вектор
-const KLV_GLSL = `vec3 klv(float k, float u, vec3 r){
-  if (k < 0.5){                                   // туннель: кольца медленно расходятся
-    float ring = floor(u*7.0), rad = 0.12 + mod(ring*0.27 + uTime*0.06, 1.9), an = r.x*3.14159 + u*50.0;
-    return vec3(cos(an)*rad*1.1, sin(an)*rad*0.72, r.z*0.05);
-  } else if (k < 1.5){                            // спираль: четыре мягких рукава
-    float arm = floor(u*4.0), rr = fract(u*13.0 + uTime*0.03), rad = 0.1 + rr*1.85;
-    float th = arm*1.5708 + log(rad + 0.05)*1.9 - uTime*0.12;
-    return vec3(cos(th)*rad*1.1 + r.y*0.05, sin(th)*rad*0.72 + r.x*0.05, r.z*0.05);
-  } else if (k < 2.5){                            // решётка: соты, чуть колышутся
-    float id = floor(u*480.0), gx = mod(id, 24.0) - 11.5, gy = floor(id/24.0) - 9.5;
-    vec2 q = vec2(gx*0.17 + mod(gy, 2.0)*0.085, gy*0.15);
-    q += vec2(sin(q.y*3.0 + uTime*0.4), cos(q.x*3.0 + uTime*0.35))*0.04;
-    return vec3(q, r.z*0.05);
-  }
-  float an, rad;                                   // паутина: лучи и кольца
-  if (fract(u*3.0) < 0.5){ an = floor(u*12.0)*0.5236 + uTime*0.02; rad = fract(u*37.0)*1.9; }
-  else { rad = (floor(fract(u*5.3)*6.0) + 1.0)*0.31; an = r.x*3.14159; }
-  return vec3(cos(an)*rad*1.1, sin(an)*rad*0.72, r.z*0.05);
-}
-`;
+// v202: точки уступили место свету. Небо сна — один лист с шейдером (пелена, узоры порога, туманность, кольцо, волны), спереди — тонкая дымка;
+// спящий — рельеф с глубиной (141-sleeper.js); запись — латунный прибор: линия, шкала и подписи. Порядок центров — по Брахма-упанишаде.
+const SKY_F = `uniform vec4 uW; uniform float uT, uTn, uRem, uL, uA, uDark; uniform vec2 uHd; varying vec2 q;
+  float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fb(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a*vn(p); p = mat2(0.80, 0.60, -0.60, 0.80)*p*2.03 + 3.7; a *= 0.5; } return s; }
+  const float CY = CYV; const float VT = VTV;
+  // пелена: занавес с мягкими складками и светящимся нижним краем
+  vec3 veil(vec2 p, float sd){ float e = VT - uL + 0.26*sin(p.x*0.85 + uT*0.16 + sd) + 0.15*sin(p.x*2.1 - uT*0.21 + sd*2.0) + 0.05*sin(p.x*5.3 + uT*0.3), h = p.y - e; if (h < -0.02) return vec3(0.0);
+    float x = p.x + 0.35*sin(h*0.8 + uT*0.10 + sd), r = 0.30 + 0.70*vn(vec2(x*3.1 + sd*5.0, uT*0.10)); r *= 0.45 + 0.55*vn(vec2(x*11.0, uT*0.17 + sd)); r *= 0.75 + 0.25*vn(vec2(x*41.0, h*0.6));
+    float b = smoothstep(-0.02, 0.10, h)*exp(-h*1.5)*1.10 + smoothstep(0.0, 0.8, h)*exp(-h*0.42)*0.42; vec3 c = mix(vec3(1.0, 0.44, 0.74), vec3(0.48, 0.38, 1.0), smoothstep(0.0, 0.75, h)); c = mix(c, vec3(0.14, 0.26, 0.78), smoothstep(0.7, 2.8, h));
+    return c*r*b; }
+  float hexd(vec2 p){ const vec2 s = vec2(1.0, 1.7320508); vec2 a = mod(p, s) - s*0.5, b = mod(p - s*0.5, s) - s*0.5; vec2 g = dot(a, a) < dot(b, b) ? a : b; g = abs(g); return 0.5 - max(dot(g, vec2(0.5, 0.8660254)), g.x); }
+  float ln(float d, float w){ return 1.0 - smoothstep(w*0.5, w*1.9, d) + 0.30*exp(-d/(w*5.0)); }
+  // формы-константы Клювера: простые полосы и соты, если смотреть на них в координатах коры (логарифм радиуса, угол)
+  float form(float k, vec2 p, float px){ float r = max(length(p), 0.03), lr = log(r), th = atan(p.y, p.x)/6.2831853, e = px/r;
+    if (k < 0.5) return ln(abs(fract(lr*2.1 - uT*0.05) - 0.5), 2.1*e*1.3);
+    if (k < 1.5) return ln(abs(fract(lr*1.15 + th*5.0 - uT*0.04) - 0.5), 1.4*e*1.3);
+    if (k < 2.5) return ln(hexd(vec2(th*16.0, lr*16.0/6.2831853 - uT*0.10)), 2.55*e*1.2);
+    float a = abs(fract(th*14.0 + uT*0.006) - 0.5), b = abs(fract(lr*1.9 + 0.10*cos(fract(th*14.0 + uT*0.006)*6.2831853) - uT*0.03) - 0.5); return max(ln(a, 2.3*e*1.1), ln(b, 1.9*e*1.2)); }
+  // туманность сновидений: одна текучая дымка с нитями; во время быстрого сна живее
+  vec3 neb(vec2 p, out float dn){ vec2 z = p*0.62, w = vec2(fb(z + vec2(0.0, uTn*0.05)), fb(z + vec2(5.2, 1.3 - uTn*0.04))); vec2 v = z + 1.9*w; float a = fb(v*1.25 + vec2(uTn*0.03, -uTn*0.05)), b = vn(v*0.9 + 9.0 + uTn*0.03), r = 1.0 - abs(fb(v*2.3 + 4.0)*2.0 - 1.0);
+    vec2 m = (p - vec2(0.25, CY + 0.15))/vec2(3.7, 1.75); float k = 1.0 - smoothstep(0.25, 1.05, length(m) + (w.x - 0.5)*0.8);
+    // сон поднимается от головы спящего
+    float s = clamp((p.y - uHd.y)/(CY - 0.7 - uHd.y), 0.0, 1.0), tx = mix(uHd.x, uHd.x + 1.0, s*s) + 0.16*sin(s*7.0 - uTn*0.5)*s, tw = 0.10 + 0.55*s; float tl = exp(-pow((p.x - tx)/tw, 2.0))*smoothstep(-0.02, 0.10, s)*(1.0 - smoothstep(0.75, 1.0, s)); k = max(k, tl*0.75);
+    dn = smoothstep(0.30, 0.78, a + 0.12)*k; vec3 c = mix(vec3(0.32, 0.26, 0.98), vec3(0.98, 0.34, 0.66), smoothstep(0.32, 0.68, b)); c = mix(c, vec3(0.16, 0.74, 0.86), smoothstep(0.52, 0.80, w.y)); c = mix(c, vec3(1.0, 0.68, 0.36), smoothstep(0.60, 0.85, w.x)*0.75);
+    return c*(dn*dn*0.95 + pow(r, 7.0)*k*0.55) + vec3(1.0, 0.92, 0.95)*pow(max(a - 0.42, 0.0)*3.0, 4.0)*k*0.20; }`;
 function makeDream(root, fig, figObjs){
-  const CY = 1.35, TY = -2.9, TW = 3.0;            // центр облака, ось монитора, полуширина монитора
+  const CY = 1.55, TY = -3.22, SCY = -1.02, SK = .00633, X0 = -3.12, X1 = 3.72, YM = .15, YS = .80;      // центр сна, ось прибора, ось спящего, поле записи
   const grp = new THREE.Group(); grp.visible = false; root.add(grp);
-  // облако сна: одни и те же точки собираются в четыре разных рисунка
-  const cloud = pts(4200*Q, (i, o) => { o.p = [0, 0, 0]; o.s = .55 + Math.random()*.75; },
-    `vec3 r = aRnd; float u = aSeed;
-     // 0 · фосфены порога сна: четыре узора Клювера (туннель, спираль, решётка, паутина) тускло перетекают друг в друга
-     float kph = uTime*0.105, kA = mod(floor(kph), 4.0), kf = smoothstep(0.62, 1.0, fract(kph));
-     vec3 p0 = mix(klv(kA, u, r), klv(mod(kA + 1.0, 4.0), u, r), kf);
-     vec2 ke = p0.xy/vec2(2.0, 1.35);
-     float a0 = (0.16 + 0.24*abs(sin(uTime*1.3 + u*60.0)))*(1.0 - smoothstep(0.75, 1.05, length(ke)));
-     vec3 c0 = mix(vec3(0.98, 0.74, 0.46), vec3(0.64, 0.56, 1.0), fract(u*3.3 + kA*0.25))*0.8;
-     // 1 · сновидения: несколько «образов» бродят облаком, в REM — живее и ярче
-     float k = floor(fract(u*7.31)*6.0);
-     vec2 cc = vec2(sin(uTime*(0.10 + k*0.03) + k*2.1)*1.45, cos(uTime*(0.085 + k*0.025) + k*1.3)*0.75);
-     vec2 dsk = normalize(r.xy + vec2(0.0001))*pow(fract(u*13.73), 0.6);
-     vec3 p1 = vec3(cc + dsk*vec2(0.6, 0.45)*(0.75 + 0.25*sin(uTime*0.5 + k)), r.z*0.4);
-     p1.xy += vec2(sin(uTime*0.9 + u*30.0), cos(uTime*0.8 + u*20.0))*0.07*(0.3 + uRem);
-     float a1 = (0.22 + 0.78*uRem)*(0.6 + 0.4*sin(uTime*0.9 + k*1.7));
-     vec3 c1 = mix(hsv(fract(k*0.17 + 0.55)), vec3(0.92, 0.88, 1.0), 0.35);
-     // 2 · осознанность: золотой край ясного окна в пелене — сон, увиденный как сон
-     float wa = u*6.2832 + uTime*0.05, wr = 1.0 + r.y*0.035;
-     vec3 p2 = vec3(cos(wa)*1.55*wr, sin(wa)*1.05*wr, r.z*0.06);
-     float a2 = (0.3 + 0.35*step(0.4, fract(wa*4.0)))*(0.8 + 0.2*sin(uTime*1.1 + u*30.0));
-     vec3 c2 = mix(vec3(1.0, 0.86, 0.56), vec3(0.95, 0.94, 1.0), step(0.7, fract(u*3.7)));
-     // 3 · дельта-волны: медленные кольца расходятся от неподвижного центра
-     float ring = floor(u*4.0), ph = fract(ring*0.25 + uTime*0.03);
-     float an = r.x*3.14159 + u*0.7;
-     vec3 p3 = vec3(cos(an)*1.25, sin(an)*0.9, 0.0)*(0.08 + ph*1.9) + vec3(0.0, 0.0, r.z*0.05);
-     float a3 = smoothstep(0.0, 0.12, ph)*(1.0 - ph)*0.9;
-     vec3 c3 = mix(vec3(0.55, 0.62, 1.0), vec3(1.0, 0.9, 0.7), 1.0 - ph);
-     p = uW.x*p0 + uW.y*p1 + uW.z*p2 + uW.w*p3;
-     a = (uW.x*a0 + uW.y*a1 + uW.z*a2 + uW.w*a3)*uSharp;
-     col = uW.x*c0 + uW.y*c1 + uW.z*c2 + uW.w*c3;
-     s *= 0.8 + 0.15*uW.z;`, 1, "uniform vec4 uW; uniform float uRem;\n" + KLV_GLSL);
-  cloud.material.uniforms.uW = { value: new THREE.Vector4(1, 0, 0, 0) };
-  cloud.material.uniforms.uRem = { value: 0 };
-  cloud.position.y = CY; cloud.userData.self = true; grp.add(cloud);
-  // ---- «Лежачий Будда»: спящий на правом боку, частицы выстроены по силуэту из PNG (sleeper_data.js) ----
-  // Сидящая фигура в лотосе при входе в ветку растворяется, на её месте проявляется лежащая.
-  const SLL = 5.8, SK = SLL/SLEEPER.W, SCY = -1.2;
-  const slW = (px, py) => [(px - SLEEPER.W/2)*SK, SCY - (py - SLEEPER.H/2)*SK];
-  const sraw = atob(SLEEPER.d), u16 = k => sraw.charCodeAt(k) | (sraw.charCodeAt(k + 1) << 8);
+  const VTOP = CY + 3.2, VL = [2.75, VTOP - (SCY - 1.25)], add = { transparent:true, depthTest:false, depthWrite:false, blending:THREE.AdditiveBlending, extensions:{ derivatives:true } };
+  const self = (o, ro) => { o.userData.self = true; o.frustumCulled = false; o.renderOrder = ro; return o; };
+  // ---- спящий ----
+  const slp = makeSleeper(SK), bed = slp.grp; bed.position.set(0, SCY, 0); grp.add(bed);
+  const HX = slp.X(205), HY = SCY + slp.Y(60);
+  // ---- небо сна ----
+  const uS = { uW:{ value:new THREE.Vector4(1, 0, 0, 0) }, uT:U.time, uTn:{ value:0 }, uRem:{ value:0 }, uL:{ value:0 }, uA:{ value:0 }, uDark:{ value:0 }, uHd:{ value:new THREE.Vector2(HX, HY) } };
+  const SV = `varying vec2 q; void main(){ q = position.xy + vec2(0.0, 1.10); gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`, SF = SKY_F.replace("CYV", CY.toFixed(2)).replace("VTV", VTOP.toFixed(2));
+  const sky = self(new THREE.Mesh(new THREE.PlaneGeometry(12.4, 8.0), new THREE.ShaderMaterial({ ...add, uniforms:uS, vertexShader:SV, fragmentShader:SF + `
+    void main(){ vec3 c = vec3(0.0); float px = fwidth(q.x), dn = 0.0, ed = smoothstep(6.1, 3.6, abs(q.x))*smoothstep(5.05, 3.4, q.y)*smoothstep(-2.85, -2.3, q.y); if (ed < 0.004) discard;
+      float calm = 1.0 - 0.80*uDark; c += (veil(q, 0.0) + 0.55*veil(q + vec2(0.7, -0.35), 2.4))*0.62*calm*(1.0 - 0.45*uW.y - 0.55*uW.z);
+      vec2 o = q - vec2(0.0, CY);
+      if (uW.x > 0.004){ float t = uT*0.10, k = mod(floor(t), 4.0), f = smoothstep(0.60, 1.0, fract(t)); vec2 p = o/vec2(1.12, 0.92); float v = form(k, p, px)*(1.0 - f); if (f > 0.0) v += form(mod(k + 1.0, 4.0), p, px)*f;
+        float m = (1.0 - smoothstep(0.35, 1.0, length(o/vec2(3.3, 1.65))))*smoothstep(0.05, 0.30, length(o)), tw = smoothstep(0.30, 0.68, fb(q*0.85 + vec2(uT*0.10, -uT*0.07))); vec3 pc = mix(vec3(1.0, 0.72, 0.42), vec3(0.62, 0.56, 1.0), vn(q*0.8 + uT*0.08)); c += pc*min(v, 1.2)*m*(0.10 + 0.62*tw)*uW.x + vec3(0.30, 0.26, 0.62)*m*0.05*uW.x; }
+      float wn = uW.y + 0.42*uW.z, ab = 1.0; vec2 ra = vec2(1.86, 1.20), pr = o; float rv = length(pr/ra), rg = max(length(pr/(ra*ra))/max(rv, 1e-3), 1e-3), rd = (rv - 1.0)/rg;      // кольцо осознанности: расстояние до эллипса
+      if (wn > 0.004){ vec3 n = neb(q, dn); float win = mix(1.0, smoothstep(-0.05, 0.35, rd), uW.z); float fl = 0.0; for (int i = 0; i < 3; i++){ float fi = float(i), ph = uT*0.13 + fi*0.37, id = floor(ph); vec2 fc = vec2(h2(vec2(id, fi)) - 0.5, h2(vec2(id, fi + 5.0)) - 0.5)*vec2(4.6, 1.7); vec2 fd = o - fc; fl += pow(sin(fract(ph)*3.14159), 6.0)*exp(-dot(fd, fd)*2.6); }
+        c += n*wn*win*(0.62 + 0.34*uRem)*(1.0 + fl*(0.4 + 0.9*uRem)); }
+      if (uW.z > 0.004){ float an = atan(pr.y/ra.y, pr.x/ra.x), w = px*1.1, a = abs(rd); vec3 go = vec3(1.0, 0.76, 0.40);
+        float gl = pow(0.5 + 0.5*cos(an - uT*0.22), 14.0) + 0.6*pow(0.5 + 0.5*cos(an - uT*0.22 - 2.7), 22.0); float ri = (1.0 - smoothstep(0.012, 0.012 + w, a))*(0.60 + 0.9*gl) + exp(-a*16.0)*(0.13 + 0.22*gl) + exp(-a*3.5)*0.050;
+        float r2 = abs(rd - 0.13), tk = abs(fract(an/6.2831853*72.0 + uT*0.05) - 0.5)*6.2831853/72.0*1.5; ri += (1.0 - smoothstep(0.003, 0.003 + w, r2))*0.32 + (1.0 - smoothstep(0.004, 0.004 + w, tk))*smoothstep(0.05, 0.05 + w, rd)*(1.0 - smoothstep(0.095, 0.095 + w, rd))*0.30;
+        c += go*ri*uW.z; if (rd < 0.0){ vec2 sq = q*13.0; float sh = h2(floor(sq)); vec2 sf = fract(sq) - 0.5; c += (vec3(0.022, 0.034, 0.105)*(1.0 - rv*rv*0.85) + vec3(0.9, 0.93, 1.0)*step(0.90, sh)*smoothstep(0.13, 0.0, length(sf))*(0.4 + 0.4*sin(uT*0.8 + sh*300.0)))*uW.z; }
+        // луч от кольца к голове спящего
+        vec2 A = vec2(-0.55, CY - 1.14), B = uHd + vec2(0.05, 0.10), d = B - A; float t = clamp(dot(q - A, d)/dot(d, d), 0.0, 1.12), dd = length(q - A - d*t), bw = mix(0.16, 0.46, t); float bm = exp(-dd*dd/(bw*bw))*smoothstep(0.0, 0.10, t)*(1.0 - smoothstep(0.92, 1.12, t)); bm *= 0.75 + 0.25*vn(vec2(dd*9.0, t*3.0 - uT*0.15)); c += go*bm*0.26*uW.z; }
+      if (uW.w > 0.004){ vec2 p = o*vec2(1.0, 1.32); float r = length(p), ph = r*1.05 - uT*0.055, l = abs(fract(ph) - 0.5)/1.05, fo = exp(-r*0.62)*smoothstep(0.12, 0.6, r); c += (vec3(0.42, 0.56, 1.0)*((1.0 - smoothstep(0.006, 0.006 + px*1.4, l))*0.50 + exp(-l*9.0)*0.13)*fo + vec3(1.0, 0.92, 0.78)*(exp(-r*r*34.0)*0.95 + exp(-r*2.6)*0.24) + vec3(0.10, 0.15, 0.42)*exp(-r*0.7)*0.32)*uW.w; }
+      // край тёмной воды под спящим
+      float wy = YBV - q.y; if (wy > -0.03){ float g = vn(vec2(q.x*2.2 + uT*0.05, wy*34.0 - uT*0.22)); vec3 kc = uW.x*vec3(0.60, 0.50, 1.0) + uW.y*vec3(0.80, 0.42, 0.90) + uW.z*vec3(1.0, 0.76, 0.42) + uW.w*vec3(0.32, 0.46, 1.0); c += kc*(pow(g, 5.0)*0.36 + 0.030)*exp(-wy*3.4)*smoothstep(-0.03, 0.02, wy)*smoothstep(4.6, 1.5, abs(q.x)); }
+      gl_FragColor = vec4(c*ed*uA, 1.0); }`.replace("YBV", (SCY + slp.YB).toFixed(3)) })), 2); sky.position.set(0, 1.10, -.35); grp.add(sky);
+  // передняя дымка: пелена, накрывшая спящего, — прозрачнее и ближе к зрителю
+  const haze = self(new THREE.Mesh(new THREE.PlaneGeometry(12.4, 8.0), new THREE.ShaderMaterial({ ...add, uniforms:uS, vertexShader:SV, fragmentShader:SF + `
+    void main(){ float ed = smoothstep(6.0, 3.4, abs(q.x))*smoothstep(1.7, 0.2, q.y)*smoothstep(-2.75, -2.1, q.y), k = uA*(uW.y + 0.55*uW.z + 0.35*uW.w); if (ed*k < 0.004) discard;
+      float a = fb(vec2(q.x*0.55 - uT*0.030, q.y*1.25 + uT*0.02)); a = smoothstep(0.40, 0.85, a); vec3 c = mix(vec3(0.40, 0.30, 0.95), vec3(0.95, 0.42, 0.70), vn(q*0.7 + 3.0)); c = mix(c, vec3(1.0, 0.74, 0.44), 0.55*uW.z); c = mix(c, vec3(0.22, 0.34, 0.95), uW.w);
+      gl_FragColor = vec4((c*a*0.17 + veil(q, 4.0)*0.10*uW.y)*ed*k, 1.0); }` })), 9); haze.position.set(0, 1.10, 1.1); grp.add(haze);
+  // в окне осознанности — сам спящий: он видит, что спит
+  slp.mini.scale.setScalar(.335); slp.mini.position.set(0, CY - .10, -.1); grp.add(slp.mini);
+  // ---- точки силуэта: дымка сна и перетекание «сидящий → лежащий» ----
+  const slW = (px, py) => [slp.X(px), SCY + slp.Y(py)], sraw = atob(SLEEPER.d), u16 = k => sraw.charCodeAt(k) | (sraw.charCodeAt(k + 1) << 8);
   const SP = []; for (let i = 0; i < SLEEPER.n; i++){ const b = i*6; SP.push([u16(b)/65535*SLEEPER.W, u16(b + 2)/65535*SLEEPER.H, sraw.charCodeAt(b + 4)/255, sraw.charCodeAt(b + 5)]); }
-  const sBody = pts(Math.min(SLEEPER.n, SLEEPER.n*Math.max(.55, Q)), (i, o) => {
-      const [x, y, l, dd] = SP[i], [wx, wy] = slW(x, y), th = Math.min(dd, 40)*SK*.9;   // объём: чем дальше от края, тем толще
-      o.p = [wx, wy, rn()*th]; o.c = mixc(C(0x9fb8ff), C(0xfff1dc), .2 + .65*l);
-      o.s = .55 + .55*Math.random() + (dd <= 2 ? .15 : 0); o.rnd = [.35 + .65*l, dd <= 2 ? 1 : 0, rn()]; },
-    `float br = sin(uTime*1.25);                    // дыхание спящего — около 12 вдохов в минуту
-     p.y += (p.y - (${SCY.toFixed(2)}))*0.018*br;
-     p.xy += vec2(sin(uTime*0.6 + aSeed*30.0), cos(uTime*0.5 + aSeed*20.0))*0.006;
-     float tw = 0.6 + 0.4*sin(uTime*1.7 + aSeed*40.0);
-     a = aRnd.x*(0.8 + 0.2*aRnd.y)*tw*0.95*uSharp;`);
-  sBody.userData.self = true; grp.add(sBody);
-  // дымка сна: частицы с верхнего края силуэта медленно поднимаются к облаку
-  const topY = {}; SP.forEach(q => { if (q[3] > 2) return; const b = Math.floor(q[0]/10); topY[b] = Math.min(topY[b] ?? 1e9, q[1]); });
-  const upE = SP.filter(q => q[3] <= 2 && q[1] < topY[Math.floor(q[0]/10)] + 5);
-  const sAura = pts(1100*Q, (i, o) => { const q = upE[Math.floor(Math.random()*upE.length)], [wx, wy] = slW(q[0], q[1]);
-      o.p = [wx, wy, rn()*.1]; o.c = mixc(C(0xb9a6ff), C(0xfff1dc), Math.random()*.6); o.s = .5 + Math.random()*.8; },
-    `float life = fract(aSeed*5.3 + uTime*(0.04 + aSeed*0.035));
-     p = position + vec3(sin(life*5.0 + aSeed*30.0)*0.08, life*0.75, 0.0);
-     a = sin(life*3.14159)*(1.0 - life)*0.32*uSharp;`);
+  const topY = {}; SP.forEach(q => { if (q[3] > 3) return; const b = Math.floor(q[0]/12); topY[b] = Math.min(topY[b] ?? 1e9, q[1]); });
+  const upE = SP.filter(q => q[3] <= 3 && q[1] < topY[Math.floor(q[0]/12)] + 6);
+  const sAura = pts(520*Q, (i, o) => { const q = upE[Math.floor(Math.random()*upE.length)], [wx, wy] = slW(q[0], q[1]);
+      o.p = [wx, wy, .25 + rn()*.2]; o.c = mixc(C(0xb9a6ff), C(0xfff1dc), Math.random()*.6); o.s = .35 + Math.random()*.55; },
+    `float life = fract(aSeed*5.3 + uTime*(0.03 + aSeed*0.025));
+     p = position + vec3(sin(life*5.0 + aSeed*30.0)*0.10, life*0.95, 0.0);
+     a = sin(life*3.14159)*(1.0 - life)*0.42*uSharp;`);
   sAura.userData.self = true; grp.add(sAura);
-  // энергетические центры на лежащем теле: Муладхара (промежность) → Сахасрара (макушка)
-  const DCC = [0xD9453B, 0xE8833A, 0xE9C548, 0x4FA66A, 0x3F8FD1, 0x6464D2, 0xA06BD0];
-  const sCh = SLEEPER.ch.map(([x, y], k) => { const g = glow(DCC[k], .9, 0), [wx, wy] = slW(x, y); g.position.set(wx, wy, .3); g.userData.self = true; grp.add(g); return g; });
-  // канал между центрами — радужный поток от корня к макушке, как у сидящей фигуры
-  const sCurve = new THREE.CatmullRomCurve3(SLEEPER.ch.map(([x, y]) => { const [wx, wy] = slW(x, y); return new THREE.Vector3(wx, wy, .25); }));
-  const sKund = pts(440*Q, (i, o) => { const t = Math.random(), v = sCurve.getPoint(t), tg = sCurve.getTangent(t);
-      o.p = [v.x, v.y, v.z]; o.rnd = [t, -tg.y, tg.x]; o.s = .8 + Math.random()*.8; },
-    `float t = aRnd.x, wv = fract(t - uTime*0.12);
-     p.xy += aRnd.yz*sin(t*40.0 + uTime*2.0 + aSeed*6.28)*0.03;
-     col = hsv(t*0.78); a = (0.22 + 0.78*pow(sin(wv*3.14159), 6.0))*0.75*uSharp;`);
-  sKund.userData.self = true; grp.add(sKund);
-  // ---- пелена другого мира: мерцающая завеса медленно опускается сверху и меняется по слоям ----
-  // засыпание — край пелены над спящим, в ней фосфены; сновидения — пелена накрыла спящего;
-  // осознанный сон — в пелене открывается ясное окно; глубокий сон — пелена темнеет и затихает
-  const VTOP = CY + 3.0, VL = [VTOP - (CY - .95), VTOP - (SCY - 1.05)];
-  const veil = pts(6200*Q, (i, o) => { o.p = [rn(), Math.pow(Math.random(), .75), 0]; o.s = .7 + Math.random()*1.0; },
-    `float ux = position.x, uy = position.y;
-     float edge = uL + 0.22*sin(ux*4.0 + uTime*0.35) + 0.12*sin(ux*9.0 - uTime*0.5);
-     float calm = 1.0 - 0.8*uDark;
-     p = vec3(ux*3.9 + sin(uy*3.0 + uTime*0.4 + ux*5.0)*0.07*calm, ${VTOP.toFixed(2)} - uy*edge,
-              0.12 + sin(ux*7.0 + uTime*0.25)*0.28 + aRnd.z*0.05);
-     float streak = 0.5 + 0.5*pow(sin(ux*23.0 + uTime*0.12 + sin(ux*3.0 + uTime*0.2)*2.0), 2.0);
-     float low = pow(uy, 5.0);
-     float sh = 0.75 + 0.25*sin(uTime*(0.4 + 0.8*calm) + aSeed*40.0);
-     a = (0.13 + 0.62*low)*streak*sh*uA*(1.0 - 0.72*uDark)*smoothstep(0.0, 0.1, uy)*smoothstep(1.0, 0.82, abs(ux));
-     vec2 dw = (p.xy - vec2(0.0, ${CY.toFixed(2)}))/vec2(1.55, 1.05);
-     a *= mix(1.0, smoothstep(0.82, 1.04, length(dw)), uWin);
-     col = mix(vec3(0.42, 0.4, 0.95), vec3(0.98, 0.64, 0.86), low)*(1.0 - 0.35*uDark);`, 1, "uniform float uL; uniform float uWin; uniform float uDark; uniform float uA;\n");
-  for (const k of ["uL", "uWin", "uDark", "uA"]) veil.material.uniforms[k] = { value: 0 };
-  veil.userData.self = true; grp.add(veil);
-  let vL = 0, vWin = 0, vDark = 0;
-  // ---- переход «сидящий → лежащий»: фигура распадается на облако светящихся частиц, облако собирается в лежащую позу ----
   // position — точка сидящей фигуры (маска HM), aRnd — точка лежащей; середина пути — общее облако, медленно кружащее
   const mStart = HM.inside, MN = Math.round(5200*Math.max(.6, Q));
   const morph = pts(MN, (i, o) => {
@@ -140,18 +99,8 @@ function makeDream(root, fig, figObjs){
      a = uA*(0.42 + 0.12*mid)*(0.7 + 0.3*sin(uTime*3.0 + aSeed*50.0));
      s *= 1.0 + 0.15*mid;`, 1, "uniform float uM; uniform float uA;\n");
   morph.material.uniforms.uM = { value: 0 }; morph.material.uniforms.uA = { value: 0 };
-  morph.userData.self = true; grp.add(morph);
-  // неподвижный свет в центре — «свидетель» (слой турии)
-  const wit = glow(0xfff1d6, 1.1, 0); wit.position.set(0, CY, .1); wit.userData.self = true; grp.add(wit);
-  // монитор: точки вдоль линии, высоту и цвет пишем из JS
-  const NT = Math.round(760*Math.max(.7, Q));
-  const trace = pts(NT, (i, o) => { o.p = [(i/(NT - 1)*2 - 1)*TW, 0, 0]; o.s = .7; o.rnd = [0, 0, 0]; },
-    `a = aRnd.x*uSharp;`);
-  const tP = trace.geometry.attributes.position, tC = trace.geometry.attributes.aColor, tA = trace.geometry.attributes.aRnd;
-  tP.setUsage(THREE.DynamicDrawUsage); tC.setUsage(THREE.DynamicDrawUsage); tA.setUsage(THREE.DynamicDrawUsage);
-  trace.position.y = TY; trace.userData.self = true; grp.add(trace);
-  const cursor = glow(0xffd88a, .55, 0); cursor.userData.self = true; grp.add(cursor);
-  // гипнограмма: типичная ночь здорового взрослого, ≈ 8 часов, циклы около 90 минут.
+  morph.userData.self = true; morph.renderOrder = 10; grp.add(morph);
+  // ---- гипнограмма: типичная ночь здорового взрослого, ≈ 8 часов, циклы около 90 минут.
   // В начале ночи больше глубокого сна (N3), к утру длиннее периоды REM
   const STG = { W: .44, R: .22, N1: 0, N2: -.22, N3: -.44 };
   const NIGHT = [["W",12],["N1",5],["N2",15],["N3",38],["N2",10],["R",10],
@@ -161,38 +110,79 @@ function makeDream(root, fig, figObjs){
                  ["N1",3],["N2",46],["R",40],["W",4]];
   const NT_MIN = NIGHT.reduce((s, x) => s + x[1], 0);
   const stageAt = s => { let m = s*NT_MIN; for (const [k, d] of NIGHT){ if (m < d) return k; m -= d; } return "W"; };
-  // гипнограмма по точкам монитора считается один раз; ступени чуть сглажены, чтобы линия была сплошной
-  const HY = new Float32Array(NT), HR = new Uint8Array(NT);
-  for (let i = 0; i < NT; i++){ const s = i/(NT - 1);
-    HY[i] = [-.003, -.0015, 0, .0015, .003].reduce((a, e) => a + STG[stageAt(clamp(s + e, 0, 1))], 0)/5; HR[i] = stageAt(s) === "R" ? 1 : 0; }
+  const HN = 1024, hd = new Uint8Array(HN*4); for (let i = 0; i < HN; i++){ const st = stageAt((i + .5)/HN); hd[i*4] = Math.round((STG[st] + .5)*255); hd[i*4 + 1] = st === "R" ? 255 : 0; hd[i*4 + 3] = 255; }
+  const hTex = new THREE.DataTexture(hd, HN, 1, THREE.RGBAFormat); hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+  // ---- прибор: латунная оправа, тёмное стекло, шкала и живая линия ----
+  const uP = { uW:uS.uW, uT:U.time, uA:uS.uA, uCur:{ value:0 }, uHv:{ value:0 }, uH:{ value:hTex } };
+  const plate = self(new THREE.Mesh(new THREE.PlaneGeometry(8.5, 1.72), new THREE.ShaderMaterial({ transparent:true, depthTest:false, depthWrite:false, extensions:{ derivatives:true }, uniforms:uP,
+    vertexShader:`varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+    fragmentShader:`uniform vec4 uW; uniform float uT, uA, uCur, uHv; uniform sampler2D uH; varying vec2 q;
+      const float X0 = ${X0.toFixed(2)}, X1 = ${X1.toFixed(2)}, YM = ${YM.toFixed(2)}, YS = ${YS.toFixed(2)};
+      float bx(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+      // четыре записи; формулы повторены в JS для сигнала глазами
+      float sig(float s){ float v = 0.0;
+        if (uW.x > 0.004){ float t = s*4.0 + uT*0.9, m = 0.5 + 0.5*sin(t*0.45); v += uW.x*((1.0 - m)*0.13*sin(62.8318*t) + m*0.24*sin(34.5575*t + 1.3) + 0.05*sin(13.1947*t + 0.4) + 0.03*sin(106.814*t + 2.2)); }
+        if (uW.y > 0.004) v += uW.y*(texture2D(uH, vec2(s, 0.5)).r - 0.5);
+        if (uW.z > 0.004){ float t = s*5.0 + uT, z = mod(t, 7.0), y = 0.04*sin(10.681*t) + 0.03*sin(24.504*t + 1.0); if (z > 1.0 && z < 3.0) y += 0.42*clamp(sin(6.2831853*(z - 1.0))*4.0, -1.0, 1.0)*smoothstep(1.0, 1.12, z)*(1.0 - smoothstep(2.88, 3.0, z)); v += uW.z*y; }
+        if (uW.w > 0.004){ float t = s*5.0 + uT*0.6; v += uW.w*(0.34*sin(6.9115*t + 0.3) + 0.10*sin(3.4558*t + 1.9) + 0.035*sin(43.982*t)); }
+        return v*YS + YM; }
+      float sg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d*clamp(dot(p - a, d)/dot(d, d), 0.0, 1.0)); }
+      void main(){ float d = bx(q, vec2(4.16, 0.80), 0.20), px = fwidth(q.x); vec3 c = vec3(0.0); float a = 0.0; if (d > px) discard;
+        float ins = d + 0.075; vec2 g = normalize(vec2(dFdx(d), dFdy(d)) + 1e-6);
+        // стекло
+        c = mix(vec3(0.020, 0.028, 0.062), vec3(0.008, 0.011, 0.026), smoothstep(0.7, -0.7, q.y)) + vec3(0.10, 0.13, 0.24)*smoothstep(0.22, 0.0, abs(q.y - 0.62 + q.x*0.02))*0.22; a = 0.80;
+        float s = (q.x - X0)/(X1 - X0), inx = smoothstep(-0.004, 0.0, s)*smoothstep(1.004, 1.0, s); vec3 gr = vec3(0.86, 0.64, 0.34);
+        // сетка и деления
+        float gx = abs(fract(s*8.0 + 0.5) - 0.5)*(X1 - X0)/8.0, gm = abs(fract(s*48.0 + 0.5) - 0.5)*(X1 - X0)/48.0, w = px*0.9, y0 = YM - 0.5*YS - 0.03; float iny = step(y0, q.y)*step(q.y, YM + 0.5*YS + 0.03);
+        c += gr*(1.0 - smoothstep(0.0, w*1.3, gx))*iny*inx*0.16; float hy = abs(fract((q.y - YM)/(0.22*YS) + 0.5) - 0.5)*0.22*YS; c += gr*(1.0 - smoothstep(0.0, w*1.3, hy))*iny*inx*(0.05 + 0.10*uW.y);
+        float big = 1.0 - smoothstep(0.004, 0.004 + w, gx), tk = max((1.0 - smoothstep(0.002, 0.002 + w, gm))*step(y0 - 0.055, q.y), big*step(y0 - 0.10, q.y))*step(q.y, y0 - 0.005); c += gr*tk*inx*0.85; c += gr*(1.0 - smoothstep(0.003, 0.003 + w, abs(q.y - y0 + 0.002)))*inx*0.60;
+        // линия записи: расстояние до ломаной
+        if (s > -0.02 && s < 1.02){ float h = 0.0105, m = 9.0; vec2 A = vec2(q.x - 4.0*h, 0.0); A.y = sig((A.x - X0)/(X1 - X0)); for (int i = 0; i < 8; i++){ vec2 B = vec2(A.x + h, 0.0); B.y = sig(clamp((B.x - X0)/(X1 - X0), 0.0, 1.0)); m = min(m, sg(q, A, B)); A = B; }
+          float past = mix(1.0, mix(0.26, 1.0, step(s, uCur)), uW.y), rem = texture2D(uH, vec2(clamp(s, 0.0, 1.0), 0.5)).g*uW.y; vec3 tc = mix(vec3(1.0, 0.90, 0.72), vec3(0.74, 0.80, 1.0), uW.w + 0.55*uW.y); tc = mix(tc, vec3(1.0, 0.50, 0.76), rem); float ef = smoothstep(0.0, 0.05, s)*inx;
+          c += tc*((1.0 - smoothstep(0.010, 0.010 + px*1.2, m))*0.95 + exp(-m*26.0)*0.30)*past*ef; float yy = sig(clamp(s, 0.0, 1.0)); c += tc*step(q.y, yy)*step(y0, q.y)*(0.05 + 0.13*rem)*past*uW.y*inx*smoothstep(-0.5, 0.4, q.y);
+          float cx = X0 + uCur*(X1 - X0); c += vec3(1.0, 0.80, 0.46)*(1.0 - smoothstep(0.004, 0.004 + px, abs(q.x - cx)))*iny*uW.y*(0.45 + 0.4*uHv); }
+        // латунь
+        float t = clamp((d + 0.0375)/0.0375, -1.0, 1.0), k = smoothstep(-0.075 - px, -0.075, d); vec3 n = vec3(g*t, sqrt(max(0.0, 1.0 - t*t))); float df = max(dot(n, normalize(vec3(-0.45, 0.78, 0.45))), 0.0), sp = pow(max(dot(n, normalize(vec3(-0.35, 0.70, 0.90))), 0.0), 30.0);
+        vec3 br = vec3(0.82, 0.56, 0.26)*(0.13 + 0.80*df + 0.10*sin(q.x*1.3 + 0.6)) + vec3(1.0, 0.86, 0.58)*sp*(0.55 + 0.45*sin(q.x*0.9 - uT*0.25)) + vec3(0.20, 0.26, 0.50)*max(-n.y, 0.0)*0.25; c = mix(c, br, k); a = mix(a, 1.0, k); c *= mix(1.0, 0.45 + 0.55*smoothstep(0.0, 0.10, -ins), 1.0 - k);
+        // винты по углам
+        vec2 sc = vec2(abs(q.x) - 3.98, abs(q.y) - 0.62); float sr = length(sc), sm = 1.0 - smoothstep(0.045, 0.045 + px, sr); vec3 sn = vec3(sc*vec2(sign(q.x), sign(q.y))/0.045, 0.6); c = mix(c, vec3(0.74, 0.50, 0.24)*(0.35 + 0.75*max(dot(normalize(sn), normalize(vec3(-0.45, 0.78, 0.6))), 0.0))*(1.0 - 0.75*(1.0 - smoothstep(0.006, 0.006 + px, abs(sc.x*0.8 + sc.y*0.6)))), sm);
+        gl_FragColor = vec4(c, a*(1.0 - smoothstep(-px, 0.0, d))*uA); }` })), 12); plate.position.set(0, TY, .2); grp.add(plate);
+  const cursor = glow(0xffd88a, .42, 0); cursor.userData.self = true; cursor.renderOrder = 13; cursor.material.depthTest = false; grp.add(cursor);
   // подписи
-  const lab = (txt, x, y, h, c) => { const s = haloLabel(txt, h, c); s.position.set(x, y, .2); grp.add(s); return s; };
-  const yl = [["Бодр.", "W"], ["REM", "R"], ["N1", "N1"], ["N2", "N2"], ["N3", "N3"]].map(([t, k]) => lab(t, -TW - .42, TY + STG[k], .25, k === "R" ? "#FFB3D9" : "#CFC6FF"));
-  const capY = TY - .74;
-  const caps = [lab("ЭЭГ засыпания: альфа 8–12 Гц → тета 4–7 Гц", 0, capY, .3),
-                lab("Гипнограмма ночи · ≈ 8 часов, циклы около 90 минут", 0, capY, .3),
-                lab("Движения глаз: Л-П-Л-П — знак, поданный из сна", 0, capY, .3),
-                lab("Глубокий сон: медленные дельта-волны 0,5–4 Гц", 0, capY, .3)];
-  const syl = [lab("А · бодрствование", 0, CY + 2.2, .34), lab("У · сновидение", 0, CY + 2.2, .34),
-               lab("У · сон узнан", 0, CY + 2.2, .34), lab("М · глубокий сон → турия", 0, CY + 2.2, .34)];
-  const lrlr = lab("Л  П  Л  П", 0, TY + .62, .22, "#FFE7B0");
+  // текст на стекле прибора лежит в его плоскости
+  const flat = (txt, x, y, h, c) => { const k = document.createElement("canvas"), g = k.getContext("2d"), F = "400 60px Forum, Georgia, serif"; g.font = F; k.width = Math.ceil(g.measureText(txt).width) + 24; k.height = 80; g.font = F; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = c; g.fillText(txt, k.width/2, 42);
+    const tx = new THREE.CanvasTexture(k); tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 4; const o = self(new THREE.Mesh(new THREE.PlaneGeometry(h*k.width/80, h), new THREE.MeshBasicMaterial({ map:tx, transparent:true, opacity:0, depthTest:false, depthWrite:false, fog:false })), 13); o.position.set(x, y, .21); grp.add(o); return o; };
+  const lab = (txt, x, y, h, c) => { const s = haloLabel(txt, h, c); s.position.set(x, y, .22); grp.add(s); return s; };
+  const yl = [["Бодр.", "W"], ["REM", "R"], ["N1", "N1"], ["N2", "N2"], ["N3", "N3"]].map(([t, k]) => flat(t, X0 - .42, TY + YM + STG[k]*YS, .235, k === "R" ? "#FFB3D9" : "#CFC6FF"));
+  const capY = TY - .54, CH0 = innerWidth < 760 ? .37 : .285;
+  const caps = [flat("ЭЭГ засыпания: альфа 8–12 Гц → тета 4–7 Гц", .30, capY, CH0, "#F1E4C6"),
+                flat("Гипнограмма ночи · ≈ 8 часов, циклы около 90 минут", .30, capY, CH0, "#F1E4C6"),
+                flat("Движения глаз: Л-П-Л-П — знак, поданный из сна", .30, capY, CH0, "#F1E4C6"),
+                flat("Глубокий сон: медленные дельта-волны 0,5–4 Гц", .30, capY, CH0, "#F1E4C6")];
+  const syl = [lab("А · бодрствование", 0, CY + 2.35, .52), lab("У · сновидение", 0, CY + 2.35, .52),
+               lab("У · сон узнан", 0, CY + 2.35, .52), lab("М · глубокий сон → турия", 0, CY + 2.35, .52)];
   const fb = []; for (const o of figObjs) if (o.material) fb.push([o, o.material.uniforms && o.material.uniforms.uOpacity ? -1 : o.material.opacity]);
-  let lie = 0, lastT = 0, rem = 0, dimWas = 1, figSaved = null;
-  const W4 = [0, 0, 0, 0];
-  // ЭЭГ засыпания: окно 4 с бежит влево; альфа волнами уступает место тете
-  const eeg0 = (tt) => { const m = .5 + .5*Math.sin(tt*.45);
-    return (1 - m)*.13*Math.sin(TAU*10*tt) + m*.24*Math.sin(TAU*5.5*tt + 1.3) + .05*Math.sin(TAU*2.1*tt + .4) + .03*Math.sin(TAU*17*tt + 2.2); };
-  // движения глаз в REM: мелкая рябь, а каждые 7 с — договорённый сигнал «влево-вправо-влево-вправо»
-  const eog = (tt) => { const q = ((tt % 7) + 7) % 7; let v = .04*Math.sin(TAU*1.7*tt) + .03*Math.sin(TAU*3.9*tt + 1);
-    if (q > 1 && q < 3) v += .42*clamp(Math.sin(TAU*(q - 1))*4, -1, 1)*smooth(1, 1.12, q)*(1 - smooth(2.88, 3, q)); return v; };
-  const delta = (tt) => .34*Math.sin(TAU*1.1*tt + .3) + .1*Math.sin(TAU*.55*tt + 1.9) + .035*Math.sin(TAU*7*tt);
+  let lie = 0, lastT = 0, rem = 0, dimWas = 1, figSaved = null, vL = 0, vDark = 0, bP = 0, bF = 13, cur = 0, hs = -1, HIT = null;
+  const W4 = [0, 0, 0, 0], KEY = [[.60, .58, 1.02], [.84, .58, .98], [1.05, .82, .54], [.34, .46, .98]], LT = [0, .16, .26, .86], CHW = [[.1, .1, .1, .1, .2, 1, .3], [.1, .1, .1, .2, 1, .25, .15], [.1, .1, .1, .2, .9, .9, .35], [.05, .05, .05, .85, .1, .15, 1]];      // свет ключа, «тело → свет», центры: глаза → горло → горло и лоб → сердце и темя
+  const eog = tt => { const q = ((tt % 7) + 7) % 7; return q > 1 && q < 3 ? clamp(Math.sin(TAU*(q - 1))*4, -1, 1)*smooth(1, 1.12, q)*(1 - smooth(2.88, 3, q)) : 0; }, eA = tt => { const q = ((tt % 7) + 7) % 7; return smooth(.8, 1.1, q)*(1 - smooth(2.9, 3.4, q)); };
+  const STN = { W:["Бодрствование", "Короткие пробуждения бывают у всех, утром их обычно не помнят.", "к утру таких пробуждений больше"],
+    R:["Быстрый сон (REM)", "Глаза быстро движутся под веками, мышцы тела расслаблены, сны самые яркие и сюжетные.", "к утру эти периоды длиннее"],
+    N1:["Стадия N1 · порог сна", "Мысли теряют порядок, вспыхивают узоры и обрывки сцен. Разбудить легко.", "занимает лишь несколько минут за раз"],
+    N2:["Стадия N2 · лёгкий сон", "На записи появляются сонные веретёна и K-комплексы, сердце и дыхание замедляются.", "на неё приходится около половины ночи"],
+    N3:["Стадия N3 · глубокий сон", "Большие медленные дельта-волны. Разбудить труднее всего.", "больше всего её в первой половине ночи"] };
+  const va = new THREE.Vector3(), eu = new THREE.Euler(), gq = new THREE.Quaternion();
   return {
-    get dim(){ return 1 - smooth(.02, .22, lie); },      // видимость сидящей фигуры
+    grp, get dim(){ return 1 - smooth(.02, .22, lie); },      // видимость сидящей фигуры
+    // курсор над гипнограммой: ночь идёт за ним, стадия называет себя
+    probe(mx, my, on){ HIT = null; if (!on || W4[1] < .8 || lie < .99){ hs = -1; return null; } const pr = (x, y) => { va.set(x, y, .2); grp.localToWorld(va); va.project(camera); return [(va.x + 1)/2*W, (1 - va.y)/2*H]; };
+      const A = pr(X0, TY + YM - .5*YS), B = pr(X1, TY + YM + .5*YS), s = (mx - A[0])/(B[0] - A[0]); if (s < -.01 || s > 1.01 || my < B[1] - 8 || my > A[1] + 22){ hs = -1; return null; }
+      hs = clamp(s, 0, .9999); const k = stageAt(hs), n = STN[k]; return HIT = { kind:"slp", h:1, box:{ x:mx, y:B[1] - 104, r:0 }, m:{ id:k, name:n[0], desc:n[1], note:n[2] } }; },
     update(t, on, d, v){
       const dt = Math.min(.1, Math.max(0, t - lastT)); lastT = t;
+      if (on) SLP.want();
       // переход без вспышки: сидящая фигура рассыпается облаком, облако собирается в лежащую (и обратно при выходе)
       lie = on ? Math.min(1, lie + dt/3.6) : Math.max(0, lie - dt/2.8);
-      const le = smooth(.8, 1, lie);                 // проявление лежащей
+      const le = smooth(.8, 1, lie), kr = SLP.k;     // проявление лежащей
       const dim = 1 - smooth(.02, .22, lie);         // растворение сидящей
       // пока сидящая растворена, прячем её совсем: общий фейд станции может вернуть ей прозрачность
       const hide = lie > .26;
@@ -204,46 +194,33 @@ function makeDream(root, fig, figObjs){
       }
       grp.visible = lie > 0;
       if (lie <= 0) return 0;
-      morph.visible = lie < .999;
-      morph.material.uniforms.uM.value = lie; morph.material.uniforms.uA.value = v*smooth(0, .05, lie)*(1 - smooth(.86, 1, lie));
+      const mk = le*kr; morph.visible = lie < .999 || kr < 1;
+      morph.material.uniforms.uM.value = lie; morph.material.uniforms.uA.value = v*smooth(0, .05, lie)*(1 - mk);
       const pres = smooth(.6, 1, lie);
       if (on) for (let k = 0; k < 4; k++) W4[k] = Math.max(0, 1 - Math.abs(clamp(d, 0, 3) - k));
       // пелена опускается медленно: и при входе, и от слоя к слою
       const tL = on && lie > .55 ? W4[0]*VL[0] + (1 - W4[0])*VL[1] : 0;
-      vL += (tL - vL)*Math.min(1, dt*(tL > vL ? .45 : 1.2));
-      vWin += (W4[2] - vWin)*Math.min(1, dt*1.2); vDark += (W4[3] - vDark)*Math.min(1, dt*1.0);
-      const vu = veil.material.uniforms; vu.uL.value = vL; vu.uWin.value = vWin; vu.uDark.value = vDark; vu.uA.value = pres*v;
-      sBody.material.uniforms.uSharp.value = le*v; sAura.material.uniforms.uSharp.value = le*v; sKund.material.uniforms.uSharp.value = le*v;
-      sCh.forEach((g, k) => { const up = k >= 5 ? 1 + .7*W4[3] : 1 - .35*W4[3];
-        g.material.opacity = Math.min(1, le*v*.95*up*(.8 + .2*Math.sin(t*1.4 - k*.7))); const sc = .9*(1.02 + .12*Math.sin(t*1.4 - k*.7)); g.scale.set(sc, sc, 1); });
-      // курсор ночи: 8 часов за 32 секунды
-      const cur = (t/32) % 1, stg = stageAt(cur);
-      rem += ((stg === "R" ? 1 : 0) - rem)*Math.min(1, dt*2);
-      const cu = cloud.material.uniforms;
-      cu.uW.value.set(W4[0], W4[1], W4[2], W4[3]); cu.uRem.value = rem; cu.uSharp.value = pres*v;
-      wit.material.opacity = pres*v*(.25*W4[2] + .95*W4[3])*(.85 + .15*Math.sin(t*.7));
-      wit.scale.setScalar(.8 + .5*W4[3]);
-      // монитор
-      for (let i = 0; i < NT; i++){
-        const s = i/(NT - 1);
-        const y0 = eeg0(s*4 + t*.9), y2 = eog(s*5 + t), y3 = delta(s*5 + t*.6);
-        const y1 = HY[i], isR = HR[i], past = s <= cur;
-        tP.array[i*3 + 1] = W4[0]*y0 + W4[1]*y1 + W4[2]*y2 + W4[3]*y3;
-        // в гипнограмме пройденная часть ночи ярче, REM подсвечен розовым
-        const r1 = isR ? 1 : .72, g1 = isR ? .6 : .76, b1 = isR ? .85 : 1;
-        tC.array[i*3] = W4[1]*r1 + (1 - W4[1])*.86; tC.array[i*3 + 1] = W4[1]*g1 + (1 - W4[1])*.84; tC.array[i*3 + 2] = W4[1]*b1 + (1 - W4[1])*1;
-        const edge = smooth(0, .04, s)*smooth(1, .96, s);
-        tA.array[i*3] = edge*(.8*(1 - W4[1]) + W4[1]*(past ? .95 : .3));
-      }
-      tP.needsUpdate = tC.needsUpdate = tA.needsUpdate = true;
-      trace.material.uniforms.uSharp.value = pres*v;
-      cursor.position.set((cur*2 - 1)*TW, TY + STG[stg], .15);
-      cursor.material.opacity = pres*v*W4[1]*.9;
-      yl.forEach(s => s.material.opacity = pres*v*W4[1]*.9);
+      vL += (tL - vL)*Math.min(1, dt*(tL > vL ? .45 : 1.2)); vDark += (W4[3] - vDark)*Math.min(1, dt);
+      // курсор ночи: 8 часов за 48 секунд или рука читателя
+      cur = hs >= 0 ? cur + (hs - cur)*Math.min(1, dt*9) : (cur + dt/48) % 1; const stg = stageAt(cur);
+      rem += ((stg === "R" ? 1 : 0) - rem)*Math.min(1, dt*2); const rw = W4[1]*rem;
+      uS.uW.value.set(W4[0], W4[1], W4[2], W4[3]); uS.uRem.value = Math.max(rem*W4[1], .35*W4[2]); uS.uTn.value += dt*(.55 + 1.1*rw); uS.uL.value = vL; uS.uDark.value = vDark; uS.uA.value = pres*v; uP.uCur.value = cur; uP.uHv.value = hs >= 0 ? 1 : 0;
+      haze.visible = W4[0] < .98;
+      // дыхание меняется с фазой: ровное и медленное в медленном сне, чаще и неровнее в быстром
+      const fT = 13*W4[0] + (12.5 + (4 + 2*Math.sin(t*.9) + 1.5*Math.sin(t*2.3))*rem)*W4[1] + 15*W4[2] + 11*W4[3]; bF += (fT - bF)*Math.min(1, dt*1.5); bP += dt*bF/60*TAU; const br = reduce ? 0 : .5 - .5*Math.cos(bP);
+      const sh = slp.sh; sh.uBt.value = br*(1 + .25*W4[3]); let r = 0, g = 0, b = 0, lt = 0; for (let k = 0; k < 4; k++){ r += W4[k]*KEY[k][0]; g += W4[k]*KEY[k][1]; b += W4[k]*KEY[k][2]; lt += W4[k]*LT[k]; }
+      const kb = .92 + .10*br + .16*rw*Math.sin(t*.7); sh.uKey.value.setRGB(r*kb, g*kb, b*kb); sh.uLt.value = lt; sh.uGold.value = W4[2];
+      for (let k = 0; k < 7; k++){ let c = 0; for (let j = 0; j < 4; j++) c += W4[j]*CHW[j][k]; slp.uCh.value[k] = c*(.78 + .34*br); }
+      const te = 5 + t; slp.set(v, mk < .999 ? mk : 1, le*kr*v*.95, eog(te), W4[2]*v*pres*eA(te)*.9, W4[2]*v*pres*.95);
+      // фигура чуть поворачивается сама, за курсором и рукой
+      const f = reduce ? 0 : 1; eu.set(Math.sin(t*.13)*.012*f, Math.sin(t*.19)*.045*f + (pointerIn && W > 760 ? ndc.x*.05 : 0), 0); bed.quaternion.setFromEuler(eu); if (GRAB.lim2 && on) bed.quaternion.premultiply(gq.copy(GRAB.q));
+      slp.mini.position.y = CY - .10 + .03*Math.sin(t*.3); slp.mini.rotation.y = Math.sin(t*.19 + .6)*.12*f;
+      sAura.material.uniforms.uSharp.value = le*v*(1 - .6*W4[3]);
+      // перо прибора: на гипнограмме — у текущей минуты, на живых записях — у правого края
+      cursor.position.set(X0 + cur*(X1 - X0), TY + YM + STG[stg]*YS, .24); cursor.material.opacity = pres*v*W4[1]*.9;
+      yl.forEach(s => s.material.opacity = pres*v*W4[1]*.95);
       caps.forEach((s, k) => s.material.opacity = pres*v*smooth(.45, .9, W4[k]));
-      syl.forEach((s, k) => s.material.opacity = (W < 760 ? 0 : 1)*pres*v*.85*smooth(.45, .9, W4[k]));   // в портрете слог уходит под шапку
-      { const q = (((5*.5 + t) % 7) + 7) % 7;        // сигнал пересекает середину окна → подпись над ним
-        lrlr.material.opacity = pres*v*W4[2]*smooth(.6, 1.2, q)*(1 - smooth(3.4, 4.2, q)); }
+      syl.forEach((s, k) => s.material.opacity = (W < 760 ? 0 : 1)*pres*v*.9*smooth(.45, .9, W4[k]));   // в портрете слог уходит под шапку
       return 1 - dim;
     }
   };
@@ -259,18 +236,19 @@ const DREAM_LV = [
          ["h","Почему именно такие узоры: в 2001 году Бресслофф, Коуэн и соавт. показали на модели, что полосы спонтанной активности в первичной зрительной коре (V1) из-за её «логарифмической» карты сетчатки видятся как туннели и спирали. Модель многое объясняет, но остаётся моделью"],
          ["t","Сверху опускается пелена — образ перехода в другой мир сна. В ней тускло мерцают узоры, которые люди часто видят на пороге сна: туннели, спирали, решётки, паутина («формы-константы» Генриха Клювера). Это образ, а не запись чьих-то видений"]],
     trad:["Мандукья-упанишада: сознание проходит четыре состояния. Первое — бодрствование, Вайшванара, «обращённое вовне»; ему соответствует звук А в слоге АУМ",
+          "Брахма-упанишада даёт каждому состоянию место в теле: бодрствование — в глазах, сновидение — в горле, глубокий сон — в сердце, турия — в темени. Эти центры и загораются на спящем от слоя к слою",
           "Тибетская йога сна начинается на этом пороге: засыпать, удерживая внимание — на образе света в горловом центре, — чтобы не потерять нить сознания",
           "Йога-нидра, «сон йогина»: лёжа, в полном расслаблении, оставаться в сознании на самой грани сна"],
     prac:"Перед сном лечь на спину, расслабить тело по частям и следить, как мысли превращаются в образы. Не удерживать и не гнать их — только заметить момент перехода. Если проснулись с идеей — запишите сразу." },
   { short:"Сновидения", kind:"dream", name:"Сон и сновидения", sub:"Ритм ночи · быстрый сон", scale:"циклы ≈ 90 мин",
     lead:"Ночь — не провал, а ритм: четыре–шесть циклов примерно по 90 минут. Медленный сон чередуется с быстрым (REM). В начале ночи больше глубокого медленного сна, к утру длиннее периоды REM — и сновидения в них ярче и сюжетнее.",
-    hint:"Курсор идёт по ночи: в REM облако оживает",
+    hint:"Ведите курсор по записи ночи — сон изменится", hintT:"Проведите пальцем по записи ночи — сон изменится",
     sci:[["s","Быстрый сон открыли Юджин Азеринский и Натаниэл Клейтман в 1953 году: глаза под веками быстро движутся, мозг активен почти как днём, а мышцы тела выключены — поэтому сон не разыгрывается движениями"],
          ["s","У взрослого REM занимает около 20–25% ночи. Остальное — медленный сон: лёгкие стадии N1 и N2 и глубокая N3"],
          ["s","Разбуженные в REM чаще всего рассказывают о сновидениях, но сны бывают и в медленном сне — обычно короче и ближе к обрывкам мыслей"],
          ["s","Сон нужен памяти: в медленном сне гиппокамп «проигрывает» события дня, и они закрепляются в коре"],
          ["h","Очищает ли сон мозг? В 2013 году у мышей нашли, что во сне межклеточное пространство мозга расширяется примерно на 60% и отходы выводятся быстрее (глимфатическая система). В 2024 году группа Miao и Франкса получила у мышей обратное — во сне выведение медленнее. Спор не закрыт"],
-         ["t","На экране — типичная гипнограмма здорового взрослого. У каждого ночь своя. Пелена накрыла спящего: внешний мир отрезан, сознание живёт среди собственных образов"]],
+         ["t","На экране — типичная гипнограмма здорового взрослого. У каждого ночь своя. Пелена накрыла спящего: внешний мир отрезан, сознание живёт среди собственных образов. Цвета и формы сна — художественный образ"]],
     trad:["Мандукья: второе состояние — сон со сновидениями, Тайджаса, «сияющее». Сознание обращено внутрь и само творит образы; ему соответствует У",
           "Аборигены Австралии — Время сновидений: мир сотворён во сне предков и продолжает им сниться",
           "Античность и Библия: сон как послание — лестница Иакова; в святилищах Асклепия больные спали ради исцеляющего сна (инкубация)",
@@ -283,7 +261,7 @@ const DREAM_LV = [
          ["s","Konkoly и соавт., 2021 (Current Biology): лаборатории в США, Франции, Германии и Нидерландах задавали спящим вопросы — например, простые примеры на сложение — и получали ответы движениями глаз прямо из сна"],
          ["s","Хотя бы раз осознанный сон видели около 55% людей, почти четверть — раз в месяц и чаще (мета-анализ Saunders и соавт., 2016)"],
          ["s","В осознанном сне сильнее работают лобные отделы коры — те, что днём отвечают за самонаблюдение и контроль; в обычном REM они приглушены"],
-         ["t","Ясное окно в пелене — образ осознанности: сон продолжается, но виден как сон. Это образ, а не изображение сна"]],
+         ["t","Золотое кольцо — образ осознанности. В нём спящий видит самого себя: сон продолжается, но виден как сон. Огоньки на веках повторяют сигнал Л-П-Л-П с записи. Это образ, а не изображение сна"]],
     trad:["Тибетский буддизм — йога сна (милам), одна из Шести йог Наропы: узнать сон как сон, научиться менять его и наконец увидеть, что и дневной мир той же природы",
           "Чжуан-цзы: ему приснилось, что он бабочка, и, проснувшись, он не мог решить — Чжуан Чжоу ли снилась бабочка, или бабочке снится Чжуан Чжоу",
           "Аристотель, «О сновидениях»: иногда во сне что-то в нас говорит, что являющееся — лишь сон"],
@@ -296,7 +274,7 @@ const DREAM_LV = [
          ["h","Сохранение осознанности в глубоком сне описывают опытные практики («ясный свет», турия). Лабораторные работы об этом есть, но пока на малых группах"],
          ["h","На пороге смерти: van Lommel и соавт., 2001 (Lancet) — 18% из 344 пациентов после остановки сердца рассказали о переживаниях, близких к смерти. AWARE II (Parnia и соавт., 2023): у части реанимируемых ЭЭГ возвращалась к почти нормальной — местами спустя час реанимации, — а часть выживших помнила осознанные переживания"],
          ["h","Borjigin и соавт.: в 2013 году у крыс в первые 30 секунд после остановки сердца — всплеск согласованных гамма-волн; в 2023 году похожий всплеск увидели у двух из четырёх умирающих пациентов после отключения ИВЛ. Это говорит об остаточной работе мозга, но не решает, что такое сознание"],
-         ["t","Пелена темнеет и затихает; расходящиеся кольца — образ медленных волн; неподвижный свет в центре — символ «свидетеля», о котором говорят традиции"]],
+         ["t","Пелена темнеет и затихает, тело становится светом; расходящиеся кольца — образ медленных волн; неподвижный свет в центре — символ «свидетеля», о котором говорят традиции"]],
     trad:["Мандукья: третье состояние — глубокий сон, Праджня, «сплошное сознание», без желаний и без образов; ему соответствует М. Четвёртое, турия, — тишина после АУМ: не обращённое ни внутрь, ни вовне, мирное, недвойственное — это Атман",
           "Тибетский буддизм — йога ясного света: узнать свет сознания в глубоком сне. По учению, то же узнавание нужно и в момент смерти, в бардо",
           "Рамана Махарши: то «Я», что было и в бодрствовании, и во сне, и в глубоком сне, и есть истинное; путь к нему — вопрос «Кто я?»"],

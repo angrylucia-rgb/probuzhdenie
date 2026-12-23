@@ -211,6 +211,7 @@ body.j-white .ch-human .back{pointer-events:auto;color:#5a4e38}
 body.j-white .hd-grid{opacity:0;visibility:hidden}
 body.j-white #tLang,body.j-white #qkBtn,body.j-white #btnHuman,body.j-white #btnEarth,body.j-white #btnIz,body.j-white #btnPath,body.j-white #btnTime,body.j-white #btnTree,body.j-white #btnSearch,body.j-white .brand{opacity:0;pointer-events:none}
 body.j-white .act{color:#5a4e38}
+body.j-dream .foot .right{opacity:0;transition:opacity .9s}
 body.j-white .vign,body.j-white .grain,body.j-white .shade,body.j-white .foot,body.j-white .gauge{opacity:0!important;pointer-events:none}
 body.j-white .st,body.j-white .portal,body.j-white .intro{opacity:0!important;visibility:hidden!important}
 body.j-white .cur{border-color:rgba(90,78,56,.35)}

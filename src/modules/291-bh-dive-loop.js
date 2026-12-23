@@ -78,6 +78,7 @@ function loop(now){
   const hH = jKind === "h" ? hE : 0, hEa = jKind === "e" || jKind === "a" || jKind === "g" ? hE : 0;
   stations[6].api.look(jKind === "h" ? dPos : 0, hH, stations[6].vis);
   if (humanOpen){ const Lr = Math.round(depth); if (Lr >= 0 && Math.abs(depth - Lr) < .35 && Lr !== shownLevel && Lr < JL.length) renderLevel(Lr); depthMark(); }
+  { const dr = humanOpen && jId === "dream"; if (dr !== document.body.classList.contains("j-dream")) document.body.classList.toggle("j-dream", dr); }
   { const white = humanOpen && jKind === "a" && depth < .45 && hE > .05;
     if (white !== document.body.classList.contains("j-white")){ document.body.classList.toggle("j-white", white); Music.om(white); } }
   diveT = clamp(diveT + Math.sign(diveGoal - diveT)*dt/(reduce ? .45 : 1.7), 0, 1);
@@ -243,19 +244,20 @@ function loop(now){
     const mOn = humanOpen && jKind === "h" && loopT < 0 && hE > .9 && (pointerIn || humanTouch) && !menuOpen;
     MICRO.pointer(ndc.x, ndc.y, mOn && Math.abs(depth - 11) < .3, mOn && Math.abs(depth - 12) < .3);
     MICRO.tissue((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, mOn && Math.abs(depth - 9) < .3);
-    const hv = hvR || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
+    const slH = stations[6].api.sleep((ndc.x + 1)/2*W, (1 - ndc.y)/2*H, humanOpen && jId === "dream" && hE > .9 && Math.abs(depth - 1) < .2 && (pointerIn || humanTouch) && !menuOpen && !tr);
+    const hv = hvR || slH || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
     if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
-    if (act < 0 && (depth < 8.7 || depth > 12.3)) humanTouch = false;
+    if (jId !== "dream" && act < 0 && (depth < 8.7 || depth > 12.3)) humanTouch = false;
     cur.classList.toggle("part", !!hv && hv.h > .3 || stations[6].api.lotus() >= 0);
     const tipK = hv ? hv.kind + hv.m.id : null;
     if (tipK !== tipId){
       tipId = tipK;
       if (hv){
         const m = hv.m, TYP = {long:"трубчатая", flat:"плоская", spongy:"губчатая"};
-        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "tis" ? "Ткани" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
+        ptip.querySelector(".pk").textContent = hv.kind === "mus" ? "Мышцы" : hv.kind === "org" ? "Органы" : hv.kind === "slp" ? "Гипнограмма" : hv.kind === "tis" ? "Ткани" : hv.kind === "neu" ? "Нервная ткань" : hv.kind === "cell" ? "Строение клетки" : "Кость · " + TYP[m.type];
         ptip.querySelector("b").textContent = m.name;
         ptip.querySelector(".pd").textContent = m.desc;
-        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" || hv.kind === "tis" ? "Интересно: " : "Практика: ") + m.note)}</span>`;
+        ptip.querySelector(".pn").innerHTML = `<i class="mk ${hv.kind === "bone" ? "s" : "d t"}"></i><span>${esc((hv.kind === "bone" ? "Строение: " : hv.kind === "neu" ? "Скорость: " : hv.kind === "cell" || hv.kind === "tis" ? "Интересно: " : hv.kind === "slp" ? "За ночь: " : "Практика: ") + m.note)}</span>`;
       }
     }
     const tOp = hv ? clamp(hv.h*1.6, 0, 1) : 0;

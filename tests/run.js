@@ -166,6 +166,19 @@ test('tissue', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v202: сон — карты спящего пришли, четыре слоя листаются, стадии на записи ночи называют себя ---------- */
+test('dream', async () => {
+  const p = await page(); const got = new Set(); p.on('response', r => { const m = /maps\/(sleep-\w+)\.webp/.exec(r.url()); if (m && r.status() === 200) got.add(m[1]); });
+  await p.goto(B + '/#/j/dream/1'); await ready(p); let s = await until(p, s => s.h === '#/j/dream/1', 60000); await sleep(14000);
+  ok(got.size === 3, 'карты спящего: ' + [...got].join(', '));
+  const v = p.viewportSize(), names = new Set();
+  for (let k = 0; k < 2 && names.size < 2; k++) for (const x of [.56, .60, .66, .72, .78, .84]) for (const y of [.80, .84]){ await p.mouse.move(v.width*x - 9, v.height*y); await p.mouse.move(v.width*x, v.height*y, { steps: 2 }); await sleep(700);
+    const n = await p.evaluate(() => { const e = [...document.querySelectorAll('.pk')].find(e => e.textContent === 'Гипнограмма'); return e && +e.parentElement.style.opacity > .5 ? e.parentElement.querySelector('b').textContent : ''; }); if (n) names.add(n); }
+  ok(names.size >= 2, 'стадии сна: ' + [...names].join(', '));
+  for (const [b, h] of [['hdDown', '#/j/dream/2'], ['hdDown', '#/j/dream/3'], ['hdUp', '#/j/dream/2']]){ await p.evaluate(b => document.getElementById(b).click(), b); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'ждали ' + h + ': ' + s.h); await sleep(2500); }
+  clean(p); await p.done();
+});
+
 /* ---------- v198: сквозное погружение нейроны → … → ДНК и обратно: без вспышки, без ошибок шейдеров ---------- */
 test('micro-dive', async () => {
   const p = await page(); await p.goto(B + '/#/j/human/10'); await ready(p); await until(p, s => s.h === '#/j/human/10', 60000);

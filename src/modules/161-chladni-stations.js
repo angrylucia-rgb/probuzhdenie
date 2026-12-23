@@ -762,7 +762,7 @@ g => {
             // спящий — приглушённый силуэт: иначе тысячи сложенных точек сливаются в белое пятно
             if (H.dr){ kosha.material.uniforms.uProg.value *= 1 - le; kund.material.uniforms.uProg.value *= 1 - le; body.material.uniforms.uSolid.value = .8*le; aura.material.uniforms.uSolid.value = .8*le; } }
   };
-  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, relief: rel, lensM, lotus: () => SUB.pick, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
+  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, relief: rel, lensM, lotus: () => SUB.pick, sleep: (mx, my, on) => DREAM.probe(mx, my, on), dream: DREAM.grp, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
     spinePt(out){ const Rb = refs[2], w = Rb.pl.geometry.parameters.width, c = RLU.uCm.value, k = HMAP.depth(3, SPINE_UV[0], 1 - SPINE_UV[1])*RLU.uPx.value*RLU.uRk.value/Math.max(c.z, .5), x = (SPINE_UV[0] - .5)*w, y = (.5 - SPINE_UV[1])*w; out.set(x + (c.x - x)*k, y + (c.y - y)*k, c.z*k); return Rb.pl.localToWorld(out); } };
   return upd;
 },

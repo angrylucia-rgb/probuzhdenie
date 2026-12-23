@@ -3,7 +3,7 @@
    Пока человек читает слой и ничего не движется, рисуем будущие сцены по одному предмету в крошечный невидимый кадр. */
 const PREWARM = (() => {
   let Q0 = null, i = 0, rt = null, still = 0, next = 0;
-  const build = () => { const L = []; for (const [root, cam] of [[stations[6].api.relief, camera], [stations[6].api.lensM, camera], ...MICRO.roots().map(g => [g, mcam]), [stations[7].g, camera]]) root.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) L.push([o, cam]); }); return L; };
+  const build = () => { const L = []; for (const [root, cam] of [[stations[6].api.relief, camera], [stations[6].api.lensM, camera], [stations[6].api.dream, camera], ...MICRO.roots().map(g => [g, mcam]), [stations[7].g, camera]]) root.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) L.push([o, cam]); }); return L; };
   return { get left(){ return Q0 ? Q0.length - i : -1; },
     tick(dt, now){
       if (Q0 && i >= Q0.length) return;
