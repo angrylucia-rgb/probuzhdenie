@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-TNL7OUxjDYIz/554tcIyvXrgrQ+QL9UqKBRZHzDDukA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-z0ohJBQPV2AwaisQ++/IngQsK5cyVcVdL3M42iliGuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -7641,7 +7641,7 @@ function makeNucleosomes(uPh, uFd){
       const T1 = nz(mad(mad([0, 0, 0], b.N, -Math.cos(a)), b.T, Math.sin(a))), sd = i < 4 ? -1 : 1, pt = []; let q = mad(c, T1, 1.1), d = nz(mad(T1, b.A, sd*(.45 + rs()*.8))); for (let j = 0; j < 15; j++){ pt.push(q); d = nz([d[0] + (rs() - .5)*.75, d[1] + (rs() - .5)*.75, d[2] + (rs() - .5)*.75]); q = mad(q, d, .46); }
       mH.tube(pt, t => .20 - .07*t, HC[k].map(z => z*.92 + .06), t => [bi, i, 1, t], { sides:6 });
       if ((i + bi) % 2 === 0) marks.push(pt[11]) && mH.ball(pt[11], .34, (i + bi) % 4 ? [1, .80, .36] : [.76, .56, 1], [bi, i, 2, .78], { u:12, v:9 }); }); });
-  g.add(S.mesh(mH.geo(), S.mat({ ...FG, u, decl:"uniform float uPh, uFd;", bump:[1.5, .10, 1], vs:`if (x.z > 0.5){ float k = x.w*x.w*0.55; p += vec3(sin(uTime*0.7 + x.y*2.1 + x.x), cos(uTime*0.6 + x.y*1.7), sin(uTime*0.53 + x.y*2.9 + x.x*1.3))*k; }`,
+  g.add(S.mesh(mH.geo(), S.mat({ ...FG, u, decl:"uniform float uPh, uFd;", bump:[1.0, .035, 1], vs:`if (x.z > 0.5){ float k = x.w*x.w*0.55; p += vec3(sin(uTime*0.7 + x.y*2.1 + x.x), cos(uTime*0.6 + x.y*1.7), sin(uTime*0.53 + x.y*2.9 + x.x*1.3))*k; }`,
     fs:TOP + ` wet = 0.42; sss = 0.95; c *= 0.72 + 0.5*fbm(vO*1.1); if (x.z > 1.5){ em = c*(0.35 + 0.30*sin(uTime*1.3 + x.y*2.0 + x.x)); wet = 0.8; } al *= uFd;` }), .1));
   // дальние петли той же нити — в дымке: видно, что бусин множество
   if (!mobile) for (const [p, r, s] of [[[-17, 6, -17], [.5, 1.1, 1.9], 1.05], [[19, -9, -21], [2.2, -.7, .6], 1.15]]){ const c = new THREE.Group(); g.children.slice(0, 2).forEach(o => { const q = new THREE.Mesh(o.geometry, o.material); q.frustumCulled = false; q.renderOrder = o.renderOrder - .3; c.add(q); }); c.position.set(...p); c.rotation.set(...r); c.scale.setScalar(s); g.add(c); }
