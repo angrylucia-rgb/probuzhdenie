@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-yJPPX0tLWFHr+dzC4pPnvFMrZONRV+USr7e530w0e1U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-/tDONlYrC4Vg07FnIXZZ2qrdZrmr0fR+sYYDovC9Fu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -462,7 +462,7 @@ body.j-white .dot{background:#b09a6a}
 .seg button{color:var(--muted);padding:7px 16px;border-radius:999px}
 .seg button[aria-pressed="true"]{background:var(--brass);color:var(--night)}
 .hlist{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:2px}
-.hlist button{width:100%;display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;padding:9px 10px;border-radius:3px;transition:background .3s}
+.hlist button{width:100%;display:grid;grid-template-columns:22px minmax(min-content,1fr) minmax(0,auto);gap:14px;align-items:center;padding:9px 10px;border-radius:3px;transition:background .3s}
 .hlist button:hover{background:rgba(214,172,94,.06)}
 .hlist button[aria-current="true"]{background:rgba(214,172,94,.12)}
 .hlist .dotc{width:12px;height:12px;border-radius:50%;justify-self:center}
@@ -1146,7 +1146,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 .bio-jr-c div button:hover{background:rgba(214,172,94,.15)}
 @media (max-width:760px){.bio-jr{left:12px;right:12px;top:70px;bottom:auto;height:calc(42vh - 80px)}.bio-jr-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.bio-jr-c{flex:0 0 min(44vw,200px);scroll-snap-align:start}.bio-jr-c h5{font-size:15px}.bio-jr-c p{display:none}.bio-jr-c div{flex-wrap:nowrap}.bio-jr-c div button{padding:4px 7px;font-size:10px;letter-spacing:.05em}}
 .ch-bio.bio-rise{filter:brightness(0);transition:filter .6s ease-in}
-.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/2e9dc88092/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
+.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/dabc75fab7/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
 .ch-bio.bio-mech.bio-jr-on .bio-jrbg{display:block}
 .ch-bio:not(.bio-mech) .bio-jrbg,.ch-bio:not(.bio-jr-on) .bio-jrbg,.ch-bio:not(.bio-mech) .bio-jr{display:none!important}
 .bio-jr.on-pages{left:0;right:0;top:0;bottom:0;overflow:visible;pointer-events:none}
@@ -2280,15 +2280,100 @@ const ANAT = (() => {
   return { paint };
 })();
 
-const REFIMG = {"mus": "v/2e9dc88092/refimg/mus.webp", "org": "v/2e9dc88092/refimg/org.webp", "bone": "v/2e9dc88092/refimg/bone.webp", "mus_d": "v/2e9dc88092/refimg/mus_d.png", "org_d": "v/2e9dc88092/refimg/org_d.png", "bone_d": "v/2e9dc88092/refimg/bone_d.png", "body": "v/2e9dc88092/refimg/body.webp", "mus_s": "v/2e9dc88092/refimg/mus_s.png", "org_s": "v/2e9dc88092/refimg/org_s.png", "bone_s": "v/2e9dc88092/refimg/bone_s.png"};
-const REGIONS = {"mus": [{"id": 1, "key": "head", "name": "Мимические мышцы", "desc": "Больше 40 мышц лица создают выражения — от улыбки до сосредоточенности.", "note": "Расслабьте лоб, челюсть и язык — лицо первым выдаёт напряжение.", "fx": 0, "type": null, "parts": [[0.5077, 0.1775, 0.0828]], "c": [0.5065, 0.1685], "n": 20252}, {"id": 2, "key": "neck", "name": "Мышцы шеи", "desc": "Грудино-ключично-сосцевидная мышца поворачивает и наклоняет голову.", "note": "Медленные наклоны головы на выдохе, по 5 в каждую сторону.", "fx": 0, "type": null, "parts": [[0.5137, 0.2982, 0.0612]], "c": [0.5094, 0.2921], "n": 9408}, {"id": 3, "key": "trap", "name": "Трапециевидная мышца", "desc": "Поднимает и сводит лопатки; первой копит напряжение от стресса.", "note": "На выдохе опустите плечи и почувствуйте, как удлиняется шея.", "fx": 0, "type": null, "parts": [[0.4327, 0.32, 0.0271], [0.5812, 0.3195, 0.0271]], "c": [0.5079, 0.3195], "n": 4768}, {"id": 4, "key": "delt", "name": "Дельтовидная мышца", "desc": "Поднимает руку в сторону, вперёд и назад.", "note": "Медленные круги плечами — 10 вперёд и 10 назад.", "fx": 0, "type": null, "parts": [[0.3521, 0.3854, 0.0447], [0.6629, 0.3844, 0.0439]], "c": [0.5089, 0.3838], "n": 12439}, {"id": 5, "key": "pec", "name": "Большая грудная мышца", "desc": "Приводит руку к телу и вращает её внутрь; помогает глубокому вдоху.", "note": "Раскрытие груди у стены: ладонь на стене, мягкий поворот корпуса.", "fx": 0, "type": null, "parts": [[0.4415, 0.4105, 0.0722], [0.5693, 0.4096, 0.0693]], "c": [0.5029, 0.4099], "n": 32917}, {"id": 6, "key": "arm", "name": "Бицепс и трицепс", "desc": "Бицепс сгибает руку в локте и разворачивает ладонь вверх, трицепс разгибает.", "note": "Отжимания от стены и сгибания рук с лёгким весом.", "fx": 0, "type": null, "parts": [[0.3491, 0.5072, 0.0573], [0.666, 0.5086, 0.0567]], "c": [0.5044, 0.5072], "n": 21151}, {"id": 7, "key": "fore", "name": "Мышцы предплечья", "desc": "Около двадцати мышц управляют кистью и пальцами.", "note": "Растяжка запястий: ладонь от себя, пальцы мягко к себе.", "fx": 0, "type": null, "parts": [[0.3222, 0.651, 0.0577], [0.6915, 0.6497, 0.0587]], "c": [0.51, 0.6503], "n": 22290}, {"id": 8, "key": "obl", "name": "Косые мышцы живота", "desc": "Поворачивают и наклоняют корпус, помогают полному выдоху.", "note": "Мягкие скрутки сидя на выдохе.", "fx": 0, "type": null, "parts": [[0.4178, 0.5915, 0.0585], [0.6007, 0.594, 0.0536]], "c": [0.5082, 0.5852], "n": 18751}, {"id": 9, "key": "abs", "name": "Прямая мышца живота", "desc": "Сгибает корпус и вместе с другими мышцами пресса держит внутренние органы.", "note": "Планка 30–60 секунд, Навасана — поза лодки.", "fx": 0, "type": null, "parts": [[0.5064, 0.6342, 0.1174]], "c": [0.5061, 0.6322], "n": 44750}, {"id": 10, "key": "thigh", "name": "Мышцы бедра", "desc": "Четырёхглавая мышца — одна из самых сильных в теле, разгибает колено; приводящие мышцы сводят ноги.", "note": "Уткатасана — поза стула, и медленные приседания.", "fx": 0, "type": null, "parts": [[0.2959, 0.7853, 0.0859], [0.4134, 0.8774, 0.067], [0.7024, 0.7828, 0.0842]], "c": [0.4549, 0.8102], "n": 38195}, {"id": 11, "key": "knee", "name": "Сухожилия колена", "desc": "Сухожилие четырёхглавой мышцы охватывает надколенник и переходит в связку.", "note": "Стоя, не блокируйте колени — держите их мягкими.", "fx": 0, "type": null, "parts": [[0.2164, 0.8509, 0.0602], [0.8116, 0.8443, 0.0591]], "c": [0.5106, 0.8458], "n": 21037}, {"id": 12, "key": "shin", "name": "Мышцы голени", "desc": "Икроножная и камбаловидная поднимают тело на носки, передняя большеберцовая поднимает стопу.", "note": "Подъёмы на носки — 3 подхода по 15 раз.", "fx": 0, "type": null, "parts": [[0.6674, 0.8709, 0.0618], [0.4855, 0.8206, 0.0875]], "c": [0.5352, 0.843], "n": 34387}, {"id": 13, "key": "foot", "name": "Мышцы стопы", "desc": "Держат своды стопы — природную пружину тела.", "note": "Ходьба босиком и перекаты с пятки на носок.", "fx": 0, "type": null, "parts": [[0.3668, 0.7726, 0.0371], [0.6692, 0.7713, 0.0455]], "c": [0.5485, 0.7718], "n": 11340}], "org": [{"id": 1, "key": "vess", "name": "Кровеносные сосуды", "desc": "Артерии (красные) несут кровь от сердца, вены (синие) — обратно к сердцу.", "note": "Прислушайтесь к пульсу — ток крови чувствуется даже в кончиках пальцев.", "fx": 6, "type": null, "parts": [[0.5072, 0.8326, 0.1825], [0.3513, 0.5117, 0.0931], [0.6551, 0.5043, 0.0925], [0.5078, 0.2951, 0.0533]], "c": [0.5058, 0.706], "n": 172089}, {"id": 2, "key": "brain", "name": "Головной мозг", "desc": "Около 2% массы тела, но в покое расходует примерно пятую часть энергии.", "note": "Минута тишины: наблюдайте за мыслями, не следуя за ними.", "fx": 4, "type": null, "parts": [[0.5062, 0.1339, 0.0567]], "c": [0.5062, 0.1339], "n": 10600}, {"id": 3, "key": "trach", "name": "Трахея и щитовидная железа", "desc": "По трахее воздух идёт в лёгкие; щитовидная железа влияет на скорость обмена веществ.", "note": "Бхрамари — «жужжащее» дыхание, 5 циклов.", "fx": 7, "type": null, "parts": [[0.5042, 0.3149, 0.0282]], "c": [0.5042, 0.3149], "n": 2627}, {"id": 4, "key": "lung", "name": "Лёгкие", "desc": "В покое мы делаем 12–20 вдохов в минуту; в лёгких сотни миллионов альвеол.", "note": "Дыхание 6 раз в минуту: вдох 5 секунд, выдох 5 секунд.", "fx": 1, "type": null, "parts": [[0.4446, 0.4292, 0.0655], [0.5656, 0.4212, 0.0601]], "c": [0.4997, 0.4248], "n": 24715}, {"id": 5, "key": "heart", "name": "Сердце", "desc": "Около 100 000 ударов в сутки; медленное дыхание делает ритм сердца гибче.", "note": "Положите ладонь на сердце и дышите медленно — 3 минуты.", "fx": 2, "type": null, "parts": [[0.5147, 0.4258, 0.0427]], "c": [0.5147, 0.4258], "n": 6008}, {"id": 6, "key": "liver", "name": "Печень", "desc": "Самая крупная железа тела: очищает кровь, запасает энергию, вырабатывает желчь.", "note": "Скрутки сидя мягко массируют область печени.", "fx": 5, "type": null, "parts": [[0.4603, 0.5286, 0.0512]], "c": [0.4605, 0.5277], "n": 8415}, {"id": 7, "key": "stom", "name": "Желудок", "desc": "Его стенки сокращаются волнами примерно три раза в минуту.", "note": "Ешьте медленно: первые пять глотков — со вниманием.", "fx": 3, "type": null, "parts": [[0.5408, 0.5536, 0.0359]], "c": [0.5441, 0.5505], "n": 3775}, {"id": 8, "key": "colon", "name": "Толстая кишка", "desc": "Всасывает воду; здесь живут триллионы полезных бактерий.", "note": "Самомассаж живота по часовой стрелке, 2–3 минуты.", "fx": 8, "type": null, "parts": [[0.5059, 0.664, 0.0929]], "c": [0.5066, 0.6665], "n": 11266}, {"id": 9, "key": "small", "name": "Тонкая кишка", "desc": "Несколько метров длиной; здесь всасывается большая часть питательных веществ.", "note": "Короткая прогулка после еды помогает пищеварению.", "fx": 8, "type": null, "parts": [[0.5054, 0.6626, 0.072]], "c": [0.5054, 0.6626], "n": 17072}, {"id": 10, "key": "gall", "name": "Желчный пузырь", "desc": "Накапливает желчь и отдаёт её для переваривания жиров.", "note": "Тёплая вода утром и спокойный ритм еды.", "fx": 5, "type": null, "parts": [[0.457, 0.5666, 0.0135]], "c": [0.457, 0.5666], "n": 597}, {"id": 11, "key": "panc", "name": "Поджелудочная железа", "desc": "Выделяет пищеварительные ферменты и инсулин.", "note": "Регулярное время еды поддерживает её ритм.", "fx": 5, "type": null, "parts": [[0.5083, 0.5833, 0.0173]], "c": [0.5083, 0.5833], "n": 981}], "bone": [{"id": 1, "key": "skull", "name": "Череп", "desc": "22 кости у взрослого (без слуховых косточек); мозговой череп защищает мозг.", "note": "Плоские кости: две пластины компактного вещества, между ними губчатое — диплоэ.", "fx": 0, "type": "flat", "parts": [[0.5076, 0.1618, 0.0677]], "c": [0.5076, 0.1616], "n": 15070}, {"id": 2, "key": "cerv", "name": "Шейные позвонки", "desc": "Семь позвонков держат голову и дают ей поворачиваться.", "note": "Короткие кости: губчатое вещество под тонкой компактной оболочкой.", "fx": 0, "type": "spongy", "parts": [[0.5073, 0.2813, 0.0321]], "c": [0.5072, 0.2801], "n": 3255}, {"id": 3, "key": "girdle", "name": "Ключица и лопатка", "desc": "Плечевой пояс соединяет руку с туловищем.", "note": "Лопатка — плоская кость; ключица внутри почти вся губчатая.", "fx": 0, "type": "flat", "parts": [[0.4193, 0.3318, 0.0333], [0.5976, 0.3326, 0.0341]], "c": [0.5096, 0.3259], "n": 3660}, {"id": 4, "key": "ribs", "name": "Рёбра и грудина", "desc": "12 пар рёбер защищают сердце и лёгкие и двигаются при каждом вдохе.", "note": "Плоские кости с губчатым веществом; в грудине — красный костный мозг, где рождаются клетки крови.", "fx": 0, "type": "flat", "parts": [[0.5075, 0.4321, 0.1115]], "c": [0.5074, 0.4243], "n": 32551}, {"id": 5, "key": "spine", "name": "Позвоночник", "desc": "33–34 позвонка; между ними — хрящевые диски-амортизаторы.", "note": "Тела позвонков — губчатая кость: лёгкая и прочная, выдерживает нагрузку.", "fx": 0, "type": "spongy", "parts": [[0.5084, 0.4983, 0.0743]], "c": [0.508, 0.498], "n": 12157}, {"id": 6, "key": "pelvis", "name": "Таз и крестец", "desc": "Опора для туловища и чаша для органов малого таза.", "note": "Плоские кости; в их губчатом веществе — красный костный мозг.", "fx": 0, "type": "flat", "parts": [[0.5088, 0.7002, 0.0836]], "c": [0.5089, 0.6945], "n": 20705}, {"id": 7, "key": "hum", "name": "Плечевая кость", "desc": "Длинная кость плеча, рычаг для движений руки.", "note": "Трубчатая кость: плотная стенка, внутри канал с жёлтым костным мозгом, на концах — губчатое вещество.", "fx": 0, "type": "long", "parts": [[0.3313, 0.4579, 0.0425], [0.6834, 0.4595, 0.0427]], "c": [0.5066, 0.4348], "n": 9648}, {"id": 8, "key": "fore", "name": "Лучевая и локтевая кости", "desc": "Две кости предплечья; лучевая вращается вокруг локтевой.", "note": "Трубчатые кости: компактная стенка и костномозговой канал.", "fx": 0, "type": "long", "parts": [[0.2583, 0.6509, 0.0445], [0.7525, 0.6464, 0.0459]], "c": [0.5176, 0.6215], "n": 9992}, {"id": 9, "key": "hand", "name": "Кости кисти", "desc": "27 костей: запястье, пясть и фаланги пальцев.", "note": "Запястье — короткие губчатые кости; пальцы — маленькие трубчатые.", "fx": 0, "type": "spongy", "parts": [[0.2072, 0.7472, 0.0377], [0.8074, 0.7446, 0.0366]], "c": [0.4984, 0.7458], "n": 9057}, {"id": 10, "key": "femur", "name": "Бедренная кость", "desc": "Самая длинная и прочная кость тела.", "note": "Трубчатая кость: толстая компактная стенка, в канале — жёлтый костный мозг; головка и мыщелки — губчатые.", "fx": 0, "type": "long", "parts": [[0.3195, 0.7846, 0.0557], [0.701, 0.7801, 0.0534]], "c": [0.5172, 0.7743], "n": 15401}, {"id": 11, "key": "tib", "name": "Большеберцовая и малоберцовая кости", "desc": "Кости голени; большеберцовая несёт почти весь вес тела.", "note": "Трубчатые кости с губчатыми концами.", "fx": 0, "type": "long", "parts": [[0.6907, 0.822, 0.0424], [0.4105, 0.8404, 0.0812]], "c": [0.4648, 0.837], "n": 24642}, {"id": 12, "key": "foot", "name": "Кости стопы", "desc": "26 костей образуют своды — пружину при ходьбе.", "note": "Предплюсна — губчатые кости; плюсна и пальцы — маленькие трубчатые.", "fx": 0, "type": "spongy", "parts": [[0.4069, 0.8037, 0.0364], [0.6524, 0.8641, 0.0574]], "c": [0.582, 0.8468], "n": 15196}]};
+const REFIMG = {"mus": "v/dabc75fab7/refimg/mus.webp", "org": "v/dabc75fab7/refimg/org.webp", "bone": "v/dabc75fab7/refimg/bone.webp", "mus_d": "v/dabc75fab7/refimg/mus_d.png", "org_d": "v/dabc75fab7/refimg/org_d.png", "bone_d": "v/dabc75fab7/refimg/bone_d.png", "body": "v/dabc75fab7/refimg/body.webp", "mus_s": "v/dabc75fab7/refimg/mus_s.png", "org_s": "v/dabc75fab7/refimg/org_s.png", "bone_s": "v/dabc75fab7/refimg/bone_s.png"};
+const REGIONS = {"mus": [{"id": 1, "key": "head", "name": "Мимические мышцы", "desc": "Больше 40 мышц лица создают выражения — от улыбки до сосредоточенности.", "note": "Расслабьте лоб, челюсть и язык — лицо первым выдаёт напряжение.", "fx": 0, "type": null, "parts": [[0.5077, 0.1775, 0.0828]], "c": [0.5065, 0.1685], "n": 20252}, {"id": 2, "key": "neck", "name": "Мышцы шеи", "desc": "Грудино-ключично-сосцевидная мышца поворачивает и наклоняет голову.", "note": "Медленные наклоны головы на выдохе, по 5 в каждую сторону.", "fx": 0, "type": null, "parts": [[0.5137, 0.2982, 0.0612]], "c": [0.5094, 0.2921], "n": 9408}, {"id": 3, "key": "trap", "name": "Трапециевидная мышца", "desc": "Поднимает и сводит лопатки; первой копит напряжение от стресса.", "note": "На выдохе опустите плечи и почувствуйте, как удлиняется шея.", "fx": 0, "type": null, "parts": [[0.4327, 0.32, 0.0271], [0.5812, 0.3195, 0.0271]], "c": [0.5079, 0.3195], "n": 4768}, {"id": 4, "key": "delt", "name": "Дельтовидная мышца", "desc": "Поднимает руку в сторону, вперёд и назад.", "note": "Медленные круги плечами — 10 вперёд и 10 назад.", "fx": 0, "type": null, "parts": [[0.3521, 0.3854, 0.0447], [0.6629, 0.3844, 0.0439]], "c": [0.5089, 0.3838], "n": 12439}, {"id": 5, "key": "pec", "name": "Большая грудная мышца", "desc": "Приводит руку к телу и вращает её внутрь; помогает глубокому вдоху.", "note": "Раскрытие груди у стены: ладонь на стене, мягкий поворот корпуса.", "fx": 0, "type": null, "parts": [[0.4415, 0.4105, 0.0722], [0.5693, 0.4096, 0.0693]], "c": [0.5029, 0.4099], "n": 32917}, {"id": 6, "key": "arm", "name": "Бицепс и трицепс", "desc": "Бицепс сгибает руку в локте и разворачивает ладонь вверх, трицепс разгибает.", "note": "Отжимания от стены и сгибания рук с лёгким весом.", "fx": 0, "type": null, "parts": [[0.3491, 0.5072, 0.0573], [0.666, 0.5086, 0.0567]], "c": [0.5044, 0.5072], "n": 21151}, {"id": 7, "key": "fore", "name": "Мышцы предплечья", "desc": "Около двадцати мышц управляют кистью и пальцами.", "note": "Растяжка запястий: ладонь от себя, пальцы мягко к себе.", "fx": 0, "type": null, "parts": [[0.3222, 0.651, 0.0577], [0.6915, 0.6497, 0.0587]], "c": [0.51, 0.6503], "n": 22290}, {"id": 8, "key": "obl", "name": "Косые мышцы живота", "desc": "Поворачивают и наклоняют корпус, помогают полному выдоху.", "note": "Мягкие скрутки сидя на выдохе.", "fx": 0, "type": null, "parts": [[0.4178, 0.5915, 0.0585], [0.6007, 0.594, 0.0536]], "c": [0.5082, 0.5852], "n": 18751}, {"id": 9, "key": "abs", "name": "Прямая мышца живота", "desc": "Сгибает корпус и вместе с другими мышцами пресса держит внутренние органы.", "note": "Планка 30–60 секунд, Навасана — поза лодки.", "fx": 0, "type": null, "parts": [[0.5064, 0.6342, 0.1174]], "c": [0.5061, 0.6322], "n": 44750}, {"id": 10, "key": "thigh", "name": "Мышцы бедра", "desc": "Четырёхглавая мышца — одна из самых сильных в теле, разгибает колено; приводящие мышцы сводят ноги.", "note": "Уткатасана — поза стула, и медленные приседания.", "fx": 0, "type": null, "parts": [[0.2959, 0.7853, 0.0859], [0.4134, 0.8774, 0.067], [0.7024, 0.7828, 0.0842]], "c": [0.4549, 0.8102], "n": 38195}, {"id": 11, "key": "knee", "name": "Сухожилия колена", "desc": "Сухожилие четырёхглавой мышцы охватывает надколенник и переходит в связку.", "note": "Стоя, не блокируйте колени — держите их мягкими.", "fx": 0, "type": null, "parts": [[0.2164, 0.8509, 0.0602], [0.8116, 0.8443, 0.0591]], "c": [0.5106, 0.8458], "n": 21037}, {"id": 12, "key": "shin", "name": "Мышцы голени", "desc": "Икроножная и камбаловидная поднимают тело на носки, передняя большеберцовая поднимает стопу.", "note": "Подъёмы на носки — 3 подхода по 15 раз.", "fx": 0, "type": null, "parts": [[0.6674, 0.8709, 0.0618], [0.4855, 0.8206, 0.0875]], "c": [0.5352, 0.843], "n": 34387}, {"id": 13, "key": "foot", "name": "Мышцы стопы", "desc": "Держат своды стопы — природную пружину тела.", "note": "Ходьба босиком и перекаты с пятки на носок.", "fx": 0, "type": null, "parts": [[0.3668, 0.7726, 0.0371], [0.6692, 0.7713, 0.0455]], "c": [0.5485, 0.7718], "n": 11340}], "org": [{"id": 1, "key": "vess", "name": "Кровеносные сосуды", "desc": "Артерии (красные) несут кровь от сердца, вены (синие) — обратно к сердцу.", "note": "Прислушайтесь к пульсу — ток крови чувствуется даже в кончиках пальцев.", "fx": 6, "type": null, "parts": [[0.5072, 0.8326, 0.1825], [0.3513, 0.5117, 0.0931], [0.6551, 0.5043, 0.0925], [0.5078, 0.2951, 0.0533]], "c": [0.5058, 0.706], "n": 172089}, {"id": 2, "key": "brain", "name": "Головной мозг", "desc": "Около 2% массы тела, но в покое расходует примерно пятую часть энергии.", "note": "Минута тишины: наблюдайте за мыслями, не следуя за ними.", "fx": 4, "type": null, "parts": [[0.5062, 0.1339, 0.0567]], "c": [0.5062, 0.1339], "n": 10600}, {"id": 3, "key": "trach", "name": "Трахея и щитовидная железа", "desc": "По трахее воздух идёт в лёгкие; щитовидная железа влияет на скорость обмена веществ.", "note": "Бхрамари — «жужжащее» дыхание, 5 циклов.", "fx": 7, "type": null, "parts": [[0.5042, 0.3149, 0.0282]], "c": [0.5042, 0.3149], "n": 2627}, {"id": 4, "key": "lung", "name": "Лёгкие", "desc": "В покое мы делаем 12–20 вдохов в минуту; в лёгких сотни миллионов альвеол.", "note": "Дыхание 6 раз в минуту: вдох 5 секунд, выдох 5 секунд.", "fx": 1, "type": null, "parts": [[0.4446, 0.4292, 0.0655], [0.5656, 0.4212, 0.0601]], "c": [0.4997, 0.4248], "n": 24715}, {"id": 5, "key": "heart", "name": "Сердце", "desc": "Около 100 000 ударов в сутки; медленное дыхание делает ритм сердца гибче.", "note": "Положите ладонь на сердце и дышите медленно — 3 минуты.", "fx": 2, "type": null, "parts": [[0.5147, 0.4258, 0.0427]], "c": [0.5147, 0.4258], "n": 6008}, {"id": 6, "key": "liver", "name": "Печень", "desc": "Самая крупная железа тела: очищает кровь, запасает энергию, вырабатывает желчь.", "note": "Скрутки сидя мягко массируют область печени.", "fx": 5, "type": null, "parts": [[0.4603, 0.5286, 0.0512]], "c": [0.4605, 0.5277], "n": 8415}, {"id": 7, "key": "stom", "name": "Желудок", "desc": "Его стенки сокращаются волнами примерно три раза в минуту.", "note": "Ешьте медленно: первые пять глотков — со вниманием.", "fx": 3, "type": null, "parts": [[0.5408, 0.5536, 0.0359]], "c": [0.5441, 0.5505], "n": 3775}, {"id": 8, "key": "colon", "name": "Толстая кишка", "desc": "Всасывает воду; здесь живут триллионы полезных бактерий.", "note": "Самомассаж живота по часовой стрелке, 2–3 минуты.", "fx": 8, "type": null, "parts": [[0.5059, 0.664, 0.0929]], "c": [0.5066, 0.6665], "n": 11266}, {"id": 9, "key": "small", "name": "Тонкая кишка", "desc": "Несколько метров длиной; здесь всасывается большая часть питательных веществ.", "note": "Короткая прогулка после еды помогает пищеварению.", "fx": 8, "type": null, "parts": [[0.5054, 0.6626, 0.072]], "c": [0.5054, 0.6626], "n": 17072}, {"id": 10, "key": "gall", "name": "Желчный пузырь", "desc": "Накапливает желчь и отдаёт её для переваривания жиров.", "note": "Тёплая вода утром и спокойный ритм еды.", "fx": 5, "type": null, "parts": [[0.457, 0.5666, 0.0135]], "c": [0.457, 0.5666], "n": 597}, {"id": 11, "key": "panc", "name": "Поджелудочная железа", "desc": "Выделяет пищеварительные ферменты и инсулин.", "note": "Регулярное время еды поддерживает её ритм.", "fx": 5, "type": null, "parts": [[0.5083, 0.5833, 0.0173]], "c": [0.5083, 0.5833], "n": 981}], "bone": [{"id": 1, "key": "skull", "name": "Череп", "desc": "22 кости у взрослого (без слуховых косточек); мозговой череп защищает мозг.", "note": "Плоские кости: две пластины компактного вещества, между ними губчатое — диплоэ.", "fx": 0, "type": "flat", "parts": [[0.507, 0.1832, 0.0894]], "c": [0.507, 0.1832], "n": 19888}, {"id": 2, "key": "cerv", "name": "Шейные позвонки", "desc": "Семь позвонков держат голову и дают ей поворачиваться.", "note": "Короткие кости: губчатое вещество под тонкой компактной оболочкой.", "fx": 0, "type": "spongy", "parts": [[0.5068, 0.3197, 0.0398]], "c": [0.5068, 0.3197], "n": 3946}, {"id": 3, "key": "girdle", "name": "Ключица и лопатка", "desc": "Плечевой пояс соединяет руку с туловищем.", "note": "Лопатка — плоская кость; ключица внутри почти вся губчатая.", "fx": 0, "type": "flat", "parts": [[0.4167, 0.3647, 0.0429], [0.5969, 0.3648, 0.0429]], "c": [0.5068, 0.3647], "n": 9160}, {"id": 4, "key": "ribs", "name": "Рёбра и грудина", "desc": "12 пар рёбер защищают сердце и лёгкие и двигаются при каждом вдохе.", "note": "Плоские кости с губчатым веществом; в грудине — красный костный мозг, где рождаются клетки крови.", "fx": 0, "type": "flat", "parts": [[0.5069, 0.4576, 0.1158]], "c": [0.5069, 0.4576], "n": 33414}, {"id": 5, "key": "spine", "name": "Позвоночник", "desc": "33–34 позвонка; между ними — хрящевые диски-амортизаторы.", "note": "Тела позвонков — губчатая кость: лёгкая и прочная, выдерживает нагрузку.", "fx": 0, "type": "spongy", "parts": [[0.5069, 0.5887, 0.0603]], "c": [0.5069, 0.5887], "n": 9068}, {"id": 6, "key": "pelvis", "name": "Таз и крестец", "desc": "Опора для туловища и чаша для органов малого таза.", "note": "Плоские кости; в их губчатом веществе — красный костный мозг.", "fx": 0, "type": "flat", "parts": [[0.5082, 0.706, 0.0898]], "c": [0.5082, 0.706], "n": 20081}, {"id": 7, "key": "hum", "name": "Плечевая кость", "desc": "Длинная кость плеча, рычаг для движений руки.", "note": "Трубчатая кость: плотная стенка, внутри канал с жёлтым костным мозгом, на концах — губчатое вещество.", "fx": 0, "type": "long", "parts": [[0.3532, 0.4832, 0.0491], [0.661, 0.4836, 0.0491]], "c": [0.5071, 0.4834], "n": 12026}, {"id": 8, "key": "fore", "name": "Лучевая и локтевая кости", "desc": "Две кости предплечья; лучевая вращается вокруг локтевой.", "note": "Трубчатые кости: компактная стенка и костномозговой канал.", "fx": 0, "type": "long", "parts": [[0.3229, 0.6693, 0.0432], [0.6896, 0.6649, 0.0417]], "c": [0.4997, 0.6672], "n": 8977}, {"id": 9, "key": "hand", "name": "Кости кисти", "desc": "27 костей: запястье, пясть и фаланги пальцев.", "note": "Запястье — короткие губчатые кости; пальцы — маленькие трубчатые.", "fx": 0, "type": "spongy", "parts": [[0.3033, 0.8407, 0.0268], [0.7143, 0.8398, 0.0273]], "c": [0.513, 0.8402], "n": 3645}, {"id": 10, "key": "femur", "name": "Бедренная кость", "desc": "Самая длинная и прочная кость тела.", "note": "Трубчатая кость: толстая компактная стенка, в канале — жёлтый костный мозг; головка и мыщелки — губчатые.", "fx": 0, "type": "long", "parts": [[0.2703, 0.7896, 0.0625], [0.7384, 0.7832, 0.0605]], "c": [0.4969, 0.7865], "n": 18862}, {"id": 11, "key": "tib", "name": "Большеберцовая и малоберцовая кости", "desc": "Кости голени; большеберцовая несёт почти весь вес тела.", "note": "Трубчатые кости с губчатыми концами.", "fx": 0, "type": "long", "parts": [[0.42, 0.822, 0.075], [0.64, 0.836, 0.06]], "c": [0.5036, 0.8314], "n": 26292}, {"id": 12, "key": "foot", "name": "Кости стопы", "desc": "26 костей образуют своды — пружину при ходьбе.", "note": "Предплюсна — губчатые кости; плюсна и пальцы — маленькие трубчатые.", "fx": 0, "type": "spongy", "parts": [[0.3967, 0.7784, 0.0511], [0.6388, 0.7779, 0.0546]], "c": [0.5259, 0.7781], "n": 13922}]};
+/* ---------- v199: тело обретает глубину ----------
+   Слои «Тело», «Мышцы», «Органы» и «Скелет» — те же иллюстрации, но на сетке, сдвинутой по карте глубины, и под настоящим светом.
+   Карты готовит src/tools/human/build.py: глубина (атлас 2×2), нормали каждого слоя, направление мышечных волокон.
+   В покое кадр совпадает с плоским: вершина сдвигается вдоль луча из камеры. Объём виден, когда фигура чуть поворачивается:
+   сама, за курсором или рукой (GRAB, до 10°). Дальше 15° поворачивать нельзя — спины и боков у рельефа нет.
+   Пока карты не загрузились (или не загрузятся), uRk = 0 и всё выглядит как раньше. */
+const HMAP = (() => {
+  const T = {}; let st = 0, left = 6, at = 0, Z = null;
+  const load = (k, src, mip) => { const im = new Image(); im.decoding = "async";
+    im.onload = () => { const t = new THREE.Texture(im); t.format = THREE.LuminanceFormat; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; t.anisotropy = mip ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; T[k] = t;
+      if (k === "z") try { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 512); const d = x.getImageData(0, 0, 512, 512).data; Z = new Uint8Array(512*512); for (let i = 0; i < Z.length; i++) Z[i] = d[i*4]; } catch(e){}
+      try { renderer.initTexture(t); } catch(e){}
+      if (!--left){ st = 2; at = performance.now(); } };
+    im.onerror = () => { st = -1; }; im.src = src; };
+  return { T, want(){ if (st) return; st = 1; if (!renderer.capabilities.maxVertexTextures){ st = -1; return; } load("z", "v/dabc75fab7/maps/human-z.webp"); load("fib", "v/dabc75fab7/maps/human-fib.webp"); load("body", "v/dabc75fab7/maps/human-n-body.webp", 1); load("mus", "v/dabc75fab7/maps/human-n-mus.webp", 1); load("org", "v/dabc75fab7/maps/human-n-org.webp", 1); load("bone", "v/dabc75fab7/maps/human-n-bone.webp", 1); },
+    get on(){ return st === 2; }, get busy(){ return st === 1; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/900) : 0; },
+    // глубина точки (u, v снизу вверх) слоя s в пикселях шкалы 512
+    depth(s, u, v){ if (!Z) return 0; const x = clamp(Math.floor(((s % 2) + clamp(u, .004, .996))*256), 0, 511), y = clamp(Math.floor(((s >> 1) + 1 - clamp(v, .004, .996))*256), 0, 511); return Z[y*512 + x]/255*250 - 90; } };
+})();
+// общие для четырёх слоёв величины: камера в осях неповёрнутой фигуры, вдох, линза
+const RLU = { uRk:{ value:0 }, uCm:{ value:new THREE.Vector3(0, 0, 8) }, uBr:{ value:0 }, uRay:U.ray, uLk:U.lampK, uPx:{ value:.0131 }, uLc:{ value:new THREE.Vector4(0, 0, .3, 0) }, uAsp:{ value:1.6 } };
+const RL_V = `uniform sampler2D uZ; uniform float uSl, uRk, uBr, uPx; uniform vec3 uCm; varying vec2 vUv; varying vec3 vVp; varying vec4 vCp; varying float vDp;
+  void main(){ vUv = uv; vec2 q = clamp(uv, 0.004, 0.996); float sx = mod(uSl, 2.0), sy = floor(uSl*0.5);
+    float z = 0.0; vec3 p = position;
+    #ifdef RELIEF
+    z = texture2D(uZ, vec2((q.x + sx)*0.5, (q.y + 1.0 - sy)*0.5)).r*250.0 - 90.0; vDp = z;
+    // вдох: грудь и живот поднимаются
+    vec2 b = (uv - vec2(0.507, 0.555))/vec2(0.115, 0.105), a = (uv - vec2(0.507, 0.39))/vec2(0.09, 0.075); z += uBr*(5.0*exp(-dot(b, b)) + 3.0*exp(-dot(a, a)));
+    z *= uPx*uRk; p += (uCm - position)*(z/max(uCm.z, 0.5));
+    #else
+    vDp = 0.0;
+    #endif
+    vec4 v = modelViewMatrix*vec4(p, 1.0); vVp = v.xyz; vCp = projectionMatrix*v; gl_Position = vCp; }`;
+/* свет: тёплый ключ слева сверху, золотой контур справа, холодный слева сзади, лампа-курсор.
+   На иллюстрации свет уже нарисован, поэтому она чуть сглаживается (uFl) и освещается заново. */
+const RL_F = `uniform sampler2D uN; uniform mat3 normalMatrix; uniform float uRk, uAsp, uIn, uOut; uniform vec3 uRay; uniform vec4 uLc; varying vec2 vUv; varying vec3 vVp; varying vec4 vCp; varying float vDp;
+  float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+  float vn2(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+  vec3 nrm(vec2 u){ u = clamp(u, 0.002, 0.998); vec2 n = vec2(texture2D(uN, vec2(u.x*0.5, u.y)).r, texture2D(uN, vec2(0.5 + u.x*0.5, u.y)).r)*2.0 - 1.0; return vec3(n, sqrt(max(0.06, 1.0 - dot(n, n)))); }
+  // смена слоёв — волна сверху вниз, обтекающая форму: раньше раскрывается то, что ближе к зрителю
+  float front(){ return (1.0 - smoothstep(0.06, 0.94, vUv.y))*0.70 + (1.0 - clamp((vDp + 60.0)/190.0, 0.0, 1.0))*0.16 + vn2(vUv*13.0)*0.10 + vn2(vUv*61.0)*0.04; }
+  float wave(float p, float s){ return p*1.12 - 0.06 - s; }
+  vec3 light(vec3 a, vec3 n, float wr, float gl, float sp){
+    vec3 V = normalize(-vVp), L1 = normalize(vec3(-0.50, 0.62, 0.62)); float d = max((dot(n, L1) + wr)/(1.0 + wr), 0.0), f = pow(1.0 - max(dot(n, V), 0.0), 2.4);
+    vec3 c = a*(vec3(0.17, 0.175, 0.225) + vec3(1.42, 1.24, 1.04)*d*d*(1.6 - 0.6*d));
+    c += (a*0.6 + 0.4)*(vec3(1.0, 0.66, 0.30)*f*max(dot(n, normalize(vec3(0.95, 0.30, -0.15))) + 0.25, 0.0)*0.62 + vec3(0.30, 0.42, 0.85)*f*max(dot(n, normalize(vec3(-0.92, 0.05, -0.30))) + 0.25, 0.0)*0.34);
+    c += vec3(1.0, 0.94, 0.85)*pow(max(dot(n, normalize(L1 + V)), 0.0), gl)*sp; return c; }
+  vec3 lamp(vec3 a, vec3 n, float k, float gl, float sp){ if (k < 0.003) return vec3(0.0); vec3 V = normalize(-vVp), q = uRay*(dot(uRay, vVp) - 0.75) - vVp; float d2 = dot(q, q); q *= inversesqrt(d2); float at = 1.0/(1.0 + d2*1.1);
+    return k*at*(a*vec3(1.0, 0.78, 0.50)*max(dot(n, q)*0.85 + 0.15, 0.0)*1.35 + vec3(1.0, 0.84, 0.62)*pow(max(dot(n, normalize(q + V)), 0.0), gl)*sp); }`;
+const RL_U = (kind, slot) => ({ uZ:{ value:null }, uN:{ value:null }, uSl:{ value:slot }, uIn:{ value:1 }, uOut:{ value:0 }, ...RLU });
+const RL_GEO = sz => new THREE.PlaneGeometry(sz, sz, mobile ? 130 : 200, mobile ? 130 : 200);
+// карты слоя подключаются, как только загружены все; до этого — прежний плоский вид
+function rlBind(mat, name){ if (mat.userData.rl || !HMAP.on) return; mat.userData.rl = true; mat.uniforms.uZ.value = HMAP.T.z; mat.uniforms.uN.value = HMAP.T[name]; if (mat.uniforms.uFib) mat.uniforms.uFib.value = HMAP.T.fib; mat.defines = Object.assign(mat.defines || {}, { RELIEF:1 }); mat.needsUpdate = true; }
+
+/* Латунная линза: кольцо с делениями и внешней дугой. Рисуется прямо в экранных координатах, поэтому стоит ровно, как прибор в руке */
+function makeLens(scn){
+  const m = new THREE.ShaderMaterial({ uniforms:{ uLc:RLU.uLc, uAsp:RLU.uAsp, uT:U.time }, transparent:true, depthTest:false, depthWrite:false, extensions:{ derivatives:true },
+    vertexShader:`uniform vec4 uLc; uniform float uAsp; varying vec2 q; void main(){ q = position.xy*1.34; gl_Position = vec4(uLc.xy + q*uLc.z/vec2(uAsp, 1.0), 0.0, 1.0); }`,
+    fragmentShader:`uniform vec4 uLc; uniform float uT; varying vec2 q;
+      float ar(float a, float b){ return abs(mod(a - b + 3.14159265, 6.2831853) - 3.14159265); }
+      void main(){ float r = length(q), w = fwidth(r)*1.1, an = atan(q.y, q.x); vec2 d = q/max(r, 1e-4); vec3 c = vec3(0.0); float a = 0.0;
+        // тор: латунь с верхним тёплым окном и холодным отсветом снизу
+        float t = (r - 1.035)/0.047, k = 1.0 - smoothstep(1.0 - w/0.047, 1.0, abs(t)); if (k > 0.0){ vec3 n = vec3(d*t, sqrt(max(0.0, 1.0 - t*t))); vec3 h = normalize(vec3(-0.40, 0.72, 0.85));
+          float df = max(dot(n, normalize(vec3(-0.5, 0.8, 0.35))), 0.0), s = pow(max(dot(n, h), 0.0), 34.0), br = 0.5 + 0.5*sin(an*2.0 + 0.9); c = vec3(0.86, 0.60, 0.28)*(0.16 + 0.95*df + 0.16*br) + vec3(1.0, 0.88, 0.62)*s*1.5 + vec3(0.24, 0.30, 0.52)*pow(max(dot(n, normalize(vec3(0.6, -0.6, 0.3))), 0.0), 3.0)*0.35; a = k; }
+        // деления: 72 черты, каждая шестая длиннее; медленно поворачиваются
+        float g = (an + uT*0.035)/6.2831853*72.0, f = abs(fract(g + 0.5) - 0.5)*r*6.2831853/72.0, big = step(abs(mod(floor(g + 0.5), 6.0)), 0.5), tk = (1.0 - smoothstep(0.003, 0.003 + w, f))*smoothstep(1.115, 1.115 + w, r)*(1.0 - smoothstep(mix(1.145, 1.175, big), mix(1.145, 1.175, big) + w, r));
+        c = mix(c, vec3(1.0, 0.78, 0.44), tk*(1.0 - a)); a = max(a, tk*mix(0.45, 0.85, big));
+        // дуга-подвес с двумя шариками
+        float a0 = 0.35 - uT*0.05, arc = (1.0 - smoothstep(0.004, 0.004 + w, abs(r - 1.235)))*(1.0 - smoothstep(1.35, 1.36, ar(an, a0))); c = mix(c, vec3(1.0, 0.80, 0.46), arc*(1.0 - a)); a = max(a, arc*0.75);
+        for (int i = 0; i < 2; i++){ float b = a0 + (i == 0 ? 1.355 : -1.355); vec2 p = q - vec2(cos(b), sin(b))*1.235; float e = length(p); float s = 1.0 - smoothstep(0.018, 0.018 + w, e); c = mix(c, vec3(1.0, 0.86, 0.56), s); a = max(a, s); }
+        a *= uLc.w; if (a < 0.004) discard; gl_FragColor = vec4(c, a); }` });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = 60; q.visible = false; q.userData.self = true; scn.add(q); return q;
+}
+/* Тонкие золотые круги под фигурой — вместо лимба астролябии, который раньше шёл сквозь ноги */
+function makeFloor(g, x, y){
+  const m = new THREE.ShaderMaterial({ uniforms:{ uA:{ value:0 }, uT:U.time }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, extensions:{ derivatives:true },
+    vertexShader:`varying vec2 q; void main(){ q = uv*2.0 - 1.0; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+    fragmentShader:`uniform float uA, uT; varying vec2 q; float ln(float r, float R, float w){ return 1.0 - smoothstep(0.0, w*1.4, abs(r - R)); }
+      void main(){ float r = length(q), w = fwidth(r), an = atan(q.y, q.x), f = 1.0 - smoothstep(0.55, 1.0, r); float d1 = smoothstep(0.30, 0.42, abs(fract((an + uT*0.02)*28.0) - 0.5));
+        float s = ln(r, 0.50, w)*0.95 + ln(r, 0.515, w)*0.25 + ln(r, 0.60, w)*0.45*d1 + ln(r, 0.74, w)*0.55*(0.45 + 0.55*smoothstep(-0.3, 0.8, cos(an + uT*0.05))) + ln(r, 0.93, w)*0.9;
+        float g = abs(fract(an/6.2831853*24.0) - 0.5)*r*6.2831853/24.0, tk = (1.0 - smoothstep(0.0, fwidth(an)*r*1.3, g))*step(0.60, r)*step(r, 0.635); float sh = exp(-r*r*9.0);
+        vec3 c = vec3(1.0, 0.74, 0.38)*(s + tk*0.5)*(0.30 + 0.70*f) + vec3(0.30, 0.22, 0.14)*sh*0.35; gl_FragColor = vec4(c*uA, 1.0); }` });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 9.4), m); p.rotation.x = -Math.PI/2 + .02; p.position.set(x, y, 0); p.renderOrder = 1; p.visible = false; p.userData.self = true; g.add(p); return p;
+}
+const RLQ0 = new THREE.Quaternion(), RLT = new THREE.Matrix4();
 /* ---------- анатомия по референсам: мышцы, органы, скелет с откликом на курсор ---------- */
-const REF_FRAG = `
+const REF_FRAG = RL_F + `
 uniform sampler2D uTex; uniform sampler2D uDat; uniform sampler2D uSoft; uniform float uOp; uniform float uT; uniform float uKind;
 uniform float uId0; uniform float uH0; uniform float uFx0; uniform vec3 uP0;
 uniform float uId1; uniform float uH1; uniform float uFx1; uniform vec3 uP1;
-uniform vec2 uCur; uniform vec2 uTx; uniform float uLens; uniform float uLk;
-varying vec2 vUv;
+uniform vec2 uCur; uniform vec2 uTx; uniform float uLk; uniform sampler2D uFib;
+vec2 G;            // точка картинки: внутри линзы — увеличенная
 const vec2 HEART = vec2(0.522, 0.585);
 float idAt(vec2 p){ return floor(texture2D(uDat, p).r*25.5 + 0.5); }
 bool eqf(float a, float b){ return abs(a - b) < 0.5; }
@@ -2307,48 +2392,44 @@ float sm(float id, vec2 p){
   p = clamp(p, vec2(0.004), vec2(0.996));
   return texture2D(uSoft, vec2((col + p.x)/4.0, (3.0 - row + p.y)/4.0)).r;
 }
+vec2 fibre(vec2 p){ vec2 c = vec2(texture2D(uFib, vec2(p.x*0.5, p.y)).r, texture2D(uFib, vec2(0.5 + p.x*0.5, p.y)).r)*2.0 - 1.0; float t = 0.5*atan(c.y, c.x + 1e-5); return vec2(cos(t), sin(t)); }
 void apply(float id, float h, float fx, vec3 P, inout vec3 col, inout float al, inout float hit){
   if (h < 0.002 || id < 0.5) return;
-  vec2 c = P.xy; float r = P.z; vec2 d = vUv - c; float L = length(d);
+  vec2 c = P.xy; float r = P.z; vec2 d = G - c; float L = length(d);
   float fall = 1.0 - smoothstep(r*1.2, r*2.6, L);
-  float w0 = sm(id, vUv);
-  vec2 dc = vUv - uCur;
+  float w0 = sm(id, G);
+  vec2 dc = G - uCur;
   float near = exp(-dot(dc, dc)/(r*r*1.6 + 1e-5));
   if (uKind < 0.5){
-    // мышцы: мягкое свечение волокон и лёгкое «набухание» мышцы
-    vec2 uvs = c + d/(1.0 + 0.055*h*fall);
-    float ws = sm(id, uvs);
-    float wm = max(w0, ws);
-    if (wm < 0.004) return;
-    vec4 s = texture2D(uTex, uvs);
-    vec3 bl = (texture2D(uTex, uvs + vec2(uTx.x*2.0, 0.0)).rgb + texture2D(uTex, uvs - vec2(uTx.x*2.0, 0.0)).rgb
-             + texture2D(uTex, uvs + vec2(0.0, uTx.y*2.0)).rgb + texture2D(uTex, uvs - vec2(0.0, uTx.y*2.0)).rgb)*0.25;
+    // мышцы: тёплый свет изнутри и волна сокращения, бегущая вдоль волокон (направление — uFib)
+    if (w0 < 0.004) return;
+    vec4 s = texture2D(uTex, G);
+    vec3 bl = (texture2D(uTex, G + vec2(uTx.x*2.0, 0.0)).rgb + texture2D(uTex, G - vec2(uTx.x*2.0, 0.0)).rgb
+             + texture2D(uTex, G + vec2(0.0, uTx.y*2.0)).rgb + texture2D(uTex, G - vec2(0.0, uTx.y*2.0)).rgb)*0.25;
     float det = max(dot(s.rgb - bl, vec3(0.333)), 0.0);
-    float wave = 0.6 + 0.4*sin(length(uvs - uCur)*120.0 - uT*1.6);
-    vec3 g = s.rgb*(1.0 + 0.28*h) + vec3(1.0, 0.56, 0.42)*h*(0.05 + det*4.2*wave)*(0.55 + 0.45*near);
-    float a = smoothstep(0.0, 1.0, ws)*h;
+    vec2 fd = fibre(G); float pw = pow(0.5 + 0.5*sin(dot(G - uCur, fd)*95.0 - uT*2.4 + vn2(G*24.0)*1.6), 3.0);
+    vec3 g = col*(1.0 + 0.16*h) + vec3(1.0, 0.42, 0.24)*h*(0.05 + 0.09*pw + det*(1.6 + 3.4*pw))*(0.45 + 0.55*near);
+    float a = smoothstep(0.0, 1.0, w0)*h;
     col = mix(col, g, a);
-    al = mix(al, max(al, s.a), a);
-    // мягкий ореол по краю — без линии
-    col += vec3(1.0, 0.62, 0.45)*h*w0*(1.0 - w0)*0.45;
-    hit = max(hit, wm*h);
+    col += vec3(1.0, 0.52, 0.34)*h*w0*(1.0 - w0)*0.30;
+    hit = max(hit, w0*h);
     return;
   }
   if (uKind < 1.5){
     // органы: у каждого своё внутреннее движение, края мягкие
-    vec2 uvs = vUv; float br = 0.5 - 0.5*cos(uT*0.785); float beat = 0.0;
+    vec2 uvs = G; float br = 0.5 - 0.5*cos(uT*0.785); float beat = 0.0;
     if (eqf(fx, 1.0)) uvs = c + vec2(d.x/(1.0 + 0.04*h*br*fall), d.y/(1.0 + 0.08*h*br*fall));
     else if (eqf(fx, 2.0)){ float ph = fract(uT*1.05); float b1 = (ph - 0.08)*16.0, b2 = (ph - 0.3)*16.0; beat = exp(-b1*b1) + 0.6*exp(-b2*b2); uvs = c + d/(1.0 + 0.07*h*beat*fall); }
-    else if (eqf(fx, 3.0)) uvs = vUv + h*fall*0.0022*vec2(sin(vUv.x*180.0 - uT*1.9), cos(vUv.y*200.0 - uT*1.9));
-    else if (eqf(fx, 8.0)) uvs = vUv - (d/(L + 1e-4))*h*fall*0.0024*sin(L*380.0 - uT*2.0) + h*fall*0.001*vec2(sin(vUv.y*300.0 + uT*1.3), cos(vUv.x*300.0 - uT));
-    else if (eqf(fx, 5.0)) uvs = c + d/(1.0 + 0.03*h*(0.5 + 0.5*sin(uT*1.4))*fall) + h*fall*0.001*vec2(sin(vUv.y*220.0 + uT), cos(vUv.x*220.0 + uT*0.8));
+    else if (eqf(fx, 3.0)) uvs = G + h*fall*0.0022*vec2(sin(G.x*180.0 - uT*1.9), cos(G.y*200.0 - uT*1.9));
+    else if (eqf(fx, 8.0)) uvs = G - (d/(L + 1e-4))*h*fall*0.0024*sin(L*380.0 - uT*2.0) + h*fall*0.001*vec2(sin(G.y*300.0 + uT*1.3), cos(G.x*300.0 - uT));
+    else if (eqf(fx, 5.0)) uvs = c + d/(1.0 + 0.03*h*(0.5 + 0.5*sin(uT*1.4))*fall) + h*fall*0.001*vec2(sin(G.y*220.0 + uT), cos(G.x*220.0 + uT*0.8));
     float ws = sm(id, uvs);
     float wm = max(w0, ws);
     if (wm < 0.004) return;
     vec4 s = texture2D(uTex, uvs);
     if (eqf(fx, 6.0)){
       float red = smoothstep(0.1, 0.28, s.r - max(s.g, s.b)); float blue = smoothstep(0.05, 0.18, s.b - s.r);
-      float hd = length(vUv - HEART);
+      float hd = length(G - HEART);
       float pa = pow(0.5 + 0.5*sin(hd*160.0 - uT*4.0), 10.0); float pv = pow(0.5 + 0.5*sin(hd*160.0 + uT*2.6), 10.0);
       col += h*w0*(red*(0.2 + pa*1.1)*vec3(1.0, 0.3, 0.3) + blue*(0.2 + pv*1.0)*vec3(0.35, 0.62, 1.0));
       hit = max(hit, h*w0*0.6);
@@ -2358,13 +2439,13 @@ void apply(float id, float h, float fx, vec3 P, inout vec3 col, inout float al, 
     if (eqf(fx, 1.0)) g = s.rgb*(1.0 + 0.04*h*br);
     if (eqf(fx, 2.0)) g += vec3(1.0, 0.3, 0.28)*h*beat*0.28;
     if (eqf(fx, 4.0)){
-      vec2 q = vUv*170.0; vec2 cl = floor(q);
+      vec2 q = G*170.0; vec2 cl = floor(q);
       float rr = fract(sin(dot(cl + floor(uT*5.0), vec2(12.9898, 78.233)))*43758.5453);
       float sp = step(0.9, rr)*smoothstep(0.5, 0.0, length(fract(q) - 0.5));
       float wv = pow(0.5 + 0.5*sin(L*320.0 - uT*2.6), 6.0);
       g += vec3(0.55, 0.85, 1.0)*h*(sp*1.1 + wv*0.18);
     }
-    if (eqf(fx, 7.0)) g += vec3(0.8, 0.95, 1.0)*h*pow(0.5 + 0.5*sin(vUv.y*260.0 + uT*2.4), 8.0)*0.6;
+    if (eqf(fx, 7.0)) g += vec3(0.8, 0.95, 1.0)*h*pow(0.5 + 0.5*sin(G.y*260.0 + uT*2.4), 8.0)*0.6;
     g += vec3(0.8, 0.9, 1.0)*h*0.05*(0.5 + 0.5*near);
     float a = smoothstep(0.0, 1.0, ws)*h;
     col = mix(col, g, a);
@@ -2373,46 +2454,50 @@ void apply(float id, float h, float fx, vec3 P, inout vec3 col, inout float al, 
     hit = max(hit, wm*h);
     return;
   }
-  // кости: мягкая «рентгеновская линза» вокруг курсора показывает внутреннее строение
+  // кости: сам разрез рисует линза в main(), здесь — лёгкая подсветка выбранной
   if (w0 < 0.004) return;
-  vec4 D = texture2D(uDat, vUv); float dep = D.g; float sp = D.b;
-  float lc = length(vUv - uCur);
-  float m = (1.0 - smoothstep(uLens*0.3, uLens*1.15, lc))*h*smoothstep(0.0, 1.0, w0);
-  vec3 bone = col;
-  float tr = 1.0 - smoothstep(0.05, 0.16, wedge(vUv*72.0));
-  float cortT = 1.0 - smoothstep(0.26, 0.46, dep);
-  vec3 tubeC = mix(vec3(0.98, 0.78, 0.36)*0.75, bone*1.2, cortT) + vec3(1.0, 0.95, 0.85)*cortT*0.08*(0.5 + 0.5*sin(dep*100.0));
-  float tubeA = mix(0.42, 1.0, cortT);
-  float cortS = 1.0 - smoothstep(0.08, 0.24, dep);
-  float solidS = max(tr, cortS);
-  vec3 spC = mix(vec3(0.75, 0.18, 0.22), bone*1.25, solidS);
-  float divA = smoothstep(0.1, 0.2, uLens);
-  float spA = mix(mix(0.48, 0.92, divA), 1.0, solidS);
-  vec3 ic = mix(tubeC, spC, sp); float ia = mix(tubeA, spA, sp);
-  col = mix(bone*(1.0 + 0.14*h*w0), ic, m);
-  col += vec3(0.75, 0.9, 1.0)*h*w0*exp(-lc*lc/(uLens*uLens*2.0))*0.06;
-  al = al*mix(1.0, ia, m);
-  hit = max(hit, w0*h);
+  col *= 1.0 + 0.16*h*w0; hit = max(hit, w0*h);
+}
+// внутреннее строение кости ●: плотная стенка по краю; у плоских и губчатых костей — перекладины (трабекулы) и красный мозг,
+// у трубчатых — канал с жёлтым мозгом. Рисунок ячеек упрощён ○
+void section(vec3 n, inout vec3 col, inout float al, float in1, vec2 lq){
+  vec4 D = texture2D(uDat, G); float dep = D.g, sp = D.b, w = al; vec3 b = col;
+  // перекладины в три глубины: дальние мельче и темнее, со сдвигом от взгляда; вблизи проступает ещё один, тонкий ярус
+  vec2 sh = lq*0.010, gw = G + (vec2(vn2(G*70.0), vn2(G*70.0 + 9.0)) - 0.5)*0.006; float fw = max(fwidth(G.x), fwidth(G.y)), nr = 1.0 - smoothstep(0.00022, 0.0009, fw);
+  float w1 = wedge(gw*118.0), w2 = wedge(gw*150.0 + 7.3 + sh*190.0), w3 = wedge(gw*205.0 + 3.1 + sh*420.0);
+  float t1 = 1.0 - smoothstep(0.03, 0.13, w1), t2 = 1.0 - smoothstep(0.03, 0.15, w2), t3 = 1.0 - smoothstep(0.03, 0.17, w3), e1 = smoothstep(0.0, 0.09, w1)*t1;
+  if (nr > 0.01){ float w4 = wedge(gw*430.0 + 1.7); t2 = max(t2, (1.0 - smoothstep(0.03, 0.12, w4))*nr*0.55); }
+  vec3 red = mix(vec3(0.20, 0.030, 0.030), vec3(0.80, 0.30, 0.10), exp(-dot(lq, lq)*2.6)*(0.75 + 0.25*sin(uT*1.1)));
+  vec3 spc = red*(0.30 + 0.30*vn2(G*260.0)); spc = mix(spc, vec3(0.44, 0.25, 0.14), t3*0.60); spc = mix(spc, vec3(0.70, 0.50, 0.31), t2*0.85); spc = mix(spc, vec3(0.98, 0.86, 0.66)*(1.0 - 0.55*e1), t1);
+  float cS = 1.0 - smoothstep(0.10, 0.24, dep); spc = mix(spc, b*0.98, cS);
+  float cT = 1.0 - smoothstep(0.30, 0.44, dep); vec3 tub = mix(vec3(0.98, 0.70, 0.26)*(0.50 + 0.30*vn2(G*vec2(150.0, 60.0)) + 0.22*dep), b*0.98 + 0.04*sin(dep*120.0), cT); tub *= 1.0 - 0.45*exp(-(dep - 0.44)*(dep - 0.44)*400.0);
+  vec3 ic = mix(tub, spc, sp); ic *= 0.42 + 1.05*smoothstep(0.02, 0.75, dot(b, vec3(0.333)));      // форма кости читается и в разрезе
+  col = mix(col, ic, in1); al = w;
 }
 void main(){
-  vec4 base = texture2D(uTex, vUv);
+  vec2 lq = (vCp.xy/vCp.w - uLc.xy)*vec2(uAsp, 1.0)/max(uLc.z, 1e-3); float lr = length(lq), in1 = uKind > 1.5 ? (1.0 - smoothstep(0.985, 1.0, lr))*uLc.w : 0.0;
+  G = in1 > 0.5 ? uCur + (vUv - uCur)*(0.70 + 0.10*lr*lr) : vUv;      // стекло увеличивает, к краю чуть сильнее сжимает
+  float s0 = front(), xi = wave(uIn, s0), xo = wave(uOut, s0), vis = smoothstep(-0.012, 0.012, xi)*(1.0 - smoothstep(-0.012, 0.012, xo));
+  if (uIn > 0.999) vis = uOut > 0.001 ? 1.0 - smoothstep(-0.012, 0.012, xo) : 1.0;
+  if (vis < 0.003) discard;
+  vec4 base = texture2D(uTex, G);
   vec3 col = base.rgb; float al = base.a; float hit = 0.0;
+  #ifdef RELIEF
+  vec3 nl = nrm(G); vec3 N = normalize(normalMatrix*nl); vec3 A0 = pow(max(col, 0.0), vec3(uKind < 0.5 ? 1.32 : uKind < 1.5 ? 1.25 : 1.16)); vec3 lit;
+  if (uKind < 0.5){ lit = light(A0*1.02, N, 0.30, 40.0, 0.10); vec2 fd = fibre(G); vec3 Tn = normalize(normalMatrix*vec3(fd, -dot(fd, nl.xy)/nl.z)), H = normalize(normalize(vec3(-0.50, 0.62, 0.62)) + normalize(-vVp)); float th = dot(Tn, H); lit += vec3(1.0, 0.80, 0.66)*pow(max(1.0 - th*th, 0.0), 30.0)*max(dot(N, normalize(vec3(-0.5, 0.62, 0.62))), 0.0)*0.17; }
+  else if (uKind < 1.5) lit = light(A0*1.06, N, 0.42, 58.0, 0.26);
+  else lit = light(A0*vec3(0.84, 0.88, 0.96), N, 0.34, 16.0, 0.040);
+  col = mix(col, lit, uRk);
+  #endif
   apply(uId0, uH0, uFx0, uP0, col, al, hit);
   apply(uId1, uH1, uFx1, uP1, col, al, hit);
-  // v196: лампа-курсор. Рельеф — из самой картинки: крупная форма (яркость на широком шаге и край силуэта) и мелкие волокна
-  if (uLk > 0.003){
-    vec3 lw = vec3(0.3333); vec2 k = uTx*7.0, q = uTx*1.6;
-    vec4 l = texture2D(uTex, vUv - vec2(k.x, 0.0)), r = texture2D(uTex, vUv + vec2(k.x, 0.0)), d = texture2D(uTex, vUv - vec2(0.0, k.y)), t = texture2D(uTex, vUv + vec2(0.0, k.y));
-    vec2 g = vec2(dot(r.rgb*r.a - l.rgb*l.a, lw) + 0.5*(r.a - l.a), dot(t.rgb*t.a - d.rgb*d.a, lw) + 0.5*(t.a - d.a));
-    g += 0.8*vec2(dot(texture2D(uTex, vUv + vec2(q.x, 0.0)).rgb - texture2D(uTex, vUv - vec2(q.x, 0.0)).rgb, lw), dot(texture2D(uTex, vUv + vec2(0.0, q.y)).rgb - texture2D(uTex, vUv - vec2(0.0, q.y)).rgb, lw));
-    vec3 n = normalize(vec3(-g*2.2, 1.0)), L = vec3(uCur - vUv, 0.055); float d2 = dot(L, L); L *= inversesqrt(d2);
-    float df = max(dot(n, L), 0.0), at = 1.0/(1.0 + d2*70.0), sp = pow(max(dot(normalize(L + vec3(0.0, 0.0, 1.0)), n), 0.0), 26.0);
-    col *= 1.0 + uLk*(vec3(1.35, 1.02, 0.66)*df*at*1.05 - 0.22);                    // вокруг чуть темнее — свет читается
-    col += vec3(1.0, 0.82, 0.58)*sp*at*uLk*(uKind < 1.5 ? 0.20 : 0.10);
-  }
+  if (in1 > 0.003) section(vec3(0.0), col, al, in1*smoothstep(0.3, 0.7, al), lq);
+  #ifdef RELIEF
+  col += lamp(A0, N, uLk*uRk*(1.0 - in1), uKind < 1.5 ? 34.0 : 18.0, uKind < 1.5 ? 0.30 : 0.10); col *= 1.0 - 0.16*uLk*uRk*(1.0 - in1);
+  #endif
   float hm = max(uH0, uH1);
-  col *= 1.0 - 0.34*hm*(1.0 - clamp(hit*1.3, 0.0, 1.0));
-  if (uKind < 0.5) col *= 0.8;
+  col *= 1.0 - 0.30*hm*(1.0 - clamp(hit*1.3, 0.0, 1.0))*(1.0 - in1)*(uKind > 1.5 ? 0.35 : 1.0);
+  if (uKind < 0.5) col *= mix(0.8, 0.95, uRk);
   else if (uKind < 1.5){
     float mx = max(col.r, max(col.g, col.b)), mn = min(col.r, min(col.g, col.b));
     float sat = (mx - mn)/max(mx, 1e-3);
@@ -2420,17 +2505,22 @@ void main(){
     col *= mix(vec3(0.92), vec3(0.5, 0.56, 0.64), shell);
     col = col*1.25/(1.0 + 0.45*col);
   }
-  else col *= 0.72;
+  else col *= mix(0.72, 0.92, uRk);
   vec2 o = uTx*9.0;
-  float ha = texture2D(uTex, vUv + vec2(o.x, 0.0)).a + texture2D(uTex, vUv - vec2(o.x, 0.0)).a
-           + texture2D(uTex, vUv + vec2(0.0, o.y)).a + texture2D(uTex, vUv - vec2(0.0, o.y)).a
-           + texture2D(uTex, vUv + o*0.7).a + texture2D(uTex, vUv - o*0.7).a
-           + texture2D(uTex, vUv + vec2(o.x, -o.y)*0.7).a + texture2D(uTex, vUv + vec2(-o.x, o.y)*0.7).a;
+  float ha = texture2D(uTex, G + vec2(o.x, 0.0)).a + texture2D(uTex, G - vec2(o.x, 0.0)).a
+           + texture2D(uTex, G + vec2(0.0, o.y)).a + texture2D(uTex, G - vec2(0.0, o.y)).a
+           + texture2D(uTex, G + o*0.7).a + texture2D(uTex, G - o*0.7).a
+           + texture2D(uTex, G + vec2(o.x, -o.y)*0.7).a + texture2D(uTex, G + vec2(-o.x, o.y)*0.7).a;
   ha /= 8.0;
   vec3 hc = uKind < 0.5 ? vec3(1.0, 0.5, 0.4) : (uKind < 1.5 ? vec3(0.6, 0.85, 1.0) : vec3(1.0, 0.9, 0.7));
-  float hA = (1.0 - al)*ha*0.16;
+  float hA = (1.0 - al)*ha*0.16*(1.0 - in1);
   float A = al + hA;
   vec3 C = (col*al + hc*hA)/max(A, 1e-4);
+  // стекло линзы: тёмная подложка, блик и виньетка у кромки
+  if (in1 > 0.003){ vec3 gc = vec3(0.020, 0.026, 0.050) + vec3(0.55, 0.70, 1.0)*(pow(lr, 9.0)*0.10 + pow(max(0.0, 1.0 - length(lq - vec2(-0.42, 0.52))*1.7), 3.0)*0.10); float ga = in1*0.78; C = mix(gc, C, A*in1 + (1.0 - in1)); C *= 1.0 - 0.45*in1*smoothstep(0.72, 1.0, lr); A = max(A*(1.0 - in1), max(ga, A*in1)); }
+  // кромка волны: слой на миг светится
+  { float ed = 0.0; if (uIn < 0.999) ed += exp(-xi*xi*5200.0); if (uOut > 0.001) ed += exp(-xo*xo*5200.0)*0.55; C += vec3(1.0, 0.80, 0.50)*ed*al*0.95; }
+  A *= vis;
   A *= uOp;
   if (A < 0.003) discard;
   gl_FragColor = vec4(C, A);
@@ -2439,16 +2529,16 @@ function makeRefs(g, plx, SZ){
   const RSZ = SZ*1.2, TL = new THREE.TextureLoader();
   return ["mus", "org", "bone"].map((kind, ki) => {
     const mat = new THREE.ShaderMaterial({
-      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uLens:{value:.075}, uLk:{value:0},
+      uniforms:{ uTex:{value:null}, uDat:{value:null}, uSoft:{value:null}, uOp:{value:0}, uT:U.time, uKind:{value:ki}, uFib:{value:null}, ...RL_U(kind, ki + 1), uLk:{value:0},
         uId0:{value:0}, uH0:{value:0}, uFx0:{value:0}, uP0:{value:new THREE.Vector3(.5, .5, .1)},
         uId1:{value:0}, uH1:{value:0}, uFx1:{value:0}, uP1:{value:new THREE.Vector3(.5, .5, .1)},
         uCur:{value:new THREE.Vector2(-1, -1)}, uTx:{value:new THREE.Vector2(1/1024, 1/1024)} },
-      vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
-      fragmentShader:REF_FRAG, transparent:true, depthWrite:false });
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(RSZ, RSZ), mat);
-    pl.position.set(plx, 0, .02*(ki + 2)); pl.renderOrder = ki + 2; pl.userData.self = true; pl.visible = false; g.add(pl);
+      vertexShader:RL_V,
+      fragmentShader:REF_FRAG, transparent:true, depthWrite:false, extensions:{ derivatives:true } });
+    const pl = new THREE.Mesh(RL_GEO(RSZ), mat); pl.frustumCulled = false;
+    pl.position.set(0, 0, .02*(ki + 2)); pl.renderOrder = ki + 2; pl.userData.self = true; pl.visible = false; g.add(pl);
     const byId = {}; REGIONS[kind].forEach(m => byId[m.id] = m);
-    const R = { kind, pl, mat, byId, ids:null, W:0, ready:false, fail:false, n:0,
+    const R = { kind, slot:ki + 1, pl, mat, byId, ids:null, W:0, ready:false, fail:false, n:0,
       s0:{key:-1, id:0, h:0, fx:0}, s1:{key:-1, id:0, h:0, fx:0}, cur:new THREE.Vector2(.5, .5), curT:new THREE.Vector2(.5, .5) };
     const done = () => { if (++R.n === 4) R.ready = true; };
     const fail = () => { R.fail = true; };
@@ -2471,7 +2561,15 @@ function makeRefs(g, plx, SZ){
   });
 }
 // наведение: какая часть под курсором; два слота — уходящая и новая подсветка
-const SPINE_UV = [0.513, 0.625];
+const SPINE_UV = [0.508, 0.6105];
+// луч курсора → точка картинки с учётом рельефа: идём к поверхности за четыре шага
+const RLM = new THREE.Matrix4(), RLO = new THREE.Vector3(), RLD = new THREE.Vector3();
+function refUV(R, rc){
+  RLM.copy(R.pl.matrixWorld).invert(); RLO.copy(rc.ray.origin).applyMatrix4(RLM); RLD.copy(rc.ray.origin).add(rc.ray.direction).applyMatrix4(RLM).sub(RLO);
+  if (Math.abs(RLD.z) < 1e-6) return null; const w = R.pl.geometry.parameters.width, c = RLU.uCm.value; let z = 0, u = 0, v = 0;
+  for (let i = 0; i < 4; i++){ const t = (z - RLO.z)/RLD.z, k = z/Math.max(c.z, .5), x = (RLO.x + RLD.x*t - c.x*k)/(1 - k), y = (RLO.y + RLD.y*t - c.y*k)/(1 - k); u = x/w + .5; v = y/w + .5; z = RLU.uRk.value ? HMAP.depth(R.slot, u, v)*RLU.uPx.value*RLU.uRk.value : 0; }
+  return { x:u, y:v };
+}
 function refsTick(refs, dt, rc, act, probe, dive){
   let out = null;
   dive = dive || 0;
@@ -2485,8 +2583,8 @@ function refsTick(refs, dt, rc, act, probe, dive){
       R.curT.set(SPINE_UV[0], 1 - SPINE_UV[1]); R.cur.copy(R.curT);
     }
     else if (ki === act && probe && R.ready && R.pl.visible){
-      const hit = rc.intersectObject(R.pl, false)[0];
-      if (hit && hit.uv){
+      const hit = { uv:refUV(R, rc) };
+      if (hit.uv){
         const x = Math.floor(hit.uv.x*R.W), y = Math.floor((1 - hit.uv.y)*R.W);
         if (x >= 0 && y >= 0 && x < R.W && y < R.W) id = R.ids[y*R.W + x];
         R.curT.set(hit.uv.x, hit.uv.y); lit = 1; if (R.lk < .02) R.cur.copy(R.curT);
@@ -2513,7 +2611,11 @@ function refsTick(refs, dt, rc, act, probe, dive){
     }
     if (diving) R.s1.h = Math.min(1, dive*1.4);
     else R.s1.h += ((R.s1.id ? 1 : 0) - R.s1.h)*Math.min(1, dt*2.6);
-    if (ki === 2) R.mat.uniforms.uLens.value = .075 + .2*dive*dive;
+    if (ki === 2){   // линза: стоит под курсором, у позвонка раскрывается во весь кадр
+      let near = R.s1.id > 0; if (!near && lit && R.ids) for (let a = 0; a < 8 && !near; a++){ const x = Math.floor((R.curT.x + Math.cos(a*.785)*.03)*R.W), y = Math.floor((1 - R.curT.y + Math.sin(a*.785)*.03)*R.W); near = x >= 0 && y >= 0 && x < R.W && y < R.W && R.ids[y*R.W + x] > 0; }
+      R.lz = (R.lz || 0) + ((diving ? Math.min(1, dive*3) : near && lit ? 1 : 0) - (R.lz || 0))*Math.min(1, dt*(near || diving ? 6 : 3)); R.near = near;
+      if (!R.scr) R.scr = new THREE.Vector3(); if (lit){ if (R.lz < .03) R.scr.set(ndc.x, ndc.y, 0); else { const k = Math.min(1, dt*9); R.scr.x += (ndc.x - R.scr.x)*k; R.scr.y += (ndc.y - R.scr.y)*k; } }
+    }
     R.s0.h += (0 - R.s0.h)*Math.min(1, dt*2.2);
     if (R.s0.h < .002) R.s0 = { key:-1, id:0, h:0, fx:0 };
     if (!diving) R.cur.lerp(R.curT, Math.min(1, dt*9));
@@ -2531,13 +2633,20 @@ function refsTick(refs, dt, rc, act, probe, dive){
 // уровень «Тело»: фотография медитирующего, энергия уплотнилась в материю
 function makeBody(g, plx, SZ){
   const mat = new THREE.ShaderMaterial({
-    uniforms:{ uTex:{value:null}, uOp:{value:0}, uRev:{value:1}, uT:U.time, uTx:{value:new THREE.Vector2(1/1024, 1/1024)} },
-    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
-    fragmentShader:`uniform sampler2D uTex; uniform float uOp; uniform float uRev; uniform float uT; uniform vec2 uTx; varying vec2 vUv;
+    uniforms:{ ...RL_U('body', 0), uTex:{value:null}, uOp:{value:0}, uRev:{value:1}, uT:U.time, uTx:{value:new THREE.Vector2(1/1024, 1/1024)} },
+    vertexShader:RL_V,
+    fragmentShader:RL_F + `uniform sampler2D uTex; uniform float uOp; uniform float uRev; uniform float uT; uniform vec2 uTx; uniform float uLk;
       void main(){
         vec4 b = texture2D(uTex, vUv);
+        float xo = wave(uOut, front()), vis = uOut > 0.001 ? 1.0 - smoothstep(-0.012, 0.012, xo) : 1.0; if (vis < 0.003) discard;
         vec3 col = b.rgb*0.8;
         col = col*1.2/(1.0 + 0.35*col);
+        #ifdef RELIEF
+        { vec3 N = normalize(normalMatrix*nrm(vUv)); float mx = max(b.r, max(b.g, b.b)), mn = min(b.r, min(b.g, b.b)), skin = smoothstep(0.12, 0.34, (mx - mn)/max(mx, 1e-3));
+          vec3 a = pow(b.rgb, vec3(mix(1.5, 1.12, skin)))*mix(vec3(0.52, 0.52, 0.54), vec3(0.74, 0.74, 0.76), skin);          // белая ткань приглушена, кожа — нет
+          vec3 l = light(a, N, mix(0.75, 0.80, skin), 22.0, 0.040); l += a*vec3(1.0, 0.40, 0.24)*skin*pow(1.0 - abs(dot(N, normalize(-vVp))), 1.6)*0.22;      // свет, прошедший сквозь кожу у края
+          col = mix(col, l*0.98, uRk*0.80); col += lamp(a, N, uLk*uRk, 20.0, 0.08); }
+        #endif
         float sweep = pow(0.5 + 0.5*sin(vUv.y*34.0 - uT*0.9), 8.0);
         col += vec3(1.0, 0.86, 0.62)*sweep*0.05;
         vec2 o = uTx*10.0;
@@ -2560,13 +2669,14 @@ function makeBody(g, plx, SZ){
         float hA = (1.0 - al)*ha*(0.2 + 0.05*sin(uT*0.5))*uRev;
         float A = al + hA;
         vec3 C = (col*al + vec3(1.0, 0.8, 0.58)*hA)/max(A, 1e-4);
+        C += vec3(1.0, 0.80, 0.50)*(uOut > 0.001 ? exp(-xo*xo*5200.0)*0.55 : 0.0)*al; A *= vis;
         A *= uOp;
         if (A < 0.003) discard;
         gl_FragColor = vec4(C, A);
       }`,
     transparent:true, depthWrite:false });
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(SZ*1.2, SZ*1.2), mat);
-  pl.position.set(plx, 0, .03); pl.renderOrder = 1.5; pl.userData.self = true; pl.visible = false; g.add(pl);
+  const pl = new THREE.Mesh(RL_GEO(SZ*1.2), mat); pl.frustumCulled = false;
+  pl.position.set(0, 0, .03); pl.renderOrder = 1.5; pl.userData.self = true; pl.visible = false; g.add(pl);
   const B = { pl, mat, ready:false };
   new THREE.TextureLoader().load(REFIMG.body, tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; mat.uniforms.uTex.value = tx; B.ready = true; });
   return B;
@@ -4291,7 +4401,7 @@ const EMAP = (() => {
       if (!--left){ st = 2; at = performance.now(); } }; im.decode ? im.decode().then(go, go) : go(); };
     im.onerror = () => { st = -1; }; im.src = src;
   }
-  return { want(){ if (st) return; st = 1; load("day", MAPS_BIG() ? "v/2e9dc88092/maps/earth-day-4096.webp" : "v/2e9dc88092/maps/earth-day-2048.webp", THREE.RGBFormat); load("night", "v/2e9dc88092/maps/earth-lights.webp", THREE.LuminanceFormat); load("cloud", "v/2e9dc88092/maps/earth-clouds.webp", THREE.LuminanceFormat); },
+  return { want(){ if (st) return; st = 1; load("day", MAPS_BIG() ? "v/dabc75fab7/maps/earth-day-4096.webp" : "v/dabc75fab7/maps/earth-day-2048.webp", THREE.RGBFormat); load("night", "v/dabc75fab7/maps/earth-lights.webp", THREE.LuminanceFormat); load("cloud", "v/dabc75fab7/maps/earth-clouds.webp", THREE.LuminanceFormat); },
     // 0…1: карты готовы и плавно проявились
     get k(){ return st === 2 ? Math.min(1, (performance.now() - at)/900) : 0; }, get on(){ return st === 2; }, T };
 })();
@@ -4394,7 +4504,7 @@ const MMAP = (() => {
     x.putImageData(im, 0, 0); disc = c;
   }
   function step(){ const t0 = performance.now(); while (job && performance.now() - t0 < 9) if (job.next().done) job = null; if (job) setTimeout(step, 0); }
-  return { want(){ if (st) return; st = 1; const b = MAPS_BIG(); load("color", b ? "v/2e9dc88092/maps/moon-color-4096.webp" : "v/2e9dc88092/maps/moon-color-2048.webp", THREE.RGBFormat); load("e", b ? "v/2e9dc88092/maps/moon-slope-e-4096.webp" : "v/2e9dc88092/maps/moon-slope-e-2048.webp", THREE.LuminanceFormat); load("n", b ? "v/2e9dc88092/maps/moon-slope-n-4096.webp" : "v/2e9dc88092/maps/moon-slope-n-2048.webp", THREE.LuminanceFormat); },
+  return { want(){ if (st) return; st = 1; const b = MAPS_BIG(); load("color", b ? "v/dabc75fab7/maps/moon-color-4096.webp" : "v/dabc75fab7/maps/moon-color-2048.webp", THREE.RGBFormat); load("e", b ? "v/dabc75fab7/maps/moon-slope-e-4096.webp" : "v/dabc75fab7/maps/moon-slope-e-2048.webp", THREE.LuminanceFormat); load("n", b ? "v/dabc75fab7/maps/moon-slope-n-4096.webp" : "v/dabc75fab7/maps/moon-slope-n-2048.webp", THREE.LuminanceFormat); },
     get st(){ return st; }, get disc(){ return disc; }, T };
 })();
 const MOON_L = [Math.cos(.7), 0, Math.sin(.7)], MOON_B = .55;     // свет на странице Луны (uSolid = 0,7) и сила рельефа
@@ -6252,9 +6362,12 @@ g => {
     pl.position.set(mcx, 0, .02*order); pl.renderOrder = order; pl.userData.self = true; pl.visible = false; g.add(pl);
     return pl;
   };
-  const refs = makeRefs(g, mcx, SZ);
-  const bodyP = makeBody(g, mcx, SZ);
-  const showRef = (k, a) => { const Rf = refs[k]; if (Rf.ready){ Rf.pl.visible = a > .004; Rf.mat.uniforms.uOp.value = a; } else if (Rf.fail){ if (!Rf.fb) Rf.fb = layer(Rf.kind, k + 2); setOp(Rf.fb, a*.95); } };
+  // v199: рельеф — в своей группе: она чуть поворачивается сама, за курсором и рукой
+  const rel = new THREE.Group(); rel.position.x = mcx; g.add(rel);
+  const refs = makeRefs(rel, 0, SZ);
+  const bodyP = makeBody(rel, 0, SZ), floor = makeFloor(g, mcx, -2.72), lensM = makeLens(g); RLU.uPx.value = SZ*1.2/512;
+  const relE = new THREE.Euler(), relQ = new THREE.Quaternion(), relM = new THREE.Matrix4(), lensV = new THREE.Vector3(); let relK = 0, bone2 = 0;
+  const showRef = (k, a, i, o) => { refs[k].mat.uniforms.uIn.value = i; refs[k].mat.uniforms.uOut.value = o; const Rf = refs[k]; if (Rf.ready){ Rf.pl.visible = a > .004; Rf.mat.uniforms.uOp.value = a; } else if (Rf.fail){ if (!Rf.fb) Rf.fb = layer(Rf.kind, k + 2); setOp(Rf.fb, a*.95); } };
   const CC = [0xD9453B,0xE8833A,0xE9C548,0x4FA66A,0x3F8FD1,0x6464D2,0xA06BD0];
   const chs = CC.map((c, k) => { const s = glow(c, 1.0, .62); s.position.set(0, HM.chakraY[k], .3); g.add(s); return s; });
   let fc = -1, LD = 4, LH = 0, LV = 1;
@@ -6280,19 +6393,34 @@ g => {
     shells.forEach((pl, k) => { const L = 4 - k, w = k === 0 ? 0 : Math.max(0, 1 - Math.abs(D - L)*1.15); const a = h*w*LV; pl.visible = a > .004; pl.material.uniforms.uA.value = a; });
     const refOn = refs.every(Rf => Rf.ready);
     solid.visible = sol > .004 && !bodyP.ready; solidM.uniforms.uA.value = sol*(1 - (refOn ? .92 : .45)*smooth(5.3, 6, D))*LV;
-    const bo = bodyP.ready ? h*(1 - smooth(5.35, 6, D))*LV : 0, brv = smooth(.62, .98, gq);
-    bodyP.pl.visible = bo*brv > .003; bodyP.mat.uniforms.uOp.value = bo; bodyP.mat.uniforms.uRev.value = brv;
-    showRef(0, h*smooth(5.3, 6, D)*(1 - smooth(6.4, 7, D))*LV);
-    showRef(1, h*smooth(6.3, 7, D)*(1 - smooth(7.4, 8, D))*LV);
-    showRef(2, h*smooth(7.3, 8, D)*LV);
+    // смена слоёв — общей волной: пока идёт волна, оба слоя стоят на месте целиком, между ними только светящаяся кромка
+    const w1 = smooth(5.22, 5.86, D), w2 = smooth(6.22, 6.86, D), w3 = smooth(7.22, 7.86, D);
+    const bo = bodyP.ready && w1 < 1 ? h*LV : 0, brv = smooth(.62, .98, gq);
+    bodyP.pl.visible = bo*brv > .003; bodyP.mat.uniforms.uOp.value = bo; bodyP.mat.uniforms.uRev.value = brv; bodyP.mat.uniforms.uOut.value = w1;
+    showRef(0, w1 > 0 && w2 < 1 ? h*LV : 0, w1, w2);
+    showRef(1, w2 > 0 && w3 < 1 ? h*LV : 0, w2, w3);
+    showRef(2, w3 > 0 ? h*LV : 0, w3, 0);
+    { const an = h*LV*smooth(4.55, 5, D); floor.visible = an > .004; floor.material.uniforms.uA.value = an*.8*(1 - smooth(8, 8.2, D)); floor.position.y = -2.62;
+      if (h > .5) HMAP.want();
+      if (HMAP.on && h > 0){ rlBind(bodyP.mat, "body"); rlBind(refs[0].mat, "mus"); rlBind(refs[1].mat, "org"); rlBind(refs[2].mat, "bone"); }
+      if (an > 0 || relK > 0){
+        if (!bone2 && HMAP.on && refs[2].ready && MAPS_BIG()){ bone2 = 1; new THREE.TextureLoader().load("v/dabc75fab7/maps/human-bone-2048.webp", tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 4; refs[2].mat.uniforms.uTex.value = tx; }); }
+        relK = RLU.uRk.value = HMAP.k; const still = 1 - smooth(8.0, 8.25, D), f = relK*still*(reduce ? 0 : 1);
+        relE.set((Math.sin(t*.17)*.014 - H.y*.035*(H.h || 0))*f, (Math.sin(t*.23)*.060 + H.x*.075*(H.h || 0))*f, 0); rel.quaternion.setFromEuler(relE); if (GRAB.lim2) rel.quaternion.premultiply(relQ.copy(GRAB.q).slerp(RLQ0, 1 - relK*still));
+        RLU.uBr.value = reduce ? 0 : (.5 - .5*Math.cos(t*TAU/10))*still;                        // вдох 5 с, выдох 5 с
+        rel.updateWorldMatrix(true, false); relM.copy(rel.matrixWorld); { const e = relM.elements; } g.updateWorldMatrix(true, false); relM.copy(g.matrixWorld).multiply(RLT.makeTranslation(mcx, 0, 0)).invert(); RLU.uCm.value.copy(camera.position).applyMatrix4(relM);
+        // линза: в экранных координатах; при погружении раскрывается за край кадра
+        const B2 = refs[2], dv = smooth(8.0, 8.42, D), lz = (B2.lz || 0)*(w3 > .98 ? 1 : 0); RLU.uAsp.value = camera.aspect;
+        if (lz > .004){ if (dv > 0) lensV.copy(upd.api.spinePt(lensV)).project(camera); else lensV.copy(B2.scr || lensV.set(0, 0, 0)); RLU.uLc.value.set(lensV.x, lensV.y, (W < 760 ? .17 : .245)*(.72 + .28*lz)*Math.exp(dv*dv*2.6), lz*h); } else RLU.uLc.value.w = 0;
+        lensM.visible = RLU.uLc.value.w > .004; } }
     let near = -1; if (H && H.h > .2 && fc < 0){ let bd = 9; HM.chakraY.forEach((y, k) => { const d = Math.abs(y - H.y); if (d < bd){ bd = d; near = k; } }); }
     chs.forEach((s,k) => { const f = fc < 0 ? (k === near ? 1 + .9*H.h : 1) : (fc === k ? 1.55 : .6); const v = (1.05 + .3*Math.sin(t*1.6 - k*.7))*f*chak; s.scale.set(v,v,1); s.visible = chak > .01; });
     if (H){ const le = DREAM.update(t, !!H.dr, H.drd || 0, H.v === undefined ? 1 : H.v);
             // спящий — приглушённый силуэт: иначе тысячи сложенных точек сливаются в белое пятно
             if (H.dr){ kosha.material.uniforms.uProg.value *= 1 - le; kund.material.uniforms.uProg.value *= 1 - le; body.material.uniforms.uSolid.value = .8*le; aura.material.uniforms.uSolid.value = .8*le; } }
   };
-  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
-    spinePt(out){ const Rb = refs[2], w = Rb.pl.geometry.parameters.width; out.set((SPINE_UV[0] - .5)*w, (.5 - SPINE_UV[1])*w, 0); return Rb.pl.localToWorld(out); } };
+  upd.api = { focus(kind, idx){ fc = kind === "c" ? idx : -1; }, y: HM.chakraY, look(d, he, v){ LD = d; LH = he; LV = v; }, relief: rel, lensM, refTick:(dt, rc, act, probe, dive) => refsTick(refs, dt, rc, act, probe, dive), refs,
+    spinePt(out){ const Rb = refs[2], w = Rb.pl.geometry.parameters.width, c = RLU.uCm.value, k = HMAP.depth(3, SPINE_UV[0], 1 - SPINE_UV[1])*RLU.uPx.value*RLU.uRk.value/Math.max(c.z, .5), x = (SPINE_UV[0] - .5)*w, y = (.5 - SPINE_UV[1])*w; out.set(x + (c.x - x)*k, y + (c.y - y)*k, c.z*k); return Rb.pl.localToWorld(out); } };
   return upd;
 },
 // VIII · Клетка и ДНК
@@ -11898,7 +12026,7 @@ const HLV = [
   { short:"Центры", kind:"chakras", name:"Семь центров", sub:"Чакры · ось тонкого тела" },
   { short:"Тело", kind:"phys", name:"Физическое тело", sub:"Аннамайя-коша · тело из пищи",
     lead:"Энергия уплотнилась в материю. Аннамайя — «оболочка из пищи»: то, что мы едим, пьём и вдыхаем, становится телом.",
-    sci:[["s","Тело взрослого — около 37 триллионов клеток"],["s","Вода составляет примерно 50–60% массы тела взрослого"],["s","Клетки обновляются с разной скоростью: эпителий кишечника — за несколько дней, эритроциты живут около 120 дней"],["s","Взрослым рекомендуют 7–9 часов сна: во сне восстанавливаются ткани и закрепляется память"]],
+    sci:[["s","Тело взрослого — около 37 триллионов клеток"],["s","Вода составляет примерно 50–60% массы тела взрослого"],["s","Фигура дышит 6 раз в минуту: около этой частоты вариабельность сердечного ритма обычно наибольшая, но у каждого человека она своя"],["s","Клетки обновляются с разной скоростью: эпителий кишечника — за несколько дней, эритроциты живут около 120 дней"],["s","Взрослым рекомендуют 7–9 часов сна: во сне восстанавливаются ткани и закрепляется память"]],
     trad:["Веданта — Аннамайя-коша, самая плотная из пяти оболочек","Даосизм — цзин, сущность, которую бережёт умеренность","Аюрведа — тело как равновесие трёх дош"],
     prac:["Осознанная еда: первые пять глотков — медленно, со вниманием ко вкусу","Сканирование тела перед сном — от стоп к макушке","Постоянный ритм дня: подъём и отбой в одно время"],
     ex:["Не меньше 150–300 минут умеренной активности в неделю — рекомендация ВОЗ","Ходьба 30 минут в день","Сурья Намаскар — 3–12 кругов утром","Ба Дуань Цзинь — «Восемь кусков парчи», 10–15 минут"] },
@@ -13055,13 +13183,13 @@ const DNT = (() => {
    Пока человек читает слой и ничего не движется, рисуем будущие сцены по одному предмету в крошечный невидимый кадр. */
 const PREWARM = (() => {
   let Q0 = null, i = 0, rt = null, still = 0, next = 0;
-  const build = () => { const L = []; for (const [root, cam] of [...MICRO.roots().map(g => [g, mcam]), [stations[7].g, camera]]) root.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) L.push([o, cam]); }); return L; };
+  const build = () => { const L = []; for (const [root, cam] of [[stations[6].api.relief, camera], [stations[6].api.lensM, camera], ...MICRO.roots().map(g => [g, mcam]), [stations[7].g, camera]]) root.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) L.push([o, cam]); }); return L; };
   return { get left(){ return Q0 ? Q0.length - i : -1; },
     tick(dt, now){
       if (Q0 && i >= Q0.length) return;
       const calm = humanOpen && jKind === "h" && !tr && !zm && Math.abs(depthT - depth) < .01;
       still = calm ? still + dt : 0; if (still < .7 || now < next) return;
-      if (!Q0){ Q0 = build(); rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); }
+      if (!Q0){ if (HMAP.busy) return; Q0 = build(); rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); }
       const t0 = performance.now(), ac = renderer.autoClear, p = renderer.getRenderTarget();
       renderer.autoClear = false; renderer.setRenderTarget(rt);
       while (i < Q0.length && performance.now() - t0 < 5){ const [o, cam] = Q0[i++], v = o.visible, f = o.frustumCulled, ch = o.children; o.visible = true; o.frustumCulled = false; o.children = []; try { renderer.render(o, cam); } catch(e){} o.visible = v; o.frustumCulled = f; o.children = ch; }
@@ -19590,7 +19718,7 @@ const BIO_ERA_OF = {"cyano":"archean","dick":"ediacaran","charn":"ediacaran","ki
 const BIO_CREDITS = {"cyano":["Guillaume Dera","publicdomain/zero/1.0","Arthrospira platensis"],"dick":["Caleb M. Gordon","publicdomain/zero/1.0","Dickinsonia"],"charn":["Caleb M. Gordon","publicdomain/zero/1.0","Charnia"],"kimb":["Nobu Tamura (vectorized by T. Michael Keesey)","licenses/by/4.0","Kimberella quadrata"],"sprig":["Caleb M. Gordon","publicdomain/zero/1.0","Spriggina floundersi"],"anom":["Amy Beauvois","publicdomain/zero/1.0","Anomalocaris canadensis"],"opab":["Nobu Tamura (vectorized by T. Michael Keesey)","licenses/by/3.0","Opabinia regalis"],"hall":["Martin R. Smith","licenses/by/4.0","Aysheaia pedunculata"],"pika":["Giovanni Mussini","licenses/by/4.0","Pikaia gracilens"],"trilo":["Charles Doolittle Walcott (vectorized by T. Michael Keesey)","publicdomain/mark/1.0","Olenellus thompsoni"],"marr":["Martin R. Smith","licenses/by/4.0","Marrella splendens"],"wiwa":["Martin R. Smith","publicdomain/zero/1.0","Wiwaxia corrugata"],"haik":["Scott Hartman","publicdomain/zero/1.0","Myllokunmingia fengjiaoa"],"astra":["Philippe Janvier (vectorized by T. Michael Keesey)","licenses/by/3.0","Astraspis desiderata"],"euryp":["Gareth Monger","licenses/by/3.0","Eurypterus remipes"],"ptery":["Original drawing by Dmitry Bogdanov, vectorized by Roberto Díaz Sibaja","licenses/by/3.0","Pterygotus anglicus"],"guiyu":["Xindong Cui","licenses/by/4.0","Guiyu oneiros"],"cooks":["T. Michael Keesey","publicdomain/zero/1.0","Cooksonia"],"dunk":["Olof Moleman","licenses/by/4.0","Dunkleosteus terrelli"],"tikt":["Tetsuo Kon, MD, PhD","publicdomain/zero/1.0","Tiktaalik roseae"],"acan":["Tetsuo Kon, MD, PhD","publicdomain/zero/1.0","Acanthostega gunnari"],"ichth":["Scott Hartman","publicdomain/zero/1.0","Ichthyostega"],"eusth":["Steven Coombs (vectorized by T. Michael Keesey)","publicdomain/zero/1.0","Eusthenopteron foordi"],"clado":["Lankester Edwin Ray (vectorized by T. Michael Keesey)","publicdomain/mark/1.0","Cladoselache fyleri"],"megan":["Joseba Iza","publicdomain/zero/1.0","Meganeura"],"arthr":["Jun","licenses/by/4.0","Arthropleura armata"],"hylo":["Conty (vectorized by T. Michael Keesey)","licenses/by/3.0","Paleothyris acadiana"],"lepid":["Eliana P. Coturel","licenses/by/3.0","Lepidodendron"],"pulmo":["Shyamal","publicdomain/zero/1.0","Scorpio indicus"],"petro":["Caleb Gordon (based on holotype specimen KU 12484)","publicdomain/zero/1.0","Spinoaequalis schultzei"],"dimet":["Dmitry Bogdanov","licenses/by/3.0","Dimetrodon angelensis"],"edaph":["Matt Celeskey","licenses/by/3.0","Edaphosaurus pogonias"],"inos":["Will Toosey","licenses/by/4.0","Inostrancevia alexandri"],"scut":["Chris Jennings (Risiatto)","publicdomain/zero/1.0","Scutosaurus karpinskii"],"helic":["Olof Moleman","licenses/by/4.0","Helicoprion davisii"],"estem":["Dmitry Bogdanov (vectorized by T. Michael Keesey)","licenses/by/3.0","Estemmenosuchus uralensis"],"lystr":["Matt Celeskey","publicdomain/zero/1.0","Lystrosaurus murrayi"],"coelo":["Tasman Dixon","publicdomain/zero/1.0","Coelophysis bauri"],"herre":["Ivan Iofrida","licenses/by/4.0","Herrerasaurus ischigualastensis"],"posto":["Wani2Y","licenses/by/4.0","Postosuchus"],"notho":["Amy Beauvois","publicdomain/zero/1.0","Nothosaurus"],"shoni":["Amy Beauvois","publicdomain/zero/1.0","Shonisaurus popularis"],"thrin":["Christine Axon","publicdomain/zero/1.0","Thrinaxodon liorhinus"],"morga":["Elis Newham","publicdomain/zero/1.0","Morganucodon watsoni"],"brach":["Amy Beauvois","publicdomain/zero/1.0","Giraffatitan brancai"],"diplo":["Scott Hartman","licenses/by/3.0","Diplodocus carnegii"],"stego":["Andrew A. Farke","licenses/by/3.0","Stegosaurus"],"allo":["Jagged Fang Designs","publicdomain/zero/1.0","Allosaurus europaeus"],"archx":["T. Michael Keesey","publicdomain/zero/1.0","Archaeopteryx lithographica"],"ichsa":["Jagged Fang Designs","publicdomain/zero/1.0","Ichthyosaurus communis"],"plesi":["Gareth Monger","licenses/by/3.0","Microcleidus"],"liopl":["JFstudios","publicdomain/zero/1.0","Liopleurodon"],"anchi":["TotalDino","licenses/by/4.0","Anchiornis huxleyi"],"jurama":["T. Michael Keesey","publicdomain/zero/1.0","Sinodelphys szalayi"],"trex":["Fred Wierum","licenses/by/4.0","Tyrannosaurus"],"trice":["Jagged Fang Designs","publicdomain/zero/1.0","Triceratops prorsus"],"veloc":["Gareth Monger","licenses/by/3.0","Velociraptor mongoliensis"],"spino":["Tasman Dixon","publicdomain/zero/1.0","Spinosaurus aegyptiacus"],"ptera":["Scott Hartman","publicdomain/zero/1.0","Pteranodon longiceps"],"mosa":["Cy Marchant","licenses/by/4.0","Clidastes propython"],"micro":["Brad McFeeters (vectorized by T. Michael Keesey)","publicdomain/zero/1.0","Microraptor zhaoianus"],"iguan":["Jaime Headden","licenses/by/3.0","Iguanodon bernissartensis"],"ankyl":["Itai Fein","publicdomain/zero/1.0","Ankylosaurus magniventris"],"repen":["Ivan Iofrida","licenses/by/4.0","Repenomamus robustus"],"purga":["Nobu Tamura","licenses/by/4.0","Purgatorius"],"pakic":["Michael Tripoli","licenses/by/4.0","Pakicetus attocki"],"ambul":["Nobu Tamura","licenses/by/3.0","Ambulocetus natans"],"basil":["Michael Tripoli","licenses/by/4.0","Basilosaurus isis"],"gasto":["Colin McElroy (vectorized by Andrew Schwartz)","licenses/by/4.0","Gastornis"],"titan":["Nobu Tamura (modified by T. Michael Keesey)","licenses/by/3.0","Titanoboa cerrejonensis"],"hyrac":["Scott Hartman","licenses/by/3.0","Eohippus angustidens"],"parac":["Michael Tripoli","licenses/by/4.0","Paraceratherium orgosense"],"megal":["Vincent BACHA","publicdomain/mark/1.0","Otodus megalodon"],"smilo":["Ivan Iofrida","licenses/by/4.0","Smilodon populator"],"glypt":["Steven Traver","publicdomain/zero/1.0","Glyptodon"],"austr":["T. Michael Keesey","publicdomain/zero/1.0","Praeanthropus afarensis"],"deino":["Dmitry Bogdanov","licenses/by/3.0","Deinotherium giganteum"],"mammo":["Amy Beauvois","publicdomain/zero/1.0","Mammuthus primigenius"],"rhino":["Steven Traver","publicdomain/zero/1.0","Coelodonta antiquitatis"],"megac":["Steven Traver","publicdomain/zero/1.0","Megaloceros giganteus"],"neand":["T. Michael Keesey","publicdomain/mark/1.0","Homo neanderthalensis neanderthalensis"],"diprot":["Steven Traver","publicdomain/zero/1.0","Diprotodon optatum"],"sapie":["T. Michael Keesey","publicdomain/zero/1.0","Homo sapiens njarasensis"],"dog":["Caleb M. Gordon","publicdomain/zero/1.0","Canis familiaris"],"cow":["Ivan Iofrida","licenses/by/4.0","Bos primigenius"],"wheat":["Forest and Kim Starr","licenses/by/4.0","Triticum turgidum subsp. durum"],"dodo":["Steven Traver","publicdomain/zero/1.0","Raphus cucullatus"],"thyla":["Ivan Iofrida","licenses/by/4.0","Thylacinus cynocephalus"],"tardi":["Fernando Carezzano","publicdomain/zero/1.0","Tardigrada"],"axolo":["Jake Warner","publicdomain/zero/1.0","Ambystoma mexicanum"],"octo":["Margot Michaud","publicdomain/zero/1.0","Octopus vulgaris"],"bee":["Melissa Broussard","licenses/by/4.0","Apis mellifera"],"coela":["Chuanixn Yu","publicdomain/zero/1.0","Latimeria chalumnae"],"limul":["Andy Wilson","publicdomain/zero/1.0","Limulus polyphemus"],"nauti":["Guillaume Dera","publicdomain/zero/1.0","Nautilus"],"bwhale":["Scott Hartman","licenses/by/3.0","Balaenoptera musculus"],"ginkg":["Guillaume Dera","publicdomain/zero/1.0","Ginkgo biloba"],"physa":["Guillaume Dera","publicdomain/zero/1.0","Physarum polycephalum"],"ortho":["Amy Beauvois","publicdomain/zero/1.0","Orthocerida"],"isot":["Tyler Greenfield","licenses/by/3.0","Pseudogygites latimarginatus"],"sacab":["Petr Menshikov (original illustration), T. Michael Keesey (vectorization)","licenses/by/4.0","Sacabambaspis janvieri"],"meso":["Slate Weasel (modified by Cy Marchant)","publicdomain/mark/1.0","Mesosaurus tenuidens"],"eudim":["Steven Traver","publicdomain/zero/1.0","Eudimorphodon ranzii"],"rhamp":["Dmitry Bogdanov","publicdomain/mark/1.0","Rhamphorhynchus muensteri"],"quetz":["Mark P. Witton & Darren Naish","licenses/by/3.0","Quetzalcoatlus northropi"],"argen":["Cy Marchant","licenses/by/4.0","Tiamat valdecii"],"sinos":["Scott Hartman","licenses/by/3.0","Sinosauropteryx prima"],"sahel":["T. Michael Keesey","publicdomain/zero/1.0","Sahelanthropus tchadensis"],"jagua":["Manabu Sakamoto","licenses/by/3.0","Panthera onca"],"touca":["Gabriela Palomo-Munoz","licenses/by/4.0","Ramphastos sulfuratus"],"orang":["Gareth Monger","licenses/by/3.0","Pongo pygmaeus"],"howl":["Lucas Damasio","publicdomain/zero/1.0","Alouatta"],"sloth":["Guillaume Dera","publicdomain/zero/1.0","Bradypus tridactylus"],"eleph":["Margot Michaud","publicdomain/zero/1.0","Loxodonta africana"],"giraf":["Steven Traver","publicdomain/zero/1.0","Giraffa"],"zebra":["Andy Wilson","publicdomain/zero/1.0","Equus quagga chapmani"],"lion":["Margot Michaud","publicdomain/zero/1.0","Panthera leo"],"moose":["Rebecca Collins","licenses/by/3.0","Alces alces"],"bear":["xgirouxb","publicdomain/mark/1.0","Ursus arctos horribilis"],"lynx":["Margot Michaud","publicdomain/zero/1.0","Lynx pardinus"],"capce":["Elisabeth Östman","publicdomain/mark/1.0","Tetrao urogallus"],"reind":["Laura Barbero-Palacios","publicdomain/zero/1.0","Rangifer tarandus"],"afox":["T. Michael Keesey","publicdomain/mark/1.0","Vulpes lagopus"],"sowl":["Steven Traver","publicdomain/zero/1.0","Bubo scandiacus"],"lemm":["Edwin Price","publicdomain/zero/1.0","Microtus pennsylvanicus"],"camel":["Katy Lawler","publicdomain/zero/1.0","Camelus dromedarius"],"fenec":["Margot Michaud","publicdomain/zero/1.0","Vulpes zerda"],"jerbo":["Maija Karala","licenses/by/3.0","Jaculus jaculus"],"scorp":["Christoph Schomburg","publicdomain/zero/1.0","Centruroides"],"clown":["Lily Hughes","publicdomain/zero/1.0","Amphiprion"],"turtl":["Edwin Price","publicdomain/zero/1.0","Chelonia mydas"],"parro":["John Hlavin","publicdomain/mark/1.0","Sparisoma chrysopterum"],"manta":["Guillaume Dera","publicdomain/zero/1.0","Mobula birostris"],"tuna":["Stuart Humphries","publicdomain/zero/1.0","Thunnus thynnus"],"bshark":["Fidji Berio","publicdomain/zero/1.0","Prionace glauca"],"albat":["Alexandre Vong","publicdomain/zero/1.0","Diomedea exulans"],"jelly":["Amy Beauvois","publicdomain/zero/1.0","Pelagia noctiluca"],"angle":["S.Martini","publicdomain/zero/1.0","Melanocetus"],"gsquid":["Jamie Whitehouse","publicdomain/zero/1.0","Architeuthis dux"],"riftia":["Guillaume Dera","publicdomain/zero/1.0","Riftia pachyptila"],"dumbo":["Margot Michaud","publicdomain/zero/1.0","Opisthoteuthis californiana"],"steth":["Mike Coates (drawing) and Richard Dearden (modification)","licenses/by/4.0","Akmonistion zangerli"],"aqtet":["Will Toosey","licenses/by/4.0","Greererpeton burkemorani"]};
 
 // Рисунки существ «Космолябии» (Люсия): код → { img: WebP, f: куда смотрит (1 вправо, -1 влево), a: движение }. Генератор — art/make_art.py
-const BIO_ART = {"argen":{"img":"v/2e9dc88092/art/img/argen.webp","f":-1,"a":null},"megat":{"img":"v/2e9dc88092/art/img/megat.webp","f":1,"a":null},"micro":{"img":"v/2e9dc88092/art/img/micro.webp","f":1,"a":"still"},"mosa":{"img":"v/2e9dc88092/art/img/mosa.webp","f":-1,"a":null},"quetz":{"img":"v/2e9dc88092/art/img/quetz.webp","f":1,"a":"walk"},"sahel":{"img":"v/2e9dc88092/art/img/sahel.webp","f":-1,"a":null},"allo":{"img":"v/2e9dc88092/art/img/allo.webp","f":-1,"a":null},"anchi":{"img":"v/2e9dc88092/art/img/anchi.webp","f":-1,"a":"still"},"archx":{"img":"v/2e9dc88092/art/img/archx.webp","f":-1,"a":"fly"},"brach":{"img":"v/2e9dc88092/art/img/brach.webp","f":-1,"a":null},"diplo":{"img":"v/2e9dc88092/art/img/diplo.webp","f":-1,"a":null},"ichsa":{"img":"v/2e9dc88092/art/img/ichsa.webp","f":-1,"a":null},"jurama":{"img":"v/2e9dc88092/art/img/jurama.webp","f":-1,"a":"still"},"liopl":{"img":"v/2e9dc88092/art/img/liopl.webp","f":-1,"a":null},"plesi":{"img":"v/2e9dc88092/art/img/plesi.webp","f":1,"a":null},"rhamp":{"img":"v/2e9dc88092/art/img/rhamp.webp","f":1,"a":"fly"},"stego":{"img":"v/2e9dc88092/art/img/stego.webp","f":-1,"a":null},"trex":{"img":"v/2e9dc88092/art/img/trex.webp","f":-1,"a":null},"eorap":{"img":"v/2e9dc88092/art/img/eorap.webp","f":-1,"a":null},"herre":{"img":"v/2e9dc88092/art/img/herre.webp","f":-1,"a":null},"lystr":{"img":"v/2e9dc88092/art/img/lystr.webp","f":-1,"a":null},"coelo":{"img":"v/2e9dc88092/art/img/coelo.webp","f":1,"a":null},"eudim":{"img":"v/2e9dc88092/art/img/eudim.webp","f":-1,"a":"fly"},"morga":{"img":"v/2e9dc88092/art/img/morga.webp","f":1,"a":null},"notho":{"img":"v/2e9dc88092/art/img/notho.webp","f":-1,"a":null},"posto":{"img":"v/2e9dc88092/art/img/posto.webp","f":-1,"a":null},"shoni":{"img":"v/2e9dc88092/art/img/shoni.webp","f":-1,"a":null},"thrin":{"img":"v/2e9dc88092/art/img/thrin.webp","f":1,"a":null},"ankyl":{"img":"v/2e9dc88092/art/img/ankyl.webp","f":-1,"a":null},"axolo":{"img":"v/2e9dc88092/art/img/axolo.webp","f":-1,"a":null},"bee":{"img":"v/2e9dc88092/art/img/bee.webp","f":1,"a":"fly"},"bwhale":{"img":"v/2e9dc88092/art/img/bwhale.webp","f":-1,"a":null},"coela":{"img":"v/2e9dc88092/art/img/coela.webp","f":-1,"a":null},"ginkg":{"img":"v/2e9dc88092/art/img/ginkg.webp","f":1,"a":"still"},"iguan":{"img":"v/2e9dc88092/art/img/iguan.webp","f":-1,"a":null},"limul":{"img":"v/2e9dc88092/art/img/limul.webp","f":1,"a":null},"nauti":{"img":"v/2e9dc88092/art/img/nauti.webp","f":-1,"a":null},"octo":{"img":"v/2e9dc88092/art/img/octo.webp","f":1,"a":null},"physa":{"img":"v/2e9dc88092/art/img/physa.webp","f":1,"a":"still"},"ptera":{"img":"v/2e9dc88092/art/img/ptera.webp","f":-1,"a":"fly"},"repen":{"img":"v/2e9dc88092/art/img/repen.webp","f":-1,"a":null},"sinos":{"img":"v/2e9dc88092/art/img/sinos.webp","f":1,"a":null},"spino":{"img":"v/2e9dc88092/art/img/spino.webp","f":-1,"a":null},"tardi":{"img":"v/2e9dc88092/art/img/tardi.webp","f":-1,"a":null},"trice":{"img":"v/2e9dc88092/art/img/trice.webp","f":-1,"a":null},"veloc":{"img":"v/2e9dc88092/art/img/veloc.webp","f":-1,"a":null},"anom":{"img":"v/2e9dc88092/art/img/anom.webp","f":-1,"a":null},"aqtet":{"img":"v/2e9dc88092/art/img/aqtet.webp","f":1,"a":null},"arthr":{"img":"v/2e9dc88092/art/img/arthr.webp","f":1,"a":null},"haik":{"img":"v/2e9dc88092/art/img/haik.webp","f":-1,"a":null},"hall":{"img":"v/2e9dc88092/art/img/hall.webp","f":1,"a":null},"hylo":{"img":"v/2e9dc88092/art/img/hylo.webp","f":-1,"a":null},"lepid":{"img":"v/2e9dc88092/art/img/lepid.webp","f":1,"a":null},"marr":{"img":"v/2e9dc88092/art/img/marr.webp","f":1,"a":null},"megan":{"img":"v/2e9dc88092/art/img/megan.webp","f":-1,"a":"fly"},"opab":{"img":"v/2e9dc88092/art/img/opab.webp","f":-1,"a":null},"pika":{"img":"v/2e9dc88092/art/img/pika.webp","f":1,"a":null},"pulmo":{"img":"v/2e9dc88092/art/img/pulmo.webp","f":1,"a":null},"steth":{"img":"v/2e9dc88092/art/img/steth.webp","f":-1,"a":null},"trilo":{"img":"v/2e9dc88092/art/img/trilo.webp","f":1,"a":null},"wiwa":{"img":"v/2e9dc88092/art/img/wiwa.webp","f":1,"a":null},"austr":{"img":"v/2e9dc88092/art/img/austr.webp","f":-1,"a":null},"deino":{"img":"v/2e9dc88092/art/img/deino.webp","f":1,"a":null},"dimet":{"img":"v/2e9dc88092/art/img/dimet.webp","f":-1,"a":null},"diprot":{"img":"v/2e9dc88092/art/img/diprot.webp","f":-1,"a":null},"dunk":{"img":"v/2e9dc88092/art/img/dunk.webp","f":-1,"a":null},"edaph":{"img":"v/2e9dc88092/art/img/edaph.webp","f":-1,"a":null},"erect":{"img":"v/2e9dc88092/art/img/erect.webp","f":-1,"a":null},"estem":{"img":"v/2e9dc88092/art/img/estem.webp","f":-1,"a":null},"glypt":{"img":"v/2e9dc88092/art/img/glypt.webp","f":-1,"a":null},"helic":{"img":"v/2e9dc88092/art/img/helic.webp","f":-1,"a":null},"inos":{"img":"v/2e9dc88092/art/img/inos.webp","f":-1,"a":null},"mammo":{"img":"v/2e9dc88092/art/img/mammo.webp","f":-1,"a":null},"megac":{"img":"v/2e9dc88092/art/img/megac.webp","f":-1,"a":null},"megal":{"img":"v/2e9dc88092/art/img/megal.webp","f":-1,"a":null},"meso":{"img":"v/2e9dc88092/art/img/meso.webp","f":-1,"a":null},"neand":{"img":"v/2e9dc88092/art/img/neand.webp","f":1,"a":null},"rhino":{"img":"v/2e9dc88092/art/img/rhino.webp","f":-1,"a":null},"scut":{"img":"v/2e9dc88092/art/img/scut.webp","f":-1,"a":null},"smilo":{"img":"v/2e9dc88092/art/img/smilo.webp","f":-1,"a":null},"acan":{"img":"v/2e9dc88092/art/img/acan.webp","f":-1,"a":null},"beetl":{"img":"v/2e9dc88092/art/img/beetl.webp","f":1,"a":null},"camel":{"img":"v/2e9dc88092/art/img/camel.webp","f":1,"a":null},"clado":{"img":"v/2e9dc88092/art/img/clado.webp","f":-1,"a":null},"cow":{"img":"v/2e9dc88092/art/img/cow.webp","f":-1,"a":null},"cyano":{"img":"v/2e9dc88092/art/img/cyano.webp","f":1,"a":null},"dodo":{"img":"v/2e9dc88092/art/img/dodo.webp","f":-1,"a":null},"dog":{"img":"v/2e9dc88092/art/img/dog.webp","f":1,"a":null},"eusth":{"img":"v/2e9dc88092/art/img/eusth.webp","f":-1,"a":null},"fenec":{"img":"v/2e9dc88092/art/img/fenec.webp","f":-1,"a":null},"harpy":{"img":"v/2e9dc88092/art/img/harpy.webp","f":-1,"a":null},"howl":{"img":"v/2e9dc88092/art/img/howl.webp","f":1,"a":null},"jagua":{"img":"v/2e9dc88092/art/img/jagua.webp","f":-1,"a":null},"jerbo":{"img":"v/2e9dc88092/art/img/jerbo.webp","f":-1,"a":null},"sapie":{"img":"v/2e9dc88092/art/img/sapie.webp","f":-1,"a":null},"scorp":{"img":"v/2e9dc88092/art/img/scorp.webp","f":1,"a":null},"sloth":{"img":"v/2e9dc88092/art/img/sloth.webp","f":1,"a":null},"squir":{"img":"v/2e9dc88092/art/img/squir.webp","f":1,"a":null},"thyla":{"img":"v/2e9dc88092/art/img/thyla.webp","f":-1,"a":null},"tikt":{"img":"v/2e9dc88092/art/img/tikt.webp","f":-1,"a":null},"touca":{"img":"v/2e9dc88092/art/img/touca.webp","f":-1,"a":"fly"},"wheat":{"img":"v/2e9dc88092/art/img/wheat.webp","f":1,"a":null},"worm":{"img":"v/2e9dc88092/art/img/worm.webp","f":1,"a":null},"afox":{"img":"v/2e9dc88092/art/img/afox.webp","f":1,"a":null},"astra":{"img":"v/2e9dc88092/art/img/astra.webp","f":-1,"a":null},"bear":{"img":"v/2e9dc88092/art/img/bear.webp","f":-1,"a":null},"capce":{"img":"v/2e9dc88092/art/img/capce.webp","f":-1,"a":null},"charn":{"img":"v/2e9dc88092/art/img/charn.webp","f":1,"a":null},"cooks":{"img":"v/2e9dc88092/art/img/cooks.webp","f":1,"a":null},"dick":{"img":"v/2e9dc88092/art/img/dick.webp","f":1,"a":null},"eleph":{"img":"v/2e9dc88092/art/img/eleph.webp","f":1,"a":null},"euryp":{"img":"v/2e9dc88092/art/img/euryp.webp","f":-1,"a":null},"giraf":{"img":"v/2e9dc88092/art/img/giraf.webp","f":-1,"a":null},"guiyu":{"img":"v/2e9dc88092/art/img/guiyu.webp","f":-1,"a":null},"isot":{"img":"v/2e9dc88092/art/img/isot.webp","f":-1,"a":null},"kimb":{"img":"v/2e9dc88092/art/img/kimb.webp","f":1,"a":null},"lemm":{"img":"v/2e9dc88092/art/img/lemm.webp","f":1,"a":null},"lion":{"img":"v/2e9dc88092/art/img/lion.webp","f":1,"a":null},"lynx":{"img":"v/2e9dc88092/art/img/lynx.webp","f":-1,"a":null},"moose":{"img":"v/2e9dc88092/art/img/moose.webp","f":-1,"a":null},"ortho":{"img":"v/2e9dc88092/art/img/ortho.webp","f":-1,"a":null},"ptery":{"img":"v/2e9dc88092/art/img/ptery.webp","f":-1,"a":null},"reind":{"img":"v/2e9dc88092/art/img/reind.webp","f":1,"a":null},"sacab":{"img":"v/2e9dc88092/art/img/sacab.webp","f":-1,"a":null},"sowl":{"img":"v/2e9dc88092/art/img/sowl.webp","f":-1,"a":"fly"},"sprig":{"img":"v/2e9dc88092/art/img/sprig.webp","f":-1,"a":null},"zebra":{"img":"v/2e9dc88092/art/img/zebra.webp","f":1,"a":null},"ambul":{"img":"v/2e9dc88092/art/img/ambul.webp","f":-1,"a":null},"basil":{"img":"v/2e9dc88092/art/img/basil.webp","f":-1,"a":null},"gasto":{"img":"v/2e9dc88092/art/img/gasto.webp","f":-1,"a":null},"hyrac":{"img":"v/2e9dc88092/art/img/hyrac.webp","f":-1,"a":null},"pakic":{"img":"v/2e9dc88092/art/img/pakic.webp","f":-1,"a":null},"parac":{"img":"v/2e9dc88092/art/img/parac.webp","f":-1,"a":null},"purga":{"img":"v/2e9dc88092/art/img/purga.webp","f":-1,"a":"still"},"titan":{"img":"v/2e9dc88092/art/img/titan.webp","f":1,"a":"still"},"sapieR":{"img":"v/2e9dc88092/art/img/sapieR.webp","f":-1,"a":null},"albat":{"img":"v/2e9dc88092/art/img/albat.webp","f":-1,"a":"fly"},"angle":{"img":"v/2e9dc88092/art/img/angle.webp","f":-1,"a":null},"bshark":{"img":"v/2e9dc88092/art/img/bshark.webp","f":-1,"a":null},"clown":{"img":"v/2e9dc88092/art/img/clown.webp","f":-1,"a":null},"dumbo":{"img":"v/2e9dc88092/art/img/dumbo.webp","f":1,"a":null},"gsquid":{"img":"v/2e9dc88092/art/img/gsquid.webp","f":-1,"a":null},"jelly":{"img":"v/2e9dc88092/art/img/jelly.webp","f":1,"a":null},"manta":{"img":"v/2e9dc88092/art/img/manta.webp","f":1,"a":null},"parro":{"img":"v/2e9dc88092/art/img/parro.webp","f":-1,"a":null},"riftia":{"img":"v/2e9dc88092/art/img/riftia.webp","f":1,"a":null},"tuna":{"img":"v/2e9dc88092/art/img/tuna.webp","f":-1,"a":null},"turtl":{"img":"v/2e9dc88092/art/img/turtl.webp","f":-1,"a":null},"ichth":{"img":"v/2e9dc88092/art/img/ichth.webp","f":-1,"a":null}};
+const BIO_ART = {"argen":{"img":"v/dabc75fab7/art/img/argen.webp","f":-1,"a":null},"megat":{"img":"v/dabc75fab7/art/img/megat.webp","f":1,"a":null},"micro":{"img":"v/dabc75fab7/art/img/micro.webp","f":1,"a":"still"},"mosa":{"img":"v/dabc75fab7/art/img/mosa.webp","f":-1,"a":null},"quetz":{"img":"v/dabc75fab7/art/img/quetz.webp","f":1,"a":"walk"},"sahel":{"img":"v/dabc75fab7/art/img/sahel.webp","f":-1,"a":null},"allo":{"img":"v/dabc75fab7/art/img/allo.webp","f":-1,"a":null},"anchi":{"img":"v/dabc75fab7/art/img/anchi.webp","f":-1,"a":"still"},"archx":{"img":"v/dabc75fab7/art/img/archx.webp","f":-1,"a":"fly"},"brach":{"img":"v/dabc75fab7/art/img/brach.webp","f":-1,"a":null},"diplo":{"img":"v/dabc75fab7/art/img/diplo.webp","f":-1,"a":null},"ichsa":{"img":"v/dabc75fab7/art/img/ichsa.webp","f":-1,"a":null},"jurama":{"img":"v/dabc75fab7/art/img/jurama.webp","f":-1,"a":"still"},"liopl":{"img":"v/dabc75fab7/art/img/liopl.webp","f":-1,"a":null},"plesi":{"img":"v/dabc75fab7/art/img/plesi.webp","f":1,"a":null},"rhamp":{"img":"v/dabc75fab7/art/img/rhamp.webp","f":1,"a":"fly"},"stego":{"img":"v/dabc75fab7/art/img/stego.webp","f":-1,"a":null},"trex":{"img":"v/dabc75fab7/art/img/trex.webp","f":-1,"a":null},"eorap":{"img":"v/dabc75fab7/art/img/eorap.webp","f":-1,"a":null},"herre":{"img":"v/dabc75fab7/art/img/herre.webp","f":-1,"a":null},"lystr":{"img":"v/dabc75fab7/art/img/lystr.webp","f":-1,"a":null},"coelo":{"img":"v/dabc75fab7/art/img/coelo.webp","f":1,"a":null},"eudim":{"img":"v/dabc75fab7/art/img/eudim.webp","f":-1,"a":"fly"},"morga":{"img":"v/dabc75fab7/art/img/morga.webp","f":1,"a":null},"notho":{"img":"v/dabc75fab7/art/img/notho.webp","f":-1,"a":null},"posto":{"img":"v/dabc75fab7/art/img/posto.webp","f":-1,"a":null},"shoni":{"img":"v/dabc75fab7/art/img/shoni.webp","f":-1,"a":null},"thrin":{"img":"v/dabc75fab7/art/img/thrin.webp","f":1,"a":null},"ankyl":{"img":"v/dabc75fab7/art/img/ankyl.webp","f":-1,"a":null},"axolo":{"img":"v/dabc75fab7/art/img/axolo.webp","f":-1,"a":null},"bee":{"img":"v/dabc75fab7/art/img/bee.webp","f":1,"a":"fly"},"bwhale":{"img":"v/dabc75fab7/art/img/bwhale.webp","f":-1,"a":null},"coela":{"img":"v/dabc75fab7/art/img/coela.webp","f":-1,"a":null},"ginkg":{"img":"v/dabc75fab7/art/img/ginkg.webp","f":1,"a":"still"},"iguan":{"img":"v/dabc75fab7/art/img/iguan.webp","f":-1,"a":null},"limul":{"img":"v/dabc75fab7/art/img/limul.webp","f":1,"a":null},"nauti":{"img":"v/dabc75fab7/art/img/nauti.webp","f":-1,"a":null},"octo":{"img":"v/dabc75fab7/art/img/octo.webp","f":1,"a":null},"physa":{"img":"v/dabc75fab7/art/img/physa.webp","f":1,"a":"still"},"ptera":{"img":"v/dabc75fab7/art/img/ptera.webp","f":-1,"a":"fly"},"repen":{"img":"v/dabc75fab7/art/img/repen.webp","f":-1,"a":null},"sinos":{"img":"v/dabc75fab7/art/img/sinos.webp","f":1,"a":null},"spino":{"img":"v/dabc75fab7/art/img/spino.webp","f":-1,"a":null},"tardi":{"img":"v/dabc75fab7/art/img/tardi.webp","f":-1,"a":null},"trice":{"img":"v/dabc75fab7/art/img/trice.webp","f":-1,"a":null},"veloc":{"img":"v/dabc75fab7/art/img/veloc.webp","f":-1,"a":null},"anom":{"img":"v/dabc75fab7/art/img/anom.webp","f":-1,"a":null},"aqtet":{"img":"v/dabc75fab7/art/img/aqtet.webp","f":1,"a":null},"arthr":{"img":"v/dabc75fab7/art/img/arthr.webp","f":1,"a":null},"haik":{"img":"v/dabc75fab7/art/img/haik.webp","f":-1,"a":null},"hall":{"img":"v/dabc75fab7/art/img/hall.webp","f":1,"a":null},"hylo":{"img":"v/dabc75fab7/art/img/hylo.webp","f":-1,"a":null},"lepid":{"img":"v/dabc75fab7/art/img/lepid.webp","f":1,"a":null},"marr":{"img":"v/dabc75fab7/art/img/marr.webp","f":1,"a":null},"megan":{"img":"v/dabc75fab7/art/img/megan.webp","f":-1,"a":"fly"},"opab":{"img":"v/dabc75fab7/art/img/opab.webp","f":-1,"a":null},"pika":{"img":"v/dabc75fab7/art/img/pika.webp","f":1,"a":null},"pulmo":{"img":"v/dabc75fab7/art/img/pulmo.webp","f":1,"a":null},"steth":{"img":"v/dabc75fab7/art/img/steth.webp","f":-1,"a":null},"trilo":{"img":"v/dabc75fab7/art/img/trilo.webp","f":1,"a":null},"wiwa":{"img":"v/dabc75fab7/art/img/wiwa.webp","f":1,"a":null},"austr":{"img":"v/dabc75fab7/art/img/austr.webp","f":-1,"a":null},"deino":{"img":"v/dabc75fab7/art/img/deino.webp","f":1,"a":null},"dimet":{"img":"v/dabc75fab7/art/img/dimet.webp","f":-1,"a":null},"diprot":{"img":"v/dabc75fab7/art/img/diprot.webp","f":-1,"a":null},"dunk":{"img":"v/dabc75fab7/art/img/dunk.webp","f":-1,"a":null},"edaph":{"img":"v/dabc75fab7/art/img/edaph.webp","f":-1,"a":null},"erect":{"img":"v/dabc75fab7/art/img/erect.webp","f":-1,"a":null},"estem":{"img":"v/dabc75fab7/art/img/estem.webp","f":-1,"a":null},"glypt":{"img":"v/dabc75fab7/art/img/glypt.webp","f":-1,"a":null},"helic":{"img":"v/dabc75fab7/art/img/helic.webp","f":-1,"a":null},"inos":{"img":"v/dabc75fab7/art/img/inos.webp","f":-1,"a":null},"mammo":{"img":"v/dabc75fab7/art/img/mammo.webp","f":-1,"a":null},"megac":{"img":"v/dabc75fab7/art/img/megac.webp","f":-1,"a":null},"megal":{"img":"v/dabc75fab7/art/img/megal.webp","f":-1,"a":null},"meso":{"img":"v/dabc75fab7/art/img/meso.webp","f":-1,"a":null},"neand":{"img":"v/dabc75fab7/art/img/neand.webp","f":1,"a":null},"rhino":{"img":"v/dabc75fab7/art/img/rhino.webp","f":-1,"a":null},"scut":{"img":"v/dabc75fab7/art/img/scut.webp","f":-1,"a":null},"smilo":{"img":"v/dabc75fab7/art/img/smilo.webp","f":-1,"a":null},"acan":{"img":"v/dabc75fab7/art/img/acan.webp","f":-1,"a":null},"beetl":{"img":"v/dabc75fab7/art/img/beetl.webp","f":1,"a":null},"camel":{"img":"v/dabc75fab7/art/img/camel.webp","f":1,"a":null},"clado":{"img":"v/dabc75fab7/art/img/clado.webp","f":-1,"a":null},"cow":{"img":"v/dabc75fab7/art/img/cow.webp","f":-1,"a":null},"cyano":{"img":"v/dabc75fab7/art/img/cyano.webp","f":1,"a":null},"dodo":{"img":"v/dabc75fab7/art/img/dodo.webp","f":-1,"a":null},"dog":{"img":"v/dabc75fab7/art/img/dog.webp","f":1,"a":null},"eusth":{"img":"v/dabc75fab7/art/img/eusth.webp","f":-1,"a":null},"fenec":{"img":"v/dabc75fab7/art/img/fenec.webp","f":-1,"a":null},"harpy":{"img":"v/dabc75fab7/art/img/harpy.webp","f":-1,"a":null},"howl":{"img":"v/dabc75fab7/art/img/howl.webp","f":1,"a":null},"jagua":{"img":"v/dabc75fab7/art/img/jagua.webp","f":-1,"a":null},"jerbo":{"img":"v/dabc75fab7/art/img/jerbo.webp","f":-1,"a":null},"sapie":{"img":"v/dabc75fab7/art/img/sapie.webp","f":-1,"a":null},"scorp":{"img":"v/dabc75fab7/art/img/scorp.webp","f":1,"a":null},"sloth":{"img":"v/dabc75fab7/art/img/sloth.webp","f":1,"a":null},"squir":{"img":"v/dabc75fab7/art/img/squir.webp","f":1,"a":null},"thyla":{"img":"v/dabc75fab7/art/img/thyla.webp","f":-1,"a":null},"tikt":{"img":"v/dabc75fab7/art/img/tikt.webp","f":-1,"a":null},"touca":{"img":"v/dabc75fab7/art/img/touca.webp","f":-1,"a":"fly"},"wheat":{"img":"v/dabc75fab7/art/img/wheat.webp","f":1,"a":null},"worm":{"img":"v/dabc75fab7/art/img/worm.webp","f":1,"a":null},"afox":{"img":"v/dabc75fab7/art/img/afox.webp","f":1,"a":null},"astra":{"img":"v/dabc75fab7/art/img/astra.webp","f":-1,"a":null},"bear":{"img":"v/dabc75fab7/art/img/bear.webp","f":-1,"a":null},"capce":{"img":"v/dabc75fab7/art/img/capce.webp","f":-1,"a":null},"charn":{"img":"v/dabc75fab7/art/img/charn.webp","f":1,"a":null},"cooks":{"img":"v/dabc75fab7/art/img/cooks.webp","f":1,"a":null},"dick":{"img":"v/dabc75fab7/art/img/dick.webp","f":1,"a":null},"eleph":{"img":"v/dabc75fab7/art/img/eleph.webp","f":1,"a":null},"euryp":{"img":"v/dabc75fab7/art/img/euryp.webp","f":-1,"a":null},"giraf":{"img":"v/dabc75fab7/art/img/giraf.webp","f":-1,"a":null},"guiyu":{"img":"v/dabc75fab7/art/img/guiyu.webp","f":-1,"a":null},"isot":{"img":"v/dabc75fab7/art/img/isot.webp","f":-1,"a":null},"kimb":{"img":"v/dabc75fab7/art/img/kimb.webp","f":1,"a":null},"lemm":{"img":"v/dabc75fab7/art/img/lemm.webp","f":1,"a":null},"lion":{"img":"v/dabc75fab7/art/img/lion.webp","f":1,"a":null},"lynx":{"img":"v/dabc75fab7/art/img/lynx.webp","f":-1,"a":null},"moose":{"img":"v/dabc75fab7/art/img/moose.webp","f":-1,"a":null},"ortho":{"img":"v/dabc75fab7/art/img/ortho.webp","f":-1,"a":null},"ptery":{"img":"v/dabc75fab7/art/img/ptery.webp","f":-1,"a":null},"reind":{"img":"v/dabc75fab7/art/img/reind.webp","f":1,"a":null},"sacab":{"img":"v/dabc75fab7/art/img/sacab.webp","f":-1,"a":null},"sowl":{"img":"v/dabc75fab7/art/img/sowl.webp","f":-1,"a":"fly"},"sprig":{"img":"v/dabc75fab7/art/img/sprig.webp","f":-1,"a":null},"zebra":{"img":"v/dabc75fab7/art/img/zebra.webp","f":1,"a":null},"ambul":{"img":"v/dabc75fab7/art/img/ambul.webp","f":-1,"a":null},"basil":{"img":"v/dabc75fab7/art/img/basil.webp","f":-1,"a":null},"gasto":{"img":"v/dabc75fab7/art/img/gasto.webp","f":-1,"a":null},"hyrac":{"img":"v/dabc75fab7/art/img/hyrac.webp","f":-1,"a":null},"pakic":{"img":"v/dabc75fab7/art/img/pakic.webp","f":-1,"a":null},"parac":{"img":"v/dabc75fab7/art/img/parac.webp","f":-1,"a":null},"purga":{"img":"v/dabc75fab7/art/img/purga.webp","f":-1,"a":"still"},"titan":{"img":"v/dabc75fab7/art/img/titan.webp","f":1,"a":"still"},"sapieR":{"img":"v/dabc75fab7/art/img/sapieR.webp","f":-1,"a":null},"albat":{"img":"v/dabc75fab7/art/img/albat.webp","f":-1,"a":"fly"},"angle":{"img":"v/dabc75fab7/art/img/angle.webp","f":-1,"a":null},"bshark":{"img":"v/dabc75fab7/art/img/bshark.webp","f":-1,"a":null},"clown":{"img":"v/dabc75fab7/art/img/clown.webp","f":-1,"a":null},"dumbo":{"img":"v/dabc75fab7/art/img/dumbo.webp","f":1,"a":null},"gsquid":{"img":"v/dabc75fab7/art/img/gsquid.webp","f":-1,"a":null},"jelly":{"img":"v/dabc75fab7/art/img/jelly.webp","f":1,"a":null},"manta":{"img":"v/dabc75fab7/art/img/manta.webp","f":1,"a":null},"parro":{"img":"v/dabc75fab7/art/img/parro.webp","f":-1,"a":null},"riftia":{"img":"v/dabc75fab7/art/img/riftia.webp","f":1,"a":null},"tuna":{"img":"v/dabc75fab7/art/img/tuna.webp","f":-1,"a":null},"turtl":{"img":"v/dabc75fab7/art/img/turtl.webp","f":-1,"a":null},"ichth":{"img":"v/dabc75fab7/art/img/ichth.webp","f":-1,"a":null}};
 
 // Положение материков (360×180, строки с юга на север, 1 — суша): нынешние очертания материков, повёрнутые
 // палеомагнитными полюсами вращения из PmagPy (frp.get_pole; Африка + палеомагнитная рамка), см. paleo/recon.py
@@ -19601,7 +19729,7 @@ const BIO_PALEO = {};
 // Объекты те же самые (дополняются на месте), поэтому код главы читает их как прежде
 let bioDataP = null, bioDataOk = false;
 function bioData(){
-  return bioDataP || (bioDataP = fetch("v/2e9dc88092/data/bio.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+  return bioDataP || (bioDataP = fetch("v/dabc75fab7/data/bio.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
     .then(d => { Object.assign(BIO_MASK, d.mask); Object.assign(BIO_PALEO, d.paleo); bioDataOk = true; })
     .catch(e => { bioDataP = null; console.warn("bio.json:", e); }));
 }
@@ -20432,7 +20560,7 @@ const BIO_MECH = (() => {
   }
   // фото места внутри рамки опыта (кэш картинок; пока не загрузилось — false)
   const PH = {};
-  function photo(g, A, k){ let im = PH[k]; if (!im){ im = PH[k] = new Image(); im.src = "v/2e9dc88092/mbg/" + k + ".webp"; }
+  function photo(g, A, k){ let im = PH[k]; if (!im){ im = PH[k] = new Image(); im.src = "v/dabc75fab7/mbg/" + k + ".webp"; }
     if (!im.complete || !im.naturalWidth) return false;
     const s = Math.max(A.w/im.naturalWidth, A.h/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s;
     g.save(); g.beginPath(); g.rect(A.x, A.y, A.w, A.h); g.clip(); g.drawImage(im, A.x + (A.w - w)/2, A.y + (A.h - h)/2, w, h); g.restore(); return true; }
@@ -22047,7 +22175,7 @@ return {
     adv: sec => { let k = 0; for (let t = 0; t < sec; t += .033){ if (crk) step(.033); if (++k % 4 === 0) effects(.132, performance.now()); } } }
 };
 }
-return { init(box, base){ if (API === null) API = boot(box, base || "v/2e9dc88092/strata/") || false; return API || null; } };
+return { init(box, base){ if (API === null) API = boot(box, base || "v/dabc75fab7/strata/") || false; return API || null; } };
 })();
 
 /* ---------- «Биосфера» (13а: каркас) ----------
@@ -22059,10 +22187,10 @@ return { init(box, base){ if (API === null) API = boot(box, base || "v/2e9dc8809
    Только видео, без надписей. Первый и последний кадр совпадают с панорамой эпохи, поэтому вход и выход — растворение.
    Пока фильм на экране, сцены сайта не рисуются (FILM.opaque), музыка сайта молчит. */
 const BIO_FILM = {
-  cretaceous: { poster: "v/2e9dc88092/film/cretaceous_poster.webp", src: [
-    ["v/2e9dc88092/film/cretaceous_1080_av1.mp4", 'video/mp4; codecs="av01.0.08M.10"', "av1"],
-    ["v/2e9dc88092/film/cretaceous_1080_h264.mp4", 'video/mp4; codecs="avc1.640032"', "hd"],
-    ["v/2e9dc88092/film/cretaceous_720_h264.mp4", 'video/mp4; codecs="avc1.64001f"', "sd"] ] }
+  cretaceous: { poster: "v/dabc75fab7/film/cretaceous_poster.webp", src: [
+    ["v/dabc75fab7/film/cretaceous_1080_av1.mp4", 'video/mp4; codecs="av01.0.08M.10"', "av1"],
+    ["v/dabc75fab7/film/cretaceous_1080_h264.mp4", 'video/mp4; codecs="avc1.640032"', "hd"],
+    ["v/dabc75fab7/film/cretaceous_720_h264.mp4", 'video/mp4; codecs="avc1.64001f"', "sd"] ] }
 };
 const FILM = (() => {
   const box = $("film"), v = $("filmV"), snd = $("filmS"), bar = $("filmBar"), prog = $("filmP");
@@ -22865,7 +22993,7 @@ void main(){
     if (k === mbgK) return; mbgK = k;
     const [a, b] = mbgEl.children, cur = a.classList.contains("on") ? a : b, nx = cur === a ? b : a;
     if (k && !MBG_OK.has(k)) k = "";
-    nx.style.backgroundImage = k ? `url("v/2e9dc88092/mbg/${k}.webp")` : ""; nx.classList.toggle("none", !k);
+    nx.style.backgroundImage = k ? `url("v/dabc75fab7/mbg/${k}.webp")` : ""; nx.classList.toggle("none", !k);
     nx.classList.add("on"); cur.classList.remove("on");
   }
   const MHOME = (M) => M.home;
@@ -22911,7 +23039,7 @@ void main(){
     if (!jrEl){ jrEl = document.createElement("div"); jrEl.className = "bio-jr"; box.insertBefore(jrEl, simC.nextSibling); }
     const B = MK === "basics";
     jrEl.innerHTML = `<div class="bio-jr-h"><span class="mono">Журнал натуралиста · ${B ? "основы биологии" : "механизмы эволюции"}</span><i>Каждая запись — опыт и место, где это видно в природе</i></div>
-      <div class="bio-jr-g">${MSET.map((M, i) => `<article class="bio-jr-c"><button class="bio-jr-ph" data-ji="${i}" data-hover style="${M.bg && MBG_OK.has(M.bg) ? `background-image:url('v/2e9dc88092/mbg/${M.bg}.webp')` : ""}"><b>${i + 1}</b></button>
+      <div class="bio-jr-g">${MSET.map((M, i) => `<article class="bio-jr-c"><button class="bio-jr-ph" data-ji="${i}" data-hover style="${M.bg && MBG_OK.has(M.bg) ? `background-image:url('v/dabc75fab7/mbg/${M.bg}.webp')` : ""}"><b>${i + 1}</b></button>
         <h5>${esc(M.nm)}</h5><p>${esc(M.place || M.sub)}</p><div><button data-ji="${i}" data-hover>Опыт ▸</button>${M.home ? `<button data-jh="${i}" data-hover>На месте ↗</button>` : ""}</div></article>`).join("")}</div>`;
     jrEl.querySelectorAll("[data-ji]").forEach(b => b.onclick = () => { mi = +b.dataset.ji; card(); });
     jrEl.querySelectorAll("[data-jh]").forEach(b => b.onclick = () => { mOrigin = null; goHome(MSET[+b.dataset.jh].home); });
@@ -23212,7 +23340,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
         sh.rotation.x = -Math.PI/2; sh.scale.set(w*.95, w*.22, 1); sh.position.set(I.X, PS.floor + .02, I.Z); sh.renderOrder = 999 + I.Z*10; sh.visible = false; scn.add(sh); I.shd = sh; }
     }
   }
-  const ZP = -4, PANO_BASE = "v/2e9dc88092/pano/";
+  const ZP = -4, PANO_BASE = "v/dabc75fab7/pano/";
   const WLV = new THREE.Vector3(); let wetSnd = 0, asm = 0;
   const RC = new THREE.Vector4(0, 0, 1, 1);   // прямоугольник картинки панорамы на её плоскости: x0, низ, ширина, высота — общий для всех спрайтов
   function sprite(I, wet, flatShadow){
@@ -23331,7 +23459,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
   function openB(target){
     if (!built) build(); open = bioOn = true; size(); artPreload();
-    if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "v/2e9dc88092/strata/") : null;
+    if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "v/dabc75fab7/strata/") : null;
       if (ST){ ST.cb.fossil = () => { if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
     if (target != null && target !== -2 && bmOn) bmLeave();
     const n = typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
@@ -23390,7 +23518,7 @@ function bioOfTree(id){
 // карта maps.webp: R — глубина (Depth Anything), G — листва (качается), B — небо. Лупа натуралиста, нырок сквозь масштабы,
 // солнце (день → закат → ночь), золотая схема Древа жизни на кроне. Шейдер маленький: на D3D11 собирается мгновенно.
 const BSC = (() => {
-  const BASE = "v/2e9dc88092/bsc/", AR = 2752/1536;
+  const BASE = "v/dabc75fab7/bsc/", AR = 2752/1536;
   const HOT = [
     { id:"leaf", u:.70, v:.105, r:.075, lv:0, chain:[
       { img:"lens_leaf_1", m:"basics:photo", t:"Лист на просвет", s:"≈ 5 см", tx:"Пальчатый лист сейбы. Жилки — водопровод и опора: вода поднимается сюда из почвы на 60 м вверх, её тянет испарение с листьев ●" },
@@ -23976,7 +24104,7 @@ const GRAB = (() => {
   const qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
   let d = null, lim = 0, lx = 0, ly = 0, lt = 0;
   const FLAT = new Set([0, 6, 9, 10, 11]);         // плоские рисунки поворачиваем лишь слегка
-  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "h" && depth > 8.8 || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
+  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "h" && (depth > 8.8 || depth > 4.7 && depth < 8.04) || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
   const down = e => { if (e.button > 0 || !S.can()) return; d = { id:e.pointerId, x:e.clientX, y:e.clientY, touch:e.pointerType === "touch" }; lx = e.clientX; ly = e.clientY; lt = performance.now(); S.moved = false; };
   const move = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -23996,7 +24124,8 @@ const GRAB = (() => {
   let key = "";
   S.step = (dt, now) => {
     const st = humanOpen ? jId + Math.round(depth) : "r" + Math.round(pos), can = S.can() || S.on;
-    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? .85 : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? (depth < 8.5 ? .175 : .85) : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    S.lim2 = humanOpen && jKind === "h" && depth < 8.5; const plim = S.lim2 ? .10 : 1.15;      // рельеф Человека: до 10° вбок и 6° вверх-вниз
     if (!S.on){
       S.yaw += S.vy*dt; S.pit += S.vp*dt; const f = Math.exp(-dt*1.15); S.vy *= f; S.vp *= Math.exp(-dt*2.4);
       // ушли с места — вернуть вид быстро; остались — через несколько секунд, очень мягко
@@ -24006,7 +24135,7 @@ const GRAB = (() => {
       if (st !== key && Math.abs(S.yaw) + Math.abs(S.pit) < .02) key = st;
       if (Math.abs(S.yaw) + Math.abs(S.pit) + Math.abs(S.vy) < 1e-4){ S.yaw = S.pit = 0; key = st; }
     } else key = st;
-    const p = 1.15*Math.tanh(S.pit/1.15), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
+    const p = plim*Math.tanh(S.pit/plim), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
     S.q.copy(qx.setFromAxisAngle(X, p)).multiply(qy.setFromAxisAngle(Y, y)); S.iq.copy(S.q).invert(); U.dq.value.setFromMatrix4(m4.makeRotationFromQuaternion(S.iq));
     if (!seen && !coarse){ still = can && pointerIn && !INTRO.on && (humanOpen ? hm > .95 : hoverI >= 0) ? still + dt : 0; tk = still > 1.6 ? 1 : 0; tip(!!tk); if (tk) el.style.transform = `translate(calc(${mx}px - 50%),${my + 58}px)`; }
   };
@@ -24230,6 +24359,7 @@ function bhTick(dt){
   }
 }
 
+const HNIGHT = new THREE.Color("#091020");
 let last = performance.now(), T = 0;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
@@ -24308,7 +24438,7 @@ function loop(now){
     const b4 = Math.max(0, 1 - Math.abs(depth - 4));
     const fyT = hSel >= 0 ? stations[6].api.y[hSel]*b4 + .15*(1 - b4) : .15;
     fy += (fyT - fy)*Math.min(1, dt*2.2);
-    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 : 1) * (1 - .95*smooth(7.95, 8.42, depth));
+    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 + .55*smooth(4, 5, depth)*(1 - smooth(7.95, 8.3, depth)) : 1) * (1 - .95*smooth(7.95, 8.42, depth));
     HP.tgt.set(g7.x, g7.y + fy, g7.z);
     const spK = smooth(7.9, 8.3, depth);
     if (spK > 0){ stations[6].api.spinePt(tmpV); HP.tgt.lerp(tmpV, spK); }
@@ -24432,6 +24562,7 @@ function loop(now){
     const mOn = humanOpen && jKind === "h" && loopT < 0 && hE > .9 && (pointerIn || humanTouch) && !menuOpen;
     MICRO.pointer(ndc.x, ndc.y, mOn && Math.abs(depth - 11) < .3, mOn && Math.abs(depth - 12) < .3);
     const hv = hvR || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
+    if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
     if (act < 0 && (depth < 9.7 || depth > 12.3)) humanTouch = false;
     cur.classList.toggle("part", !!hv && hv.h > .3);
     const tipK = hv ? hv.kind + hv.m.id : null;
@@ -24454,6 +24585,7 @@ function loop(now){
         // подсказка рядом с элементом, но не поверх него
         const b = hv.box, gap = 26;
         tx = b.x + b.r + gap; tyy = b.y - th/2;
+        if (tx + tw > W - 16 && tx + tw < W + 110) tx = W - 16 - tw;      // чуть не влезла — прижать к краю, а не перебрасывать на текст
         if (tx + tw > W - 16){ tx = b.x - b.r - gap - tw; }
         if (tx < 16){ tx = clamp(b.x - tw/2, 16, W - tw - 16); tyy = b.y - b.r - gap - th; if (tyy < 70) tyy = b.y + b.r + gap; }
         else tyy = clamp(tyy, 70, H - th - 16);
@@ -24582,6 +24714,7 @@ function loop(now){
   // тридцать градусов — её дуги уезжают вбок гораздо заметнее, чем разлетаются звёзды, и кадр читается
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
   // чем на полтора градуса, поэтому их гасить не нужно — они и несут поток
+  if (humanOpen && (jId === "human" || jId === "dream") && !tr) zAstro = Math.min(zAstro, Math.max(1 - .94*hE, zAstro - dt*1.4));      // лимб не идёт сквозь фигуру
   astroFade((1 - dE*.85)*zAstro); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
   const speed = 26 + clamp(Math.abs(vel), 0, 3)*40;
   updatePortal(0, kA, clamp((m - 6.1)/1.8, 0, 1), T, speed);
@@ -24593,8 +24726,10 @@ function loop(now){
   if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut);
 
   // цвет фона
+  const hNight = humanOpen || hE > .01 ? hE*(jId === "human" || jId === "dream" ? 1 : 0) : 0;      // v199: у Человека и сна — тёмно-синяя ночь вместо зелени
   const sp = stopOf(Math.round(m) % 14);
   tintTarget.set(k > .5 ? PORTALS[kA > kB ? 0 : 1].tint : TINT[mod(Math.round(s), 12)]);
+  if (hNight > 0) tintTarget.lerp(HNIGHT, hNight);
   // на мягком переходе фон меняется медленнее: иначе смена тона выдаёт подмену кадра
   tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
 

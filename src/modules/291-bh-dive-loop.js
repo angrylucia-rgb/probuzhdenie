@@ -40,6 +40,7 @@ function bhTick(dt){
   }
 }
 
+const HNIGHT = new THREE.Color("#091020");
 let last = performance.now(), T = 0;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
@@ -118,7 +119,7 @@ function loop(now){
     const b4 = Math.max(0, 1 - Math.abs(depth - 4));
     const fyT = hSel >= 0 ? stations[6].api.y[hSel]*b4 + .15*(1 - b4) : .15;
     fy += (fyT - fy)*Math.min(1, dt*2.2);
-    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 : 1) * (1 - .95*smooth(7.95, 8.42, depth));
+    const dist = (12.5 - 4.8*smooth(0, 4, depth) + .7*smooth(5.3, 6, depth) + .4*smooth(4.4, 5.4, depth) - .4*smooth(5.5, 7, depth) + .3*smooth(7.3, 8, depth) - (hSel >= 0 ? 1.4*b4 : 0)) * (W < 760 ? 1.6 + .55*smooth(4, 5, depth)*(1 - smooth(7.95, 8.3, depth)) : 1) * (1 - .95*smooth(7.95, 8.42, depth));
     HP.tgt.set(g7.x, g7.y + fy, g7.z);
     const spK = smooth(7.9, 8.3, depth);
     if (spK > 0){ stations[6].api.spinePt(tmpV); HP.tgt.lerp(tmpV, spK); }
@@ -242,6 +243,7 @@ function loop(now){
     const mOn = humanOpen && jKind === "h" && loopT < 0 && hE > .9 && (pointerIn || humanTouch) && !menuOpen;
     MICRO.pointer(ndc.x, ndc.y, mOn && Math.abs(depth - 11) < .3, mOn && Math.abs(depth - 12) < .3);
     const hv = hvR || MICRO.cellHit() || (nnI >= 0 ? { kind:"neu", h:1, box:MICRO.neuronBox(), m:{ id:nnI, name:"Нейрон", desc:"Клетка разгорается, и импульс бежит по аксону к синапсу — там сигнал передаётся соседнему нейрону.", note:"по миелинизированным волокнам — до 100 м/с и быстрее; в синапсе сигнал передают молекулы-нейромедиаторы." } } : null);
+    if (hv && hv.kind === "bone" && RLU.uLc.value.w > .01){ const l = RLU.uLc.value; hv.box = { x:(l.x + 1)/2*W, y:(1 - l.y)/2*H, r:l.z*H/2*1.16 }; }      // подсказка — рядом с линзой, не поверх
     if (act < 0 && (depth < 9.7 || depth > 12.3)) humanTouch = false;
     cur.classList.toggle("part", !!hv && hv.h > .3);
     const tipK = hv ? hv.kind + hv.m.id : null;
@@ -264,6 +266,7 @@ function loop(now){
         // подсказка рядом с элементом, но не поверх него
         const b = hv.box, gap = 26;
         tx = b.x + b.r + gap; tyy = b.y - th/2;
+        if (tx + tw > W - 16 && tx + tw < W + 110) tx = W - 16 - tw;      // чуть не влезла — прижать к краю, а не перебрасывать на текст
         if (tx + tw > W - 16){ tx = b.x - b.r - gap - tw; }
         if (tx < 16){ tx = clamp(b.x - tw/2, 16, W - tw - 16); tyy = b.y - b.r - gap - th; if (tyy < 70) tyy = b.y + b.r + gap; }
         else tyy = clamp(tyy, 70, H - th - 16);
@@ -392,6 +395,7 @@ function loop(now){
   // тридцать градусов — её дуги уезжают вбок гораздо заметнее, чем разлетаются звёзды, и кадр читается
   // как панорама, а не как движение вперёд. Звёзды на радиусе 260+ от такого проезда смещаются меньше
   // чем на полтора градуса, поэтому их гасить не нужно — они и несут поток
+  if (humanOpen && (jId === "human" || jId === "dream") && !tr) zAstro = Math.min(zAstro, Math.max(1 - .94*hE, zAstro - dt*1.4));      // лимб не идёт сквозь фигуру
   astroFade((1 - dE*.85)*zAstro); BRASS.aldFade((1 - e)*zAstro); INTRO.parts(now);
   const speed = 26 + clamp(Math.abs(vel), 0, 3)*40;
   updatePortal(0, kA, clamp((m - 6.1)/1.8, 0, 1), T, speed);
@@ -403,8 +407,10 @@ function loop(now){
   if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut);
 
   // цвет фона
+  const hNight = humanOpen || hE > .01 ? hE*(jId === "human" || jId === "dream" ? 1 : 0) : 0;      // v199: у Человека и сна — тёмно-синяя ночь вместо зелени
   const sp = stopOf(Math.round(m) % 14);
   tintTarget.set(k > .5 ? PORTALS[kA > kB ? 0 : 1].tint : TINT[mod(Math.round(s), 12)]);
+  if (hNight > 0) tintTarget.lerp(HNIGHT, hNight);
   // на мягком переходе фон меняется медленнее: иначе смена тона выдаёт подмену кадра
   tintNow.lerp(tintTarget, Math.min(1, dt*(tr && tr.soft ? .85 : 2))); bgMat.uniforms.uTint.value.copy(tintNow); if (INTRO.on) bgMat.uniforms.uTint.value.multiplyScalar(INTRO.bg);
 

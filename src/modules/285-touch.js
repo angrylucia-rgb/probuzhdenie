@@ -69,7 +69,7 @@ const GRAB = (() => {
   const qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
   let d = null, lim = 0, lx = 0, ly = 0, lt = 0;
   const FLAT = new Set([0, 6, 9, 10, 11]);         // плоские рисунки поворачиваем лишь слегка
-  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "h" && depth > 8.8 || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
+  S.can = () => !menuOpen && !tr && !zm && !bhDv && !insideOpen && (humanOpen ? (hm > .6 && (jKind === "g" || jKind === "h" && (depth > 8.8 || depth > 4.7 && depth < 8.04) || jKind === "e" && depth < 6.2 || jId === "bh")) : pos > -.5 && Math.abs(target - pos) < .05 && !locked());
   const down = e => { if (e.button > 0 || !S.can()) return; d = { id:e.pointerId, x:e.clientX, y:e.clientY, touch:e.pointerType === "touch" }; lx = e.clientX; ly = e.clientY; lt = performance.now(); S.moved = false; };
   const move = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -89,7 +89,8 @@ const GRAB = (() => {
   let key = "";
   S.step = (dt, now) => {
     const st = humanOpen ? jId + Math.round(depth) : "r" + Math.round(pos), can = S.can() || S.on;
-    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? .85 : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    lim = humanOpen ? (jKind === "g" && FLAT.has(jSt) ? .7 : jKind === "h" ? (depth < 8.5 ? .175 : .85) : 0) : FLAT.has(stopOf(mod(Math.round(pos), 14)).st) ? .7 : 0;
+    S.lim2 = humanOpen && jKind === "h" && depth < 8.5; const plim = S.lim2 ? .10 : 1.15;      // рельеф Человека: до 10° вбок и 6° вверх-вниз
     if (!S.on){
       S.yaw += S.vy*dt; S.pit += S.vp*dt; const f = Math.exp(-dt*1.15); S.vy *= f; S.vp *= Math.exp(-dt*2.4);
       // ушли с места — вернуть вид быстро; остались — через несколько секунд, очень мягко
@@ -99,7 +100,7 @@ const GRAB = (() => {
       if (st !== key && Math.abs(S.yaw) + Math.abs(S.pit) < .02) key = st;
       if (Math.abs(S.yaw) + Math.abs(S.pit) + Math.abs(S.vy) < 1e-4){ S.yaw = S.pit = 0; key = st; }
     } else key = st;
-    const p = 1.15*Math.tanh(S.pit/1.15), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
+    const p = plim*Math.tanh(S.pit/plim), y = lim ? lim*Math.tanh(S.yaw/lim) : S.yaw; S.y = y; S.p = p;
     S.q.copy(qx.setFromAxisAngle(X, p)).multiply(qy.setFromAxisAngle(Y, y)); S.iq.copy(S.q).invert(); U.dq.value.setFromMatrix4(m4.makeRotationFromQuaternion(S.iq));
     if (!seen && !coarse){ still = can && pointerIn && !INTRO.on && (humanOpen ? hm > .95 : hoverI >= 0) ? still + dt : 0; tk = still > 1.6 ? 1 : 0; tip(!!tk); if (tk) el.style.transform = `translate(calc(${mx}px - 50%),${my + 58}px)`; }
   };

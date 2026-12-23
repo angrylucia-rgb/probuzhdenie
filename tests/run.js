@@ -165,6 +165,19 @@ test('micro-dive', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v199: тело с глубиной: карты рельефа пришли, слои сменяются, линза открывает кость, рука поворачивает фигуру ---------- */
+test('human-relief', async () => {
+  const p = await page(); const got = new Set(); p.on('response', r => { const m = /maps\/(human-[\w-]+)\.webp/.exec(r.url()); if (m && r.status() === 200) got.add(m[1]); });
+  await p.goto(B + '/#/j/human/5'); await ready(p); let s = await until(p, s => s.h === '#/j/human/5', 60000);
+  for (const h of ['#/j/human/6', '#/j/human/7', '#/j/human/8']){ await p.evaluate(() => document.getElementById('hdDown').click()); s = await until(p, s => s.h === h, 60000); ok(s.h === h, 'ждали ' + h + ': ' + s.h); }
+  for (const k of ['human-z', 'human-fib', 'human-n-body', 'human-n-mus', 'human-n-org', 'human-n-bone']) ok(got.has(k), 'не загрузилась карта ' + k + ': ' + [...got]);
+  await sleep(4000); const v = p.viewportSize(); let tip = '';
+  for (const y of [.42, .5, .3, .56]){ await p.mouse.move(v.width*.68, v.height*y - 12); await sleep(300); await p.mouse.move(v.width*.695, v.height*y, { steps: 4 }); await sleep(4500); tip = await p.evaluate(() => { const e = document.querySelector('.ptip'); return +getComputedStyle(e).opacity > .3 ? e.innerText : ''; }); if (/Кость/i.test(tip)) break; }
+  ok(/Кость/i.test(tip), 'подсказка о кости не появилась: ' + tip);
+  await p.mouse.down(); await p.mouse.move(v.width*.85, v.height*.45, { steps: 10 }); await p.mouse.up(); await sleep(500);
+  clean(p); await p.done();
+});
+
 /* ---------- «Глубокий космос»: полёт (адрес, расчёт, смена цели), «Свет из прошлого», «Звезда рождения», выход; английская версия ---------- */
 test('fly', async () => {
   const p = await page(); await p.goto(B + '/#/fly/prox?v=g1'); await ready(p);
