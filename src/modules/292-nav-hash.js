@@ -95,7 +95,7 @@ const NAVH = (() => {
         surface(); toggleMenu(false); closeChapters();
         if (!o){ target = -1; travel = true; lastInput = performance.now(); }
         else if (o.t === "s") goTo(o.i);
-        else { const u = o.i ? 13 : 7, r = Math.round(Math.max(0, pos)), d0 = mod(u - mod(r, 14), 14); target = r + (d0 > 7 ? d0 - 14 : d0); travel = true; lastInput = performance.now(); }
+        else { const u = o.i ? 13 : 7, r = Math.round(Math.max(0, pos)), d0 = mod(u - mod(r, 14), 14); target = ahead(r + (d0 > 7 ? d0 - 14 : d0)); travel = true; lastInput = performance.now(); }
       }
       else if (o.t === "ref") openRef(o.tab);
       else if (o.t === "compass") openCompass();

@@ -7,7 +7,9 @@ function landAt(d){ const l = Math.hypot(d[0], d[1], d[2]) || 1, lon = Math.atan
   const x = clamp(Math.floor((lon/TAU + .5)*360), 0, 359), y = clamp(Math.floor((lat/Math.PI + .5)*180), 0, 179); return (EARTH_LAND[y*360 + x]/255 - .5)*2 + .18; }
 // v196 (285-touch.js): wake — смещение от течения под рукой, dq — обратный поворот взятого объекта, ray и lampK — лампа-курсор
 const WAKE0 = (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
-const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX}, wake:{value:WAKE0}, dq:{value:new THREE.Matrix3()}, ray:{value:new THREE.Vector3(0, 0, -1)}, rayM:{value:new THREE.Vector3(0, 0, -1)}, lampK:{value:0} };
+const U = { time:{value:0}, pr:{value:PR}, land:{value:LAND_TEX}, wake:{value:WAKE0}, dq:{value:new THREE.Matrix3()}, ray:{value:new THREE.Vector3(0, 0, -1)}, rayM:{value:new THREE.Vector3(0, 0, -1)}, lampK:{value:0},
+  air:{value:new THREE.Vector4(13, 0, 0, 0)}, wv:{value:new THREE.Vector4(0, 0, 0, 0)}, wvc:{value:new THREE.Vector3()} };   // v209 (187-breath.js): air — фокус (расстояние, сила в пикселях, вдох), wv — волна от колокольчика (радиус, сила, ширина), wvc — откуда она идёт
+const AIR0 = { air:{value:new THREE.Vector4(13, 0, 0, 0)}, wv:{value:new THREE.Vector4(0, 0, 0, 0)} };   // вне кольца — всё резко и без волн
 // v184: карта поверхности тела (136-body-maps.js) — у каждого материала своя; по умолчанию серый пиксель
 const MAP0 = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 0, 0]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType); t.needsUpdate = true; return t; })();
 
@@ -16,7 +18,7 @@ const HEAD = `
 uniform float uTime; uniform float uPR; uniform float uOpacity; uniform float uSize; uniform float uFocus; uniform float uSpeed; uniform float uProg;
 attribute float aSeed; attribute vec3 aRnd; attribute vec3 aColor; attribute float aSize;
 varying vec3 vColor; varying float vAlpha;
-uniform vec3 uCur; uniform float uHov; uniform float uPush; uniform float uRad; uniform float uDive; uniform float uSharp; uniform float uSolid; uniform float uHush;
+uniform vec3 uCur; uniform float uHov; uniform float uPush; uniform float uRad; uniform float uDive; uniform float uSharp; uniform float uSolid; uniform float uHush; uniform vec4 uAir, uWv; uniform vec3 uWvc; varying float vBk;
 uniform sampler2D uLand; uniform sampler2D uMap; uniform sampler2D uWake; uniform float uWk; uniform mat3 uDq;
 float landT(vec3 q){ vec3 n = normalize(q); vec2 uv = vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); return (texture2D(uLand, uv).r - 0.5)*2.0 + 0.18; }
 vec4 mapT(vec3 q){ vec3 n = normalize(q); return texture2D(uMap, vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5)); }
@@ -28,9 +30,12 @@ vec3 hsv(float h){ return clamp(abs(mod(h*6.0 + vec3(0.0,4.0,2.0), 6.0) - 3.0) -
 `;
 const FRAG = `varying vec3 vColor; varying float vAlpha;
 void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; float al = g * vAlpha; if (al < 0.002) discard; gl_FragColor = vec4(vColor, al); }`;
+// у точки не в фокусе — не острое ядро, а ровный мягкий кружок с чуть более ярким краем, как в объективе
+const FRAGB = `varying vec3 vColor; varying float vAlpha, vBk;
+void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (vBk > 0.01) g = mix(g, smoothstep(0.5, 0.30, r)*(0.30 + 0.10*smoothstep(0.15, 0.36, r)), vBk); float al = g * vAlpha; if (al < 0.002) discard; gl_FragColor = vec4(vColor, al); }`;
 function pmat(chunk, size, decl){
   return new THREE.ShaderMaterial({
-    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uWake:U.wake, uWk:{value:1}, uDq:U.dq, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uHush:{value:0}, uSharp:{value:1}, uSolid:{value:0} },
+    uniforms: { uTime:U.time, uPR:U.pr, uLand:U.land, uWake:U.wake, uWk:{value:1}, uDq:U.dq, uMap:{value:MAP0}, uOpacity:{value:1}, uSize:{value:size||1}, uFocus:{value:-1}, uSpeed:{value:1}, uProg:{value:0}, uCur:{value:new THREE.Vector3(999,999,999)}, uHov:{value:0}, uPush:{value:.5}, uRad:{value:2}, uDive:{value:0}, uHush:{value:0}, uAir:AIR0.air, uWv:AIR0.wv, uWvc:U.wvc, uSharp:{value:1}, uSolid:{value:0} },
     vertexShader: HEAD + (decl || "") + `void main(){
       vec3 p = position; vec3 col = aColor; float a = 1.0; float s = aSize;
       ${chunk}
@@ -50,10 +55,14 @@ function pmat(chunk, size, decl){
       gl_Position.xy += wk.xy*vec2(projectionMatrix[0][0]/projectionMatrix[1][1], 1.0)*2.0*gl_Position.w;
       a *= 1.0 + wk.z*0.9; gl_PointSize *= 1.0 + wk.z*0.35;
       if (uHush > 0.0){ float hz = smoothstep(0.02, 0.55, wk.z); a *= mix(1.0, 0.045 + 1.5*hz + 0.9*pow(max(0.0, sin(uTime*(0.25 + aSeed*0.45) + aSeed*200.0)), 90.0), uHush); gl_PointSize *= 1.0 + 0.9*hz*uHush; }
+      // глубина резкости: кружок рассеяния растёт с удалением от точки внимания; света в точке столько же, поэтому крупная — бледнее
+      vBk = 0.0; if (uAir.y > 0.01){ float cc = min(max(0.0, abs(1.0 - uAir.x/max(d, 0.05)) - 0.10)*(d > uAir.x ? 0.62 : 1.0)*uAir.y, 20.0)*uPR, s0 = gl_PointSize, s1 = sqrt(s0*s0 + cc*cc); a *= pow(s0/s1, 1.25); vBk = smoothstep(0.35, 1.3, cc/max(s0, 0.5)); gl_PointSize = s1; }
+      if (uAir.z > 0.0){ a *= 1.0 + 0.22*uAir.z; gl_PointSize *= 1.0 + 0.05*uAir.z; }
+      if (uWv.y > 0.001){ float q = (length(mv.xyz - uWvc) - uWv.x)/uWv.z, w = uWv.y*exp(-q*q); a *= 1.0 + 1.6*w; gl_PointSize *= 1.0 + 0.30*w; }
       vColor = col;
       vAlpha = a * uOpacity * smoothstep(0.3, 2.5, d) * (0.4 + 0.6 * smoothstep(190.0, 30.0, d));
     }`,
-    fragmentShader: FRAG, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
+    fragmentShader: FRAGB, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
   });
 }
 const rn = () => Math.random()*2-1;

@@ -2,12 +2,15 @@
 const BIO_BASICS = (() => {
   const rnd = Math.random;
   const GOLD = "255,214,150", BLUE = "140,200,255", ROSE = "255,150,170", GREEN = "150,230,160", DIM = "214,172,94", CYAN = "140,240,230", GREY = "190,190,200", VIOL = "200,160,255";
-  function dot(g, x, y, r, c, a){ g.fillStyle = `rgba(${c},${a == null ? 1 : a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-  function lab(g, s, x, y, c, size, al, align){ g.font = `${size || 11}px 'JetBrains Mono', monospace`; g.fillStyle = `rgba(${c || "220,205,180"},${al == null ? .85 : al})`; g.textAlign = align || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; }
-  function title(g, s, x, y){ g.font = "400 16px Forum, Georgia, serif"; g.fillStyle = "rgba(255,222,170,.9)"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }
-  function lead(g, x0, y0, x1, y1, s, c){ g.strokeStyle = `rgba(${c || DIM},.5)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); dot(g, x0, y0, 2.2, c || DIM, .9); lab(g, s, x1 + (x1 >= x0 ? 6 : -6), y1, c || "230,215,190", 11, .95, x1 >= x0 ? "left" : "right"); }
-  const blob = (g, cx, cy, rx, ry, T, k, c, a, fill) => { g.beginPath(); for (let i = 0; i <= 90; i++){ const t = i/90*TAU, w = 1 + .04*Math.sin(t*k + T*.8); const x = cx + Math.cos(t)*rx*w, y = cy + Math.sin(t)*ry*w; i ? g.lineTo(x, y) : g.moveTo(x, y); }
-    if (fill){ g.fillStyle = `rgba(${c},${fill})`; g.fill(); } g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = 1.6; g.stroke(); };
+  const dot = BDR.ball;
+  function lab(g, s, x, y, c, size, al, align){ BDR.late(() => { g.font = `${size || 11}px 'JetBrains Mono', monospace`; g.fillStyle = `rgba(${c || "220,205,180"},${al == null ? .85 : al})`; g.textAlign = align || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; }); }
+  function title(g, s, x, y){ BDR.late(() => { g.font = "400 16px Forum, Georgia, serif"; g.fillStyle = "rgba(255,222,170,.9)"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }); }
+  function lead(g, x0, y0, x1, y1, s, c){ g.strokeStyle = `rgba(${c || DIM},.5)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); dot(g, x0, y0, 2.2, c || DIM, .9); const rt = x1 >= x0; BDR.late(() => { g.font = "11px 'JetBrains Mono', monospace"; const w = g.measureText(s).width, W = g.canvas.width/(g.getTransform().a || 1), X = rt ? Math.min(x1 + 6, W - w - 8) : Math.max(x1 - 6, w + 8); lab(g, s, X, y1, c || "230,215,190", 11, 1, rt ? "left" : "right"); }); }
+  const ball2 = BDR.ball;
+  // маленькие молекулы: шарики привычных цветов — кислород красный, углерод серый, водород белый
+  const OX = "255,96,84", CA = "120,124,136", HY = "240,242,250";
+  function mol(g, k, x, y, r, t, a){ const c = Math.cos(t), s = Math.sin(t), at = (u, v, q, cl) => ball2(g, x + (u*c - v*s)*r, y + (u*s + v*c)*r, r*q, cl, a);
+    if (k === "co2"){ at(-1.05, 0, .72, OX); at(1.05, 0, .72, OX); at(0, 0, .82, CA); } else if (k === "h2o"){ at(-.72, .56, .46, HY); at(.72, .56, .46, HY); at(0, 0, .82, OX); } else if (k === "o2"){ at(-.58, 0, .82, OX); at(.58, 0, .82, OX); } else { for (let i = 0; i < 6; i++){ const q = i/6*TAU; at(Math.cos(q)*1.25, Math.sin(q)*1.25, .62, i ? CA : OX); at(Math.cos(q)*2.0, Math.sin(q)*2.0, .38, i % 2 ? HY : OX); } } }
 
   return [
   // ———————————————————— клетка
@@ -19,33 +22,43 @@ const BIO_BASICS = (() => {
     ctl:[{ t:"seg", k:"type", o:[["ani", "Животная"], ["pla", "Растительная"], ["bac", "Бактерия"]] }, { t:"btn", k:"cellst", l:"На станцию «Клетка» →" }],
     init(S){ S.p = S.p || { type:"ani" }; S.q = []; for (let i = 0; i < 160; i++) S.q.push({ a: rnd()*TAU, r: rnd(), s: .2 + rnd()*.6 }); },
     step(S, dt){ for (const q of S.q) q.a += dt*.08*q.s; },
-    draw(g, R, S, T){ const cx = R.x + R.w*.46, cy = R.y + R.h*.52, ty = S.p.type;
-      if (ty === "bac"){ const rx = Math.min(R.w, R.h)*.3, ry = rx*.45;
-        g.strokeStyle = `rgba(${GREEN},.35)`; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, cy, rx + 6, ry + 6, 0, 0, TAU); g.stroke();
-        blob(g, cx, cy, rx, ry, T, 5, GREEN, .8, .06);
-        for (let i = 0; i < 4; i++){ g.strokeStyle = `rgba(${GREEN},.5)`; g.lineWidth = 1; g.beginPath(); for (let k = 0; k <= 20; k++){ const x = cx + rx + 6 + k*4, y = cy + (i - 1.5)*10 + Math.sin(k*.8 - T*6 + i)*4; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-        g.strokeStyle = `rgba(${BLUE},.8)`; g.lineWidth = 1.4; g.beginPath(); for (let k = 0; k <= 60; k++){ const t = k/60*TAU*3; const x = cx - rx*.4 + Math.cos(t)*rx*.25*(1 - k/90), y = cy + Math.sin(t*1.3)*ry*.45; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-        for (let i = 0; i < 40; i++){ const q = S.q[i]; dot(g, cx + Math.cos(q.a)*q.r*rx*.85, cy + Math.sin(q.a)*q.r*ry*.85, 1.4, GOLD, .7); }
-        dot(g, cx + rx*.45, cy - ry*.2, 6, VIOL, .5);
-        lead(g, cx - rx*.4, cy, cx - rx*1.1, cy - ry*1.6, "ДНК без ядра (нуклеоид)", BLUE); lead(g, cx + rx*.45, cy - ry*.2, cx + rx*.9, cy - ry*1.7, "плазмида", VIOL);
-        lead(g, cx, cy + ry + 6, cx - rx*.6, cy + ry*2.1, "клеточная стенка", GREEN); lead(g, cx + rx + 40, cy + 10, cx + rx*1.2, cy + ry*2, "жгутик", GREEN); lead(g, cx + rx*.2, cy + ry*.3, cx + rx*1.5, cy + ry*.9, "рибосомы", GOLD);
+    draw(g, R, S, T){ const ty = S.p.type, cy = R.y + R.h*.52;
+      if (ty === "bac"){ const cx = R.x + R.w*.42, rx = Math.min(R.w, R.h*1.3)*.33, ry = rx*.44, P = BDR.ell(cx, cy, rx, ry);
+        for (let i = 0; i < 4; i++){ const Q = []; for (let k = 0; k <= 34; k++) Q.push([cx + rx*.93 + k*rx*.022, cy + (i - 1.5)*ry*.30*(1 - k*.006) + Math.sin(k*.42 - T*5 + i*1.3)*ry*.13*Math.min(1, k/8)]); BDR.cord(g, BDR.curve(Q), Math.max(1.6, ry*.045), GREEN, .85); }
+        for (let i = 0; i < 46; i++){ const a = i/46*TAU, x = cx + Math.cos(a)*rx, y = cy + Math.sin(a)*ry, w = Math.sin(T*1.6 + i*2.1)*.25; if (Math.cos(a) > .93) continue; g.strokeStyle = `rgba(${GREEN},.55)`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a)*ry*.13, y + Math.sin(a)*ry*.13, x + Math.cos(a + w)*ry*.28, y + Math.sin(a + w)*ry*.28); g.stroke(); }
+        g.lineWidth = ry*.13; g.strokeStyle = "rgba(70,130,84,.85)"; g.stroke(P); BDR.body(g, P, cx, cy, rx, GREEN, { base:.66, w:1.8 });
+        for (const q of S.q){ const v = Math.sqrt(q.r); ball2(g, cx + Math.cos(q.a)*v*rx*.88, cy + Math.sin(q.a)*v*ry*.82, 2.3, GOLD, .85); }
+        const N = []; for (let k = 0; k <= 150; k++){ const t = k/150*TAU, w = 1 + .32*Math.sin(t*9 + T*.3) + .16*Math.sin(t*17 - T*.2); N.push([cx - rx*.22 + Math.cos(t)*rx*.34*w, cy + Math.sin(t)*ry*.46*w]); } BDR.cord(g, BDR.curve(N), Math.max(2.4, ry*.055), BLUE, .95);
+        const Z = BDR.ell(cx + rx*.55, cy - ry*.18, ry*.17, ry*.15); BDR.cord(g, Z, Math.max(2, ry*.05), VIOL);
+        lead(g, cx - rx*.4, cy - ry*.3, cx - rx*.55, cy - ry*1.75, "ДНК без ядра (нуклеоид)", BLUE); lead(g, cx + rx*.55, cy - ry*.33, cx + rx*.8, cy - ry*1.7, "плазмида", VIOL);
+        lead(g, cx - rx*.2, cy + ry, cx - rx*.45, cy + ry*2, "клеточная стенка", GREEN); lead(g, cx + rx*1.35, cy + ry*.3, cx + rx*1.2, cy + ry*1.9, "жгутик", GREEN); lead(g, cx + rx*.35, cy + ry*.4, cx + rx*.35, cy + ry*1.6, "рибосомы", GOLD);
         title(g, "Бактерия · 1–5 мкм", R.x, R.y + 4); return; }
-      const pl = ty === "pla", rx = Math.min(R.w*.42, R.h*.42), ry = rx*(pl ? .78 : .82);
-      if (pl){ g.strokeStyle = `rgba(${GREEN},.6)`; g.lineWidth = 7; g.strokeRect(cx - rx - 8, cy - ry - 8, 2*rx + 16, 2*ry + 16); g.strokeStyle = `rgba(${GOLD},.7)`; g.lineWidth = 1.5; g.strokeRect(cx - rx, cy - ry, 2*rx, 2*ry);
-        g.fillStyle = `rgba(${CYAN},.07)`; g.strokeStyle = `rgba(${CYAN},.5)`; g.beginPath(); g.ellipse(cx + rx*.36, cy + ry*.12, rx*.36, ry*.46, 0, 0, TAU); g.fill(); g.stroke(); }
-      else blob(g, cx, cy, rx, ry, T, 6, GOLD, .8, .04);
-      for (const q of S.q){ const x = cx + Math.cos(q.a)*q.r*rx*.9, y = cy + Math.sin(q.a)*q.r*ry*.9; dot(g, x, y, 1, GOLD, .35); }
-      const nx = cx - rx*.38, ny = cy - ry*.18; g.fillStyle = `rgba(${BLUE},.1)`; g.strokeStyle = `rgba(${BLUE},.85)`; g.lineWidth = 2; g.beginPath(); g.arc(nx, ny, rx*.24, 0, TAU); g.fill(); g.stroke(); dot(g, nx + rx*.05, ny - rx*.03, rx*.07, BLUE, .5);
-      for (let i = 0; i < 4; i++){ const a = i*1.7 + .5, x = cx + Math.cos(a)*rx*.55, y = cy + Math.sin(a)*ry*.62; g.save(); g.translate(x, y); g.rotate(a + T*.05); g.strokeStyle = `rgba(${ROSE},.85)`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, rx*.11, rx*.05, 0, 0, TAU); g.stroke();
-        g.beginPath(); for (let j = -3; j <= 3; j++){ g.moveTo(j*rx*.025, -rx*.04); g.lineTo(j*rx*.025 + 3, rx*.04); } g.stroke(); g.restore(); }
-      if (pl) for (let i = 0; i < 5; i++){ const a = i*1.25 + 2.4, x = cx + Math.cos(a)*rx*.78, y = cy + Math.sin(a)*ry*.78; g.fillStyle = `rgba(${GREEN},.35)`; g.strokeStyle = `rgba(${GREEN},.9)`; g.beginPath(); g.ellipse(x, y, rx*.1, rx*.055, a, 0, TAU); g.fill(); g.stroke(); }
-      g.strokeStyle = `rgba(${VIOL},.5)`; g.lineWidth = 1.2; for (let k = 0; k < 4; k++){ g.beginPath(); g.arc(nx, ny, rx*(.3 + k*.05), -.6, .9); g.stroke(); }
-      const mA = 0*1.7 + .5;
-      lead(g, nx, ny, nx - rx*.7, ny - ry*.95, "ядро с ДНК", BLUE); lead(g, cx + Math.cos(mA)*rx*.55, cy + Math.sin(mA)*ry*.62, cx + rx*1.05, cy + ry*.95, "митохондрия", ROSE);
-      lead(g, nx + rx*.3, ny - rx*.15, nx + rx*.2, ny - ry*1.1, "эндоплазматическая сеть", VIOL);
-      if (pl){ lead(g, cx + Math.cos(2.4)*rx*.78, cy + Math.sin(2.4)*ry*.78, cx - rx*1.1, cy + ry*1.05, "хлоропласт", GREEN); lead(g, cx + rx*.5, cy + ry*.2, cx + rx*1.1, cy - ry*.5, "вакуоль", CYAN); lead(g, cx + rx + 8, cy - ry*.6, cx + rx*1.2, cy - ry*1.1, "клеточная стенка", GREEN); }
-      else lead(g, cx + rx*.98, cy - ry*.2, cx + rx*1.25, cy - ry*.7, "мембрана", GOLD);
-      title(g, pl ? "Растительная клетка · 10–100 мкм" : "Животная клетка · 10–30 мкм", R.x, R.y + 4); } },
+      const pl = ty === "pla", cx = R.x + R.w*.47, rx = Math.min(R.w*.34, R.h*.47), ry = rx*(pl ? .80 : .84), P = new Path2D();
+      // тело клетки: у растительной — угловатая, в жёсткой стенке; у животной — мягкая
+      const E = (a, k) => { const c = Math.cos(a), q = Math.sin(a); if (!pl){ const w = 1 + .025*Math.sin(a*3 + T*.5) + .02*Math.sin(a*5 - T*.4); return [cx + c*rx*w*k, cy + q*ry*w*k]; } const m = Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(q), 5), -.2)*(1 + .012*Math.sin(a*6 + 1)); return [cx + c*rx*m*k, cy + q*ry*m*k]; };
+      for (let i = 0; i <= 140; i++){ const [x, y] = E(i/140*TAU, 1); i ? P.lineTo(x, y) : P.moveTo(x, y); } P.closePath();
+      if (pl){ g.lineJoin = "round"; g.lineWidth = rx*.13; g.strokeStyle = "rgba(38,70,40,.95)"; g.stroke(P); g.lineWidth = rx*.10; g.strokeStyle = "rgba(86,132,74,.9)"; g.stroke(P); g.lineWidth = rx*.03; g.strokeStyle = "rgba(176,212,140,.45)"; g.stroke(P); }
+      BDR.body(g, P, cx, cy, rx, pl ? "176,220,150" : "255,206,160", { base:.66, w:1.8, f:.9 });
+      g.save(); g.clip(P);
+      // цитоскелет и взвесь
+      g.strokeStyle = "rgba(255,226,190,.10)"; g.lineWidth = 1; for (let i = 0; i < 26; i++){ const a = i*2.399, b = a + 1.9 + Math.sin(i)*.8; g.beginPath(); g.moveTo(cx + Math.cos(a)*rx*1.2, cy + Math.sin(a)*ry*1.2); g.quadraticCurveTo(cx + Math.sin(i*3)*rx*.3, cy + Math.cos(i*5)*ry*.3, cx + Math.cos(b)*rx*1.2, cy + Math.sin(b)*ry*1.2); g.stroke(); }
+      for (const q of S.q){ const v = Math.sqrt(q.r); ball2(g, cx + Math.cos(q.a)*v*rx*.95, cy + Math.sin(q.a)*v*ry*.95, 1.1 + q.s*1.3, "255,226,180", .5); }
+      const nx = cx - rx*.36, ny = cy - ry*.16, nr = rx*.27;
+      if (pl){ BDR.body(g, BDR.ell(cx + rx*.36, cy + ry*.08, rx*.40, ry*.58), cx + rx*.36, cy + ry*.08, rx*.52, CYAN, { base:.35, w:1.4, f:.8 }); }
+      // эндоплазматическая сеть — складки вокруг ядра с рибосомами
+      for (let k = 3; k >= 0; k--){ const Q = []; for (let i = 0; i <= 26; i++){ const u = i/26, a = -1.15 + u*2.35, q = nr*(1.22 + k*.17 + .035*Math.sin(u*14 + k*2 + T*.6)); Q.push([nx + Math.cos(a)*q, ny + Math.sin(a)*q]); } BDR.cord(g, BDR.curve(Q), nr*.085, VIOL, .9 - k*.10); if (k < 3) for (let i = 1; i < 26; i += 2) ball2(g, Q[i][0] + Math.cos(-1.15 + i/26*2.35)*nr*.06, Q[i][1] + Math.sin(-1.15 + i/26*2.35)*nr*.06, Math.max(1.1, nr*.022), "255,236,210", .9); }
+      BDR.nucleus(g, nx, ny, nr, BLUE, T);
+      const MT = pl ? [[-.62, .56, .4], [-.12, -.72, .1], [-.10, .72, -.2]] : [[.52, .46, .7], [.50, -.50, -.6], [-.30, .64, .3], [.74, .0, 1.4], [-.72, .34, 1.0]];
+      MT.forEach(([u, v, t], i) => BDR.mito(g, cx + (u + .012*Math.sin(T*.5 + i))*rx, cy + (v + .015*Math.cos(T*.4 + i*2))*ry, rx*.135, rx*.066, t + Math.sin(T*.2 + i)*.12, ROSE));
+      if (pl) [[.72, .74, .1], [.08, .80, .05], [.78, -.70, -.15], [.30, -.76, .05], [-.80, -.52, 1.4], [-.80, .16, 1.6]].forEach(([u, v, t], i) => BDR.chloro(g, cx + u*rx, cy + (v + .01*Math.sin(T*.4 + i))*ry, rx*.15, rx*.085, t, GREEN));
+      else { // аппарат Гольджи: стопка изогнутых мешочков и пузырьки
+        const ax = cx + rx*.16, ay = cy + ry*.28; for (let k = 0; k < 5; k++){ const Q = [], l = rx*(.17 - Math.abs(k - 2)*.018); for (let i = 0; i <= 12; i++){ const u = i/6 - 1; Q.push([ax + u*l, ay + k*rx*.036 + u*u*rx*.05]); } BDR.cord(g, BDR.curve(Q), rx*.026, "255,190,110"); } for (let i = 0; i < 6; i++) ball2(g, ax + (i % 2 ? 1 : -1)*rx*(.17 + .02*i) + Math.sin(T*.7 + i)*3, ay + rx*(.02 + .03*i) + Math.cos(T*.6 + i)*3, rx*.018, "255,190,110", .95); }
+      g.restore();
+      lead(g, nx - nr*.2, ny - nr*.3, cx - rx*1.12, cy - ry*.86, "ядро с ДНК", BLUE); const M0 = MT[0]; pl ? lead(g, cx + M0[0]*rx, cy + M0[1]*ry, cx - rx*1.12, cy + ry*.72, "митохондрия", ROSE) : lead(g, cx + M0[0]*rx, cy + M0[1]*ry, cx + rx*1.0, cy + ry*.98, "митохондрия", ROSE);
+      lead(g, nx + nr*1.32, ny - nr*.5, cx - rx*.02, cy - ry*1.16, "эндоплазматическая сеть", VIOL);
+      if (pl){ lead(g, cx + rx*.08, cy + ry*.80, cx + rx*.02, cy + ry*1.22, "хлоропласт", GREEN); lead(g, cx + rx*.56, cy + ry*.1, cx + rx*1.18, cy + ry*.2, "вакуоль", CYAN); lead(g, cx + rx*1.03, cy - ry*.4, cx + rx*1.18, cy - ry*.72, "клеточная стенка", GREEN); }
+      else { lead(g, cx + rx*.16, cy + ry*.38, cx - rx*.18, cy + ry*1.12, "аппарат Гольджи", "255,190,110"); lead(g, E(-.55, 1)[0], E(-.55, 1)[1], cx + rx*1.12, cy - ry*.80, "мембрана", GOLD); }
+      title(g, pl ? "Растительная клетка · 10–100 мкм" : "Животная клетка · 10–30 мкм", R.x, R.y + 4);  } },
 
   // ———————————————————— ДНК → белок
   { id:"dna", bg:"nucleus", place:"Ядро клетки листа · лупа на кроне", home:{t:"bsc", d:7, dive:["leaf", 2]}, nm:"От ДНК к белку", sub:"Как гены становятся телом",
@@ -57,22 +70,32 @@ const BIO_BASICS = (() => {
     init(S){ S.p = S.p || { ph:"tr" }; S.t = 0; },
     step(S, dt){ S.t += dt; },
     draw(g, R, S, T){ const DNA = "ATGGCCATTGTAATGGGCCGCTGA", RNA = DNA.replace(/T/g, "U"), AA = ["Мет", "Ала", "Иле", "Вал", "Мет", "Гли", "Арг", "СТОП"];
-      const BC = { A:"255,150,170", T:"140,200,255", U:"150,230,160", G:"255,214,150", C:"200,160,255" }, comp = { A:"T", T:"A", G:"C", C:"G" };
-      const n = DNA.length, x0 = R.x + 10, w = R.w - 20, dx = w/n, yH = R.y + R.h*.3, amp = Math.min(30, R.h*.08);
-      if (S.p.ph === "tr"){ const k = (S.t*3) % (n + 8);
-        for (let i = 0; i < n; i++){ const x = x0 + i*dx, open = Math.abs(i - k) < 4 ? 1 : 0, ph = i*.55 + T*.6, y1 = yH + Math.sin(ph)*amp*(1 + open*.9) - open*16, y2 = yH - Math.sin(ph)*amp*(1 + open*.9) + open*16;
-          dot(g, x, y1, 2.5, GOLD, .9); dot(g, x, y2, 2.5, GOLD, .9);
-          if (!open){ g.strokeStyle = `rgba(${BC[DNA[i]]},.6)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1); g.lineTo(x, (y1 + y2)/2); g.stroke(); g.strokeStyle = `rgba(${BC[comp[DNA[i]]]},.6)`; g.beginPath(); g.moveTo(x, (y1 + y2)/2); g.lineTo(x, y2); g.stroke(); }
-          lab(g, DNA[i], x, yH + amp*2.4, BC[DNA[i]], 12, .95, "center");
-          if (i < k){ const yr = yH + amp*4; lab(g, RNA[i], x, yr, BC[RNA[i]], 13, .95, "center"); dot(g, x, yr - 12, 2, GREEN, .8); } }
-        lab(g, "ДНК", x0, yH - amp*2.2, GOLD, 11, .9); lab(g, "матричная РНК растёт →", x0, yH + amp*5.4, GREEN, 11, .9);
+      const BC = { A:"255,120,146", T:"110,180,255", U:"120,222,140", G:"255,200,110", C:"186,140,255" }, comp = { A:"T", T:"A", G:"C", C:"G" }, n = DNA.length, x0 = R.x + 14, w = R.w - 28, dx = w/n;
+      if (S.p.ph === "tr"){ const k = Math.min((S.t*2.2) % (n + 10), n + 3), yH = R.y + R.h*.34, A = Math.min(52, R.h*.13), op = u => { const q = Math.abs(u - k)/3.4; return q < 1 && k < n + 1 ? Math.pow(Math.cos(q*Math.PI/2), 2) : 0; };
+        const at = (u, s) => { const o = op(u), ph = u*.60 + T*.35; return [x0 + (u + .5)*dx, yH + s*(Math.cos(ph)*A*(1 - o) + o*A*1.05*(s > 0 ? 1 : 1)), Math.sin(ph)*s*(1 - o)]; };
+        // сначала дальние куски, потом ближние: спираль получается объёмной без настоящего 3D
+        const I = []; for (const s of [1, -1]) for (let q = -.5*6; q < (n - .5)*6; q++){ const a = at(q/6, s), b = at((q + 1.15)/6, s); I.push({ z:(a[2] + b[2])/2, a, b, s }); }
+        for (let i = 0; i < n; i++) I.push({ z:0, i });
+        I.sort((a, b) => a.z - b.z); g.lineCap = "round";
+        for (const q of I){ if (q.i == null){ const f = .5 + .5*q.z, wd = A*(.10 + .07*f), c = BDR.dn(q.s > 0 ? "255,206,130" : "255,176,104", .42 + .58*f); g.lineCap = "butt"; g.strokeStyle = `rgb(${BDR.dn(c, .5)})`; g.lineWidth = wd*1.35; g.beginPath(); g.moveTo(q.a[0], q.a[1]); g.lineTo(q.b[0], q.b[1]); g.stroke(); g.lineCap = "round"; g.strokeStyle = `rgb(${c})`; g.lineWidth = wd; g.beginPath(); g.moveTo(q.a[0], q.a[1]); g.lineTo(q.b[0], q.b[1]); g.stroke(); if (f > .55){ g.strokeStyle = `rgba(255,246,226,${(f - .55)*1.3})`; g.lineWidth = wd*.24; g.beginPath(); g.moveTo(q.a[0], q.a[1] - wd*.2); g.lineTo(q.b[0], q.b[1] - wd*.2); g.stroke(); } }
+          else { const i = q.i, a = at(i, 1), b = at(i, -1), o = op(i), my = (a[1] + b[1])/2, l1 = 1 - .52*o, d = (y0, y1, c) => { g.strokeStyle = `rgb(${BDR.dn(c, .45)})`; g.lineWidth = Math.min(dx*.42, 8); g.beginPath(); g.moveTo(a[0], y0); g.lineTo(a[0], y1); g.stroke(); g.strokeStyle = `rgb(${c})`; g.lineWidth = Math.min(dx*.26, 5); g.beginPath(); g.moveTo(a[0], y0); g.lineTo(a[0], y1); g.stroke(); }; d(a[1], a[1] + (my - a[1])*l1, BC[DNA[i]]); d(b[1], b[1] + (my - b[1])*l1, BC[comp[DNA[i]]]); } }
+        // РНК-полимераза: полупрозрачный «колпак» над расплетённым участком
+        if (k < n + 1){ const px = x0 + (k + .5)*dx, B = new Path2D(); for (let i = 0; i <= 80; i++){ const a = i/80*TAU, q = 1 + .05*Math.sin(a*3 + T) + .04*Math.sin(a*5 - T*.8), x = px + Math.cos(a)*dx*3.9*q, y = yH + Math.sin(a)*A*1.85*q; i ? B.lineTo(x, y) : B.moveTo(x, y); } B.closePath(); BDR.body(g, B, px, yH, dx*3.9, CYAN, { f:.55, w:1.4, e:.55 }); lab(g, "РНК-полимераза", px, yH - A*2.15, CYAN, 11, .95, px > R.x + R.w*.8 ? "right" : px < R.x + R.w*.2 ? "left" : "center"); }
+        // готовая копия уходит вниз лентой
+        const yr = yH + A*3.7, m = Math.min(n, Math.floor(k) + 1); if (m > 0){ const Q = []; for (let i = 0; i < m; i++) Q.push([x0 + (i + .5)*dx, yr + Math.sin(i*.7 + T*.9)*5]); if (k < n) Q.push([x0 + (k + .6)*dx, yr - A*.9], [x0 + (k + .9)*dx, yH + A*.5]); if (Q.length > 1) BDR.cord(g, BDR.curve(Q), 5, GREEN); for (let i = 0; i < m; i++){ const x = x0 + (i + .5)*dx, y = yr + Math.sin(i*.7 + T*.9)*5; g.strokeStyle = `rgb(${BC[RNA[i]]})`; g.lineWidth = Math.min(dx*.26, 5); g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, y + 16); g.stroke(); lab(g, RNA[i], x, y + 30, BC[RNA[i]], 13, 1, "center"); } }
+        if (R.w > 420) for (let i = 0; i < n; i++) lab(g, DNA[i], x0 + (i + .5)*dx, yH + A*2.35, BC[DNA[i]], 12, .75, "center");
+        lab(g, "ДНК", x0, yH - A*1.55, GOLD, 11, .95); lab(g, "матричная РНК растёт →", x0, yr + 56, GREEN, 11, .95);
         title(g, "Транскрипция: ДНК → РНК", R.x, R.y + 4); return; }
-      const k = Math.min(8, Math.floor(S.t/1.4)), yr = R.y + R.h*.55;
-      for (let i = 0; i < n; i++){ const x = x0 + i*dx; lab(g, RNA[i], x, yr, BC[RNA[i]], 13, .95, "center"); if (i % 3 === 0){ g.strokeStyle = `rgba(${DIM},.3)`; g.strokeRect(x - dx*.45, yr - 12, dx*3 - 2, 24); } }
-      const rx = x0 + Math.min(k, 7)*3*dx + dx; g.fillStyle = `rgba(${VIOL},.15)`; g.strokeStyle = `rgba(${VIOL},.8)`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(rx, yr - 6, dx*2.4, 34, 0, 0, TAU); g.fill(); g.stroke(); lab(g, "рибосома", rx, yr + 44, VIOL, 10, .9, "center");
-      for (let j = 0; j < k; j++){ const x = x0 + dx + j*3*dx, y = yr - 70 - Math.sin(j*.9 + T)*6; if (AA[j] === "СТОП"){ lab(g, "СТОП — белок готов", x, y, ROSE, 12, .95, "center"); continue; }
-        dot(g, x, y, 15, ["255,214,150", "150,230,160", "140,200,255", "255,150,170"][j % 4], .25); lab(g, AA[j], x, y, "255,240,220", 11, .95, "center"); if (j){ g.strokeStyle = `rgba(${GOLD},.5)`; g.beginPath(); g.moveTo(x - 3*dx + 15, y); g.lineTo(x - 15, y); g.stroke(); } }
-      lab(g, "каждые три буквы — одна аминокислота", x0, yr + 70, DIM, 11, .85); title(g, "Трансляция: РНК → белок", R.x, R.y + 4); } },
+      const ks = Math.min(8, S.t/1.6), k = Math.floor(ks), yr = R.y + R.h*.62, rk = Math.min(ks, 7), gl = Math.floor(rk) + smooth(.55, 1, rk - Math.floor(rk)), rx = x0 + gl*3*dx + 1.5*dx, rr = Math.min(dx*3.9, R.h*.24), Q = [];
+      for (let i = 0; i <= n; i++) Q.push([x0 + i*dx, yr + Math.sin(i*.6 + T*.7)*2]);
+      const sub = (y, a, b, c) => { const B = new Path2D(); for (let i = 0; i <= 70; i++){ const t = i/70*TAU, q = 1 + .05*Math.sin(t*4 + 1) + .04*Math.sin(t*7 + T*.4), x = rx + Math.cos(t)*a*q, yy = y + Math.sin(t)*b*q; i ? B.lineTo(x, yy) : B.moveTo(x, yy); } B.closePath(); BDR.body(g, B, rx, y, a, c, { base:.55, w:1.5, f:.95 }); };
+      sub(yr - rr*.62, rr*1.05, rr*.72, VIOL); sub(yr + rr*.34, rr*.92, rr*.40, "150,130,235"); BDR.cord(g, BDR.curve(Q), 5, GREEN);
+      for (let i = 0; i < n; i++){ const x = x0 + (i + .5)*dx, on = Math.floor(i/3) === Math.floor(gl + .001); g.strokeStyle = `rgb(${BC[RNA[i]]})`; g.lineWidth = Math.min(dx*.28, 6); g.lineCap = "round"; g.beginPath(); g.moveTo(x, yr - 4); g.lineTo(x, yr - 15); g.stroke(); lab(g, RNA[i], x, yr + 17, BC[RNA[i]], on ? 15 : 13, on ? 1 : .8, "center"); }
+      // белок: цепочка аминокислот выходит из рибосомы вверх
+      const m = Math.min(k + 1, 7), pr = Math.min(22, dx*1.2), pos = j => { const q = m - 1 - j; return [rx - q*pr*1.75, yr - rr*1.15 - q*pr*.55 - Math.sin(q*1.1 + T*.8)*pr*.55*Math.min(1, q)]; }, CC = ["255,196,110", "120,214,140", "110,180,255", "255,130,150"];
+      if (m > 1){ const L = []; for (let j = 0; j < m; j++) L.push(pos(j)); BDR.cord(g, BDR.curve(L), 4, GOLD); } for (let j = 0; j < m; j++){ const [x, y] = pos(j); ball2(g, x, y, pr, CC[j % 4], 1); lab(g, AA[j], x, y + 1, "20,14,10", Math.max(9, pr*.64), .95, "center"); }
+      if (k > 6) lab(g, "СТОП — белок готов", rx, yr + rr*1.25, ROSE, 12, 1, rx > R.x + R.w*.75 ? "right" : "center");
+      else lab(g, "рибосома", rx, yr + rr*1.05, VIOL, 11, .95, "center"); lab(g, "каждые три буквы — одна аминокислота", x0, yr + rr*1.65, DIM, 11, .95); title(g, "Трансляция: РНК → белок", R.x, R.y + 4);  } },
 
   // ———————————————————— фотосинтез и дыхание
   { id:"photo", bg:"leaf", place:"Лист сейбы на просвет · слой «Крона»", home:{t:"bsc", d:7, dive:["leaf", 0]}, nm:"Фотосинтез и дыхание", sub:"Два встречных потока",
@@ -83,19 +106,16 @@ const BIO_BASICS = (() => {
     ctl:[{ t:"seg", k:"day", o:[[1, "День"], [0, "Ночь"]] }],
     init(S){ S.p = S.p || { day:1 }; S.m = []; for (let i = 0; i < 70; i++) S.m.push({ k: rnd(), sp: .08 + rnd()*.1, ty: i % 4 }); },
     step(S, dt){ for (const m of S.m) m.k = (m.k + dt*m.sp) % 1; },
-    draw(g, R, S, T){ const day = +S.p.day, L = { x: R.x + R.w*.25, y: R.y + R.h*.5 }, M = { x: R.x + R.w*.75, y: R.y + R.h*.5 }, r = Math.min(R.w*.16, R.h*.25);
-      if (day) for (let i = 0; i < 6; i++){ const x = L.x - r + i*r*.4; g.strokeStyle = `rgba(${GOLD},${.25 + .15*Math.sin(T*2 + i)})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 30, R.y + 10); g.lineTo(x, L.y - r*.7); g.stroke(); }
-      g.fillStyle = `rgba(${GREEN},${day ? .12 : .04})`; g.strokeStyle = `rgba(${GREEN},${day ? .9 : .35})`; g.lineWidth = 2; g.beginPath(); g.ellipse(L.x, L.y, r, r*.55, 0, 0, TAU); g.fill(); g.stroke();
-      for (let j = -2; j <= 2; j++){ g.beginPath(); g.moveTo(L.x - r*.7, L.y + j*r*.15); g.lineTo(L.x + r*.7, L.y + j*r*.15); g.stroke(); }
-      g.fillStyle = `rgba(${ROSE},.1)`; g.strokeStyle = `rgba(${ROSE},.9)`; g.beginPath(); g.ellipse(M.x, M.y, r, r*.5, 0, 0, TAU); g.fill(); g.stroke();
-      g.beginPath(); for (let j = -4; j <= 4; j++){ g.moveTo(M.x + j*r*.18, M.y - r*.35); g.lineTo(M.x + j*r*.18 + 6, M.y + r*.35); } g.stroke();
-      lab(g, "хлоропласт", L.x, L.y + r*.55 + 18, GREEN, 11, .95, "center"); lab(g, "митохондрия", M.x, M.y + r*.5 + 18, ROSE, 11, .95, "center");
-      // верхняя дуга: сахар и кислород от хлоропласта к митохондрии; нижняя: CO₂ и вода обратно
-      for (const m of S.m){ const up = m.ty < 2; const t = m.k, ry = r*1.2*(up ? -1 : 1), y = (L.y + M.y)/2 + Math.sin(t*Math.PI)*ry;
-        const xx = up ? L.x + (M.x - L.x)*t : M.x - (M.x - L.x)*t; const c = up ? (m.ty === 0 ? GOLD : CYAN) : (m.ty === 2 ? GREY : BLUE); dot(g, xx, y - (!day && !up ? t*t*r : 0), m.ty === 0 ? 4 : 3, c, day ? .9 : up ? .6 : .9*Math.min(1, 2*(1 - t))); }
-      lab(g, day ? "сахар  +  O₂ →" : "запасённый сахар  +  O₂ →", (L.x + M.x)/2, L.y - r*1.45, GOLD, 12, .95, "center"); lab(g, day ? "← CO₂  +  H₂O" : "CO₂ уходит в воздух", (L.x + M.x)/2, L.y + r*1.45, BLUE, 12, .95, "center");
-      for (let i = 0; i < 8; i++){ const a = i/8*TAU + T*2; dot(g, M.x + Math.cos(a)*r*1.2, M.y + Math.sin(a)*r*.75, 2, GOLD, .5 + .5*Math.sin(T*6 + i)); } lab(g, "энергия (АТФ)", M.x, M.y - r*.9, GOLD, 10, .9, "center");
-      title(g, day ? "День: фотосинтез и дыхание" : "Ночь: идёт только дыхание", R.x, R.y + 4); } },
+    draw(g, R, S, T){ const day = +S.p.day, r = Math.min(R.w*.20, R.h*.30), L = { x: R.x + R.w*.25, y: R.y + R.h*.53 }, M = { x: R.x + R.w*.76, y: R.y + R.h*.53 };
+      if (day){ g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 6; i++){ const x = L.x - r*.9 + i*r*.36, a = .10 + .05*Math.sin(T*1.1 + i*1.7), y1 = L.y + r*.1, q = g.createLinearGradient(0, R.y - 60, 0, y1); q.addColorStop(0, `rgba(${GOLD},0)`); q.addColorStop(.4, `rgba(${GOLD},${a})`); q.addColorStop(1, `rgba(${GOLD},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - r*.75, R.y - 60); g.lineTo(x - r*.55, R.y - 60); g.lineTo(x + r*.20, y1); g.lineTo(x - r*.12, y1); g.fill(); } g.restore(); }
+      const arc = (up, t) => { const q = up ? t : 1 - t, x = L.x + (M.x - L.x)*q; return [x, (L.y + M.y)/2 + Math.sin(q*Math.PI)*r*1.28*(up ? -1 : 1)]; };
+      for (const up of [true, false]){ if (!day && !up) continue; const Q = []; for (let i = 0; i <= 30; i++) Q.push(arc(up, i/30)); g.lineCap = "round"; g.strokeStyle = `rgba(${up ? GOLD : BLUE},.10)`; g.lineWidth = r*.34; g.stroke(BDR.curve(Q)); g.strokeStyle = `rgba(${up ? GOLD : BLUE},.10)`; g.lineWidth = r*.18; g.stroke(BDR.curve(Q)); }
+      S.m.forEach((m, i) => { if (i % 2) return; const up = m.ty < 2, t = m.k, [x, y0] = arc(up, t), j = Math.sin(i*7.1)*r*.10, f = Math.min(1, t*7, (1 - t)*7), y = y0 + j - (!day && !up ? t*t*r*1.6 : 0), k = ["sug", "o2", "co2", "h2o"][m.ty]; mol(g, k, x, y, r*(k === "sug" ? .036 : .050), T*.6*m.sp*8 + i, f*(day || up ? 1 : 1 - t*.8)); });
+      BDR.chloro(g, L.x, L.y, r, r*.56, -.06, GREEN, 1, day ? 1 : .15); BDR.mito(g, M.x, M.y, r, r*.52, .05, ROSE);
+      for (let i = 0; i < 10; i++){ const a = i/10*TAU + T*.35, u = (T*.25 + i*.37) % 1, q = 1.02 + u*.42; ball2(g, M.x + Math.cos(a)*r*q, M.y + Math.sin(a)*r*.58*q, 3.4, "255,226,120", (1 - u)*.95); }
+      lab(g, "хлоропласт", L.x, L.y + r*.56 + 20, GREEN, 12, 1, "center"); lab(g, "митохондрия", M.x, M.y + r*.52 + 26, ROSE, 12, 1, "center"); lab(g, "энергия (АТФ)", M.x + r*.2, M.y - r*.86, GOLD, 11, 1, "center");
+      lab(g, day ? "сахар  +  O₂ →" : "запасённый сахар  +  O₂ →", (L.x + M.x)/2, L.y - r*1.56, GOLD, 12, 1, "center"); lab(g, day ? "← CO₂  +  H₂O" : "CO₂ уходит в воздух", (L.x + M.x)/2, L.y + r*1.56, BLUE, 12, 1, "center");
+      title(g, day ? "День: фотосинтез и дыхание" : "Ночь: идёт только дыхание", R.x, R.y + 4);  } },
 
   // ———————————————————— пищевая пирамида
   { id:"pyr", bg:"floor", place:"Лесная подстилка · слой «Подстилка»", home:{t:"bsc", d:9}, nm:"Пищевые сети", sub:"Почему хищников мало",
@@ -106,13 +126,15 @@ const BIO_BASICS = (() => {
     ctl:[{ t:"range", k:"eff", l:"Переходит дальше", min:.02, max:.3, step:.01 }],
     init(S){ S.p = S.p || { eff:.1 }; S.f = []; },
     step(S, dt){ if (rnd() < dt*30) S.f.push({ l: 0, x: rnd(), y: 0, h: 0 }); for (const f of S.f){ f.y += dt*.6; if (f.y > 1){ if (rnd() < +S.p.eff && f.l < 3){ f.l++; f.y = 0; f.x = .5 + (f.x - .5)*.8; } else f.h = f.h || 1; } if (f.h) f.h += dt; } S.f = S.f.filter(f => f.h < 1.6); },
-    draw(g, R, S){ const e = +S.p.eff, names = ["Растения", "Травоядные", "Хищники", "Высшие хищники"], col = [GREEN, GOLD, ROSE, VIOL], E = [10000, 10000*e, 10000*e*e, 10000*e*e*e];
-      const lh = R.h/4.6, base = R.y + R.h - 10, cx = R.x + R.w*.3, bw = R.w*.56;
-      for (let i = 0; i < 4; i++){ const w = Math.max(6, bw*Math.pow(E[i]/1e4, .32)), y = base - (i + 1)*lh; g.fillStyle = `rgba(${col[i]},.12)`; g.strokeStyle = `rgba(${col[i]},.8)`; g.lineWidth = 1.5; g.fillRect(cx - w/2, y, w, lh - 6); g.strokeRect(cx - w/2, y, w, lh - 6);
-        lab(g, `${names[i]} · ${E[i] >= 1 ? Math.round(E[i]).toLocaleString("ru-RU") : E[i].toFixed(2)}`, R.x + R.w*.6 + 6, y + lh/2 - 3, col[i], R.w < 500 ? 10 : 11, .95, "left"); }
-      for (const f of S.f){ const lvl = f.l, w = Math.max(6, bw*Math.pow(E[lvl]/1e4, .32)), y0 = base - (lvl + 1)*lh, x = cx + (f.x - .5)*w, y = y0 + lh - 6 - f.y*(lh - 6);
-        if (f.h) dot(g, x + f.h*30*(f.x - .5 > 0 ? 1 : -1), y - f.h*20, 2, "255,120,90", .7*(1 - f.h/1.6)); else dot(g, x, y, 2, col[lvl], .9); }
-      lab(g, "красные искры — энергия, ушедшая в тепло", R.x, R.y + 30, "255,140,110", 11, .9); title(g, `Из 10 000 единиц до вершины доходит ${E[3] >= 1 ? Math.round(E[3]) : E[3].toFixed(2)}`, R.x, R.y + 4); } },
+    draw(g, R, S){ const e = +S.p.eff, names = ["Растения", "Травоядные", "Хищники", "Высшие хищники"], col = ["120,214,130", "255,196,110", "255,120,140", "186,140,255"], E = [10000, 10000*e, 10000*e*e, 10000*e*e*e];
+      const lh = R.h/5.0, base = R.y + R.h - 6, cx = R.x + R.w*.31, bw = R.w*.54, W = i => Math.max(10, bw*Math.pow(E[i]/1e4, .32)), px = .30, dp = i => Math.min(lh*.30, W(i)*.22);
+      // ступени — стеклянные бруски: спереди, сверху и сбоку; рисуются снизу вверх
+      for (let i = 0; i < 4; i++){ const w = W(i), d = dp(i), y1 = base - i*lh, y0 = y1 - lh + 10, xl = cx - w/2, xr = cx + w/2, c = col[i], F = new Path2D(); F.rect(xl, y0, w, y1 - y0);
+        const face = (P, a, b) => { const q = g.createLinearGradient(0, y0 - d, 0, y1); q.addColorStop(0, `rgba(${a})`); q.addColorStop(1, `rgba(${b})`); g.fillStyle = q; const Z = new Path2D(); P.forEach(([x, y], j) => j ? Z.lineTo(x, y) : Z.moveTo(x, y)); Z.closePath(); g.fill(Z); g.strokeStyle = `rgba(${BDR.up(c, .35)},.75)`; g.lineWidth = 1.2; g.lineJoin = "round"; g.stroke(Z); };
+        face([[xl, y0], [xr, y0], [xr, y1], [xl, y1]], `${BDR.dn(c, .62)},.72`, `${BDR.dn(c, .26)},.80`); face([[xr, y0], [xr + d*1.3, y0 - d], [xr + d*1.3, y1 - d], [xr, y1]], `${BDR.dn(c, .40)},.80`, `${BDR.dn(c, .16)},.86`); face([[xl, y0], [xl + d*1.3, y0 - d], [xr + d*1.3, y0 - d], [xr, y0]], `${BDR.up(c, .15)},.80`, `${c},.80`);
+        lab(g, `${names[i]} · ${E[i] >= 1 ? Math.round(E[i]).toLocaleString("ru-RU") : E[i].toFixed(2)}`, R.x + R.w*.66, (y0 + y1)/2, BDR.up(c, .25), R.w < 500 ? 10 : 12, 1, "left"); g.strokeStyle = `rgba(${c},.30)`; g.lineWidth = 1; g.beginPath(); g.moveTo(xr + d*1.3 + 8, (y0 + y1)/2); if (R.x + R.w*.66 - 10 > xr + d*1.3 + 8) g.lineTo(R.x + R.w*.66 - 10, (y0 + y1)/2); g.stroke(); }
+      for (const f of S.f){ const l = f.l, w = W(l)*.90, y1 = base - l*lh - 5, h = lh - 20, x = cx + (f.x - .5)*w, y = y1 - Math.min(1, f.y)*h; if (f.h){ const u = f.h/1.6; ball2(g, x + f.h*34*(f.x > .5 ? 1 : -1), y - f.h*26, 3*(1 - u*.5), "255,110,80", .95*(1 - u)); } else ball2(g, x, y, 3, "255,240,190", 1); }
+      lab(g, "красные искры — энергия, ушедшая в тепло", R.x, R.y + 30, "255,140,110", 11, 1); title(g, `Из 10 000 единиц до вершины доходит ${E[3] >= 1 ? Math.round(E[3]) : E[3].toFixed(2)}`, R.x, R.y + 4);  } },
 
   // ———————————————————— круговороты
   { id:"cycle", bg:"soil", place:"Почва и корни · слой «Подстилка»", home:{t:"bsc", d:9}, nm:"Круговороты веществ", sub:"Атомы, которые всё время в пути",
@@ -124,16 +146,18 @@ const BIO_BASICS = (() => {
     init(S){ S.p = S.p || { el:"C" }; S.t = 0; S.f = []; },
     step(S, dt){ S.t += dt; for (const f of S.f) f.k += dt*f.sp; S.f = S.f.filter(f => f.k < 1); if (rnd() < dt*24) S.f.push({ k: 0, e: (rnd()*12) | 0, sp: .25 + rnd()*.2 }); },
     draw(g, R, S){ const C = S.p.el === "C";
-      const N = C ? { air:[.5, .12, "Атмосфера · ≈ 900", BLUE], pl:[.18, .45, "Растения · ≈ 450–650", GREEN], an:[.42, .5, "Животные", GOLD], so:[.25, .82, "Почвы · ≈ 1500–2400", "200,160,120"], oc:[.82, .55, "Океан · ≈ 38 000", CYAN], fo:[.62, .9, "Уголь, нефть, газ", "160,160,170"] }
+      const N = C ? { air:[.5, .12, "Атмосфера · ≈ 900", BLUE], pl:[.18, .45, "Растения · ≈ 450–650", GREEN], an:[.45, .56, "Животные", GOLD], so:[.25, .82, "Почвы · ≈ 1500–2400", "200,160,120"], oc:[.82, .55, "Океан · ≈ 38 000", CYAN], fo:[.62, .9, "Уголь, нефть, газ", "160,160,170"] }
         : { air:[.5, .12, "Воздух: 78 % азота (N₂)", BLUE], fix:[.15, .48, "Бактерии-азотфиксаторы", VIOL], pl:[.4, .5, "Растения", GREEN], an:[.62, .42, "Животные", GOLD], so:[.42, .85, "Почва: гниение, нитраты", "200,160,120"], hb:[.85, .55, "Заводы Габера — Боша", "160,160,170"] };
       const E = C ? [["air", "pl", "фотосинтез ≈ 120/год", GREEN], ["pl", "air", "дыхание", BLUE], ["pl", "an", "", GOLD], ["an", "air", "", BLUE], ["pl", "so", "листопад", "200,160,120"], ["so", "air", "гниение", BLUE], ["air", "oc", "≈ 80/год", CYAN], ["oc", "air", "", BLUE], ["fo", "air", "сжигание ≈ 10/год", "255,120,90"], ["an", "so", "", "200,160,120"], ["air", "pl", "", GREEN], ["fo", "air", "", "255,120,90"]]
         : [["air", "fix", "связывание", VIOL], ["fix", "pl", "", GREEN], ["pl", "an", "", GOLD], ["an", "so", "", "200,160,120"], ["pl", "so", "", "200,160,120"], ["so", "pl", "нитраты", GREEN], ["so", "air", "денитрификация", BLUE], ["air", "hb", "", "160,160,170"], ["hb", "so", "удобрения", "255,120,90"], ["air", "fix", "", VIOL], ["so", "pl", "", GREEN], ["hb", "so", "", "255,120,90"]];
       const P = k => [R.x + N[k][0]*R.w, R.y + 24 + N[k][1]*(R.h - 40)];
-      for (const [a, b, l, c] of E){ const [x0, y0] = P(a), [x1, y1] = P(b), mx = (x0 + x1)/2 + (y1 - y0)*.15, my = (y0 + y1)/2 - (x1 - x0)*.15;
-        g.strokeStyle = `rgba(${c},.25)`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); if (l && R.w >= 500) lab(g, l, mx, my - 8, c, 10, .85, "center"); }
-      for (const f of S.f){ const [a, b, , c] = E[f.e % E.length], [x0, y0] = P(a), [x1, y1] = P(b), mx = (x0 + x1)/2 + (y1 - y0)*.15, my = (y0 + y1)/2 - (x1 - x0)*.15, t = f.k;
-        const x = (1 - t)*(1 - t)*x0 + 2*(1 - t)*t*mx + t*t*x1, y = (1 - t)*(1 - t)*y0 + 2*(1 - t)*t*my + t*t*y1; dot(g, x, y, 2.4, c, .9); }
-      for (const k in N){ const [x, y] = P(k); dot(g, x, y, 9, N[k][3], .25); dot(g, x, y, 4, N[k][3], .9); lab(g, N[k][2], x, y + 18, N[k][3], 11, .95, "center"); }
+      // поток — лента, которая шире там, куда течёт; узлы — шары, их размер растёт с запасом
+      const Z = { oc:1.5, so:1.2, fo:1.15, air:1.25, pl:1.05, an:.7, fix:.9, hb:.9 }, rN = k => Math.min(R.w, R.h*1.4)*.034*Z[k], mid = (x0, y0, x1, y1) => [(x0 + x1)/2 + (y1 - y0)*.15, (y0 + y1)/2 - (x1 - x0)*.15], LB = [];
+      for (const [a, b, l, c] of E){ const [x0, y0] = P(a), [x1, y1] = P(b), [mx, my] = mid(x0, y0, x1, y1), q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, `rgba(${c},.05)`); q.addColorStop(1, `rgba(${c},.42)`); g.lineCap = "round"; for (const w of [7, 2]){ g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); } if (l && R.w >= 500) LB.push([l, (x0 + x1)/4 + mx/2, (y0 + y1)/4 + my/2, c]); }
+      for (const f of S.f){ const [a, b, , c] = E[f.e % E.length], [x0, y0] = P(a), [x1, y1] = P(b), [mx, my] = mid(x0, y0, x1, y1), t = f.k; dot(g, (1 - t)*(1 - t)*x0 + 2*(1 - t)*t*mx + t*t*x1, (1 - t)*(1 - t)*y0 + 2*(1 - t)*t*my + t*t*y1, 3.4, c, Math.min(1, t*6, (1 - t)*6)); }
+      for (const k in N){ const [x, y] = P(k), r = rN(k)*(1 + .03*Math.sin(S.t*1.2 + x)); BDR.body(g, BDR.ell(x, y, r*1.7, r*1.7), x, y, r*1.7, N[k][3], { f:.5, e:.25, w:1 }); dot(g, x, y, r, N[k][3], 1); }
+      const chip = (t, x, y, c, z) => BDR.late(() => { g.font = `${z}px 'JetBrains Mono', monospace`; const w = g.measureText(t).width, X = clamp(x, R.x + w/2, R.x + R.w - w/2 + 60); g.fillStyle = "rgba(4,6,11,.55)"; g.beginPath(); g.roundRect ? g.roundRect(X - w/2 - 6, y - z*.85, w + 12, z*1.7, 6) : g.rect(X - w/2 - 6, y - z*.85, w + 12, z*1.7); g.fill(); lab(g, t, X, y, c, z, 1, "center"); });
+      for (const [l, x, y, c] of LB) chip(l, x, y, c, 10); for (const k in N){ const [x, y] = P(k); chip(N[k][2], x, y + rN(k)*1.7 + 13, BDR.up(N[k][3], .3), 11); }
       title(g, C ? "Круговорот углерода · млрд тонн углерода" : "Круговорот азота", R.x, R.y + 4); } }
   ];
 })();

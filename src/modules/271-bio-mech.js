@@ -5,15 +5,17 @@
 const BIO_MECH = (() => {
   const rnd = Math.random, gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); };
   const GOLD = "255,214,150", BLUE = "140,200,255", ROSE = "255,150,170", GREEN = "150,230,160", DIM = "214,172,94";
-  function dot(g, x, y, r, c, a){ g.fillStyle = `rgba(${c},${a == null ? 1 : a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-  function txt(g, s, x, y, c, size, al){ g.font = `${size || 11}px 'JetBrains Mono', monospace`; g.fillStyle = `rgba(${c || "220,205,180"},${al == null ? .75 : al})`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }
-  function title(g, s, x, y){ g.font = "400 16px Forum, Georgia, serif"; g.fillStyle = "rgba(255,222,170,.9)"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }
+  const dot = BDR.ball;
+  function txt(g, s, x, y, c, size, al){ BDR.late(() => { g.font = `${size || 11}px 'JetBrains Mono', monospace`; g.fillStyle = `rgba(${c || "220,205,180"},${al == null ? .75 : al})`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }); }
+  function title(g, s, x, y){ BDR.late(() => { g.font = "400 16px Forum, Georgia, serif"; g.fillStyle = "rgba(255,222,170,.9)"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }); }
   // график: серии [{v:[...], c, lab}], ось y от y0 до y1
   function chart(g, R, ser, y0, y1, ylab, xmax, xlab){
-    g.strokeStyle = `rgba(${DIM},.35)`; g.lineWidth = 1; g.beginPath(); g.moveTo(R.x, R.y); g.lineTo(R.x, R.y + R.h); g.lineTo(R.x + R.w, R.y + R.h); g.stroke();
-    txt(g, ylab, R.x + 4, R.y + 10, DIM, 10, .8); if (xlab) { g.textAlign = "right"; txt(g, "", 0, 0); g.font = "10px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${DIM},.7)`; g.textAlign = "right"; g.fillText(xlab, R.x + R.w, R.y + R.h + 13); g.textAlign = "left"; }
-    for (const s of ser){ if (!s.v.length) continue; g.strokeStyle = `rgba(${s.c},${s.a || .9})`; g.lineWidth = s.w || 1.6; g.beginPath();
-      s.v.forEach((v, i) => { const x = R.x + i/Math.max(1, (xmax || s.v.length) - 1)*R.w, y = R.y + R.h - clamp((v - y0)/(y1 - y0), 0, 1)*R.h; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    g.lineWidth = 1; g.strokeStyle = `rgba(${DIM},.10)`; g.beginPath(); for (let k = 0; k < 4; k++){ const y = R.y + R.h*k/4; g.moveTo(R.x, y); g.lineTo(R.x + R.w, y); } g.stroke();
+    g.strokeStyle = `rgba(${DIM},.5)`; g.beginPath(); g.moveTo(R.x, R.y); g.lineTo(R.x, R.y + R.h); g.lineTo(R.x + R.w, R.y + R.h); g.stroke();
+    txt(g, ylab, R.x + 4, R.y - 8, DIM, 10, .95); if (xlab) BDR.late(() => { g.font = "10px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${DIM},.9)`; g.textAlign = "right"; g.fillText(xlab, R.x + R.w, R.y + R.h + 15); g.textAlign = "left"; });
+    for (const s of ser){ if (!s.v.length) continue; const P = s.v.map((v, i) => [R.x + i/Math.max(1, (xmax || s.v.length) - 1)*R.w, R.y + R.h - clamp((v - y0)/(y1 - y0), 0, 1)*R.h]), L = P[P.length - 1], line = new Path2D(); P.forEach(([x, y], i) => i ? line.lineTo(x, y) : line.moveTo(x, y));
+      if (ser.length < 4){ const f = new Path2D(line); f.lineTo(L[0], R.y + R.h); f.lineTo(R.x, R.y + R.h); f.closePath(); const q = g.createLinearGradient(0, R.y, 0, R.y + R.h); q.addColorStop(0, `rgba(${s.c},.30)`); q.addColorStop(1, `rgba(${s.c},0)`); g.fillStyle = q; g.fill(f); }
+      g.lineJoin = "round"; g.strokeStyle = `rgba(${s.c},.22)`; g.lineWidth = (s.w || 1.8)*3.2; g.stroke(line); g.strokeStyle = `rgba(${s.c},${s.a || .98})`; g.lineWidth = s.w || 1.8; g.stroke(line); dot(g, L[0], L[1], 4, s.c, 1); }
   }
   // фото места внутри рамки опыта (кэш картинок; пока не загрузилось — false)
   const PH = {};
@@ -100,7 +102,7 @@ const BIO_MECH = (() => {
     draw(g, R, S, T){ const [A, B] = lay(R, .5), mean = S.hist[S.hist.length - 1];
       title(g, `Средняя длина хвоста · ${mean.toFixed(2)}`, A.x, A.y - 8);
       const cols = 10; S.m.slice(0, 60).forEach((t, i) => { const x = A.x + (i % cols + .5)*A.w/cols, y = A.y + 20 + ((i/cols) | 0)*A.h/6.4;
-        dot(g, x, y, 3.2, GOLD, .95); const L = t*A.h/8; for (let k = 0; k < 7; k++){ const a = Math.PI/2 + (k - 3)*.13 + Math.sin(T*2 + i)*.03; g.strokeStyle = `rgba(${k % 2 ? BLUE : GREEN},.6)`; g.lineWidth = 1;
+        dot(g, x, y, 3.2, GOLD, .95); const L = t*A.h/8; for (let k = 0; k < 7; k++){ const a = Math.PI/2 + (k - 3)*.13 + Math.sin(T*2 + i)*.03; g.strokeStyle = `rgba(${k % 2 ? "90,190,220" : "96,220,150"},.85)`; g.lineWidth = k === 3 ? 2.2 : 1.5; g.lineCap = "round";
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a)*L*.5, y + Math.sin(a)*L); g.stroke(); } });
       chart(g, B, [{ v: S.hist, c: GOLD }], 0, 3, "средняя длина хвоста", 120, "поколения →"); } },
 
@@ -114,21 +116,18 @@ const BIO_MECH = (() => {
     init(S){ S.p = S.p || { st:0 }; S.k = 0; },
     step(S, dt){ S.k += (+S.p.st - S.k)*Math.min(1, dt*1.2); },
     draw(g, R, S, T){ const cx = R.x + R.w*.5, cy = R.y + R.h*.5, Rr = Math.min(R.w, R.h)*.3, k = S.k;
-      // хозяин
-      g.strokeStyle = `rgba(${GOLD},.75)`; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 80; i++){ const a = i/80*TAU, r = Rr*(1 + .05*Math.sin(a*7 + T)); i ? g.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r) : g.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); } g.stroke();
-      g.fillStyle = `rgba(${GOLD},.05)`; g.fill();
+      const HB = new Path2D(); for (let i = 0; i <= 120; i++){ const a = i/120*TAU, r = Rr*(1 + .035*Math.sin(a*5 + T*.7) + .02*Math.sin(a*9 - T*.5)); i ? HB.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r) : HB.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); } HB.closePath(); BDR.body(g, HB, cx, cy, Rr, GOLD, { base:.60, w:2 });
       // бактерии: снаружи → внутри → делятся
       const inside = clamp(k, 0, 1), nM = k < 1.5 ? 1 : 4;
       for (let i = 0; i < nM; i++){ const a = i/nM*TAU + T*.2, rIn = Rr*(.45 + .1*i/nM), out = [cx + Rr*1.6, cy - Rr*.4], inn = [cx + Math.cos(a)*rIn, cy + Math.sin(a)*rIn*.8];
         const x = out[0] + (inn[0] - out[0])*(i ? 1 : inside), y = out[1] + (inn[1] - out[1])*(i ? 1 : inside);
-        g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = `rgba(${ROSE},.9)`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, 14, 7, 0, 0, TAU); g.stroke();
-        if (k > 1.5){ g.beginPath(); for (let j = -10; j <= 10; j += 4){ g.moveTo(j, -5); g.lineTo(j + 2, 5); } g.stroke(); } g.restore(); }
-      if (k < 1){ for (let i = 0; i < 3; i++){ const x = cx + Rr*(1.5 + .3*i) + Math.sin(T + i)*6, y = cy + Rr*(.3*i - .1) + Math.cos(T*1.3 + i)*6; g.strokeStyle = `rgba(${ROSE},.5)`; g.beginPath(); g.ellipse(x, y, 12, 6, T*.3 + i, 0, TAU); g.stroke(); } }
+        const mr = Rr*.17; if (k > 1.5) BDR.mito(g, x, y, mr, mr*.52, a, ROSE); else BDR.body(g, BDR.ell(x, y, mr*.95, mr*.5, a), x, y, mr, ROSE, { base:.6, w:1.4 }); }
+      if (k < 1){ for (let i = 0; i < 3; i++){ const x = cx + Rr*(1.5 + .3*i) + Math.sin(T + i)*6, y = cy + Rr*(.3*i - .1) + Math.cos(T*1.3 + i)*6; BDR.body(g, BDR.ell(x, y, Rr*.14, Rr*.07, T*.3 + i), x, y, Rr*.14, ROSE, { base:.5, w:1.2 }); } }
       // ядро
-      const nu = clamp(k - 2, 0, 1); if (nu > 0){ g.strokeStyle = `rgba(${BLUE},${.8*nu})`; g.lineWidth = 2; g.beginPath(); g.arc(cx - Rr*.1, cy, Rr*.28*nu, 0, TAU); g.stroke(); for (let i = 0; i < 40*nu; i++){ const a = i*2.4, r = Rr*.2*Math.sqrt((i % 13)/13); dot(g, cx - Rr*.1 + Math.cos(a)*r, cy + Math.sin(a)*r, 1.2, BLUE, .7*nu); } }
+      const nu = clamp(k - 2, 0, 1); if (nu > 0){ BDR.nucleus(g, cx - Rr*.12, cy, Rr*.32*(.2 + .8*nu), BLUE, T, nu); }
       // хлоропласт
       const ch = clamp(k - 3, 0, 1); if (ch > 0){ const out = [cx - Rr*1.7, cy + Rr*.6], inn = [cx + Rr*.25, cy + Rr*.45], x = out[0] + (inn[0] - out[0])*ch, y = out[1] + (inn[1] - out[1])*ch;
-        g.fillStyle = `rgba(${GREEN},.25)`; g.strokeStyle = `rgba(${GREEN},.9)`; g.beginPath(); g.ellipse(x, y, 18, 10, .5, 0, TAU); g.fill(); g.stroke(); for (let j = -2; j <= 2; j++){ g.beginPath(); g.moveTo(x - 12, y + j*3); g.lineTo(x + 12, y + j*3); g.stroke(); } }
+        BDR.chloro(g, x, y, Rr*.24, Rr*.14, .5, GREEN); }
       const L = ["Крупная клетка-архея и свободные бактерии", "Архея поглощает бактерию — но не переваривает", "Бактерии живут и делятся внутри: это митохондрии", "Мембраны складываются вокруг ДНК: появляется ядро", "У предков растений поселяется цианобактерия — хлоропласт"];
       title(g, L[Math.round(clamp(k, 0, 4))], R.x, R.y + 4); } },
 
@@ -145,7 +144,7 @@ const BIO_MECH = (() => {
       const n = set.length, w = R.w/n, sz = Math.min(w*.9, R.h*.7);
       set.forEach(([k, c, lab], i) => { const P = S.cache[k] || (S.cache[k] = maskPts(k, 1800)), cx0 = R.x + w*(i + .5), cx = cx0 + (R.x + R.w/2 - cx0)*S.o, cy = R.y + R.h*.5;
         for (const [x, y] of P) dot(g, cx + x*sz, cy + y*sz, 1.1, c, .55 - .15*S.o);
-        g.font = "11px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${c},.9)`; g.textAlign = "center"; g.fillText(lab, cx0 + (R.x + R.w/2 - cx0)*S.o, cy + sz*.5 + 16 + i*14*S.o); g.textAlign = "left"; }); } },
+        BDR.late(() => { g.font = "11px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${c},1)`; g.textAlign = "center"; g.fillText(lab, cx0 + (R.x + R.w/2 - cx0)*S.o, cy + sz*.5 + 16 + i*14*S.o); g.textAlign = "left"; }); }); } },
 
   // ———————————————————— 6 · вьюрки Дарвина
   { id:"finch", bg:"galapagos", place:"Галапагосские острова · пласт «Плейстоцен»", home:{t:"era", e:"pleistocene"}, nm:"Вьюрки Дарвина", sub:"Засуха и толщина клюва",
@@ -162,10 +161,10 @@ const BIO_MECH = (() => {
     step(){},
     draw(g, R, S){ const [A, B] = lay(R, .55), bins = 24, lo = 7.5, hi = 12, H = new Array(bins).fill(0);
       for (const d of S.b){ const i = Math.floor((d - lo)/(hi - lo)*bins); if (i >= 0 && i < bins) H[i]++; }
-      const mx = Math.max(...H), bw = A.w/bins, mean = S.hist[S.hist.length - 1];
-      H.forEach((h, i) => { const hh = h/mx*(A.h - 40); for (let k = 0; k < h/4; k++) dot(g, A.x + (i + .5)*bw + (rnd() - .5)*bw*.5, A.y + A.h - 20 - k/(h/4)*hh, 1.4, GOLD, .7); });
+      const mx = Math.max(...H), bw = A.w/bins, mean = S.hist[S.hist.length - 1]; const xm0 = mean;
+      H.forEach((h, i) => { const hh = h/mx*(A.h - 40); for (let k = 0; k < h/4; k++) dot(g, A.x + (i + .5)*bw + Math.sin(k*12.9 + i*7.3)*bw*.12, A.y + A.h - 20 - k/(h/4)*hh, Math.min(4.2, bw*.36), xm0 > lo + (i + .5)*(hi - lo)/bins ? GOLD : BLUE, .92); });
       const xm = A.x + (mean - lo)/(hi - lo)*A.w; g.strokeStyle = `rgba(${BLUE},.9)`; g.beginPath(); g.moveTo(xm, A.y + 10); g.lineTo(xm, A.y + A.h - 18); g.stroke();
-      txt(g, `${lo} мм`, A.x, A.y + A.h - 2, DIM, 10); g.textAlign = "right"; g.font = "10px 'JetBrains Mono', monospace"; g.fillText(`${hi} мм`, A.x + A.w, A.y + A.h - 2); g.textAlign = "left";
+      txt(g, `${lo} мм`, A.x, A.y + A.h - 2, DIM, 10); txt(g, `${hi} мм`, A.x + A.w - 34, A.y + A.h - 2, DIM, 10);
       title(g, `Год ${S.year} · средний клюв ${mean.toFixed(2)} мм`, A.x, A.y - 8);
       if (S.last) txt(g, `${S.last.dry ? "засуха" : "обычный год"}: выжило ${Math.round(S.last.n/4)} % птиц`, A.x, A.y + 8, S.last.dry ? ROSE : GREEN, 11, .9);
       chart(g, B, [{ v: S.hist, c: BLUE }], 8.8, 11, "средняя толщина клюва, мм", Math.max(10, S.hist.length), "годы →"); } },
@@ -231,7 +230,7 @@ const BIO_MECH = (() => {
       S.Hh.push(S.h); S.Hl.push(S.l); if (S.Hh.length > 500){ S.Hh.shift(); S.Hl.shift(); }
       for (const d of S.dots){ d.a += (rnd() - .5)*.6; const v = (d.pred ? .05*S.vl : .06*S.vh)*dt; d.x = (d.x + Math.cos(d.a)*v + 1) % 1; d.y = (d.y + Math.sin(d.a)*v + 1) % 1; } },
     draw(g, R, S){ const [A, B] = lay(R, .5), nh = Math.min(120, Math.round(S.h)), nl = Math.min(40, Math.round(S.l));
-      let ih = 0, il = 0; for (const d of S.dots){ if (d.pred){ if (il++ >= nl) continue; dot(g, A.x + d.x*A.w, A.y + d.y*A.h, 3.2, ROSE, .9); } else { if (ih++ >= nh) continue; dot(g, A.x + d.x*A.w, A.y + d.y*A.h, 2, GOLD, .85); } }
+      let ih = 0, il = 0; for (const d of S.dots){ if (d.pred){ if (il++ >= nl) continue; dot(g, A.x + d.x*A.w, A.y + d.y*A.h, 5.2, ROSE, .95); } else { if (ih++ >= nh) continue; dot(g, A.x + d.x*A.w, A.y + d.y*A.h, 3, GOLD, .9); } }
       g.strokeStyle = `rgba(${DIM},.25)`; g.strokeRect(A.x, A.y, A.w, A.h);
       title(g, `Зайцы ${Math.round(S.h)} · рыси ${Math.round(S.l)}${+S.p.race ? ` · скорость ×${S.vh.toFixed(1)}` : ""}`, A.x, A.y - 8);
       chart(g, B, [{ v: S.Hh, c: GOLD }, { v: S.Hl.map(v => v*3), c: ROSE }], 0, 160, "зайцы · рыси ×3", 500, "время →"); } }

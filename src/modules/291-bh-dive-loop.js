@@ -155,6 +155,7 @@ function loop(now){
   LAB_EDGE.value = portrait || hE < .02 ? -3 : -3 + ((Math.min(640, W) - 44)/W*2 + 2)*smooth(0, .6, hE)*bk;
   if (hE > .001){ mcam.setViewOffset(W, H, vox, voy, W, H); mcam.updateProjectionMatrix(); }
   camera.updateProjectionMatrix();
+  AIR.step(dt, SHOT.w, SHOT.i, SHOT.tgt, SHOT.cur);   // v209: фокус, вдох музыки, волна колокольчика
   bgMat.uniforms.uC.value.set(portrait ? .5 : .5 + (.08 + .1*uiHide)*bk, portrait ? .5 + (.12 + .12*uiHide)*bk : .5 + .05*bk);
   camera.updateMatrixWorld();
   MF.draw();
@@ -529,7 +530,7 @@ function loop(now){
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
   if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (coverT > .9){}
-  else if (composer){ if (ATOM) ATOM.pre(T); film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, on = mscene.visible && !mobile && !portrait && filmQ.level < 5 ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; d.uFc.value.set(.69, .5, W/H); } filmQ.begin(); composer.render(dt); filmQ.end(); }
+  else if (composer){ if (ATOM) ATOM.pre(T); film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

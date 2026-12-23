@@ -1,6 +1,6 @@
 /* ---------- музыка ---------- */
 const Music = (() => {
-  let ac = null, master, bus, pad = [], timer = null, on = false, root = NOTES[0], deg = 3, padGate = null, om = null, omOn = false, omTimer = null;
+  let ac = null, master, bus, pad = [], timer = null, on = false, root = NOTES[0], deg = 3, padGate = null, om = null, omOn = false, omTimer = null, an = null, anB = null;
   const PENTA = [0,2,4,7,9,12,14,16];
   function impulse(sec, decay){ const len = Math.floor(ac.sampleRate*sec), b = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++){ const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1)*Math.pow(1 - i/len, decay); } return b; }
@@ -9,6 +9,7 @@ const Music = (() => {
     master = ac.createGain(); master.gain.value = 0;
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3;
     master.connect(comp); comp.connect(ac.destination);
+    an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; master.connect(an); anB = new Float32Array(an.fftSize);
     const rev = ac.createConvolver(); rev.buffer = impulse(5.5, 2.4);
     const wet = ac.createGain(); wet.gain.value = .6; const dry = ac.createGain(); dry.gain.value = .55;
     rev.connect(wet); wet.connect(master); dry.connect(master);
@@ -24,7 +25,7 @@ const Music = (() => {
       const g = ac.createGain(); g.gain.value = [.26,.13,.08,.035][k]; o.connect(g); g.connect(padBus); o.start(); pad.push([o, r]); }));
   }
   function setRoot(f){ root = f; const t = ac.currentTime; pad.forEach(([o, r]) => o.frequency.setTargetAtTime(f*r, t, 1.4)); }
-  function bell(freq, t, vel){
+  function bell(freq, t, vel){ if (vel > .3) AIR.bell(t - ac.currentTime, vel);
     const o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain();
     o.frequency.value = freq; m.frequency.value = freq*3.5;
     mg.gain.setValueAtTime(freq*1.1*vel, t); mg.gain.exponentialRampToValueAtTime(1, t + 1.8);
@@ -32,7 +33,7 @@ const Music = (() => {
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14*vel, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + 4.8);
     o.connect(g); g.connect(bus); o.start(t); m.start(t); o.stop(t + 5); m.stop(t + 5);
   }
-  function bowl(freq, t, vol){ [1, 2.76, 5.4].forEach((p, k) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq*p; o.detune.value = (Math.random()-.5)*10;
+  function bowl(freq, t, vol){ AIR.bell(t - ac.currentTime, 1); [1, 2.76, 5.4].forEach((p, k) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq*p; o.detune.value = (Math.random()-.5)*10;
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime([.13,.05,.02][k]*(vol||1), t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + 8 - k*1.8);
     o.connect(g); g.connect(bus); o.start(t); o.stop(t + 8.2); }); }
   function whoosh(t, rise){ const len = Math.floor(ac.sampleRate*3.2), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random()*2-1;
@@ -316,6 +317,8 @@ const Music = (() => {
     if (phrase && ps[0] === "st" && PHR[i]) PHR[i](NOTES[i], ac.currentTime + 1.1);
   }
   return {
+    // громкость прямо сейчас (среднеквадратичная); 0 — музыка выключена
+    level(){ if (!an || !on) return 0; an.getFloatTimeDomainData(anB); let s = 0; for (let i = 0; i < anB.length; i += 2) s += anB[i]*anB[i]; return Math.sqrt(s/(anB.length/2)); },
     planet(c){ if (!ac) return; if (!c || !on || omOn){ planetStop(); return; } planetStart(c); },
     planetOn(){ return !!pvc; },
     toggle(v){ if (!ac) init(); on = v; clearTimeout(timer); if (!v) planetStop();

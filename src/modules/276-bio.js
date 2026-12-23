@@ -800,7 +800,7 @@ void main(){
     box.classList.toggle("bio-jr-on", mi < 0);
     if (mi < 0){ mbg(""); if (!(fc % 20)) jrLayout(); return; }
     const M = MSET[mi], S = mechState(mi); mbg(M.id === "moth" && S.p && S.p.bark === "soot" ? "bark_soot" : M.bg || "");
-    M.step(S, Math.min(dt, .1)); M.draw(simG, simRect(), S, T);
+    const R = simRect(); M.step(S, Math.min(dt, .1)); BDR.plate(simG, R, W3, H3, MK === "basics" ? .92 : ({ conv:.25, coev:.22, rad:.38, moth:.35 })[M.id] || .55); BDR.hold(); try { M.draw(simG, R, S, T); if (M.id !== "moth") BDR.bloom(simG, simC, .62); } finally { BDR.flush(); }
   }
   function mechCard(){
     const B = MK === "basics", N = MSET.length;

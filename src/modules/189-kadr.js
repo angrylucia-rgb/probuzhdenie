@@ -9,6 +9,7 @@
    · разрешение буфера подстраивается под видеокарту: холст и интерфейс всегда в полном размере, меняется
      только внутренний буфер. Лестница LV: доля разрешения и число выборок сглаживания.
    Проверка и отладка: localStorage "cosmo-q" = 0…6 закрепляет ступень (0 — лучшая). */
+const BRE = { v:0, k:1 };        // v209: «вдох» музыки 0…1 (187-breath.js): чуть сильнее свечение и чуть светлее кадр — одинаково на кольце и в главах
 const KADR = (() => {
   const LV = [{ s:1, m:4 }, { s:1, m:2 }, { s:.85, m:2 }, { s:.72, m:2 }, { s:.6, m:2 }, { s:.5, m:2 }, { s:.5, m:0 }];
   const cost = i => LV[i].s*LV[i].s*(1 + .06*LV[i].m) + .12;            // .12 — то, что от размера буфера не зависит
@@ -79,13 +80,13 @@ const KADR = (() => {
       if (!(m > 0.0)) { gl_FragColor = vec4(0.0); return; }                // пусто или не число: иначе размытие разнесёт сбой по всему кадру
       c = m < 1.0e4 ? max(c, 0.0)*min(1.0, 3.0/m) : vec3(3.0);
       gl_FragColor = vec4(c*smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, m), 1.0); }`;
-  const DEV = { uniforms: { tDiffuse:{ value:null }, tGlow:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 }, uDof:{ value:0 }, uFc:{ value:new THREE.Vector3(.69, .5, 1.6) } },
+  const DEV = { uniforms: { tDiffuse:{ value:null }, tGlow:{ value:null }, uK:{ value:.72 }, uWh:{ value:.85 }, uDof:{ value:0 }, uFc:{ value:new THREE.Vector3(.69, .5, 1.6) }, uFr:{ value:new THREE.Vector2(.30, .78) }, uEx:{ value:1 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uK; uniform float uWh; uniform float uDof; uniform vec3 uFc; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uK; uniform float uWh; uniform float uDof; uniform vec3 uFc; uniform vec2 uFr; uniform float uEx; varying vec2 vUv;
     // v204: микромир как в макросъёмке — резко у точки внимания, к краям кадра мягче. uFc — центр и пропорции кадра, uDof — радиус в долях высоты
-    vec3 soft(vec2 u){ vec2 d = (u - uFc.xy)*vec2(uFc.z, 1.0); float k = smoothstep(0.30, 0.78, length(d)); vec3 s = texture2D(tDiffuse, u).rgb; if (k < 0.02) return s; float r = uDof*k, a0 = 6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), w = 1.0; s = min(s, 4.0);
+    vec3 soft(vec2 u){ vec2 d = (u - uFc.xy)*vec2(uFc.z, 1.0); float k = smoothstep(uFr.x, uFr.y, length(d)); vec3 s = texture2D(tDiffuse, u).rgb; if (k < 0.02) return s; float r = uDof*k, a0 = 6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), w = 1.0; s = min(s, 4.0);
       for (int i = 0; i < 14; i++){ float f = float(i), q = sqrt((f + 0.5)/14.0), a = f*2.39996 + a0; vec3 t = texture2D(tDiffuse, u + vec2(cos(a)/uFc.z, sin(a))*q*r).rgb; if (t.r < 1.0e4){ s += min(t, 4.0); w += 1.0; } } return s/w; }
-    void main(){ vec3 c = (uDof > 0.0001 ? soft(vUv) : texture2D(tDiffuse, vUv).rgb) + texture2D(tGlow, vUv).rgb; float m = max(c.r, max(c.g, c.b));
+    void main(){ vec3 c = (uDof > 0.0001 ? soft(vUv) : texture2D(tDiffuse, vUv).rgb) + texture2D(tGlow, vUv).rgb; c *= uEx; float m = max(c.r, max(c.g, c.b));
       if (!(m > 0.0)) c = vec3(0.0); else if (m > 1.0e4) c = vec3(1.0);
       else { c = max(c, 0.0); float n = m < uK ? m : uK + (1.0 - uK)*(1.0 - exp(-(m - uK)/(1.0 - uK)));
         c = mix(c*(n/m), vec3(n), uWh*smoothstep(1.05, 3.4, m)); }
@@ -116,7 +117,7 @@ const KADR = (() => {
         u.colorTexture.value = src.texture; u.direction.value = THREE.UnrealBloomPass.BlurDirectionX; put(m, B.renderTargetsHorizontal[i]);
         u.colorTexture.value = B.renderTargetsHorizontal[i].texture; u.direction.value = THREE.UnrealBloomPass.BlurDirectionY; put(m, B.renderTargetsVertical[i]);
         src = B.renderTargetsVertical[i]; }
-      const cu = B.compositeMaterial.uniforms; cu.bloomStrength.value = B.strength; cu.bloomRadius.value = B.radius; cu.bloomTintColors.value = B.bloomTintColors; put(B.compositeMaterial, B.renderTargetsHorizontal[0]);
+      const cu = B.compositeMaterial.uniforms; cu.bloomStrength.value = B.strength*(1 + .30*BRE.v); D.uniforms.uEx.value = 1 + .055*BRE.v; cu.bloomRadius.value = B.radius; cu.bloomTintColors.value = B.bloomTintColors; put(B.compositeMaterial, B.renderTargetsHorizontal[0]);
       r.autoClear = ac;
     };
     C.addPass(B);

@@ -10,10 +10,12 @@ const bell = (x, c) => smooth(c - .85, c - .25, x)*(1 - smooth(c + .25, c + .85,
 let target = -1, pos = -1, vel = 0, lastInput = 0, travel = false;
 let coverT = 0, timeOn = false, treeOn = false, thoughtOn = false, compassOn = false, mineOn = false, dimsOn = false, bioOn = false, flyOn = false, atlOn = false, sclOn = false, labOn = false;                                   // открыт «Космический календарь» (chrono.js)
 const locked = () => timeOn || treeOn || thoughtOn || compassOn || mineOn || dimsOn || bioOn || flyOn || atlOn || sclOn || labOn || menuOpen || humanOpen || pathOpen || insideOpen || diveT > .02 || IZ.active || !!bhDv;
+// кольцо замкнуто: если короткий путь назад ведёт за начало первого круга (там титул), отсчёт сдвигается на круг
+function ahead(t){ if (t >= 0 || pos < 0) return t; pos += 14; return t + 14; }
 function goTo(i){
   const u = uOfStation(i);
   if (pos < -.5) target = u;
-  else { const r = Math.round(pos), d0 = mod(u - mod(r, 14), 14), d = d0 > 7 ? d0 - 14 : d0; target = r + d; }
+  else { const r = Math.round(pos), d0 = mod(u - mod(r, 14), 14), d = d0 > 7 ? d0 - 14 : d0; target = ahead(r + d); }
   travel = true; lastInput = performance.now();
 }
 function nudge(d){ lastInput = performance.now(); travel = false; target = Math.max(-1, target + d); }

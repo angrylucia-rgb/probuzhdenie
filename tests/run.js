@@ -249,6 +249,30 @@ test('tree-dims', async () => {
   clean(p); await p.done();
 });
 
+/* ---------- v209: дыхание с музыкой, фокус станций, путь через начало круга, опыты Биосферы ---------- */
+test('breath-focus', async () => {
+  const p = await page();
+  // подслушиваем значения, которые сцена отдаёт шейдерам: uEx — «вдох» кадра, uAir — фокус пыли
+  await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, gl = P.getUniformLocation, f1 = P.uniform1f, f4 = P.uniform4f, N = new WeakMap(); window.__u = { ex: [], air: 0 };
+    P.getUniformLocation = function(pr, n){ const l = gl.call(this, pr, n); if (l && (n === 'uEx' || n === 'uAir')) N.set(l, n); return l; };
+    P.uniform1f = function(l, v){ if (l && N.get(l) === 'uEx') window.__u.ex.push(v); return f1.call(this, l, v); };
+    P.uniform4f = function(l, a, b, c, d){ if (l && N.get(l) === 'uAir') window.__u.air = Math.max(window.__u.air, b); return f4.call(this, l, a, b, c, d); }; });
+  await p.goto(B + '/#/s/3'); await ready(p); await until(p, s => s.h === '#/s/3', 40000); await sleep(9000);
+  let u = await p.evaluate(() => ({ air: __u.air, ex: Math.max(0, ...__u.ex) })); ok(u.air > 3, 'на станции нет глубины резкости: ' + u.air); ok(u.ex < 1.001, 'без музыки сцена не должна дышать: ' + u.ex);
+  await p.click('#sound'); await sleep(14000); u = await p.evaluate(() => Math.max(...__u.ex)); ok(u > 1.01, 'с музыкой сцена не дышит: ' + u); await p.click('#sound');
+  // со станции IV короткий путь к XI идёт назад, через титул: раньше там и обрывался
+  await p.evaluate(() => { location.hash = '#/s/10'; }); await sleep(22000); const h = await p.evaluate(() => location.hash); ok(h === '#/s/10', 'переход IV → XI оборвался: ' + h);
+  clean(p); await p.done();
+});
+test('bio-lab', async () => {
+  const p = await page(); await p.goto(B + '/#/bio'); await ready(p); await until(p, s => s.open.includes('chBio'), 60000); await sleep(8000);
+  const ink = () => p.evaluate(() => { const c = [...document.querySelectorAll('#chBio canvas')].find(c => c.className.includes('sim') || c.id.toLowerCase().includes('sim')); if (!c) return -1; const g = c.getContext('2d'), d = g.getImageData(c.width*.38 | 0, 0, c.width*.6 | 0, c.height).data; let n = 0, k = 0; for (let i = 0; i < d.length; i += 28){ k++; if (Math.max(d[i], d[i + 1], d[i + 2]) > 90 && d[i + 3] > 60) n++; } return n/k; });
+  for (const [btn, n] of [['#bioBasB', 5], ['#bioMechB', 9]]){ await p.evaluate(b => document.querySelector(b).click(), btn); await sleep(1500); await p.evaluate(() => document.querySelector('[data-mi="0"]').click());
+    for (let i = 0; i < n; i++){ await sleep(2500); const v = await ink(); ok(v > .002, `${btn}, опыт ${i + 1}: пусто (${v})`); if (i < n - 1) await p.evaluate(() => document.getElementById('bioMNext').click()); }
+    await p.evaluate(() => document.getElementById('bioMList').click()); await sleep(800); }
+  clean(p); await p.done();
+});
+
 /* ---------- v204: сайт открыт в фоновой вкладке — кадров нет, но загрузка доходит до конца ---------- */
 test('load-hidden', async () => {
   const p = await page(); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await p.goto(B + '/'); await p.waitForFunction(() => document.getElementById('lpct').textContent === '100', null, { timeout: 60000, polling: 400 }); await p.done();
