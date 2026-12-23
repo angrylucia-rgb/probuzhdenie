@@ -42,7 +42,6 @@ const MICRO = (() => {
   function neurons(){
     const g = new THREE.Group();
     const SOM = [[-3.3,1.7,-.6],[-.6,2.5,.7],[2.7,1.5,-.5],[-2.5,-1.6,.5],[.6,-.35,0],[3.8,-1.9,.4],[-5,-.4,-.9],[1.6,3.4,-1.2]];
-    const bend = (d, amt) => { d[0] += rn()*amt; d[1] += rn()*amt; d[2] += rn()*amt*.5; const l = Math.hypot(d[0], d[1], d[2]); d[0] /= l; d[1] /= l; d[2] /= l; };
     const bout = [], AXL = [], mbN = SOLID.mb();      // v197: нейрон — сплошная ткань: тело, ветвящиеся дендриты с шипиками, аксон в миелине
     // аксон каждого нейрона идёт к ближайшему соседу — сигнал видно целиком
     const TG = SOM.map((c, i) => { let b = -1, bd = 1e9; SOM.forEach((o, j) => { if (j === i) return; const d = Math.hypot(o[0] - c[0], o[1] - c[1], o[2] - c[2]); if (d > 1.8 && d < bd){ bd = d; b = j; } }); return b; });
@@ -50,48 +49,28 @@ const MICRO = (() => {
     const NDECL = `uniform float uGlow[8]; uniform float uFireN; uniform float uFireP; uniform float uFireA; uniform float uSyn;\n`;
     const GL = `int ni = int(aRnd.y + 0.5); float gl = uGlow[ni]; float isF = 1.0 - step(0.5, abs(aRnd.y - uFireN));`;
     const DC = [.50, .44, .82], AC = [.36, .66, .86], MC = [.80, .84, .86], SC_ = [.60, .52, .88];
-    // данные сетки: x — расстояние вдоль отростка, y — номер нейрона, z — вид (0 дендрит, 1 аксон, 2 миелин, 3 тело, 4 бляшка), w — толщина
-    function branch(start, d0dir, len, depth, d0, nid, r0, ends){
-      const path = [start.slice()], d = d0dir.slice(); let p = start.slice();
-      const steps = Math.max(3, Math.round(len/.09));
-      for (let i = 0; i < steps; i++){ bend(d, .30); p = add(p, d, .09); path.push(p); }
-      const r1 = r0*(depth > 0 ? .62 : .30);
-      mbN.tube(path, t => r0 + (r1 - r0)*t, DC, t => [d0 + len*t, nid, 0, r0 + (r1 - r0)*t], { sides: r0 > .03 ? 8 : 6 });
-      // шипики: места, где приходят сигналы
-      if (depth < 3) for (let i = 1; i < path.length - 1; i++) if (Math.random() < .55*Math.min(1, Q)){ const e = nrm([rn(), rn(), rn()]), q = r0 + (r1 - r0)*i/(path.length - 1), a = add(path[i], e, q*.7), b2 = add(path[i], e, q + .035); mbN.tube([a, b2], .006, DC, [d0 + len*i/path.length, nid, 0, 0], { sides: 4, cap: false }); mbN.ball(b2, .015, [.62, .56, .92], [d0 + len*i/path.length, nid, 0, 0], { u: 6, v: 4 }); }
-      if (depth > 0) for (let k = 0; k < 2; k++){ const nd = d.slice(); bend(nd, 1.0); branch(p, nd, len*.70, depth - 1, d0 + len, nid, r1*.92, ends); }
-      else if (ends) ends.push(p);
-    }
-    SOM.forEach((c, nid) => {
-      const nd = 5 + (nid % 3), roots = [];
-      const tgt = SOM[TG[nid]]; let d = nrm([tgt[0] - c[0], tgt[1] - c[1], tgt[2] - c[2]]);
-      for (let k = 0; k < nd; k++){ const a = k/nd*TAU + rn()*.35, q = nrm([Math.cos(a), Math.sin(a), rn()*.5]); roots.push(q); branch(add(c, q, .13), q, .62 + Math.random()*.28, 3, 0, nid, .062, null); }
-      bend(d, 1.4); roots.push(d.slice());
-      // тело вытягивается к корням отростков
-      mbN.ball(c, .20, SC_, [0, nid, 3, 1], { u: 30, v: 20, bump: q => { let k = .94; for (const r of roots){ const w = Math.max(0, q[0]*r[0] + q[1]*r[1] + q[2]*r[2]); k += .46*Math.pow(w, 14); } return k; } });
-      const path = [add(c, d, .14)]; let p = path[0].slice();
-      const steps = Math.round(Math.hypot(tgt[0] - c[0], tgt[1] - c[1], tgt[2] - c[2])*.8/.06), L = steps*.06; AXL[nid] = L;
-      for (let i = 0; i < steps; i++){ const to = nrm([tgt[0] - p[0], tgt[1] - p[1], tgt[2] - p[2]]); d = nrm(add(d, to, .12)); bend(d, .12); p = add(p, d, .06); path.push(p); }
-      mbN.tube(path, t => .020 + .022*Math.exp(-t*L*7), AC, t => [t*L, nid, 1, .02], { sides: 7 });
-      // миелин: муфты длиной по полмикрона сцены, между ними — перехваты Ранвье
-      for (let k = 0; k*.5 + .44 < L; k++){ const i0 = Math.round((k*.5 + .08)/.06), i1 = Math.round((k*.5 + .44)/.06); if (k*.5 + .08 < .3 || i1 >= path.length) continue; const sg = path.slice(i0, i1 + 1); mbN.tube(sg, t => .034 + .014*Math.pow(Math.sin(Math.PI*Math.min(1, Math.max(0, t*.92 + .04))), .35), MC, t => [k*.5 + .08 + .36*t, nid, 2, 0], { sides: 9 }); }
-      const ends = [];
-      for (let k = 0; k < 6; k++){ const d2 = d.slice(); bend(d2, 1.6); const pt = [p.slice()]; let e = p.slice(); for (let i = 0; i < 4; i++){ bend(d2, .3); e = add(e, d2, .065); pt.push(e); } mbN.tube(pt, .011, AC, t => [L + .25*t, nid, 1, 0], { sides: 5 }); mbN.ball(e, .034, [.96, .78, .42], [L + .3, nid, 4, 0], { u: 10, v: 7 }); ends.push(e); }
-      ends.forEach(e => { for (let q = 0; q < 10; q++) bout.push([e[0] + rn()*.05, e[1] + rn()*.05, e[2] + rn()*.05, 0, nid]); });
-    });
+    // v212: тело, дендриты и аксон каждой клетки — одна цельная кожа (229-skin.js, tools/skin/neuron_layout.py): на развилках и у тела нет стыков.
+    // данные сетки: x — расстояние вдоль отростка, y — номер нейрона, z — вид (0 дендрит и тело, 1 аксон, 2 миелин, 4 бляшка), w — доля тела клетки
+    TG.forEach((t, i) => { AXL[i] = .8*Math.hypot(SOM[t][0] - SOM[i][0], SOM[t][1] - SOM[i][1], SOM[t][2] - SOM[i][2]) - .1; });
+    const mixC = (a, b, k) => [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k, a[2] + (b[2] - a[2])*k];
+    const grown = SKIN.load("maps/neuron-skin.webp", true).then(({ geo, meta }) => {
+      g.add(SOLID.mesh(SKIN.solid(geo, (id, ax, so, l, r) => [mixC(mixC(DC, AC, ax), SC_, so), [l, id, ax > .5 ? 1 : 0, so]]), nMat));
+      // шипики — места, где приходят сигналы: растут из готовой поверхности дендритов
+      const P = geo.attributes.position.array, Nn = geo.attributes.normal.array, A = geo.attributes.aL.array, q = geo.attributes.aQ.array, id = geo.attributes.aI.array, n = P.length/3; for (let i = 0, k = Math.round(1100*Math.min(1, Q)); i < 60000 && k; i++){ const v = Math.random()*n | 0, r = q[v*4 + 2]/255*meta.rm; if (q[v*4] > 20 || q[v*4 + 1] > 5 || A[v*4] < .10 || r > .046 || r < .008) continue; k--; const e = nrm([Nn[v*4] + rn()*30, Nn[v*4 + 1] + rn()*30, Nn[v*4 + 2] + rn()*30]), p = [P[v*3], P[v*3 + 1], P[v*3 + 2]], b2 = add(p, e, .026 + Math.random()*.016), x = [A[v*4], id[v*4], 0, 0]; mbN.tube([add(p, e, -.006), add(p, e, .012), b2], t => .0085 - .004*t, DC, x, { sides: 5, cap: false }); mbN.ball(b2, .011 + Math.random()*.006, [.62, .56, .92], x, { u: 7, v: 5 }); }
+      meta.ax.forEach((a, nid) => { const path = []; for (let i = 0; i < a.length; i += 3) path.push([a[i], a[i + 1], a[i + 2]]); const L = AXL[nid] = meta.axl[nid];
+        // миелин: муфты длиной по полмикрона сцены, между ними — перехваты Ранвье
+        for (let k = 0; k*.5 + .44 < L - .22; k++){ const i0 = Math.round((k*.5 + .18)/.06), i1 = Math.round((k*.5 + .54)/.06); if (k*.5 + .08 < .3 || i1 >= path.length) continue; const V = path.slice(i0, i1 + 1).map(p => new THREE.Vector3(...p)), sg = new THREE.CatmullRomCurve3(V).getPoints(16).map(p => [p.x, p.y, p.z]); mbN.tube(sg, t => .0185 + .029*Math.pow(Math.sin(Math.PI*Math.min(1, Math.max(0, t*.96 + .02))), .42), MC, t => [k*.5 + .08 + .36*t, nid, 2, 0], { sides: 14 }); } });
+      meta.ends.forEach(e => { const p = e.slice(1); mbN.ball(p, .039, [.96, .78, .42], [AXL[e[0]] + .3, e[0], 4, 0], { u: 12, v: 8 }); for (let q = 0; q < 10; q++) bout.push([p[0] + rn()*.05, p[1] + rn()*.05, p[2] + rn()*.05, 0, e[0]]); });
+      g.add(SOLID.mesh(mbN.geo(), nMat)); const bp = fromArr(bout, (o, v) => { o.rnd = [0, v[4], 0]; o.c = GOLD; o.s = .8; }, `${WOB} ${GL} a = (0.20 + 0.20*sin(uTime*1.6 + aRnd.y*1.7 + position.x*3.0))*(1.0 + isF*uSyn*4.0); s *= 1.0 + isF*uSyn*1.2;`, 1, NDECL); Object.assign(bp.material.uniforms, NU); g.add(bp); if (g.userData.onGrown) g.userData.onGrown(); }).catch(e => console.warn("нейроны: сетка не загрузилась", e));
     // сигнал — свет внутри ткани: ярче там, где смотрим сквозь толщу; под миелином он едва просвечивает и вспыхивает в перехватах
     const nMat = SOLID.mat({ u: NU, decl: "uniform float uGlow[8]; uniform float uFireN, uFireP, uFireA, uSyn;", fog: [.030, .026, .085, 1], fogZ: [-13.5, -8.6], vs: WOB, bump: [26, .010],
       fs: `int ni = int(x.y + 0.5); float gl = 0.0; for (int i = 0; i < 8; i++) if (i == ni) gl = uGlow[i];
         float isF = 1.0 - step(0.5, abs(x.y - uFireN)), kind = floor(x.z + 0.5), thick = pow(max(dot(n, V), 0.0), 1.6);
         wet = kind == 2.0 ? 0.55 : 0.30; sss = 0.9;
-        if (kind < 0.5){ float q = (fract(x.x*0.9 + uTime*(0.20 + gl*0.5) + x.y*0.37) - 0.5)*17.0, pu = exp(-q*q); em = vec3(0.62, 0.66, 1.0)*(pu*1.30 + gl*0.55)*thick; }
+        if (kind < 0.5){ float q = (fract(x.x*0.9 + uTime*(0.20 + gl*0.5) + x.y*0.37) - 0.5)*17.0, pu = exp(-q*q); em = vec3(0.62, 0.66, 1.0)*(pu*1.30*(1.0 - x.w) + gl*0.55)*thick; em += x.w*mix(vec3(0.62, 0.50, 1.0), vec3(1.0, 0.92, 0.82), gl)*pow(max(dot(n, V), 0.0), 5.0)*(0.30 + 0.12*sin(uTime*0.8 + x.y*2.0) + gl*1.7); }
         else if (kind < 2.5){ float q = (fract(x.x*0.3 - uTime*0.17 + x.y*0.37) - 0.5)*28.0, pu = exp(-q*q)*(1.0 - isF*uFireA*0.8), fd = x.x - uFireP, hd = isF*uFireA*exp(-fd*fd*45.0), tr = isF*uFireA*(1.0 - step(0.0, fd))*exp(fd*2.6)*0.5;
           float sg = pu*1.6 + hd*4.2 + tr*1.4; em = mix(vec3(1.0, 0.78, 0.40), vec3(1.0, 0.95, 0.84), min(1.0, hd))*sg*thick*(kind > 1.5 ? 0.34 : 1.5); }
-        else if (kind < 3.5){ em = mix(vec3(0.62, 0.50, 1.0), vec3(1.0, 0.92, 0.82), gl)*pow(max(dot(n, V), 0.0), 5.0)*(0.30 + 0.12*sin(uTime*0.8 + x.y*2.0) + gl*1.7); }
         else em = vec3(1.0, 0.74, 0.34)*(0.25 + 0.25*sin(uTime*1.6 + x.y*1.7 + vO.x*3.0) + isF*uSyn*3.0);` });
-    g.add(SOLID.mesh(mbN.geo(), nMat));
-    g.add(fromArr(bout, (o, v) => { o.rnd = [0, v[4], 0]; o.c = GOLD; o.s = .8; },
-      `${WOB} ${GL} a = (0.20 + 0.20*sin(uTime*1.6 + aRnd.y*1.7 + position.x*3.0))*(1.0 + isF*uSyn*4.0); s *= 1.0 + isF*uSyn*1.2;`, 1, NDECL));
     const sprites = SOM.map(c => { const s = glow(0x9f8cff, 1.3, .12); s.position.set(c[0], c[1], c[2]); g.add(s); return s; });
     g.traverse(o => { if (o.isPoints && o.material.fragmentShader && o.material.vertexShader.indexOf("uGlow") >= 0) Object.assign(o.material.uniforms, NU); });
     const glowT = new Float32Array(8); let fireN = -1, fireT = 0, lastT = 0;
@@ -466,15 +445,18 @@ const MICRO = (() => {
         if (p[2] > ZC + .5) d[2] -= .5;
         p = add(p, nrm(d), stp); pt.push(p); if (!f && Math.random() < .12) chr.push([p[0], p[1], p[2], i*.08, tid]);
       }
+      // нить гнётся плавно: углы случайного пути сглажены, точек вдвое больше — трубка не защемляется на поворотах
+      for (let q = 0; q < (f ? 5 : 4); q++){ let a = pt[0]; for (let i = 1; i < pt.length - 1; i++){ const b = pt[i]; pt[i] = [0, 1, 2].map(k => (a[k] + 2*b[k] + pt[i + 1][k])/4); a = b; } }
+      if (!f && !mobile){ const s = pt.slice(), m = s.length; pt.length = 0; for (let i = 0; i < m - 1; i++){ const a = s[Math.max(0, i - 1)], b = s[i], e = s[i + 1], h = s[Math.min(m - 1, i + 2)]; pt.push(b, [0, 1, 2].map(k => (9*(b[k] + e[k]) - a[k] - h[k])/16)); } pt.push(s[m - 1]); }
       // хроматин — «бусины на нити»: утолщения-нуклеосомы вдоль волокна
       const cA = [.98, .38, .72], cB = [.32, .86, .92], k = f ? [1, 1, 1] : TC[tid].map(v => v*.86);
       if (f){ // v198: эта нить на пути к следующему слою сворачивается в хромосому: вторая форма — спираль по обеим хроматидам (CHAX)
         const X2 = [], N1 = pt.length, Zc = ZIN[5]; for (let i = 0; i < N1; i++){ const u = i/(N1 - 1), side = u < .5 ? -1 : 1, t = .02 + .96*(u < .5 ? u*2 : 2 - u*2), A = CHAX(side, t), B = CHAX(side, Math.min(1, t + .004)), A0 = CHAX(side, Math.max(0, t - .004)), T = nrm([B[0] - A0[0], B[1] - A0[1], 0]), a = u*2*24*TAU, w = CHW(t)*.74;
           X2.push([c[0] + (A[0] - T[1]*Math.cos(a)*w)/Zc, c[1] + (A[1] + T[0]*Math.cos(a)*w)/Zc, c[2] + Math.sin(a)*w/Zc]); }
         const col = t => { const h = t < .5 ? t*2 : 2 - t*2; return mixc(cA, cB, h); };
-        mbF.tube(pt, t => .033 + .009*Math.sin(t*n*1.35), col, t => [t*n*.08, tid, 1, t], { sides: 6 }); mbT.tube(X2, .026, col, [0, 0, 0, 0], { sides: 6 });
+        mbF.tube(pt, t => .033 + .009*Math.sin(t*n*1.35), col, t => [t*n*.08, tid, 1, t], { sides: 8 }); mbT.tube(X2, .026, col, [0, 0, 0, 0], { sides: 8 });
         return; }
-      mbH.tube(pt, t => (f ? .036 : .030) + .010*Math.sin(t*n*1.35), f ? t => mixc(cA, cB, (Math.sin(t*n*.075) + 1)/2) : k, t => [t*n*.08, tid, f ? 1 : 0, 0], { sides: 6 });
+      mbH.tube(pt, t => (f ? .036 : .030) + .010*Math.sin(t*n*1.35), f ? t => mixc(cA, cB, (Math.sin(t*n*.075) + 1)/2) : k, t => [t*n*.08, tid, f ? 1 : 0, 0], { sides: mobile ? 6 : 8 });
     });
     g.add(SOLID.mesh(mbH.geo(), SOLID.mat({ ...NF, bump:[22, .010], vs:`p += vec3(sin(uTime*0.5 + x.x*0.8 + x.y), cos(uTime*0.43 + x.x*0.7), sin(uTime*0.37 + x.x*0.6))*0.03;`,
       fs:`c *= uDm; wet = 0.38; sss = 0.9; c *= 0.72 + 0.28*x.z; float sg = floor(x.x*3.0), sp = step(0.988, fract(sin(floor(uTime*0.7 + sg*0.37)*12.9898 + sg*78.233 + x.y*3.1)*43758.5453)); em = vec3(1.0, 0.90, 0.66)*sp*1.1 + c*x.z*0.10;` })));
@@ -600,8 +582,8 @@ const MICRO = (() => {
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgM); bg.frustumCulled = false; bg.renderOrder = -100; mscene.add(bg);
   SC.forEach(sc => {
     sc.h = new THREE.Group(); sc.h.add(sc.g); mscene.add(sc.h); sc.h.visible = false;
-    sc.pm = []; sc.om = [];
-    sc.g.traverse(o => { if (!o.material) return; if (o.isPoints) sc.pm.push(o.material); else if (o.material.uniforms && o.material.uniforms.uOp) sc.om.push([o.material, 1, true]); else sc.om.push([o.material, o.material.opacity ?? 1, false]); });
+    const collect = sc.g.userData.onGrown = () => { sc.pm = []; sc.om = []; const seen = new Set();   // зовётся ещё раз, когда приходит готовая сетка (SKIN)
+    sc.g.traverse(o => { if (!o.material || seen.has(o.material)) return; seen.add(o.material); if (o.isPoints) sc.pm.push(o.material); else if (o.material.uniforms && o.material.uniforms.uOp) sc.om.push([o.material, 1, true]); else sc.om.push([o.material, o.material.opacity ?? 1, false]); }); }; collect();
     sc.a = new THREE.Vector3(); sc.s = 1;
   });
   const tmp = new THREE.Vector3(), qR = new THREE.Quaternion(), qI = new THREE.Quaternion(), qP = new THREE.Quaternion(), qT = new THREE.Quaternion(), eP = new THREE.Euler(), pv = new THREE.Vector3();

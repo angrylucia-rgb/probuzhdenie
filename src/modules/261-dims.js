@@ -21,16 +21,16 @@ const DIMS = (() => {
   }
   // ---- буферы частиц ----
   const CAP = 15000, VCAP = 72, WCAP = 9000;
-  let pE, pV, pW, glowB, beads = [], RD, BL, PN, CY = null, FL = null, BG = null;
+  let pE, pV, pW, glowB, beads = [], RD, HS, BL, PN, CY = null, FL = null, BG = null;
   const PX = { value: 1 };                                 // плотность пикселей буфера кадра (её ведёт KADR)
-  const rod = (a, b, c, al, r, fl, r2, s0) => RD.add(a, b, c, al, r, fl, r2, s0), seg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), RW = () => step >= 7 ? .016 : step === 6 ? .017 : step === 5 ? .024 : .042;
+  const rod = (a, b, c, al, r, fl) => RD.add(a, b, c, al, r, fl), RW = () => step >= 7 ? .016 : step === 6 ? .017 : step === 5 ? .024 : .042;
   const mkBuf = (n, size, chunk) => { const p = pts(n, (i, o) => { o.p = [0, 0, 0]; o.rnd = [0, 0, 0]; o.s = size; }, chunk);
     const g = p.geometry; ["position", "aColor", "aRnd"].forEach(k => g.attributes[k].setUsage(THREE.DynamicDrawUsage)); return p; };
   function build(){
     built = true;
     rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x04050b, 1);
     scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .05, 200); BG = KIT.sky(scn, PX, 0x6f7bd8);
-    RD = KIT.rods(2600); BL = KIT.balls(2600); PN = KIT.panes(260); scn.add(PN.mesh, RD.mesh, BL.mesh);
+    RD = KIT.rods(2600); HS = KIT.hoses(5200, coarse ? 12 : 18); BL = KIT.balls(2600); PN = KIT.panes(260); scn.add(PN.mesh, RD.mesh, HS.mesh, BL.mesh);
     pE = mkBuf(CAP, 1.45, `a = aRnd.x*uSharp*(0.7 + 0.3*sin(uTime*2.2 + aSeed*40.0)); s *= 0.9 + aRnd.y;`);
     pV = mkBuf(VCAP, 3.2, `a = aRnd.x*uSharp*(0.8 + 0.2*sin(uTime*1.6 + aSeed*20.0)); s *= 1.0 + aRnd.y;`);
     pW = mkBuf(WCAP, 1, `a = aRnd.x*uSharp; s *= 0.8 + aRnd.y;`);
@@ -77,12 +77,12 @@ const DIMS = (() => {
     const D = step === 4 && lens4 === "time" ? (port ? 21 : 13.5) : port ? (step >= 5 ? 20.5 : step >= 2 ? 17.5 : 14) : (step === 2 ? 11.5 : step >= 5 ? 10.8 : 10);
     cam.position.set(Math.sin(camRY)*Math.cos(camTilt)*D, Math.sin(camTilt)*D, Math.cos(camRY)*Math.cos(camTilt)*D); cam.lookAt(0, 0, 0);
     // объект ступени
-    nE = 0; nV = 0; RD.begin(); BL.begin(); PN.begin(); if (CY) CY.off();
+    nE = 0; nV = 0; RD.begin(); HS.begin(); BL.begin(); PN.begin(); if (CY) CY.off();
     if (step < 4) obj3(dt, T); else if (step === 4) obj4(dt, T); else if (step === 5) obj5(dt, T); else if (step === 6) obj6(dt, T); else obj7(dt, T);
     done(pE, nE, CAP); done(pV, nV, VCAP);
     world(dt, T);
     pE.material.uniforms.uSharp.value = pV.material.uniforms.uSharp.value = pW.material.uniforms.uSharp.value = 1;
-    cam.updateMatrixWorld(); RD.end(cam, T % 3600); BL.end(); PN.end();
+    cam.updateMatrixWorld(); RD.end(cam, T % 3600); HS.end(T % 3600); BL.end(); PN.end();
     FL.render();
     overlay(T, port);
   }
@@ -134,8 +134,13 @@ const DIMS = (() => {
     { id:"ch", nm:"ребёнок", c:[1, .93, .7], a0:31, a1:84, p:kfp([[31, 1.32, -.46], [48, 1.36, -.48], [52, -.75, -1.75], [84, -.85, -1.85]]) }
   ];
   const T_EV = [[0, "me", "рождение"], [7.5, "fr", "школа и друг"], [18.8, "me", "переезд"], [27, "me", "встреча"], [31, "ch", "рождение ребёнка"], [50, "ch", "ребёнок уходит в свою жизнь"]];
-  function tubePos(T0, a){ const q = T0.p(a), b = a - T0.a0, w = .012*Math.sin(a*2.1 + T0.a0); return [q[0]*.62 + w, q[1]*.62 + .012*Math.cos(a*1.7 + T0.a0)]; }
-  function tubeR(T0, a){ const b = a - T0.a0; return (.05 + .11*smooth(0, 18, b))*(T0.a1 < A1 ? 1 - smooth(T0.a1 - 3, T0.a1, a)*.85 : 1); }
+  // ось трубки: заданный путь сглажен там, где поворот круче толщины (иначе стенка вывернулась бы); таблица с шагом 0,25 года
+  function tubeInit(T0){ const lo = Math.max(T0.a0, A0), n = Math.round((T0.a1 - lo)*4), X = [], Z = [], Y = []; for (let i = 0; i <= n; i++){ const a = lo + i/4, q = T0.p(a); X.push(q[0]*.62); Z.push(q[1]*.62); Y.push(TY(a)); }
+    for (let k = 0; k < 4000; k++){ let bad = 0; const W = new Float32Array(n + 1); for (let i = 1; i < n; i++){ const ax = X[i] - X[i - 1], ay = Y[i] - Y[i - 1], az = Z[i] - Z[i - 1], bx = X[i + 1] - X[i], by = Y[i + 1] - Y[i], bz = Z[i + 1] - Z[i], la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), an = Math.acos(clamp((ax*bx + ay*by + az*bz)/(la*lb), -1, 1)), ex = an/((la + lb)/2)*2.3*tubeR(T0, lo + i/4); if (ex > 1){ bad++; for (let q = -5; q <= 5; q++) if (i + q > 0 && i + q < n) W[i + q] = Math.max(W[i + q], Math.min(1, ex - .7)*(1 - Math.abs(q)/6)); } }
+      if (!bad) break; const x0 = X.slice(), z0 = Z.slice(); for (let i = 1; i < n; i++) if (W[i]){ X[i] += ((x0[i - 1] + x0[i + 1])/2 - x0[i])*W[i]; Z[i] += ((z0[i - 1] + z0[i + 1])/2 - z0[i])*W[i]; } }
+    T0.tb = { lo, n, X, Z }; }
+  function tubePos(T0, a){ if (!T0.tb) tubeInit(T0); const b = T0.tb, q = clamp((a - b.lo)*4, 0, b.n), i = Math.min(b.n - 1, q | 0), f = q - i; return [b.X[i] + (b.X[i + 1] - b.X[i])*f, b.Z[i] + (b.Z[i + 1] - b.Z[i])*f]; }
+  function tubeR(T0, a){ const b = a - T0.a0; return (.045 + .085*smooth(0, 18, b))*(T0.a1 < A1 ? 1 - smooth(T0.a1 - 3, T0.a1, a)*.85 : 1); }
   // «сейчас» другого наблюдателя: наклонный срез — 9 лет на единицу x (наклон сильно преувеличен)
   function nowAt(x){ return tTilt ? tNow + x*9 : tNow; }
   function crossA(T0){ let a = tNow; for (let k = 0; k < 6; k++){ const p = tubePos(T0, clamp(a, T0.a0, T0.a1)); a = nowAt(p[0]); } return a; }
@@ -143,13 +148,9 @@ const DIMS = (() => {
     if (tPlay){ tNow += dt*3.6; if (tNow >= 84){ tNow = 84; tPlay = false; const b = $("dmPlay"); if (b) b.textContent = "▶ Прожить"; } const r = $("dmNow"); if (r) r.value = tNow; const o = $("dmNowV"); if (o) o.textContent = Math.round(tNow) + " лет"; }
     for (const T0 of TUBES){
       const lo = Math.max(T0.a0, A0), ca = crossA(T0);
-      const me = T0.id === "me", nR = me ? 10 : 7, al = me ? 1 : .42;
-      if (tView !== "now"){ let a = lo, pp = tubePos(T0, a), sL = 0;
-        while (a <= T0.a1 + 1e-6){
-          if (tView === "grow" && a > nowAt(pp[0])) break;
-          const r = tubeR(T0, a), y = TY(a);
-          let da = .9, np = tubePos(T0, a + da); while (da > .12 && Math.hypot(np[0] - pp[0], np[1] - pp[1]) > .14){ da *= .5; np = tubePos(T0, a + da); }
-          if (a + da <= T0.a1 + .2){ const u = [pp[0], y, pp[1]], v = [np[0], TY(a + da), np[1]]; rod(u, v, T0.c, me ? 1.25 : .80, r, me ? .5 : 0, tubeR(T0, a + da), sL); sL += seg(u, v); } a += da; pp = np; } }
+      const me = T0.id === "me";
+      if (tView !== "now"){ const L = []; for (let a = lo; ; a += .5){ const e = Math.min(a, T0.a1), p = tubePos(T0, e); if (tView === "grow" && e > nowAt(p[0])){ if (L.length){ const q = tubePos(T0, clamp(ca, lo, T0.a1)); if (ca > e - .5) L.push([q[0], TY(ca), q[1], tubeR(T0, ca)]); } break; } L.push([p[0], TY(e), p[1], tubeR(T0, e)]); if (e >= T0.a1) break; }
+        HS.add(L, T0.c, me ? 1.2 : .82, me ? .5 : 0); }
       if (ca >= T0.a0 && ca <= T0.a1 && ca >= A0){ const p = tubePos(T0, ca), r = tubeR(T0, ca) + .02, y = TY(ca);
         for (let k = 0; k < 22 && nE < CAP; k++){ const t = k/22*TAU + T*.6; put(pE, nE++, p[0] + Math.cos(t)*r, y, p[1] + Math.sin(t)*r, T0.c, 1, .9); }
         vert([p[0], y, p[1]], T0.id === "me" ? 1 : .7); }
@@ -249,7 +250,7 @@ const DIMS = (() => {
     if (mode5 === "hose"){
       if (performance.now() - hoseUser > 7000){ hoseZ = .5 - .5*Math.cos(T*TAU/16); const r = $("dmZ"); if (r) r.value = hoseZ; }
       const z = hoseZ, s = Math.exp(z*Math.log(45)), R = Math.min(.011*s, .55), nR = Math.round(4 + 20*z);
-      for (let k = 0; k < 12; k++) rod([-6.4 + k*1.07, 0, 0], [-6.4 + (k + 1)*1.07, 0, 0], [1, .80, .46], .60, R, 0, R, k*1.07);
+      { const L = []; for (let k = 0; k <= 16; k++) L.push([-6.6 + k*.825, 0, 0, R]); HS.add(L, [1, .80, .46], .60, 0); }
       for (let k = 0; k < 68; k++){ const x = -6 + k*.18 + ((T*.15*s) % .18); for (let q = 0; q < nR && nE < CAP; q++){ const t = q/nR*TAU; put(pE, nE++, x, R*Math.cos(t), R*Math.sin(t), [1, .86, .56], .30 + .3*(1 - z), z > .4 ? .1 : .4); } }
       for (const A of ANTS){ A.x += dt*.55; if (A.x > 6) A.x -= 12; A.ph += dt*A.w;
         const p = [A.x, R*Math.cos(A.ph), R*Math.sin(A.ph)]; A.tr.push(p); if (A.tr.length > 46) A.tr.shift(); A.p = p;
@@ -261,10 +262,13 @@ const DIMS = (() => {
       PS.t += dt; PS.alts.forEach(b => b.g = Math.min(1, b.g + dt/1.8)); if (PS.t > 4.6 && !drag) possChoose();
       PS.offY += (PS.offT - PS.offY)*Math.min(1, dt*1.5);
       const oy = PS.offY, Y = p => [p[0], p[1] + oy, p[2]];
-      const cur = (b, c, al, r, m) => { let q = Y(qb(b, 0)), sL = 0; for (let k = 1; k <= m; k++){ const p = Y(qb(b, k/9)); rod(q, p, c, al, r, .8, r, sL); sL += seg(q, p); q = p; } };
-      PS.trail.forEach((b, i) => { cur(b, [1, .86, .5], .55 + .45*(i + 1)/PS.trail.length, .05, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [1, .86, .5], .5 + .5*(i + 1)/PS.trail.length, .5); } });
-      PS.alts.forEach(b => { const n = 0; cur(b, [.72, .68, 1], .75, .028, Math.round(9*b.g)); for (let k = 0; k < n && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.75, .7, 1], .55 + .3*Math.sin(T*3 + k*.4), .2); } });
-      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a <= 0) return; cur(b, [.55, .58, .85], b.a*.7, .018, 9); for (let k = 0; k < 0 && nE < CAP; k++){ const p = Y(qb(b, k/25)); put(pE, nE++, p[0], p[1], p[2], [.6, .6, .85], b.a*.5, 0); } });
+      // путь — пучок тонких светящихся волокон: на развилке волокна просто расходятся, рваться и пересекаться нечему
+      const NF = 9, fib1 = (b, t, k, rr, tw) => { const c = qb(b, t), d = [0, 1, 2].map(i => 2*(1 - t)*(b.C[i] - b.P0[i]) + 2*t*(b.P1[i] - b.C[i])), l = Math.hypot(...d) || 1, e = d.map(v => v/l); let u = [1 - e[0]*e[0], -e[0]*e[1], -e[0]*e[2]]; const m = Math.hypot(...u) || 1; u = u.map(v => v/m); const w = [e[1]*u[2] - e[2]*u[1], e[2]*u[0] - e[0]*u[2], e[0]*u[1] - e[1]*u[0]];
+        const a = k*2.39996 + (b.P0[1] + t*(b.P1[1] - b.P0[1]))*tw, q = rr*Math.sqrt((k + .5)/NF); return [c[0] + (u[0]*Math.cos(a) + w[0]*Math.sin(a))*q, c[1] + (u[1]*Math.cos(a) + w[1]*Math.sin(a))*q + oy, c[2] + (u[2]*Math.cos(a) + w[2]*Math.sin(a))*q]; };
+      const cur = (b, c, al, r0, r1, m, n, th, fl) => { if (m < .04) return; const M = Math.max(4, Math.round(16*m)); for (let k = 0; k < n; k++){ const L = []; for (let i = 0; i <= M; i++){ const t = m*i/M; L.push([...fib1(b, t, k, r0 + (r1 - r0)*t, 3.2), th*(1 - .25*t)]); } HS.add(L, c, al, fl); } };
+      PS.trail.forEach((b, i) => cur(b, [1, .86, .5], .70 + .45*(i + 1)/PS.trail.length, .078, .078, 1, NF, .017, .8));
+      PS.alts.forEach(b => cur(b, [.72, .68, 1], .95, .078, .05, b.g, NF, .013, .8));
+      PS.ghosts.forEach(b => { b.a = Math.max(0, b.a - dt*.06); if (b.a > 0) cur(b, [.55, .58, .85], b.a*.8, .078, .05, 1, 4, .009, 0); });
       PS.ghosts = PS.ghosts.filter(b => b.a > 0);
       vert(Y(PS.tip), 1);
     }
@@ -492,11 +496,10 @@ const DIMS = (() => {
       const wA = smooth(.12, .25, ph)*(1 - smooth(.5, .6, ph)), zS = smooth(.27, .47, ph), mo = smooth(.66, .86, ph), fade = smooth(0, .03, ph)*(1 - smooth(.96, 1, ph));
       knPh = ph < .12 ? 0 : ph < .27 ? 1 : ph < .5 ? 2 : ph < .64 ? 3 : 4;
       const { N, P, i1, dz } = KN;
-      let q0 = null, qF = null, sL = 0;
-      for (let i = 0; i < N; i += 5){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i], t = i/N*TAU;
-        const w = g*wA, z = p[2] + g*zS*2*dz;
-        const q = [p[0]*.72*(1 - mo) + Math.cos(t)*2*mo, p[1]*.72*(1 - mo) + Math.sin(t)*2*mo, z*.72*(1 - mo)];
-        if (q0){ rod(q0, q, WCOL(w), fade, .10 + w*.05, .35, .10 + w*.05, sL); sL += seg(q0, q); } else qF = q; q0 = q; if (i + 5 >= N) rod(q, qF, WCOL(w), fade, .10, .35, .10, sL); }
+      const L = [];
+      for (let i = 0; i <= N; i += 4){ let a = (i - i1)/N*TAU; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const g = Math.exp(-((a/.3)**2)), p = P[i % N], t = i/N*TAU, w = g*wA, z = p[2] + g*zS*2*dz;
+        L.push([p[0]*.72*(1 - mo) + Math.cos(t)*2*mo, p[1]*.72*(1 - mo) + Math.sin(t)*2*mo, z*.72*(1 - mo), .11 + w*.05, WCOL(w)]); }
+      if (fade > .01) HS.add(L, [1, .86, .56], fade, .35, true);
       return;
     }
     if (mode4 === "glove"){

@@ -8504,5 +8504,7 @@
 "титул": "title page",
 "между станциями": "between stations",
 "Вы здесь:": "You are here:",
-"Титул": "Title page"
+"Титул": "Title page",
+"ткани: сетка не загрузилась": "tissues: the mesh did not load",
+"нейроны: сетка не загрузилась": "neurons: the mesh did not load"
 }
