@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-9rdfRMOwvJ7w8Zcj3FMH1LY4KpU3Jsbcx3tIdZoPfK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-IoiwTQjNg77F3AByNMJ/heQNX7FZaQmZ0ILojmpF1to='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -1886,7 +1886,7 @@ const mod = (a,n) => ((a % n) + n) % n;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
 const pow10 = n => "10" + String(n).split("").map(c => SUP[c]||c).join("");
-const frame = () => new Promise(r => requestAnimationFrame(r));
+const frame = () => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 150); });      // v204: в фоновой вкладке кадров нет — загрузка идёт по таймеру
 // Степени. В шрифтах сайта есть только ¹ ² ³ (они из Latin-1), а ⁴…⁹, ⁰, ⁻ браузер добирает из запасного
 // шрифта — другой высоты и толщины, и показатель «пляшет»: 10²⁴ выглядит как две разные цифры. Поэтому
 // любые надстрочные символы в тексте страницы переписываются в <sup> с обычными цифрами ТОГО ЖЕ шрифта
