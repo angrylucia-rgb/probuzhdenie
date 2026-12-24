@@ -15,7 +15,7 @@ const V3D = (() => {
   const Q = new WeakMap(), quad = R => { let q = Q.get(R); if (!q){ q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); q.frustumCulled = false; Q.set(R, q); } return q; };
   function pass(R, m, rt, l){ const p = R.getRenderTarget(), ac = R.autoClear, q = quad(R); q.material = m; scn.children.length = 0; scn.children.push(q); R.autoClear = false; R.setRenderTarget(rt, l || 0); R.render(scn, cam); R.setRenderTarget(p); R.autoClear = ac; }
   const mat = (f, u) => new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:f, depthTest:false, depthWrite:false });
-  return { ok, vol, pass, mat };
+  return { ok, vol, pass, mat, first:[] };       // first — нужны уже первому кадру титула (190)
 })();
 
 const ORB = (() => {
@@ -80,7 +80,7 @@ const ORB = (() => {
     const rd = new Float32Array(NR*MAXO*4), tx = new THREE.DataTexture(rd, NR, MAXO, THREE.RGBAFormat, THREE.FloatType); tx.minFilter = tx.magFilter = THREE.NearestFilter;
     const v3 = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
     const mB = V3D.mat(BAKE, { uZ:{ value:0 }, uRad:{ value:tx }, uNo:{ value:0 }, uPh:{ value:0 }, uGm:{ value:.5 }, uO:{ value:Array.from({ length:MAXO }, () => new THREE.Vector4()) }, uC:{ value:Array.from({ length:MAXO }, () => new THREE.Vector3()) }, uP0:{ value:v3(PHC[0]) }, uP1:{ value:v3(PHC[1]) } });
-    const mu = { uA:{ value:vA.texture }, uB:{ value:vB.texture }, uM:{ value:1 }, uSt:{ value:48 }, uT:{ value:0 }, uLv:{ value:new THREE.Vector4(.2, .46, .2, .46) }, uInv:{ value:new THREE.Matrix4() } }, mM = V3D.mat(MARCH, mu);
+    const mu = { uA:{ value:vA.texture }, uB:{ value:vB.texture }, uM:{ value:1 }, uSt:{ value:48 }, uT:{ value:0 }, uLv:{ value:new THREE.Vector4(.2, .46, .2, .46) }, uInv:{ value:new THREE.Matrix4() } }, mM = V3D.mat(MARCH, mu); V3D.first.push(mM);
     let A = vA, B = vB, op = 0;
     function bake(D){
       rd.fill(0); D.o.forEach((x, i) => { let m = 0; const row = i*NR*4, v = [];
@@ -92,7 +92,7 @@ const ORB = (() => {
     const show = new THREE.ShaderMaterial({ uniforms:{ tV:{ value:rt.texture }, uP:{ value:new THREE.Vector2() }, uK:{ value:0 } }, transparent:true, premultipliedAlpha:true, depthWrite:false,
       vertexShader:`varying vec4 vC; void main(){ vec4 c = modelViewMatrix*vec4(0.0, 0.0, 0.0, 1.0); float s = length(modelMatrix[0].xyz); c.xy += position.xy*${(HB*1.12).toFixed(2)}*s; vC = projectionMatrix*c; gl_Position = vC; }`,
       fragmentShader:`uniform sampler2D tV; uniform vec2 uP; uniform float uK; varying vec4 vC; void main(){ vec2 u = vC.xy/vC.w*0.5 + 0.5, a = uP; vec4 c = texture2D(tV, u)*0.4 + (texture2D(tV, u + a) + texture2D(tV, u - a) + texture2D(tV, u + vec2(a.x, -a.y)) + texture2D(tV, u + vec2(-a.x, a.y)))*0.15; gl_FragColor = c*uK; }` });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), show); mesh.frustumCulled = false; mesh.userData.self = true; mesh.visible = false;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), show); mesh.frustumCulled = false; mesh.userData.self = mesh.userData.tit = true; mesh.visible = false;
     const M = new THREE.Matrix4(), sc = new THREE.Matrix4().makeScale(HB, HB, HB);
     return { mesh,
       set(D, instant){ const t = A; A = B; B = t; bake(D); { const l = mu.uLv.value; l.set(l.z, l.w, D.lv[0], D.lv[1]); } mu.uA.value = A.texture; mu.uB.value = B.texture; mu.uM.value = instant ? 1 : 0; },

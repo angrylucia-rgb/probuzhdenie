@@ -82,5 +82,5 @@ void main(){ float r = length(vP); if (r < 0.985 || r > 1.32) discard; float h =
   g.userData.show = a => { if (a > .003) EMAP.want(); const x = a*EMAP.k; g.visible = x > .003; if (!g.visible) return 0;
     if (m.uniforms.uDay.value === MAP0){ m.uniforms.uDay.value = EMAP.T.day; m.uniforms.uNight.value = EMAP.T.night; m.uniforms.uCloud.value = EMAP.T.cloud; }
     U0.uA.value = x; m.depthWrite = x > .85; return EMAP.k; };
-  g.visible = false; return g;
+  g.visible = false; g.userData.tit = true; return g;
 }

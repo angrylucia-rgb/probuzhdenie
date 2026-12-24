@@ -42,7 +42,10 @@ const SHC = (() => {
   // rest — то, что есть в сцене, но на титуле не видно (слои внутри станций): собирается сразу после титула, понемногу
   const shown = s => { const a = []; s.traverse(o => { let v = true; for (let q = o; q && v; q = q.parent) v = q.visible || q.userData.tit; if (v) a.push(o); }); return a; };   // tit — включается с первого кадра титула
   function rest(R, s, c, not){ const Q = [], W = [], was = new Set(not); s.traverse(o => { if (o.material && !was.has(o)) Q.push(o); });
-    (function go(){ const t0 = performance.now(); while (Q.length && performance.now() - t0 < 4) W.push(job(R, [[s, c, Q.splice(0, 3)]], null, true)); while (W.length && !Q.length && performance.now() - t0 < 4){ if (!W[0].step(4)) break; W.shift(); } if (Q.length || W.length) setTimeout(go, 30); })(); }
+    (function go(){ const t0 = performance.now(), more = () => performance.now() - t0 < 4;
+      while (W.length && more() && W[0].step(4)) W.shift();
+      while (Q.length && W.length < 2 && more()){ const J = job(R, [[s, c, Q.splice(0, 1)]], null, true); if (!J.ready) W.push(J); }      // не больше двух сразу: видеокарта в это время рисует титул
+      if (Q.length || W.length) setTimeout(go, 30); })(); }
   return { job, bg, sync, rest, shown };
 })();
 /* ---------- v223: миры, которых нет на титуле, строятся после него ----------
@@ -59,7 +62,8 @@ const LAZY = (() => {
       now(){ if (o.ready) return; while (!api) o.step(1e9); if (!J) J = jobs(); J.now(); done(); } };
     // шейдеры — партиями по нескольку предметов: сама выдача заданий драйверу тоже стоит времени
     function jobs(){ const Q = [], W = []; for (const g of parts(api)) g.traverse(q => { if (q.material) Q.push([q, mcam]); });
-      return { step(ms){ const t0 = performance.now(); while (Q.length){ W.push(SHC.job(renderer, Q.splice(0, 4), null, true)); if (performance.now() - t0 > ms) return false; } while (W.length){ if (!W[0].step(ms)) return false; W.shift(); if (performance.now() - t0 > ms) return false; } return true; },
+      return { step(ms){ const t0 = performance.now(); const cap = ms > 8 ? 99 : 2;       // в паузах — по две программы, чтобы видеокарта успевала рисовать; когда человек уже летит сюда — все
+        while (Q.length || W.length){ while (W.length && W[0].step(ms)) W.shift(); if (Q.length && W.length < cap){ const J = SHC.job(renderer, Q.splice(0, 1), null, true); if (!J.ready) W.push(J); } else if (W.length) return false; if (performance.now() - t0 > ms) return false; } return true; },
         now(){ if (Q.length) W.push(SHC.job(renderer, Q.splice(0))); while (W.length) W.shift().now(); } }; }
     function done(){ const st = o.step, nw = o.now; Object.assign(o, api); o.step = st; o.now = nw; o.ready = true; if (o.born) o.born(); }
     L.push(o); return o;
@@ -67,7 +71,7 @@ const LAZY = (() => {
   // в паузах: пока ничего не происходит — маленькими порциями; куда человек идёт — то и первым (want)
   let want = null, on = false;
   const next = () => (want && !want.ready ? want : L.find(o => !o.ready)) || null;
-  function idle(dl){ const o = next(); if (!o){ on = false; return; } if (!document.hidden && !INTRO.on && !zm && !tr) o.step(dl && !dl.didTimeout ? Math.max(3, dl.timeRemaining() - 3) : 8); plan(); }
+  function idle(dl){ const o = next(); if (!o){ on = false; return; } if (!document.hidden && !INTRO.on && !zm && !tr) o.step(dl && !dl.didTimeout ? Math.min(8, Math.max(3, dl.timeRemaining() - 3)) : 8); plan(); }
   function plan(){ if (window.requestIdleCallback) requestIdleCallback(idle, { timeout:60 }); else setTimeout(idle, 60); }
   return { make, due, want(o){ want = o; }, start(){ if (!on){ on = true; plan(); } }, get left(){ return L.filter(o => !o.ready).length; }, list:L };
 })();
