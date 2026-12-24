@@ -374,14 +374,23 @@ test('fly', async () => {
   await p.waitForFunction(() => document.getElementById('flyCard').innerText.length > 50, null, { timeout: 30000 });
   const card = await p.evaluate(() => document.getElementById('flyCard').innerText);
   ok(/Проксима/i.test(card) && /3,54 года/.test(card) && /5,87 года/.test(card), 'расчёт 1 g до Проксимы: ' + card.slice(0, 160));
-  await p.evaluate(() => document.getElementById('flyGo').click());
-  await p.waitForFunction(() => document.querySelector('#flyHud .fl-t1').textContent === 'Время в пути: 5,87 года', null, { timeout: 150000 });
+  // v221: кабина — на стоянке виден весь путь, стрелка скорости меняет показания, взгляд назад включается и сбрасывается стартом
+  await p.waitForFunction(() => document.getElementById('chFly').classList.contains('fl-cab') && document.querySelector('#flyHud .fl-t3').textContent === 'Расстояние: 4,25 светового года', null, { timeout: 30000 });
+  const dk = await p.evaluate(() => [...document.querySelectorAll('.fl-dl')].filter(b => !b.hidden).map(b => { const q = b.getBoundingClientRect(); return [b.dataset.k, q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight && q.width > 40]; }));
+  ok(dk.length === 4 && dk.every(x => x[1]), 'приборы кабины на экране: ' + JSON.stringify(dk));
+  await p.focus('.fl-dl[data-k="spd"]'); for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowUp');
+  await p.waitForFunction(() => /^v = 90,5% c|^v = 0,905 c · γ = 2,35/.test(document.querySelector('#flyHud .fl-t4').textContent), null, { timeout: 30000 });
+  await p.click('.fl-dl[data-k="back"]'); ok(await p.getAttribute('.fl-dl[data-k="back"]', 'aria-pressed') === 'true', 'взгляд назад не включился');
+  await p.evaluate(() => document.getElementById('flyGo').click()); ok(await p.getAttribute('.fl-dl[data-k="back"]', 'aria-pressed') === 'false', 'старт не вернул взгляд вперёд');
+  await p.waitForFunction(() => /^Пройдено: 4,25/.test(document.querySelector('#flyHud .fl-t3').textContent), null, { timeout: 150000 });
+  ok(await p.evaluate(() => document.querySelector('#flyHud .fl-t1').textContent) === 'Время в пути: 5,87 года', 'время в пути по прилёту');
   const t3 = await p.evaluate(() => document.querySelector('#flyHud .fl-t3').textContent); ok(/^Пройдено: 4,25 светового года из 4,25/.test(t3), 'итог полёта: ' + t3);
   await p.evaluate(() => [...document.querySelectorAll('#flyDest .fl-d')].find(b => /Андромеды/.test(b.textContent)).click());
   s = await until(p, s => s.h === '#/fly/and?v=g1', 15000); ok(s.h === '#/fly/and?v=g1', 'адрес после смены цели: ' + s.h);
   ok(/28,6 года/.test(await p.evaluate(() => document.getElementById('flyCard').innerText)), 'на борту до Андромеды не 28,6 года');
   // «Свет из прошлого»: Плеяды — 444 года, ≈1582 год; свет доходит «сегодня»
   await p.evaluate(() => [...document.querySelectorAll('#flyModes [data-m]')].find(b => b.dataset.m === 'sky').click());
+  await p.waitForFunction(() => !document.getElementById('chFly').classList.contains('fl-cab'), null, { timeout: 30000 });
   await p.evaluate(() => [...document.querySelectorAll('#flyDest .fl-d')].find(b => /Плеяды/.test(b.textContent)).click());
   s = await until(p, s => s.h === '#/sky/ple', 15000); ok(s.h === '#/sky/ple', 'адрес «Света из прошлого»: ' + s.h);
   const sk = await p.evaluate(() => document.getElementById('flyCard').innerText); ok(/444 года назад/.test(sk) && /Свет вышел: 158[23] год/.test(sk), 'карточка Плеяд: ' + sk.slice(0, 160));

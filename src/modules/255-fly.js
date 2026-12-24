@@ -153,11 +153,13 @@ const FLY = (() => {
     return vec3(r, g, b); }`;
   const FRAGP = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   function starField(){
-    const N = Math.round(7000*Q), P = new Float32Array(N*3), TT = new Float32Array(N), M = new Float32Array(N);
+    const N = Math.round(10500*Q), P = new Float32Array(N*3), TT = new Float32Array(N), M = new Float32Array(N);
     for (let i = 0; i < N; i++){ const z = Math.random()*2 - 1, a = Math.random()*TAU, r = Math.sqrt(1 - z*z);
       P[i*3] = Math.cos(a)*r; P[i*3 + 1] = Math.sin(a)*r; P[i*3 + 2] = z;
+      // v221: Млечный Путь — каждая третья звезда жмётся к наклонной полосе
+      const mw = i % 3 === 0; if (mw){ const b = (Math.random() + Math.random() + Math.random() - 1.5)*.17, x = Math.cos(a)*Math.cos(b), y = Math.sin(b), q = Math.sin(a)*Math.cos(b); P[i*3] = x*.80 - y*.60; P[i*3 + 1] = x*.60*.8 + y*.80*.8 + q*.6; P[i*3 + 2] = q*.8 - (x*.60 + y*.80)*.6; }
       const k = Math.random(); TT[i] = k < .55 ? 3000 + Math.random()*2500 : k < .85 ? 5000 + Math.random()*2500 : 7500 + Math.random()*22000;
-      M[i] = Math.pow(Math.random(), 4)*1.6 + .12; }
+      M[i] = mw ? Math.pow(Math.random(), 6)*.9 + .10 : Math.pow(Math.random(), 4)*1.6 + .12; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aT", new THREE.BufferAttribute(TT, 1)); g.setAttribute("aM", new THREE.BufferAttribute(M, 1));
     const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: PX, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute float aT; attribute float aM; uniform float uEta; uniform float uPR; uniform float uOp; varying vec3 vC; varying float vA; ${BB}
@@ -272,23 +274,57 @@ const FLY = (() => {
     stars = starField(); scn.add(stars);
     dust = dustTube(); scn.add(dust);
     cmb = glow(0xff9050, 3, 0); cmb.position.set(0, 0, -40); scn.add(cmb);
+    // v221: кабина, Земля за бортом, «бледно-голубая точка» и огонёк цели
+    cab = FCAB.make(rend, EN); scn.add(cab.rig); cam.rotation.order = "YXZ";
+    home = earthBody({ sun:new THREE.Vector3(-.80, .58, .10) }); home.rotation.set(-.15, -.55, .08, "YXZ"); scn.add(home); EMAP.want();
+    dot = glow(0xa8ccff, 1, 0); scn.add(dot); lead = glow(0xffffff, 1.6, 0); lead.position.set(0, 0, -60); scn.add(lead); vKey = "";
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     // освобождаем видеопамять и сам контекст: глава — гость, а не жилец
     if (!built) return;
     if (tgt && tgt.userData.neb) tgt.userData.neb.free();
+    cab.free();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });   // текстуры (карты тел, GLOW) общие — их не трогаем
-    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = cab = home = dot = lead = null; built = false; tgtKind = "";
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
   // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
-  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.18*bk : 0, w, h); cam.updateProjectionMatrix(); }
+  // v221: в кабине окно стоит чуть выше середины, на телефоне — между шапкой и карточкой
+  let cab = null, home = null, dot = null, lead = null, kc = 1, vKey = "";
+  const vk = () => BARE.k.toFixed(3) + (SHEET.on ? SHEET.y.toFixed(0) : "") + kc.toFixed(3);
+  function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k, k = kc*kc*(3 - 2*kc), pad = clamp(w*.03, 16, 40), top = port ? 58 : 60; vKey = vk();
+    const bot = port ? (SHEET.on ? Math.max(SHEET.y, h*.40) : h*.44) - 34 : h - 90, ox = port ? 0 : -w*.16*bk, oy = port ? h*.18*bk*(1 - k) + (h/2 - (top + bot)/2)*(1 - BARE.own)*k : h*.05*bk*k, X = w/2 - ox, Y = h/2 - oy;
+    cam.setViewOffset(w, h, ox, oy, w, h); cam.updateProjectionMatrix();
+    const L = cab.layout(w, h, X, Y, { port, pad, top, bot:bot + (h - 40 - bot)*(port ? BARE.own : 0), left:port ? 0 : (pad + Math.min(460, w*.36))*bk }), st = box.style; st.setProperty("--fx", X.toFixed(1) + "px"); st.setProperty("--fy", Y.toFixed(1) + "px"); st.setProperty("--fr", L.R.toFixed(1) + "px");
+    for (const id in dl){ const o = L.D[id], b = dl[id]; b.hidden = !o.on; if (o.on){ const q = o.r*1.24; b.style.cssText = `left:${(o.x - q).toFixed(1)}px;top:${(o.y - q).toFixed(1)}px;width:${(q*2).toFixed(1)}px;height:${(q*2).toFixed(1)}px`; } } }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; vo(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
+  // v221: приборы кабины — кнопки поверх нарисованных латунных кругов, и метка цели на стекле
+  const dash = document.createElement("div"), dl = {}; dash.className = "fl-dash"; dash.setAttribute("role", "group"); dash.setAttribute("aria-label", EN ? "Cabin instruments" : "Приборы кабины");
+  for (const [id, a, l, tag] of [["back", EN ? "Astern" : "Позади", EN ? "Look back: the Earth is behind" : "Посмотреть назад: Земля остаётся позади", "button"], ["spd", EN ? "Speed" : "Скорость", EN ? "Speed as a fraction of the speed of light. Turn the needle and watch the sky change" : "Скорость в долях скорости света. Поверните стрелку и посмотрите, как меняется небо", "div"], ["ship", EN ? "On board" : "На борту", "", "span"], ["earth", EN ? "On Earth" : "На Земле", "", "span"]]){
+    const b = document.createElement(tag); b.className = "fl-dl"; b.dataset.k = id; b.innerHTML = `<i>${esc(a)}</i>`; if (l) b.setAttribute("aria-label", l); if (tag !== "span"){ b.dataset.hover = ""; b.title = l; for (const e of ["pointerenter", "focus"]) b.addEventListener(e, () => cab && cab.hover(id, true)); for (const e of ["pointerleave", "blur"]) b.addEventListener(e, () => cab && cab.hover(id, false)); } dl[id] = b; dash.appendChild(b); }
+  const tag = document.createElement("div"); tag.className = "fl-tag"; tag.setAttribute("aria-hidden", "true"); tag.innerHTML = "<i></i><b></b>"; box.insertBefore(tag, $("flyHud")); box.insertBefore(dash, $("flyHud").nextSibling);
+  // взгляд назад и проба скорости: на стоянке стрелку можно повернуть рукой — небо ответит
+  let yaw = 0, yawT = 0, etaD = 0, tD = 0, drag = false, etaV = 0, spA = -135*Math.PI/180, a1 = 0, a2 = 0, eA = 0, sP = 0, txT = 0, rN = 0; const lean = [0, 0], leanT = [0, 0];
+  const look = v => { yawT = v ? Math.PI : 0; dl.back.setAttribute("aria-pressed", String(!!v)); };
+  dl.back.setAttribute("aria-pressed", "false"); dl.back.onclick = () => look(!yawT);
+  { const b = dl.spd; b.tabIndex = 0; b.setAttribute("role", "slider"); b.setAttribute("aria-valuemin", "0"); b.setAttribute("aria-valuemax", "100");
+    const set = e => { etaD = e < .02 ? 0 : Math.min(16, e); tD = 2.6; const v = Math.tanh(etaD)*100; b.setAttribute("aria-valuenow", v.toFixed(0)); b.setAttribute("aria-valuetext", spdT(Math.tanh(etaD), etaD).replace("\n", " ")); };
+    const mv = e => { const q = b.getBoundingClientRect(), x = e.clientX - q.left - q.width/2, y = e.clientY - q.top - q.height/2; if (Math.hypot(x, y) < 6) return; let a = Math.atan2(x, -y); if (Math.abs(a) > 2.36) a = etaD > 1.5 ? 2.36 : -2.36; set(FCAB.etaA(a)); };
+    b.addEventListener("pointerdown", e => { if (flying) return; drag = true; try { b.setPointerCapture(e.pointerId); } catch(_){} mv(e); e.preventDefault(); b.focus({ preventScroll:true }); });
+    b.addEventListener("pointermove", e => { if (drag) mv(e); }); for (const t of ["pointerup", "pointercancel"]) b.addEventListener(t, () => { drag = false; });
+    b.addEventListener("keydown", e => { const d = { ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1 }[e.key]; if (!d || flying) return; e.preventDefault(); e.stopPropagation(); set(Math.max(0, etaD + d*(etaD < 3 ? .25 : .6))); tD = 6; }); }
+  addEventListener("pointermove", e => { if (!open || reduce || e.pointerType === "touch") return; leanT[0] = e.clientX/innerWidth*2 - 1; leanT[1] = e.clientY/innerHeight*2 - 1; }, { passive:true });
+  // надписи на циферблатах: число и под ним единица
+  const nines = om => Math.min(14, Math.floor(-Math.log10(om)));
+  function spdT(b, e){ if (b <= 0) return "0"; if (b < .01){ const v = b*FLY_C; return v*3600 < 5000 ? nfi(v*3600) + "\n" + (EN ? "km/h" : "км/ч") : nf(v) + "\n" + (EN ? "km/s" : "км/с"); }
+    if (e > 50) return "c"; if (b < .999) return nf(b, 3) + " c"; const n = nines(2*Math.exp(-2*e)); return n > 5 ? "≈ c" : (EN ? "0." : "0,") + "9".repeat(n) + " c"; }
+  function clkT(s){ if (!(s >= 1)) return "0"; if (s < 60) return nfi(s) + "\n" + (EN ? "s" : "сек"); if (s < 3600) return nfi(s/60) + "\n" + (EN ? "min" : "мин"); if (s < 172800) return nf(s/3600) + "\n" + (EN ? "h" : "ч"); if (s < FLY_YR*2) return nf(s/86400) + "\n" + (EN ? "days" : "сут");
+    const w = big(s/FLY_YR).split(/ (?=[^\d]+$)/), y = EN ? "yr" : "лет"; return w[0] + "\n" + (w[1] ? w[1] + " " : "") + y; }
   const lst = $("flyDest"), vbox = $("flyVeh"), card = $("flyCard"), hud = $("flyHud"), rul = $("flyRul"), modes = $("flyModes"), ret = $("flyRet");
   const LO = 5, HI = 23.7, xOf = km => clamp((Math.log10(Math.max(km, 1e5)) - LO)/(HI - LO), 0, 1);
   // v187: три режима главы — «Сколько лететь» (fly), «Свет из прошлого» (sky), «Звезда рождения» (born)
@@ -345,7 +381,7 @@ const FLY = (() => {
       <h3>${edge ? esc(EN ? "Unreachable" : "Не долететь") : esc(fmtT(R.T))}</h3>
       <p class="tm-ago2">${esc(fmtD(D.km))}</p>`;
     if (V.acc && !edge) h += `<div class="fl-clk"><div><span class="mono">${esc(EN ? "on board" : "на корабле")}</span><b>${esc(fmtT(R.tau))}</b></div><div><span class="mono">${esc(EN ? "on Earth" : "на Земле")}</span><b>${esc(fmtT(R.T))}</b></div></div>`;
-    else if (V.beta === 1 && !edge) h += `<p class="tm-pr">${esc(EN ? "◐ For light itself no time passes on the way: a photon has no clock of its own." : "◐ Для самого света время в пути не идёт: у фотона нет собственных часов.")}</p>`;
+    else if (V.beta === 1 && !edge) h += `<p class="tm-pr">${esc(EN ? "◐ For light itself no time passes on the way: a photon has no clock of its own. The sky in the window is shown for a ship at 0.9999 of the speed of light: light has no viewpoint of its own." : "◐ Для самого света время в пути не идёт: у фотона нет собственных часов. Небо в окне показано для корабля со скоростью 0,9999 световой: у самого света нет точки зрения.")}</p>`;
     else if (V.beta && !edge) h += `<p class="tm-pr">${esc((EN ? "On board, time runs slower: " : "На борту время идёт медленнее: ") + fmtT(R.tau))}</p>`;
     if (edge) h += `<p class="tm-lead">${esc(EN ? "Even light that leaves today will never reach it: the expansion of the Universe carries the far regions away faster than light can close the gap. Light can still overtake only what is now closer than about 16 billion light years — the cosmic event horizon ●." : "Даже свет, вышедший сегодня, туда не дойдёт: расширение уносит дальние области быстрее, чем свет сокращает расстояние. Догнать можно только то, что сейчас ближе ≈16 млрд световых лет, — космологический горизонт событий ●.")}</p>`;
     else {
@@ -473,29 +509,33 @@ const FLY = (() => {
   function pick(d, v, user){
     dI = d; vI = v; sync(); result();
     const D = curD(); if (D.map) BMAP.want(D.map);
-    if (user){ u = uT = 0; flying = false; arr = 0; hudAny(0); goLab(); }
+    if (user){ u = uT = 0; flying = false; arr = 0; a1 = a2 = 0; look(false); hudAny(0); goLab(); } tag.lastChild.textContent = D.nm;
   }
   const hudAny = p => md === "sky" ? hudSky(p) : md === "born" ? hudBorn(p) : hudSet(p);
   function hudSet(p){
     const D = FLY_DEST[dI], V = FLY_VEH[vI], L = Math.log(1 + D.km/1000), s = D.km*(Math.exp(p*L) - 1)/(Math.exp(L) - 1), R = at(s, D.km, V);
-    const T = R.T, edge = D.kind === "edge";
+    const T = R.T, edge = D.kind === "edge"; R.s = edge ? Math.min(s, 1.6e10*FLY_LY) : s;
     if (edge){
       // к краю путь обрывается на горизонте событий (≈16 млрд световых лет ●): дальше расширение уносит быстрее света
       const sc = Math.min(s, 1.6e10*FLY_LY);
       hud.querySelector(".fl-t1").textContent = EN ? "Unreachable" : "Не долететь";
       hud.querySelector(".fl-t2").textContent = EN ? "The expansion outruns any ship" : "Расширение обгоняет любой корабль";
-      hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Пройдено: ") + fmtD(sc) + (sc < s ? (EN ? " — beyond lies the event horizon" : " — дальше горизонт событий") : (EN ? " of " : " из ") + fmtD(D.km));
+      hud.querySelector(".fl-t3").textContent = !flying && u <= 0 ? (EN ? "Distance: " : "Расстояние: ") + fmtD(D.km) : (EN ? "Covered: " : "Пройдено: ") + fmtD(sc) + (sc < s ? (EN ? " — beyond lies the event horizon" : " — дальше горизонт событий") : (EN ? " of " : " из ") + fmtD(D.km));
       hud.querySelector(".fl-t4").textContent = "";
       const ship = $("flyShip"); if (ship) ship.style.left = (xOf(sc)*100).toFixed(2) + "%";
       rul.querySelectorAll(".fl-m").forEach(m => m.classList.toggle("past", FLY_DEST[+m.dataset.i].km <= sc*1.0001 && p > 0));
       hud.classList.toggle("edge", p > .98);
       return R;
     }
+    if (!flying && u <= 0){                                                      // v221: на стоянке — сколько займёт весь путь, а не «мгновенно»
+      const F = at(D.km, D.km, V); hud.querySelector(".fl-t1").textContent = (EN ? "Time on the way: " : "Время в пути: ") + fmtT(F.T);
+      hud.querySelector(".fl-t2").textContent = V.acc ? (EN ? "On board: " : "На борту: ") + fmtT(F.tau) : V.beta === 1 ? (EN ? "On board: no time" : "На борту: время не идёт") : ""; hud.querySelector(".fl-t3").textContent = (EN ? "Distance: " : "Расстояние: ") + fmtD(D.km);
+    } else {
     hud.querySelector(".fl-t1").textContent = (EN ? "Time on the way: " : "Время в пути: ") + fmtT(T);
     hud.querySelector(".fl-t2").textContent = V.acc ? (EN ? "On board: " : "На борту: ") + fmtT(R.tau) : V.beta === 1 ? (EN ? "On board: no time" : "На борту: время не идёт") : "";
-    hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Пройдено: ") + fmtD(s) + (EN ? " of " : " из ") + fmtD(D.km);
+    hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Пройдено: ") + fmtD(s) + (EN ? " of " : " из ") + fmtD(D.km); }
     const b = Math.tanh(R.eta), om = 2*Math.exp(-2*R.eta);   // 1 − β без потери точности
-    hud.querySelector(".fl-t4").textContent = V.acc && R.eta > .01 ? "v = " + (b < .999 ? nf(b*100, 3) + "% c" : (EN ? "0." : "0,") + "9".repeat(Math.min(14, Math.floor(-Math.log10(om)))) + " c") + " · γ = " + big(Math.cosh(R.eta)) : "";
+    hud.querySelector(".fl-t4").textContent = etaD > 0 && !flying ? "v = " + spdT(Math.tanh(etaD), etaD).replace("\n", " ") + " · γ = " + big(Math.cosh(etaD)) : V.acc && R.eta > .01 ? "v = " + (b < .999 ? nf(b*100, 3) + "% c" : (EN ? "0." : "0,") + "9".repeat(Math.min(14, Math.floor(-Math.log10(om)))) + " c") + " · γ = " + big(Math.cosh(R.eta)) : "";
     const ship = $("flyShip"); if (ship) ship.style.left = (xOf(s)*100).toFixed(2) + "%";
     rul.querySelectorAll(".fl-m").forEach(m => m.classList.toggle("past", FLY_DEST[+m.dataset.i].km <= s*1.0001 && p > 0));
     hud.classList.toggle("edge", edge && p > .98);
@@ -504,7 +544,7 @@ const FLY = (() => {
   function go(){
     if (md === "born" && !born){ $("flyBY").focus(); return; }
     if (!flying && u >= 1){ u = uT = 0; arr = 0; }
-    flying = true; uT = 1; goLab();
+    flying = true; uT = 1; etaD = tD = 0; look(false); goLab();
     try { Music.portal(true); } catch(e){}
     if (md === "fly") jrMark("fly", FLY_DEST[dI].id + ":" + FLY_VEH[vI].id, FLY_DEST[dI].nm);
     else if (md === "sky") jrMark("sky", FLY_DEST[dI].id, FLY_DEST[dI].nm);
@@ -524,16 +564,18 @@ const FLY = (() => {
     if (tgtKind !== D.id + (BMAP.has(D.map) ? "+" : "")){ if (tgt){ scn.remove(tgt); if (tgt.userData.neb) tgt.userData.neb.free(); tgt.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } tgt = makeTarget(D); tgt.position.set(0, 0, -18); scn.add(tgt); tgtKind = D.id + (BMAP.has(D.map) ? "+" : ""); }
     const aim = sky ? (u > 0 ? smooth(0, .15, p) : 0) : 0;
     if (sky) arr += ((.3 + .7*aim) - arr)*Math.min(1, dt*3);
-    else arr += ((p > .82 ? 1 : 0) - arr)*Math.min(1, dt*(p > .82 ? 1.2 : 4));
+    else arr += ((D.kind === "edge" ? (p > .82 ? 1 : 0) : Math.pow(clamp((p - .84)/.16, 0, 1), 1.5)) - arr)*Math.min(1, dt*(D.kind === "edge" && p > .82 ? 1.2 : 5));   // v221: цель растёт из точки на подлёте
     const A = smooth(0, 1, arr);
-    tgt.scale.setScalar(Math.exp((A - 1)*3.2)); tgt.rotation.y += dt*.05;
+    tgt.scale.setScalar(Math.exp((A - 1)*(sky ? 3.2 : 4.4))); tgt.rotation.y += dt*.05;
     tgt.traverse(o => { if (o.isPoints && o.material.uniforms.uT){ o.material.uniforms.uA.value = A; o.material.uniforms.uT.value = now/1000; } });
     for (const [g, op] of tgt.userData.parts) g.material.opacity = op*A;
     if (tgt.userData.mesh){ bodyA(tgt.userData.mesh, A); tgt.userData.mesh.material.uniforms.uSpin.value = now/1000*.05; }
     if (tgt.userData.star) tgt.userData.star.userData.show(A);
     if (tgt.userData.pulsar) tgt.userData.pulsar.material.opacity = A*(.4 + .6*Math.max(0, Math.sin(now/1000*TAU*3)));   // ✧ мигание — замедленный пульсар (настоящий — 30 раз в секунду)
     // небо: аберрация и Доплер — только в режиме 1 g (и чуть-чуть у паруса); у остальных скоростей звёзды неподвижны
-    const eta = sky ? 0 : V.acc ? R.eta : V.beta && V.beta < 1 && u > 0 && u < 1 ? R.eta : 0;
+    // v221: и для света — но небо показано для 0,9999 скорости света; на стоянке скорость можно задать рукой
+    if (tD > 0 && !drag){ tD -= dt; if (tD <= 0) etaD = 0; }
+    const run = u > 0 && u < 1, eT = sky ? 0 : !run && etaD > 0 ? etaD : V.acc ? R.eta : V.beta && run ? R.eta*smooth(0, .34, u)*(1 - smooth(.86, .98, u)) : 0; etaV += (eT - etaV)*Math.min(1, dt*(V.acc && run ? 20 : 4)); if (etaV < 1e-4) etaV = 0; const eta = etaV;
     stars.material.uniforms.uEta.value = Math.min(eta, 16);
     stars.rotation.z += dt*.004;
     if (sky && flying && p < .15) stars.rotation.x += dt*.12*(1 - p/.15);   // телескоп поворачивается к цели
@@ -547,16 +589,42 @@ const FLY = (() => {
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
     const nb = tgt.userData.neb; if (nb){ nb.show(A); nb.upd(now/1000, dt, 0, 0); }
-    if (bkL !== BARE.k) vo();
+    const kT = sky ? 0 : 1; if (kc !== kT) kc = reduce ? kT : clamp(kc + (kT ? dt : -dt)*1.5, 0, 1); if (vKey !== vk()) vo();
+    cabin(dt, now, D, V, R, A, eta, vis, run, sky);
     FL.render(nb && A > .004 ? k => nb.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0) : null);
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
       ret.style.transform = `translate(${((V3.x + 1)/2*w).toFixed(1)}px,${((1 - V3.y)/2*hh).toFixed(1)}px) scale(${(1 + 1.6*(1 - aim)).toFixed(3)})`; ret.style.opacity = (u > 0 ? .35 + .65*aim : .3).toFixed(2); }
   }
+  /* ---------- v221: кабина ----------
+     Земля стоит там, где ей положено: корабль стартует на высоте одного её радиуса, проходит над ней и уходит; расстояние — то же s, что в счётчике. */
+  const E0 = new THREE.Vector3(.27, -1.30, -1.92), WC = new THREE.Color(), AIM = new THREE.Vector3(0, 0, 10), SD = new THREE.Vector3(-.80, .58, .10).normalize();
+  function cabin(dt, now, D, V, R, A, eta, vis, run, sky){
+    const kk = kc*kc*(3 - 2*kc), q = Math.min(1, dt*2.6); lean[0] += (leanT[0] - lean[0])*q; lean[1] += (leanT[1] - lean[1])*q;
+    if (yaw !== yawT){ const d = yawT - yaw; yaw = reduce || Math.abs(d) < .001 ? yawT : yaw + Math.sign(d)*Math.min(Math.abs(d), Math.max(.02, Math.sin(clamp(Math.abs(d)/Math.PI, .02, .98)*Math.PI)*2.6)*dt); }
+    cam.rotation.set(-lean[1]*.022*kk, yaw - lean[0]*.034*kk, 0); cam.updateMatrixWorld(); cab.rig.visible = kk > .01; cab.rig.quaternion.copy(cam.quaternion); box.classList.toggle("fl-cab", kc > .6);
+    const s = R ? R.s : 0; if (s < sP*.5) eA = 0; sP = s; eA = Math.min(1, eA + dt/.9);
+    const z = (cab.port ? -2.9 : E0.z) + s/6371, d = Math.hypot(E0.x, E0.y, z), f = Math.min(1, 55/d); home.position.set(E0.x*f, E0.y*f, z*f); home.scale.setScalar(f); home.rotation.y += dt*.006;
+    const sd = home.userData.dir; if (D.id === "sun") sd.set(-.45, .42, -.79); else sd.copy(SD);
+    AIM.set(0, 0, 1).lerp(V3.copy(home.position).setLength(1), smooth(0, 1, clamp(z/2.5, 0, 1))).setLength(10);   // окно назад следит за Землёй и понемногу приближает её
+    home.userData.show(sky || d > 900 ? 0 : eA*kk);
+    // дальше Земля — точка, а потом и точка Солнца; на большой скорости свет сзади краснеет и гаснет
+    const ly = s/FLY_LY, dim = Math.exp(-eta*1.3); dot.visible = !sky && d > 14; if (dot.visible){ dot.position.set(E0.x*f, E0.y*f, z*f).setLength(55); const far = smooth(0, 1, clamp((Math.log10(s) - 9.3)/1.2, 0, 1)); dot.material.color.setRGB(.62 + .38*far, .80 + .06*far - .3*(1 - dim), Math.max(.1, 1 - .42*far - .8*(1 - dim))); dot.scale.setScalar(Math.max(1.7, 230/d)); dot.material.opacity = kk*eA*clamp((d - 14)/40, 0, 1)*(1 - smooth(0, 1, clamp((ly - 20)/80, 0, 1)))*dim; }
+    lead.visible = !sky; if (!sky){ lead.material.color.set(D.col || 0xffffff); lead.material.opacity = kk*.95*(1 - smooth(.10, .45, A)); lead.scale.setScalar(2.0 + 1.2*Math.sin(Math.min(1, u)*1.57)); }
+    // приборы
+    const e2 = V.beta === 1 && run ? 1e4 : V.kms && run ? V.kms/FLY_C : eta, aT = FCAB.angE(e2); spA += (aT - spA)*Math.min(1, dt*(drag ? 18 : 5));
+    if (run){ a2 += dt*.30; a1 += V.beta === 1 ? 0 : dt*.30/Math.cosh(eta); }
+    if (!sky || kc > 0){ if ((txT -= dt) <= 0 || !run){ txT = .1; const b = V.beta === 1 && run ? 1 : V.kms && run ? V.kms/FLY_C : Math.tanh(eta); tx = [spdT(b, b === 1 && run && V.beta === 1 ? 99 : eta), clkT(u > 0 && R ? V.beta === 1 ? 0 : R.tau : 0), clkT(u > 0 && R ? R.T : 0)]; }
+      const c = clamp(1.7/d, 0, 1); WC.setRGB(.10, .19, .42).multiplyScalar(sky ? 0 : c*c*eA); const h = lead.material.color; WC.r += h.r*A*.30 + cmb.material.color.r*vis*.8; WC.g += h.g*A*.30 + cmb.material.color.g*vis*.8; WC.b += h.b*A*.30 + cmb.material.color.b*vis*.8;
+      cab.upd({ ang:spA, a1, a2, tx, win:WC, lean:reduce ? [0, 0] : lean, k:kk });
+      if (kk > .5 && (FL.level < 4 || rN++ % 3 === 0)){ const nb = tgt.userData.neb, v = tgt.visible; if (nb) tgt.visible = false; cab.rear(scn, cam, yaw, AIM, 66 - 40*smooth(0, 1, clamp(Math.log2(Math.max(d, 1)/4)/4, 0, 1))); tgt.visible = v; } }
+    tag.style.opacity = sky ? 0 : (kk*(1 - smooth(.02, .25, A))*(Math.abs(yaw) < .3 ? 1 : 0)*(1 - BARE.own)).toFixed(2); if (kk > 0){ V3.set(0, 0, -60).project(cam); tag.style.transform = `translate(${((V3.x + 1)/2*cvs.clientWidth).toFixed(1)}px,${((1 - V3.y)/2*cvs.clientHeight).toFixed(1)}px)`; }
+  }
+  let tx = ["0", "0", "0"];
   function openF(d, v, m){
     if (!built) build();
     if (!lst.children.length) lists();
-    open = flyOn = true; size();
+    kc = (m || md) === "fly" ? 1 : 0; yaw = yawT = 0; etaV = etaD = 0; eA = 0; open = flyOn = true; size();
     if (d != null) dI = d; if (v != null) vI = v;
     if (m && m !== md) setMode(m); else pick(dI, vI, true);
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -565,7 +633,7 @@ const FLY = (() => {
   addEventListener("resize", () => { if (open) size(); });
   addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("fly")) closeFly(); } }, true);
   return { open: openF, close, get on(){ return open; }, get u(){ return u; }, get m(){ return md; }, get d(){ return FLY_DEST[dI].id; }, get v(){ return FLY_VEH[vI].id; }, fmt: { fmtT, fmtD, agoT, bp, big },
-           idx: id => FLY_DEST.findIndex(x => x.id === id), vdx: id => FLY_VEH.findIndex(x => x.id === id), go };
+           idx: id => FLY_DEST.findIndex(x => x.id === id), vdx: id => FLY_VEH.findIndex(x => x.id === id), go, get cab(){ return { k:kc, yaw, eta:etaV, ang:spA, earth:home ? home.position.z : 0 }; }, skip(v){ u = uT = v; flying = false; arr = v; hudAny(v); goLab(); } };
 })();
 const chFly = $("chFly");
 function openFly(d, v, m){ chFrom("fly"); closeChapters(); toggleMenu(false); surface(); chFly.classList.add("open"); chFly.setAttribute("aria-hidden", "false");

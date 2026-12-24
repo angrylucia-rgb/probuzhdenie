@@ -9360,5 +9360,19 @@
 "Нажмите на камень — попадёте туда": "Click a gem to go there",
 "Камни на лимбе — станции, под ними — слои погружений. Дуги — разделы из списка ниже. Обод снаружи — практики за 28 дней, сегодня наверху.": "The gems on the rim are stations; below them are the layers of each journey. The arcs are the sections listed below. The outer band is 28 days of practice, with today at the top.",
 " на пути": " on the path",
-"слой открыт": "layer opened"
+"слой открыт": "layer opened",
+"Поверните стрелку скорости — небо изменится": "Turn the speed needle — the sky will change",
+"Приборы кабины": "Cabin instruments",
+"Позади": "Astern",
+"Посмотреть назад: Земля остаётся позади": "Look back: the Earth is behind",
+"Скорость в долях скорости света. Поверните стрелку и посмотрите, как меняется небо": "Speed as a fraction of the speed of light. Turn the needle and watch the sky change",
+"На борту": "On board",
+"На Земле": "On Earth",
+"км/ч": "km/h",
+"км/с": "km/s",
+"сек": "s",
+"ч": "h",
+"сут": "days",
+"◐ Для самого света время в пути не идёт: у фотона нет собственных часов. Небо в окне показано для корабля со скоростью 0,9999 световой: у самого света нет точки зрения.": "◐ For light itself no time passes on the way: a photon has no clock of its own. The sky in the window is shown for a ship at 0.9999 of the speed of light: light has no viewpoint of its own",
+"Расстояние: ": "Distance: "
 }

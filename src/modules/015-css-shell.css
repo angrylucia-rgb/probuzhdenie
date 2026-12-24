@@ -136,3 +136,21 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
   .mini text{font-size:10px}
 }
 @media (max-width:360px){.close,.ch-human .back,.in-panel .back{max-width:calc(100vw - 196px)}}
+/* v221: кабина «Полёта» — счётчик на стекле, подписи приборов, метка цели */
+.fl-dash{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.fl-cab .fl-dash{opacity:1;visibility:visible}
+.fl-dl{position:absolute;padding:0;margin:0;border:0;background:none;border-radius:50%;pointer-events:none}
+.fl-dl[data-k="back"],.fl-dl[data-k="spd"]{pointer-events:auto;cursor:pointer;touch-action:none}
+.fl-dl[hidden]{display:none}
+.fl-dl i{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);font:400 12px/1.2 var(--mono);font-style:normal;letter-spacing:.06em;color:var(--muted);white-space:nowrap;text-shadow:0 0 6px #05060c,0 0 3px #05060c}
+.fl-dl:hover i,.fl-dl[aria-pressed="true"] i{color:var(--brass)}
+.fl-dl:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.fl-tag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0}
+.fl-tag i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(240,200,130,.55)}
+.fl-tag b{position:absolute;left:0;top:26px;transform:translateX(-50%);white-space:nowrap;font:400 17px/1.2 var(--display);color:#f3ddb0;text-shadow:0 0 10px #05060c,0 0 4px #05060c}
+.fl-cab .fl-hud{left:var(--fx);right:auto;top:calc(var(--fy) - var(--fr)*.76);transform:translateX(-50%);width:calc(var(--fr)*1.72);gap:4px;background:radial-gradient(50% 60% at 50% 50%,rgba(4,5,11,.82) 30%,transparent)}
+.fl-cab .fl-t1{font-size:clamp(17px,calc(var(--fr)*.090),36px);max-width:calc(var(--fr)*1.4)}
+.fl-cab .fl-t2{font-size:clamp(14px,calc(var(--fr)*.058),20px)}
+.fl-cab .fl-t3,.fl-cab .fl-t4{letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 8px #05060c,0 0 3px #05060c}
+@media (max-width:760px){.fl-cab .fl-hud{top:calc(var(--fy) - var(--fr)*.68);width:calc(var(--fr)*1.7)}.fl-cab .fl-t1{font-size:16px;max-width:none;white-space:nowrap}.fl-cab .fl-t2{font-size:13px}.fl-cab .fl-t3{display:none}.fl-tag b{top:22px;font-size:15px}}
+@media (min-width:761px){.ch-fly:not(.fl-sky) .fl-rul{right:calc(var(--pad) + 290px)}}

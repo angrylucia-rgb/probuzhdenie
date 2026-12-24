@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-TfxKL9bJ6JmQ2h8TssNg4+8+eJ6nu8Wv1OtyN3MTzdg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-PWevQxnISf6Un6es1X1XZURfQaky6FwRS0vgedqJ6N4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -1570,6 +1570,24 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
   .mini text{font-size:10px}
 }
 @media (max-width:360px){.close,.ch-human .back,.in-panel .back{max-width:calc(100vw - 196px)}}
+/* v221: кабина “Полёта” — счётчик на стекле, подписи приборов, метка цели */
+.fl-dash{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.fl-cab .fl-dash{opacity:1;visibility:visible}
+.fl-dl{position:absolute;padding:0;margin:0;border:0;background:none;border-radius:50%;pointer-events:none}
+.fl-dl[data-k="back"],.fl-dl[data-k="spd"]{pointer-events:auto;cursor:pointer;touch-action:none}
+.fl-dl[hidden]{display:none}
+.fl-dl i{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);font:400 12px/1.2 var(--mono);font-style:normal;letter-spacing:.06em;color:var(--muted);white-space:nowrap;text-shadow:0 0 6px #05060c,0 0 3px #05060c}
+.fl-dl:hover i,.fl-dl[aria-pressed="true"] i{color:var(--brass)}
+.fl-dl:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.fl-tag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0}
+.fl-tag i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(240,200,130,.55)}
+.fl-tag b{position:absolute;left:0;top:26px;transform:translateX(-50%);white-space:nowrap;font:400 17px/1.2 var(--display);color:#f3ddb0;text-shadow:0 0 10px #05060c,0 0 4px #05060c}
+.fl-cab .fl-hud{left:var(--fx);right:auto;top:calc(var(--fy) - var(--fr)*.76);transform:translateX(-50%);width:calc(var(--fr)*1.72);gap:4px;background:radial-gradient(50% 60% at 50% 50%,rgba(4,5,11,.82) 30%,transparent)}
+.fl-cab .fl-t1{font-size:clamp(17px,calc(var(--fr)*.090),36px);max-width:calc(var(--fr)*1.4)}
+.fl-cab .fl-t2{font-size:clamp(14px,calc(var(--fr)*.058),20px)}
+.fl-cab .fl-t3,.fl-cab .fl-t4{letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 8px #05060c,0 0 3px #05060c}
+@media (max-width:760px){.fl-cab .fl-hud{top:calc(var(--fy) - var(--fr)*.68);width:calc(var(--fr)*1.7)}.fl-cab .fl-t1{font-size:16px;max-width:none;white-space:nowrap}.fl-cab .fl-t2{font-size:13px}.fl-cab .fl-t3{display:none}.fl-tag b{top:22px;font-size:15px}}
+@media (min-width:761px){.ch-fly:not(.fl-sky) .fl-rul{right:calc(var(--pad) + 290px)}}
 </style>
 </head>
 <body>
@@ -13412,7 +13430,7 @@ const GUIDE = (() => {
     chTree: () => [["tap", "Click a node to open its branch"], ["drag", "Drag to turn the tree"]].concat(touch ? [] : [["wheel", "Wheel to zoom"]]),
     chThought: () => [["tap", "Click a name to open its card"], ["drag", "Drag to move along time"], touch ? ["pinch", "Pinch to zoom"] : ["wheel", "Wheel to zoom"]],
     chDims: () => split("dmHint"), chBio: () => split("bioHint"), chHuman: () => split("hdHint"),
-    chFly: () => FLY.m === "fly" ? [["tap", "Choose a destination and a vehicle"], ["eye", "Then press “Fly”"]] : [],
+    chFly: () => FLY.m === "fly" ? [["tap", "Choose a destination and a vehicle"], ["eye", "Then press “Fly”"], ["drag", "Turn the speed needle — the sky will change"]] : [],
     chAtl: () => [["drag", "Drag it — it will turn"]].concat(touch ? [] : [["wheel", "Wheel to zoom"]]),
     chCompass: () => CPI.on && document.querySelector(".cp-ans") ? [["tap", "You can answer on the compass too"]] : [],
     chMine: () => MNI.on ? [["tap", "Click a gem to go there"]] : [],
@@ -18517,6 +18535,71 @@ const MINE = (() => {
 function openMine(){ MINE.open(); }
 function closeMine(){ MINE.close(); }
 
+/* ---------- v221: “Полёт” — вид из кабины ----------
+   Купол: круглый иллюминатор в латунной раме, от неё четыре ребра уходят к зрителю. Справа — приборы: иллюминатор назад (настоящий вид второй
+   камерой), указатель скорости, часы на борту и часы на Земле. Приборы стоят лицом к зрителю, поэтому латунь считается в осях самой детали.
+   Чистая модель: что показывать, решает 255-fly.js. */
+const FCAB = (() => {
+  const V3 = THREE.Vector3, D0 = .16, TF = Math.tan(30*Math.PI/180);                 // плоскость рамы — ближе всего, что бывает за бортом, поле зрения 60°
+  const uMs = { value:new THREE.Vector2() }, uWin = { value:new THREE.Color(0, 0, 0) };
+  const NU = { uTi:{ value:0 }, uLum:{ value:1 }, uSL:{ value:0 }, uSwK:{ value:0 }, uLp:{ value:new V3(0, 1e3, 0) }, uLk:{ value:0 }, uMs, uYb:{ value:0 }, uSc:{ value:1 }, uWin };
+  function bm(o){ const m = BRASS.mat({ nv:2, ...o, u:NU }); m.transparent = true;   // рисуется последней: туманности ложатся на небо, а не на раму
+    m.vertexShader = `varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR; void main(){ vP = vW = position; vN = normal; vR = ${o.lin ? "vec3(1.0, 0.0, 0.0)" : "vec3(position.x, 0.0, position.z)"}; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`;
+    // свет снаружи ложится на внутреннюю кромку: у Земли голубой, у звезды — её цвета
+    m.fragmentShader = m.fragmentShader.replace("cameraPosition - vW", "vec3(0.0, 30.0, 14.0) - vW").replace("uniform vec3 uTone, uLp;", "uniform vec3 uTone, uLp, uWin;").replace("gl_FragColor = vec4(col*uLum*uDim, uOpacity);", `float wi = max(0.0, dot(normalize(vN), normalize(vec3(-vP.x, ${o.win || "0.0"}, -vP.z) + 1e-4))); gl_FragColor = vec4(col*uLum*uDim + uTone*uWin*wi*wi, 1.0);`);
+    if (o.fade) m.fragmentShader = m.fragmentShader.replace("gl_FragColor = vec4(col", "col *= mix(1.0, 0.10, smoothstep(13.0, 21.0, abs(vP.z))); gl_FragColor = vec4(col");
+    return m; }
+  const mesh = (g, m, ro) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = ro || 40; return x; };
+  // a(η): место стрелки скорости; шкала по быстроте — у самой скорости света деления сжимаются, а конца у шкалы нет
+  const angE = e => (-135 + 270*e/(e + 1.5))*Math.PI/180, etaA = a => { const q = clamp((a*180/Math.PI + 135)/270, 0, .93); return 1.5*q/(1 - q); };
+  function make(rend, EN){
+    const rig = new THREE.Group(), cab = new THREE.Group(), front = new THREE.Group(); rig.add(cab); cab.add(front);
+    const bronze = bm({ tone:[.86, .58, .34], dim:.72, win:"0.0" }), vein = bm({ tone:[.86, .58, .34], dim:.72, lin:true, fade:true }), gold = bm({ tone:[1.0, .80, .48], dim:.95 }), pale = bm({ tone:[1.0, .87, .64] }), dark = bm({ tone:[.40, .36, .36], dim:.55, lin:true, fade:true });
+    // рама: внутренний скос, ступень, наружный борт; двенадцать болтов
+    const fr = new THREE.Group(); fr.rotation.x = Math.PI/2; front.add(fr); const seg = mobile ? 120 : 220;
+    fr.add(mesh(BRASS.ring([[10.0,-1.1],[10.0,-.30],[10.10,-.12],[10.22,-.04],[10.30,-.16],[10.62,-.16],[10.70,.10],[10.82,.20],[11.62,.20],[11.74,.08],[11.74,-.9]], seg), gold));
+    { const P = [], N = [], I = []; const c = BRASS.ring([[.19, 0], [.19, .10], [.15, .14], [.001, .14]], 14), p = c.attributes.position, n = c.attributes.normal; for (let i = 0; i < 24; i++){ const a = (i + .5)/24*TAU, b = P.length/3; for (let j = 0; j < p.count; j++){ P.push(p.getX(j) + Math.sin(a)*11.22, p.getY(j) + .20, p.getZ(j) - Math.cos(a)*11.22); N.push(n.getX(j), n.getY(j), n.getZ(j)); } for (let j = 0; j < c.index.count; j++) I.push(c.index.getX(j) + b); } fr.add(mesh(BRASS.geo(P, N, I), pale)); }
+    // четыре ребра (сверху и снизу — кнопки и шкала): гранёные балки с латунной жилой, наружный конец ближе к зрителю
+    const rs = (w, h, r0, r1) => { const s = new THREE.Shape(); s.moveTo(-w, r0); s.lineTo(-w*1.9, r1); s.lineTo(w*1.9, r1); s.lineTo(w, r0); s.closePath(); return BRASS.flat(s, h, .10, 2); };
+    const gA = rs(.62, .7, 11.2, 46), gB = rs(.13, .16, 11.6, 46); for (const i of [1, 2, 4, 5]){ const h = new THREE.Group(), t = new THREE.Group(); h.rotation.y = i/6*TAU; t.position.z = -11.2; t.rotation.x = .34; const a = mesh(gA, dark), b = mesh(gB, vein); a.position.set(0, -.55, 11.2); b.position.set(0, .28, 11.2); t.add(a, b); h.add(t); fr.add(h); }
+    // стена кабины: тёмный металл с прозрачностью тонированного стекла, у рамы — свет из окна и тень от борта
+    const wall = mesh(BRASS.ring([[70, -.95], [11.3, -.95]], 96), new THREE.ShaderMaterial({ uniforms:{ uWin, uK:{ value:1 } }, transparent:true, depthWrite:false, side:THREE.DoubleSide, vertexShader:`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+      fragmentShader:`uniform vec3 uWin; uniform float uK; varying vec3 vP; void main(){ float r = length(vP.xz), e = exp(-(r - 11.6)*0.20); vec3 c = vec3(0.0052, 0.0060, 0.0125) + vec3(0.020, 0.0135, 0.0075)*e + uWin*e*0.10; c *= 0.55 + 0.45*smoothstep(11.5, 13.2, r); gl_FragColor = vec4(c, uK*mix(0.90, 0.97, e)); }` }), 38); fr.add(wall);
+    // стекло: едва заметный отблеск
+    const gl = mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:{ uMs, uK:{ value:1 } }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, vertexShader:`varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position.xy*10.05, 0.0, 1.0); }`,
+      fragmentShader:`uniform vec2 uMs; uniform float uK; varying vec2 vQ; void main(){ float l = length(vQ); if (l > 1.0) discard; vec2 p = vQ - vec2(-0.34 + uMs.x*0.10, 0.40 - uMs.y*0.08); float a = smoothstep(0.62, 0.20, length(p*vec2(0.75, 1.5)))*smoothstep(0.98, 0.80, l), b = smoothstep(0.90, 0.99, l)*smoothstep(1.0, 0.97, l)*max(0.0, dot(normalize(vQ), normalize(vec2(-0.5, 0.8)))); gl_FragColor = vec4(vec3(0.70, 0.80, 1.0)*(a*0.014 + b*0.10)*uK, 1.0); }` }), 50); front.add(gl);
+    // ---- приборы ----
+    const D = {}, bez = BRASS.ring([[1.0,-.24],[1.0,.0],[1.04,.07],[1.10,.10],[1.18,.07],[1.23,-.02],[1.23,-.30]], 72), rim = bm({ tone:[1.0, .78, .46], win:"0.6" }), blue = bm({ tone:[.12, .30, 1.0], dim:4.5 }), hub = BRASS.ring([[.10, 0], [.10, .10], [.07, .14], [.001, .15]], 20);
+    const faceM = tex => { const m = new THREE.ShaderMaterial({ uniforms:{ uT:{ value:tex }, uMs, uG:{ value:1 }, uH:{ value:0 } }, vertexShader:`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+      fragmentShader:`uniform sampler2D uT; uniform vec2 uMs; uniform float uG, uH; varying vec3 vP; void main(){ vec2 p = vec2(vP.x, -vP.z); float l = length(p); vec3 c = texture2D(uT, p*0.5 + 0.5).rgb; c = uG > 0.5 ? c*c*3.4 + c*0.35 : c*1.05; c *= 1.0 - 0.55*smoothstep(0.72, 1.0, l); vec2 q = p - vec2(-0.30 + uMs.x*0.12, 0.42 - uMs.y*0.10); c += vec3(0.80, 0.88, 1.0)*smoothstep(0.60, 0.10, length(q*vec2(0.8, 1.7)))*0.035 + vec3(1.0, 0.78, 0.42)*uH*0.05*smoothstep(0.4, 1.0, l); gl_FragColor = vec4(c, 1.0); }` }); return m; };
+    const hand = (L, w, t) => { const g = new THREE.Group(); g.add(mesh(IKIT.blade([[.0, -t], [w, 0], [w*.7, L*.5], [.004, L]], .035, 1), blue)); g.add(mesh(hub, pale)); g.position.y = .02; return g; };
+    const cvT = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { c, t, k:"" }; };
+    const rt = new THREE.WebGLRenderTarget(mobile ? 224 : 320, mobile ? 224 : 320, { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter }), rcam = new THREE.PerspectiveCamera(66, 1, .2, 3000);
+    for (const id of ["back", "spd", "ship", "earth"]){ const g = new THREE.Group(), h = new THREE.Group(); h.rotation.x = Math.PI/2; g.add(h); h.add(mesh(bez, rim)); const o = D[id] = { g, h, x:0, y:0, r:0, on:true }; if (id === "back"){ o.m = faceM(rt.texture); o.m.uniforms.uG.value = 0; } else { o.cv = cvT(); o.m = faceM(o.cv.t); o.hand = hand(id === "spd" ? .80 : .70, id === "spd" ? .055 : .045, .20); h.add(o.hand); } const f = mesh(BRASS.ring([[1.02, 0], [.001, 0]], 56), o.m, 41); f.position.y = -.10; h.add(f); cab.add(g); }
+    const F = "Forum, Georgia, serif", C = 128;
+    function base(x, n, big){ x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createRadialGradient(C, C*.8, 10, C, C, 134); g.addColorStop(0, "#1a2238"); g.addColorStop(1, "#080b16"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#c9994f"; for (let i = 0; i < n; i++){ x.save(); x.translate(C, C); x.rotate(i/n*TAU); const b = i % big === 0; x.fillRect(b ? -2.5 : -1, -118, b ? 5 : 2, b ? 16 : 8); x.restore(); } }
+    function speedFace(){ const { c, t } = D.spd.cv, x = c.getContext("2d"); base(x, 0, 1); x.strokeStyle = "#8f6c36"; x.lineWidth = 2; x.beginPath(); x.arc(C, C, 113, (-225)*Math.PI/180, 45*Math.PI/180); x.stroke();
+      for (let i = 0; i <= 30; i++){ x.save(); x.translate(C, C); x.rotate((-135 + 9*i)*Math.PI/180); x.fillStyle = "#7a5d33"; x.fillRect(-1, -117, 2, 8); x.restore(); }
+      for (const [b, l] of [[0, "0"], [.5, "½"], [.9, EN ? ".9" : "0,9"], [.99, ""], [.9999, ""], [1, "c"]]){ const a = b === 1 ? 135*Math.PI/180 : angE(Math.atanh(b)); x.save(); x.translate(C, C); x.rotate(a); x.fillStyle = b === 1 ? "#ffe2a8" : "#e0b468"; x.fillRect(-2.5, -118, 5, 18); x.translate(0, -78); x.rotate(-a); x.font = `400 ${b === 1 ? 46 : 38}px ${F}`; if (l) x.fillText(l, 0, 0); x.restore(); }
+      t.needsUpdate = true; }
+    const spd0 = document.createElement("canvas"); spd0.width = spd0.height = 256;
+    // число под осью: перерисовываем, только когда текст сменился
+    function text(o, s, sub){ const k = s + "|" + (sub || ""); if (o.cv.k === k) return; o.cv.k = k; const x = o.cv.c.getContext("2d"); if (o === D.spd){ x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(spd0, 0, 0); } else base(x, 60, 5); x.textAlign = "center"; x.textBaseline = "middle"; const [a, b] = s.split("\n"); let z = o === D.spd ? 38 : 54; x.font = `400 ${z}px ${F}`; const w = x.measureText(a).width; const lim = o === D.spd ? 116 : 160; if (w > lim) z *= lim/w; x.font = `400 ${z}px ${F}`; x.fillStyle = "#fff0cf"; const y = o === D.spd ? (b ? 199 : 214) : 176; x.fillText(a, C, y); if (b){ x.font = `400 ${o === D.spd ? 25 : 32}px ${F}`; x.fillStyle = "#dcc89c"; x.fillText(b, C, y + (o === D.spd ? 27 : 33)); } o.cv.t.needsUpdate = true; }
+    speedFace(); spd0.getContext("2d").drawImage(D.spd.cv.c, 0, 0);
+    let w = 1, h = 1, cx = 0, cy = 0, R = 100, port = false, k = 1;
+    const at = (o, px, py, r, d) => { d = d || D0; const u = h/2/(TF*d); o.position.set((px - cx)/u, -(py - cy)/u, -d); o.scale.setScalar(r/u); };
+    // место на экране: окно по центру свободной части, приборы — столбцом у правого края
+    function layout(W, H, X, Y, reg){ w = W; h = H; cx = X; cy = Y; port = reg.port; const r = port ? 28 : clamp(H*.058, 36, 56), st = r*2.46 + 24, col = port || H < 740 ? ["back", "spd"] : ["back", "spd", "ship", "earth"]; R = port ? Math.min(W*.43, (reg.bot - reg.top)/2/1.10) : Math.max(W*.16, Math.min(H*.40, (Y - reg.top)/1.16, (W - X - r*2.46 - reg.pad - 8)/1.18, (X - reg.left - 6)/1.18)); const x = W - reg.pad - r*1.23, y0 = Math.max(112 + r, Y - st*(col.length - 1)/2 - 8);
+      for (const id in D){ const o = D[id], i = col.indexOf(id); o.on = i >= 0; o.g.visible = o.on; if (!o.on) continue; o.x = port && !i ? reg.pad + r*1.23 : x; o.y = port ? reg.bot - r*1.24 - 10 : y0 + i*st; o.r = r; at(o.g, o.x, o.y, r, D0*.62); } place(); return { R, D }; }
+    function place(){ at(front, cx, cy, R/10*(1 + (1 - k)*1.9)); front.visible = k > .01; for (const id in D) D[id].g.visible = D[id].on && k > .5; }
+    // s: { ang, a1, a2 — обороты часов, tx: [скорость, борт, Земля], win, lean, k }
+    function upd(s){ uMs.value.set(s.lean[0], s.lean[1]); uWin.value.copy(s.win); if (s.k !== k){ k = s.k; place(); } gl.material.uniforms.uK.value = wall.material.uniforms.uK.value = k; D.spd.hand.rotation.y = -s.ang; D.ship.hand.rotation.y = -s.a1*TAU; D.earth.hand.rotation.y = -s.a2*TAU; if (D.spd.on) text(D.spd, s.tx[0]); if (D.ship.on){ text(D.ship, s.tx[1]); text(D.earth, s.tx[2]); } }
+    // вид назад — второй камерой, без самой кабины; aim — куда смотреть, fov — поле зрения
+    function rear(scn, cam, yaw, aim, fov){ if (!D.back.on || k < .5) return; rcam.position.copy(cam.position); if (aim && yaw < .01) rcam.lookAt(aim); else rcam.rotation.set(0, yaw + Math.PI, 0); if (Math.abs(rcam.fov - fov) > .05){ rcam.fov = fov; rcam.updateProjectionMatrix(); } rcam.updateMatrixWorld(); const v = rig.visible, ac = rend.autoClear, t = rend.getRenderTarget(); rig.visible = false; rend.autoClear = true; rend.setRenderTarget(rt); rend.render(scn, rcam); rend.setRenderTarget(t); rend.autoClear = ac; rig.visible = v; }
+    return { rig, D, layout, upd, rear, rcam, hover(id, on){ D[id].m.uniforms.uH.value = on ? 1 : 0; }, get R(){ return R; }, get ang(){ return Math.atan(R/(h/2)*TF); }, get c(){ return [cx, cy]; }, get port(){ return port; }, free(){ rt.dispose(); for (const id in D) if (D[id].cv) D[id].cv.t.dispose(); } };
+  }
+  return { make, angE, etaA };
+})();
 /* ---------- v205: объёмные туманности ----------
    Облако — не россыпь точек, а объём: в трёхмерной текстуре лежат пыль и газ, во второй — свет, дошедший до каждой
    ячейки от звёзд сквозь пыль (поэтому края светятся, а за столпами — тень). Луч из камеры идёт сквозь объём и копит
@@ -18859,11 +18942,13 @@ const FLY = (() => {
     return vec3(r, g, b); }`;
   const FRAGP = `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float g = smoothstep(0.5, 0.0, r); g *= g; if (g*vA < 0.003) discard; gl_FragColor = vec4(vC, g*vA); }`;
   function starField(){
-    const N = Math.round(7000*Q), P = new Float32Array(N*3), TT = new Float32Array(N), M = new Float32Array(N);
+    const N = Math.round(10500*Q), P = new Float32Array(N*3), TT = new Float32Array(N), M = new Float32Array(N);
     for (let i = 0; i < N; i++){ const z = Math.random()*2 - 1, a = Math.random()*TAU, r = Math.sqrt(1 - z*z);
       P[i*3] = Math.cos(a)*r; P[i*3 + 1] = Math.sin(a)*r; P[i*3 + 2] = z;
+      // v221: Млечный Путь — каждая третья звезда жмётся к наклонной полосе
+      const mw = i % 3 === 0; if (mw){ const b = (Math.random() + Math.random() + Math.random() - 1.5)*.17, x = Math.cos(a)*Math.cos(b), y = Math.sin(b), q = Math.sin(a)*Math.cos(b); P[i*3] = x*.80 - y*.60; P[i*3 + 1] = x*.60*.8 + y*.80*.8 + q*.6; P[i*3 + 2] = q*.8 - (x*.60 + y*.80)*.6; }
       const k = Math.random(); TT[i] = k < .55 ? 3000 + Math.random()*2500 : k < .85 ? 5000 + Math.random()*2500 : 7500 + Math.random()*22000;
-      M[i] = Math.pow(Math.random(), 4)*1.6 + .12; }
+      M[i] = mw ? Math.pow(Math.random(), 6)*.9 + .10 : Math.pow(Math.random(), 4)*1.6 + .12; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aT", new THREE.BufferAttribute(TT, 1)); g.setAttribute("aM", new THREE.BufferAttribute(M, 1));
     const m = new THREE.ShaderMaterial({ uniforms: { uEta: { value: 0 }, uPR: PX, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute float aT; attribute float aM; uniform float uEta; uniform float uPR; uniform float uOp; varying vec3 vC; varying float vA; ${BB}
@@ -18978,23 +19063,57 @@ const FLY = (() => {
     stars = starField(); scn.add(stars);
     dust = dustTube(); scn.add(dust);
     cmb = glow(0xff9050, 3, 0); cmb.position.set(0, 0, -40); scn.add(cmb);
+    // v221: кабина, Земля за бортом, “бледно-голубая точка” и огонёк цели
+    cab = FCAB.make(rend, EN); scn.add(cab.rig); cam.rotation.order = "YXZ";
+    home = earthBody({ sun:new THREE.Vector3(-.80, .58, .10) }); home.rotation.set(-.15, -.55, .08, "YXZ"); scn.add(home); EMAP.want();
+    dot = glow(0xa8ccff, 1, 0); scn.add(dot); lead = glow(0xffffff, 1.6, 0); lead.position.set(0, 0, -60); scn.add(lead); vKey = "";
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
   function teardown(){
     // освобождаем видеопамять и сам контекст: глава — гость, а не жилец
     if (!built) return;
     if (tgt && tgt.userData.neb) tgt.userData.neb.free();
+    cab.free();
     scn.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); });   // текстуры (карты тел, GLOW) общие — их не трогаем
-    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = null; built = false; tgtKind = "";
+    FL.free(); FL = null; rend.dispose(); rend.forceContextLoss(); rend = scn = cam = stars = dust = cmb = tgt = cab = home = dot = lead = null; built = false; tgtKind = "";
     // у потерянного контекста холст повторно не оживить — ставим свежий
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
   // сдвиг кадра от панели; в режиме “без текста” (v208) предмет встаёт по центру
-  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.18*bk : 0, w, h); cam.updateProjectionMatrix(); }
+  // v221: в кабине окно стоит чуть выше середины, на телефоне — между шапкой и карточкой
+  let cab = null, home = null, dot = null, lead = null, kc = 1, vKey = "";
+  const vk = () => BARE.k.toFixed(3) + (SHEET.on ? SHEET.y.toFixed(0) : "") + kc.toFixed(3);
+  function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k, k = kc*kc*(3 - 2*kc), pad = clamp(w*.03, 16, 40), top = port ? 58 : 60; vKey = vk();
+    const bot = port ? (SHEET.on ? Math.max(SHEET.y, h*.40) : h*.44) - 34 : h - 90, ox = port ? 0 : -w*.16*bk, oy = port ? h*.18*bk*(1 - k) + (h/2 - (top + bot)/2)*(1 - BARE.own)*k : h*.05*bk*k, X = w/2 - ox, Y = h/2 - oy;
+    cam.setViewOffset(w, h, ox, oy, w, h); cam.updateProjectionMatrix();
+    const L = cab.layout(w, h, X, Y, { port, pad, top, bot:bot + (h - 40 - bot)*(port ? BARE.own : 0), left:port ? 0 : (pad + Math.min(460, w*.36))*bk }), st = box.style; st.setProperty("--fx", X.toFixed(1) + "px"); st.setProperty("--fy", Y.toFixed(1) + "px"); st.setProperty("--fr", L.R.toFixed(1) + "px");
+    for (const id in dl){ const o = L.D[id], b = dl[id]; b.hidden = !o.on; if (o.on){ const q = o.r*1.24; b.style.cssText = `left:${(o.x - q).toFixed(1)}px;top:${(o.y - q).toFixed(1)}px;width:${(q*2).toFixed(1)}px;height:${(q*2).toFixed(1)}px`; } } }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; vo(); if (lst.children.length) rulLab(); }
 
   /* ---------- интерфейс ---------- */
+  // v221: приборы кабины — кнопки поверх нарисованных латунных кругов, и метка цели на стекле
+  const dash = document.createElement("div"), dl = {}; dash.className = "fl-dash"; dash.setAttribute("role", "group"); dash.setAttribute("aria-label", EN ? "Cabin instruments" : "Cabin instruments");
+  for (const [id, a, l, tag] of [["back", EN ? "Astern" : "Astern", EN ? "Look back: the Earth is behind" : "Look back: the Earth is behind", "button"], ["spd", EN ? "Speed" : "Speed", EN ? "Speed as a fraction of the speed of light. Turn the needle and watch the sky change" : "Speed as a fraction of the speed of light. Turn the needle and watch the sky change", "div"], ["ship", EN ? "On board" : "On board", "", "span"], ["earth", EN ? "On Earth" : "On Earth", "", "span"]]){
+    const b = document.createElement(tag); b.className = "fl-dl"; b.dataset.k = id; b.innerHTML = `<i>${esc(a)}</i>`; if (l) b.setAttribute("aria-label", l); if (tag !== "span"){ b.dataset.hover = ""; b.title = l; for (const e of ["pointerenter", "focus"]) b.addEventListener(e, () => cab && cab.hover(id, true)); for (const e of ["pointerleave", "blur"]) b.addEventListener(e, () => cab && cab.hover(id, false)); } dl[id] = b; dash.appendChild(b); }
+  const tag = document.createElement("div"); tag.className = "fl-tag"; tag.setAttribute("aria-hidden", "true"); tag.innerHTML = "<i></i><b></b>"; box.insertBefore(tag, $("flyHud")); box.insertBefore(dash, $("flyHud").nextSibling);
+  // взгляд назад и проба скорости: на стоянке стрелку можно повернуть рукой — небо ответит
+  let yaw = 0, yawT = 0, etaD = 0, tD = 0, drag = false, etaV = 0, spA = -135*Math.PI/180, a1 = 0, a2 = 0, eA = 0, sP = 0, txT = 0, rN = 0; const lean = [0, 0], leanT = [0, 0];
+  const look = v => { yawT = v ? Math.PI : 0; dl.back.setAttribute("aria-pressed", String(!!v)); };
+  dl.back.setAttribute("aria-pressed", "false"); dl.back.onclick = () => look(!yawT);
+  { const b = dl.spd; b.tabIndex = 0; b.setAttribute("role", "slider"); b.setAttribute("aria-valuemin", "0"); b.setAttribute("aria-valuemax", "100");
+    const set = e => { etaD = e < .02 ? 0 : Math.min(16, e); tD = 2.6; const v = Math.tanh(etaD)*100; b.setAttribute("aria-valuenow", v.toFixed(0)); b.setAttribute("aria-valuetext", spdT(Math.tanh(etaD), etaD).replace("\n", " ")); };
+    const mv = e => { const q = b.getBoundingClientRect(), x = e.clientX - q.left - q.width/2, y = e.clientY - q.top - q.height/2; if (Math.hypot(x, y) < 6) return; let a = Math.atan2(x, -y); if (Math.abs(a) > 2.36) a = etaD > 1.5 ? 2.36 : -2.36; set(FCAB.etaA(a)); };
+    b.addEventListener("pointerdown", e => { if (flying) return; drag = true; try { b.setPointerCapture(e.pointerId); } catch(_){} mv(e); e.preventDefault(); b.focus({ preventScroll:true }); });
+    b.addEventListener("pointermove", e => { if (drag) mv(e); }); for (const t of ["pointerup", "pointercancel"]) b.addEventListener(t, () => { drag = false; });
+    b.addEventListener("keydown", e => { const d = { ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1 }[e.key]; if (!d || flying) return; e.preventDefault(); e.stopPropagation(); set(Math.max(0, etaD + d*(etaD < 3 ? .25 : .6))); tD = 6; }); }
+  addEventListener("pointermove", e => { if (!open || reduce || e.pointerType === "touch") return; leanT[0] = e.clientX/innerWidth*2 - 1; leanT[1] = e.clientY/innerHeight*2 - 1; }, { passive:true });
+  // надписи на циферблатах: число и под ним единица
+  const nines = om => Math.min(14, Math.floor(-Math.log10(om)));
+  function spdT(b, e){ if (b <= 0) return "0"; if (b < .01){ const v = b*FLY_C; return v*3600 < 5000 ? nfi(v*3600) + "\n" + (EN ? "km/h" : "km/h") : nf(v) + "\n" + (EN ? "km/s" : "km/s"); }
+    if (e > 50) return "c"; if (b < .999) return nf(b, 3) + " c"; const n = nines(2*Math.exp(-2*e)); return n > 5 ? "≈ c" : (EN ? "0." : "0,") + "9".repeat(n) + " c"; }
+  function clkT(s){ if (!(s >= 1)) return "0"; if (s < 60) return nfi(s) + "\n" + (EN ? "s" : "s"); if (s < 3600) return nfi(s/60) + "\n" + (EN ? "min" : "min"); if (s < 172800) return nf(s/3600) + "\n" + (EN ? "h" : "h"); if (s < FLY_YR*2) return nf(s/86400) + "\n" + (EN ? "days" : "days");
+    const w = big(s/FLY_YR).split(/ (?=[^\d]+$)/), y = EN ? "yr" : "years"; return w[0] + "\n" + (w[1] ? w[1] + " " : "") + y; }
   const lst = $("flyDest"), vbox = $("flyVeh"), card = $("flyCard"), hud = $("flyHud"), rul = $("flyRul"), modes = $("flyModes"), ret = $("flyRet");
   const LO = 5, HI = 23.7, xOf = km => clamp((Math.log10(Math.max(km, 1e5)) - LO)/(HI - LO), 0, 1);
   // v187: три режима главы — “Сколько лететь” (fly), “Свет из прошлого” (sky), “Звезда рождения” (born)
@@ -19051,7 +19170,7 @@ const FLY = (() => {
       <h3>${edge ? esc(EN ? "Unreachable" : "Out of reach") : esc(fmtT(R.T))}</h3>
       <p class="tm-ago2">${esc(fmtD(D.km))}</p>`;
     if (V.acc && !edge) h += `<div class="fl-clk"><div><span class="mono">${esc(EN ? "on board" : "on the ship")}</span><b>${esc(fmtT(R.tau))}</b></div><div><span class="mono">${esc(EN ? "on Earth" : "on Earth")}</span><b>${esc(fmtT(R.T))}</b></div></div>`;
-    else if (V.beta === 1 && !edge) h += `<p class="tm-pr">${esc(EN ? "◐ For light itself no time passes on the way: a photon has no clock of its own." : "◐ For light itself no time passes on the way: a photon has no clock of its own.")}</p>`;
+    else if (V.beta === 1 && !edge) h += `<p class="tm-pr">${esc(EN ? "◐ For light itself no time passes on the way: a photon has no clock of its own. The sky in the window is shown for a ship at 0.9999 of the speed of light: light has no viewpoint of its own." : "◐ For light itself no time passes on the way: a photon has no clock of its own. The sky in the window is shown for a ship at 0.9999 of the speed of light: light has no viewpoint of its own")}</p>`;
     else if (V.beta && !edge) h += `<p class="tm-pr">${esc((EN ? "On board, time runs slower: " : "On board, time runs slower: ") + fmtT(R.tau))}</p>`;
     if (edge) h += `<p class="tm-lead">${esc(EN ? "Even light that leaves today will never reach it: the expansion of the Universe carries the far regions away faster than light can close the gap. Light can still overtake only what is now closer than about 16 billion light years — the cosmic event horizon ●." : "Even light leaving today will never get there: expansion carries distant regions away faster than light closes the gap. Only what is now closer than ≈16 billion light-years can be reached — the cosmological event horizon ●.")}</p>`;
     else {
@@ -19179,29 +19298,33 @@ const FLY = (() => {
   function pick(d, v, user){
     dI = d; vI = v; sync(); result();
     const D = curD(); if (D.map) BMAP.want(D.map);
-    if (user){ u = uT = 0; flying = false; arr = 0; hudAny(0); goLab(); }
+    if (user){ u = uT = 0; flying = false; arr = 0; a1 = a2 = 0; look(false); hudAny(0); goLab(); } tag.lastChild.textContent = D.nm;
   }
   const hudAny = p => md === "sky" ? hudSky(p) : md === "born" ? hudBorn(p) : hudSet(p);
   function hudSet(p){
     const D = FLY_DEST[dI], V = FLY_VEH[vI], L = Math.log(1 + D.km/1000), s = D.km*(Math.exp(p*L) - 1)/(Math.exp(L) - 1), R = at(s, D.km, V);
-    const T = R.T, edge = D.kind === "edge";
+    const T = R.T, edge = D.kind === "edge"; R.s = edge ? Math.min(s, 1.6e10*FLY_LY) : s;
     if (edge){
       // к краю путь обрывается на горизонте событий (≈16 млрд световых лет ●): дальше расширение уносит быстрее света
       const sc = Math.min(s, 1.6e10*FLY_LY);
       hud.querySelector(".fl-t1").textContent = EN ? "Unreachable" : "Out of reach";
       hud.querySelector(".fl-t2").textContent = EN ? "The expansion outruns any ship" : "The expansion outruns any ship";
-      hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Distance covered: ") + fmtD(sc) + (sc < s ? (EN ? " — beyond lies the event horizon" : " — beyond lies the event horizon") : (EN ? " of " : " of ") + fmtD(D.km));
+      hud.querySelector(".fl-t3").textContent = !flying && u <= 0 ? (EN ? "Distance: " : "Distance: ") + fmtD(D.km) : (EN ? "Covered: " : "Distance covered: ") + fmtD(sc) + (sc < s ? (EN ? " — beyond lies the event horizon" : " — beyond lies the event horizon") : (EN ? " of " : " of ") + fmtD(D.km));
       hud.querySelector(".fl-t4").textContent = "";
       const ship = $("flyShip"); if (ship) ship.style.left = (xOf(sc)*100).toFixed(2) + "%";
       rul.querySelectorAll(".fl-m").forEach(m => m.classList.toggle("past", FLY_DEST[+m.dataset.i].km <= sc*1.0001 && p > 0));
       hud.classList.toggle("edge", p > .98);
       return R;
     }
+    if (!flying && u <= 0){                                                      // v221: на стоянке — сколько займёт весь путь, а не “мгновенно”
+      const F = at(D.km, D.km, V); hud.querySelector(".fl-t1").textContent = (EN ? "Time on the way: " : "Travel time: ") + fmtT(F.T);
+      hud.querySelector(".fl-t2").textContent = V.acc ? (EN ? "On board: " : "On board: ") + fmtT(F.tau) : V.beta === 1 ? (EN ? "On board: no time" : "On board: no time passes") : ""; hud.querySelector(".fl-t3").textContent = (EN ? "Distance: " : "Distance: ") + fmtD(D.km);
+    } else {
     hud.querySelector(".fl-t1").textContent = (EN ? "Time on the way: " : "Travel time: ") + fmtT(T);
     hud.querySelector(".fl-t2").textContent = V.acc ? (EN ? "On board: " : "On board: ") + fmtT(R.tau) : V.beta === 1 ? (EN ? "On board: no time" : "On board: no time passes") : "";
-    hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Distance covered: ") + fmtD(s) + (EN ? " of " : " of ") + fmtD(D.km);
+    hud.querySelector(".fl-t3").textContent = (EN ? "Covered: " : "Distance covered: ") + fmtD(s) + (EN ? " of " : " of ") + fmtD(D.km); }
     const b = Math.tanh(R.eta), om = 2*Math.exp(-2*R.eta);   // 1 − β без потери точности
-    hud.querySelector(".fl-t4").textContent = V.acc && R.eta > .01 ? "v = " + (b < .999 ? nf(b*100, 3) + "% c" : (EN ? "0." : "0,") + "9".repeat(Math.min(14, Math.floor(-Math.log10(om)))) + " c") + " · γ = " + big(Math.cosh(R.eta)) : "";
+    hud.querySelector(".fl-t4").textContent = etaD > 0 && !flying ? "v = " + spdT(Math.tanh(etaD), etaD).replace("\n", " ") + " · γ = " + big(Math.cosh(etaD)) : V.acc && R.eta > .01 ? "v = " + (b < .999 ? nf(b*100, 3) + "% c" : (EN ? "0." : "0,") + "9".repeat(Math.min(14, Math.floor(-Math.log10(om)))) + " c") + " · γ = " + big(Math.cosh(R.eta)) : "";
     const ship = $("flyShip"); if (ship) ship.style.left = (xOf(s)*100).toFixed(2) + "%";
     rul.querySelectorAll(".fl-m").forEach(m => m.classList.toggle("past", FLY_DEST[+m.dataset.i].km <= s*1.0001 && p > 0));
     hud.classList.toggle("edge", edge && p > .98);
@@ -19210,7 +19333,7 @@ const FLY = (() => {
   function go(){
     if (md === "born" && !born){ $("flyBY").focus(); return; }
     if (!flying && u >= 1){ u = uT = 0; arr = 0; }
-    flying = true; uT = 1; goLab();
+    flying = true; uT = 1; etaD = tD = 0; look(false); goLab();
     try { Music.portal(true); } catch(e){}
     if (md === "fly") jrMark("fly", FLY_DEST[dI].id + ":" + FLY_VEH[vI].id, FLY_DEST[dI].nm);
     else if (md === "sky") jrMark("sky", FLY_DEST[dI].id, FLY_DEST[dI].nm);
@@ -19230,16 +19353,18 @@ const FLY = (() => {
     if (tgtKind !== D.id + (BMAP.has(D.map) ? "+" : "")){ if (tgt){ scn.remove(tgt); if (tgt.userData.neb) tgt.userData.neb.free(); tgt.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } tgt = makeTarget(D); tgt.position.set(0, 0, -18); scn.add(tgt); tgtKind = D.id + (BMAP.has(D.map) ? "+" : ""); }
     const aim = sky ? (u > 0 ? smooth(0, .15, p) : 0) : 0;
     if (sky) arr += ((.3 + .7*aim) - arr)*Math.min(1, dt*3);
-    else arr += ((p > .82 ? 1 : 0) - arr)*Math.min(1, dt*(p > .82 ? 1.2 : 4));
+    else arr += ((D.kind === "edge" ? (p > .82 ? 1 : 0) : Math.pow(clamp((p - .84)/.16, 0, 1), 1.5)) - arr)*Math.min(1, dt*(D.kind === "edge" && p > .82 ? 1.2 : 5));   // v221: цель растёт из точки на подлёте
     const A = smooth(0, 1, arr);
-    tgt.scale.setScalar(Math.exp((A - 1)*3.2)); tgt.rotation.y += dt*.05;
+    tgt.scale.setScalar(Math.exp((A - 1)*(sky ? 3.2 : 4.4))); tgt.rotation.y += dt*.05;
     tgt.traverse(o => { if (o.isPoints && o.material.uniforms.uT){ o.material.uniforms.uA.value = A; o.material.uniforms.uT.value = now/1000; } });
     for (const [g, op] of tgt.userData.parts) g.material.opacity = op*A;
     if (tgt.userData.mesh){ bodyA(tgt.userData.mesh, A); tgt.userData.mesh.material.uniforms.uSpin.value = now/1000*.05; }
     if (tgt.userData.star) tgt.userData.star.userData.show(A);
     if (tgt.userData.pulsar) tgt.userData.pulsar.material.opacity = A*(.4 + .6*Math.max(0, Math.sin(now/1000*TAU*3)));   // ✧ мигание — замедленный пульсар (настоящий — 30 раз в секунду)
     // небо: аберрация и Доплер — только в режиме 1 g (и чуть-чуть у паруса); у остальных скоростей звёзды неподвижны
-    const eta = sky ? 0 : V.acc ? R.eta : V.beta && V.beta < 1 && u > 0 && u < 1 ? R.eta : 0;
+    // v221: и для света — но небо показано для 0,9999 скорости света; на стоянке скорость можно задать рукой
+    if (tD > 0 && !drag){ tD -= dt; if (tD <= 0) etaD = 0; }
+    const run = u > 0 && u < 1, eT = sky ? 0 : !run && etaD > 0 ? etaD : V.acc ? R.eta : V.beta && run ? R.eta*smooth(0, .34, u)*(1 - smooth(.86, .98, u)) : 0; etaV += (eT - etaV)*Math.min(1, dt*(V.acc && run ? 20 : 4)); if (etaV < 1e-4) etaV = 0; const eta = etaV;
     stars.material.uniforms.uEta.value = Math.min(eta, 16);
     stars.rotation.z += dt*.004;
     if (sky && flying && p < .15) stars.rotation.x += dt*.12*(1 - p/.15);   // телескоп поворачивается к цели
@@ -19253,16 +19378,42 @@ const FLY = (() => {
       cmb.material.color.copy(c); }
     cmb.material.opacity = vis*.95; cmb.scale.setScalar(2.5 + 4*vis);
     const nb = tgt.userData.neb; if (nb){ nb.show(A); nb.upd(now/1000, dt, 0, 0); }
-    if (bkL !== BARE.k) vo();
+    const kT = sky ? 0 : 1; if (kc !== kT) kc = reduce ? kT : clamp(kc + (kT ? dt : -dt)*1.5, 0, 1); if (vKey !== vk()) vo();
+    cabin(dt, now, D, V, R, A, eta, vis, run, sky);
     FL.render(nb && A > .004 ? k => nb.draw(cam, cvs.clientWidth*k, cvs.clientHeight*k, FL.level || 0) : null);
     // перекрестие телескопа — над целью на экране; при наводке сжимается
     if (sky){ V3.set(0, 0, -18).project(cam); const w = cvs.clientWidth, hh = cvs.clientHeight;
       ret.style.transform = `translate(${((V3.x + 1)/2*w).toFixed(1)}px,${((1 - V3.y)/2*hh).toFixed(1)}px) scale(${(1 + 1.6*(1 - aim)).toFixed(3)})`; ret.style.opacity = (u > 0 ? .35 + .65*aim : .3).toFixed(2); }
   }
+  /* ---------- v221: кабина ----------
+     Земля стоит там, где ей положено: корабль стартует на высоте одного её радиуса, проходит над ней и уходит; расстояние — то же s, что в счётчике. */
+  const E0 = new THREE.Vector3(.27, -1.30, -1.92), WC = new THREE.Color(), AIM = new THREE.Vector3(0, 0, 10), SD = new THREE.Vector3(-.80, .58, .10).normalize();
+  function cabin(dt, now, D, V, R, A, eta, vis, run, sky){
+    const kk = kc*kc*(3 - 2*kc), q = Math.min(1, dt*2.6); lean[0] += (leanT[0] - lean[0])*q; lean[1] += (leanT[1] - lean[1])*q;
+    if (yaw !== yawT){ const d = yawT - yaw; yaw = reduce || Math.abs(d) < .001 ? yawT : yaw + Math.sign(d)*Math.min(Math.abs(d), Math.max(.02, Math.sin(clamp(Math.abs(d)/Math.PI, .02, .98)*Math.PI)*2.6)*dt); }
+    cam.rotation.set(-lean[1]*.022*kk, yaw - lean[0]*.034*kk, 0); cam.updateMatrixWorld(); cab.rig.visible = kk > .01; cab.rig.quaternion.copy(cam.quaternion); box.classList.toggle("fl-cab", kc > .6);
+    const s = R ? R.s : 0; if (s < sP*.5) eA = 0; sP = s; eA = Math.min(1, eA + dt/.9);
+    const z = (cab.port ? -2.9 : E0.z) + s/6371, d = Math.hypot(E0.x, E0.y, z), f = Math.min(1, 55/d); home.position.set(E0.x*f, E0.y*f, z*f); home.scale.setScalar(f); home.rotation.y += dt*.006;
+    const sd = home.userData.dir; if (D.id === "sun") sd.set(-.45, .42, -.79); else sd.copy(SD);
+    AIM.set(0, 0, 1).lerp(V3.copy(home.position).setLength(1), smooth(0, 1, clamp(z/2.5, 0, 1))).setLength(10);   // окно назад следит за Землёй и понемногу приближает её
+    home.userData.show(sky || d > 900 ? 0 : eA*kk);
+    // дальше Земля — точка, а потом и точка Солнца; на большой скорости свет сзади краснеет и гаснет
+    const ly = s/FLY_LY, dim = Math.exp(-eta*1.3); dot.visible = !sky && d > 14; if (dot.visible){ dot.position.set(E0.x*f, E0.y*f, z*f).setLength(55); const far = smooth(0, 1, clamp((Math.log10(s) - 9.3)/1.2, 0, 1)); dot.material.color.setRGB(.62 + .38*far, .80 + .06*far - .3*(1 - dim), Math.max(.1, 1 - .42*far - .8*(1 - dim))); dot.scale.setScalar(Math.max(1.7, 230/d)); dot.material.opacity = kk*eA*clamp((d - 14)/40, 0, 1)*(1 - smooth(0, 1, clamp((ly - 20)/80, 0, 1)))*dim; }
+    lead.visible = !sky; if (!sky){ lead.material.color.set(D.col || 0xffffff); lead.material.opacity = kk*.95*(1 - smooth(.10, .45, A)); lead.scale.setScalar(2.0 + 1.2*Math.sin(Math.min(1, u)*1.57)); }
+    // приборы
+    const e2 = V.beta === 1 && run ? 1e4 : V.kms && run ? V.kms/FLY_C : eta, aT = FCAB.angE(e2); spA += (aT - spA)*Math.min(1, dt*(drag ? 18 : 5));
+    if (run){ a2 += dt*.30; a1 += V.beta === 1 ? 0 : dt*.30/Math.cosh(eta); }
+    if (!sky || kc > 0){ if ((txT -= dt) <= 0 || !run){ txT = .1; const b = V.beta === 1 && run ? 1 : V.kms && run ? V.kms/FLY_C : Math.tanh(eta); tx = [spdT(b, b === 1 && run && V.beta === 1 ? 99 : eta), clkT(u > 0 && R ? V.beta === 1 ? 0 : R.tau : 0), clkT(u > 0 && R ? R.T : 0)]; }
+      const c = clamp(1.7/d, 0, 1); WC.setRGB(.10, .19, .42).multiplyScalar(sky ? 0 : c*c*eA); const h = lead.material.color; WC.r += h.r*A*.30 + cmb.material.color.r*vis*.8; WC.g += h.g*A*.30 + cmb.material.color.g*vis*.8; WC.b += h.b*A*.30 + cmb.material.color.b*vis*.8;
+      cab.upd({ ang:spA, a1, a2, tx, win:WC, lean:reduce ? [0, 0] : lean, k:kk });
+      if (kk > .5 && (FL.level < 4 || rN++ % 3 === 0)){ const nb = tgt.userData.neb, v = tgt.visible; if (nb) tgt.visible = false; cab.rear(scn, cam, yaw, AIM, 66 - 40*smooth(0, 1, clamp(Math.log2(Math.max(d, 1)/4)/4, 0, 1))); tgt.visible = v; } }
+    tag.style.opacity = sky ? 0 : (kk*(1 - smooth(.02, .25, A))*(Math.abs(yaw) < .3 ? 1 : 0)*(1 - BARE.own)).toFixed(2); if (kk > 0){ V3.set(0, 0, -60).project(cam); tag.style.transform = `translate(${((V3.x + 1)/2*cvs.clientWidth).toFixed(1)}px,${((1 - V3.y)/2*cvs.clientHeight).toFixed(1)}px)`; }
+  }
+  let tx = ["0", "0", "0"];
   function openF(d, v, m){
     if (!built) build();
     if (!lst.children.length) lists();
-    open = flyOn = true; size();
+    kc = (m || md) === "fly" ? 1 : 0; yaw = yawT = 0; etaV = etaD = 0; eA = 0; open = flyOn = true; size();
     if (d != null) dI = d; if (v != null) vI = v;
     if (m && m !== md) setMode(m); else pick(dI, vI, true);
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -19271,7 +19422,7 @@ const FLY = (() => {
   addEventListener("resize", () => { if (open) size(); });
   addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("fly")) closeFly(); } }, true);
   return { open: openF, close, get on(){ return open; }, get u(){ return u; }, get m(){ return md; }, get d(){ return FLY_DEST[dI].id; }, get v(){ return FLY_VEH[vI].id; }, fmt: { fmtT, fmtD, agoT, bp, big },
-           idx: id => FLY_DEST.findIndex(x => x.id === id), vdx: id => FLY_VEH.findIndex(x => x.id === id), go };
+           idx: id => FLY_DEST.findIndex(x => x.id === id), vdx: id => FLY_VEH.findIndex(x => x.id === id), go, get cab(){ return { k:kc, yaw, eta:etaV, ang:spA, earth:home ? home.position.z : 0 }; }, skip(v){ u = uT = v; flying = false; arr = v; hudAny(v); goLab(); } };
 })();
 const chFly = $("chFly");
 function openFly(d, v, m){ chFrom("fly"); closeChapters(); toggleMenu(false); surface(); chFly.classList.add("open"); chFly.setAttribute("aria-hidden", "false");
