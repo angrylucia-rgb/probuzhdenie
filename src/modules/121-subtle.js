@@ -9,7 +9,7 @@
 const LOT_N = [4, 6, 10, 12, 16, 2, 20], LOT_C = [[1, .17, .13], [1, .47, .12], [1, .78, .20], [.24, .90, .42], [.26, .66, 1], [.42, .40, 1], [.78, .54, 1]];
 function makeSubtle(rel, SZ, Y){
   const X0 = .007*SZ*1.2, add = { transparent:true, depthTest:false, depthWrite:false, blending:THREE.AdditiveBlending, extensions:{ derivatives:true } };
-  const self = (o, ro) => { o.userData.self = true; o.frustumCulled = false; o.renderOrder = ro; o.visible = false; rel.add(o); return o; };
+  const self = (o, ro) => { o.userData.self = o.userData.tit = true; o.frustumCulled = false; o.renderOrder = ro; o.visible = false; rel.add(o); return o; };
   // ---- фигура из света ----
   const figM = new THREE.ShaderMaterial({ uniforms:{ ...RL_U("body", 0), uTex:{ value:null }, uOp:{ value:0 }, uK:{ value:1 }, uT:U.time, uCh:{ value:Y.map(y => new THREE.Vector2(.507, y/(SZ*1.2) + .5)) }, uCc:{ value:LOT_C.map(c => new THREE.Vector3(...c)) }, uCh1:{ value:new Float32Array(7) } },
     transparent:true, depthTest:false, depthWrite:false, extensions:{ derivatives:true }, vertexShader:RL_V,

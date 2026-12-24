@@ -31,7 +31,7 @@ for (let i = 0; i < N; i++){
   progress(.1 + .8*(i+1)/N);
   await frame();
 }
-// v223: все шейдеры — разом; кружок загрузки живёт, пока драйвер их собирает
-{ const J = SHC.job(renderer, [[scene, camera], [tscene, tcam], [mscene, mcam]], film && film.mats); while (!J.step(12)){ progress(.9 + .1*J.k); await frame(); } }
+// v223: шейдеры титула — разом; кружок загрузки живёт, пока драйвер их собирает. Чего на титуле не видно, собирается сразу после него
+{ const vis = SHC.shown(scene), J = SHC.job(renderer, [[scene, camera, vis], [tscene, tcam], [mscene, mcam]], film && film.mats); while (!J.step(12)){ progress(.9 + .1*J.k); await frame(); } SHC.rest(renderer, scene, camera, vis); }
 progress(1);
 

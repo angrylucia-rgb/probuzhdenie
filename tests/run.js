@@ -11,6 +11,7 @@ const DIST = path.resolve(process.env.DIST || path.join(__dirname, '..', 'dist')
 const PORT = +(process.env.PORT || 8790), B = `http://127.0.0.1:${PORT}`;
 const ARGS = ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'];
 const T = []; const test = (name, fn) => T.push({ name, fn });
+const KHR = require('./khr.js');
 const ok = (c, msg) => { if (!c) throw new Error(msg); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let browser;
@@ -19,6 +20,7 @@ let browser;
 async function page(opt = {}){
   const ctx = await browser.newContext(opt.device ? { ...devices[opt.device] } : { viewport: { width: 1200, height: 800 } });
   await ctx.addInitScript(() => { try { localStorage.setItem('cosmo-terms', '1.0'); localStorage.setItem('cosmo-lang', 'x'); } catch(e){} });
+  if (!opt.noKHR) await ctx.addInitScript(KHR);
   const p = await ctx.newPage(); p.errs = []; p.csp = []; p.fails = []; p.refimg = 0;
   p.on('pageerror', e => p.errs.push(e.message));
   p.on('console', m => { if (/shader error|not compiled|INVALID_(OPERATION|ENUM|VALUE|FRAMEBUFFER)/i.test(m.text())) p.errs.push('WebGL: ' + m.text().slice(0, 300)); });   // шейдер, который не собрался, — тоже ошибка
@@ -56,10 +58,10 @@ test('assets', async () => {
 
 /* ---------- v223: быстрый старт — шейдеры собираются вместе, микромир и слои Земли достраиваются после титула ---------- */
 test('start', async () => {
-  const p = await page(); await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, l = P.linkProgram, g = P.getProgramParameter; window.__g = { n:0, wait:0 }; const at = new WeakMap(); P.linkProgram = function(q){ __g.n++; at.set(q, performance.now()); return l.call(this, q); };
-    P.getProgramParameter = function(q, w){ if (w === 0x8B82 && at.has(q)){ if (performance.now() - at.get(q) < .5) __g.wait++; at.delete(q); } return g.call(this, q, w); }; });
+  const p = await page(); await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, l = P.linkProgram, g = P.getProgramInfoLog; window.__g = { n:0, one:0 }; P.linkProgram = function(q){ __g.n++; return l.call(this, q); }; P.getProgramInfoLog = function(q){ __g.one++; return g.call(this, q); }; });   // журнал сборки three читает, только когда ждёт программу одну
   await p.goto(B + '/'); await ready(p); const a = await p.evaluate(() => ({ ...__g }));
-  ok(a.n > 60 && a.n < 260, 'программ к титулу: ' + a.n); ok(a.wait < a.n*.25, 'шейдеры снова собираются по одной: ' + JSON.stringify(a));
+  ok(a.n > 60 && a.n < 160, 'программ к титулу: ' + a.n); ok(a.one < 8, 'до титула собраны по одной: ' + a.one); await sleep(4000);
+  const a1 = await p.evaluate(() => __g.one); ok(a1 - a.one < 6, 'на титуле собраны по одной: ' + (a1 - a.one));
   await p.waitForFunction(n => __g.n > n + 40, a.n, { timeout: 120000 });      // без действий человека строится остальное
   await p.evaluate(() => { location.hash = '#/j/human/12'; }); await until(p, s => s.h === '#/j/human/12' && s.open.includes('chHuman'), 40000); await sleep(5000);
   ok((await p.screenshot({ clip: { x: 640, y: 150, width: 460, height: 460 } })).length > 150000, 'клетка не нарисована'); clean(p); await p.done(); return a.n + ' программ до титула';
@@ -67,7 +69,7 @@ test('start', async () => {
 
 /* ---------- загрузка: RU и EN ---------- */
 for (const [name, url] of [['smoke-ru', '/'], ['smoke-en', '/en/']]) test(name, async () => {
-  const p = await page(); const t0 = Date.now();
+  const p = await page({ noKHR: name === 'smoke-en' }); const t0 = Date.now();       // EN — ещё и путь без параллельной сборки
   await p.goto(B + url, { waitUntil: 'load', timeout: 120000 }); await ready(p); await sleep(4000);
   const lang = await p.evaluate(() => document.documentElement.lang); ok(lang === (url === '/' ? 'ru' : 'en'), 'язык страницы ' + lang);
   ok(p.refimg >= 10, 'текстуры станции «Человек» не загрузились (' + p.refimg + ')');
