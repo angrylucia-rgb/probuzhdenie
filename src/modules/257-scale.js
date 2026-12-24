@@ -218,7 +218,7 @@ const SCL = (() => {
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
   // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
-  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.2*bk : 0, w, h); cam.updateProjectionMatrix(); }
+  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = SHEET.on ? SHEET.key : BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? SHEET.f(h, toy) : 0, w, h); cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; vo(); }
   function frame(now){
@@ -235,7 +235,7 @@ const SCL = (() => {
     else { const r = R.upd(t, rv), pxU = cvs.clientHeight/(2*14*Math.tan(25*Math.PI/180)), bp = 2*(NOWY() - 1921)*13/r.W*pxU;
       if (hint) hint.textContent = (EN ? "Field of view " : "Поле зрения ") + f().fmtD(r.W*FLY_LY) + (EN ? " · the bubble on screen: " : " · пузырь на экране: ") + (bp >= 10 ? Math.round(bp).toLocaleString(EN ? "en-US" : "ru-RU") : bp.toLocaleString(EN ? "en-US" : "ru-RU", { maximumSignificantDigits: 2 })) + (EN ? " px" : " пикс."); }
     sky.rotation.y += dt*.002;
-    if (bkL !== BARE.k) vo();
+    if (bkL !== (SHEET.on ? SHEET.key : BARE.k)) vo();
     FL.render();
   }
   function openS(m){

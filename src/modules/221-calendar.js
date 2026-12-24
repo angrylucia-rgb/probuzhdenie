@@ -191,7 +191,7 @@ const CHR = (() => {
       }
       // имя кольца — над его верхней точкой
       if (fs >= 8.5 && rel > .5 && !act){
-        c.font = `500 ${port ? 9 : 10}px "JetBrains Mono", monospace`; c.textAlign = "center";
+        c.font = `500 ${port ? 11 : 12}px "JetBrains Mono", monospace`; c.textAlign = "center";
         c.fillStyle = `rgba(${GOLD},${(act ? .95 : .5)*al})`;
         c.fillText(R.name.toUpperCase().split("").join(" "), ox, oy - r - 14);
       }

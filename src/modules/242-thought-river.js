@@ -124,7 +124,7 @@ const CTH = (() => {
     if (sel && vis.includes(sel)){ order.splice(order.indexOf(sel), 1); order.unshift(sel); }
     for (const f of F){ f.lane = -1; f.shift = undefined; }
     for (const f of order){
-      mctx.font = `8.5px ${cssv("--mono") || "monospace"}`; const yw = mctx.measureText(f.ys).width*1.12;
+      mctx.font = `12px ${cssv("--body") || "sans-serif"}`; const yw = mctx.measureText(f.ys).width;
       const w = Math.max(tw(f.sh, fs), yw, 40) + 10;
       if (vert){
         // вдоль оси: высота подписи; поперёк — ширина до края
@@ -331,7 +331,7 @@ const CTH = (() => {
     sel = f || null; hov = null; selB = null; hovB = null;
     if (sel) jrMark("fg", sel.id, sel.nm);
     if (sel){
-      box.classList.remove("th-fold"); $("thFold").textContent = "▾ Свернуть";
+      SHEET.up();
       const u = U(sel.y), span = v1 - v0;
       if (pan && vert && span > .45) animTo(u - .16, u + .16);
       else if (pan && (u < v0 + span*.08 || u > v1 - span*.08)){ animTo(u - span/2, u + span/2); }
@@ -342,7 +342,7 @@ const CTH = (() => {
     selB = r || null; sel = null; hov = hovB = null;
     if (selB) jrMark("br", selB.a + ">" + selB.b, selB.A.sh + " → " + selB.B.sh);
     if (selB){
-      box.classList.remove("th-fold"); $("thFold").textContent = "▾ Свернуть";
+      SHEET.up();
       const ua = U(selB.A.y), ub = U(selB.B.y), lo = Math.min(ua, ub), hi = Math.max(ua, ub), span = v1 - v0;
       if (pan && (lo < v0 + span*.05 || hi > v1 - span*.05 || (vert && span > .45))){ const sp = Math.max(hi - lo + .08, vert ? .3 : span); animTo((lo + hi)/2 - sp/2, (lo + hi)/2 + sp/2); }
     }
@@ -418,18 +418,18 @@ const CTH = (() => {
   }, true);
 
   // ---- открыть/закрыть ----
-  function openT(){ if (open) return; if (!built) build(); open = thoughtOn = true; if (innerWidth < 761 && !sel){ box.classList.add("th-fold"); $("thFold").textContent = "▴ Карточка"; } card(); requestAnimationFrame(size); }
+  function openT(){ if (open) return; if (!built) build(); open = thoughtOn = true; card(); requestAnimationFrame(size); }
   function close(){ if (!open) return; open = thoughtOn = false; hov = hovB = null; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("thMax");
   mxb.onclick = () => { const on = !box.classList.contains("tm-max"); box.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Река" : "⤢ Читать"; requestAnimationFrame(size); };
   $("thHome").onclick = () => { animTo(-.02, 1.02); };
-  $("thFold").onclick = () => { box.classList.toggle("th-fold"); $("thFold").textContent = box.classList.contains("th-fold") ? "▴ Карточка" : "▾ Свернуть"; requestAnimationFrame(size); };
+  addEventListener("sheet", () => { if (open) size(); });
   return { open: openT, close, get on(){ return open; }, select: id => select(BY[id] || null, true), bridge: i => selectB(BR[i] || null, true), bridgeBy: k => { const [a, b] = k.split(">"); const r = BR.find(x => x.a === a && x.b === b); if (r) selectB(r, true); }, figs: F, bridges: BR,
            dbg: { view: () => [v0, v1], sel: () => sel ? sel.id : selB ? "br:" + selB.a + ">" + selB.b : null, labeled: () => F.filter(f => f.g && f.g.style.display !== "none" && !f.g.classList.contains("nolab")).length, n: F.length } };
 })();
 const chThought = $("chThought");
-function openThought(id){ chFrom("th"); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeHuman(); closePath(); closeRef(); closeTime(); closeTree(); closeRouteList(); toggleMenu(false); surface(); chThought.classList.add("open"); chThought.setAttribute("aria-hidden", "false"); CTH.open(); if (id) CTH.select(id); $("thClose").focus({preventScroll:true}); }
+function openThought(id){ chFrom("th"); if (!id) SHEET.first(0); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeHuman(); closePath(); closeRef(); closeTime(); closeTree(); closeRouteList(); toggleMenu(false); surface(); chThought.classList.add("open"); chThought.setAttribute("aria-hidden", "false"); CTH.open(); if (id) CTH.select(id); $("thClose").focus({preventScroll:true}); }
 function closeThought(){ CTH.close(); }
 $("thClose").onclick = () => { if (!chBack("th")) closeThought(); };
 

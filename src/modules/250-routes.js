@@ -136,7 +136,7 @@ function navHere(){
   return o;
 }
 // v178: «Назад» у глав. Глава запоминает, откуда её открыли (слой станции или другая глава); тогда её верхняя
-// кнопка называется «← Назад» и возвращает туда. Открыта с кольца или из меню без источника — «Вернуться на кольцо ✕».
+// кнопка называется «← Назад» и возвращает туда. Открыта с кольца или из меню без источника — «← На кольцо».
 let NAV_SKIP = false, NAV_PENDING;
 const CH_BACK = {}, CH_CLOSE = { time:"timeClose", tree:"treeClose", th:"thClose", dm:"dmClose", path:"pathClose", bio:"bioClose", fly:"flyClose", atl:"atlClose", scl:"sclClose", lab:"labClose" };
 function navMark(){ NAV_PENDING = navHere(); setTimeout(() => { NAV_PENDING = undefined; }, 0); }   // перед закрытием главы ради ссылки в другую
@@ -147,7 +147,7 @@ function chFrom(key){
   CH_BACK[key] = o || null; chBackUI(key);
 }
 function chBackUI(key){ const b = $(CH_CLOSE[key]); if (!b) return; const o = CH_BACK[key];
-  { const nm = o && o.nm || ""; b.textContent = o ? "← Назад" + (nm && nm.length < 30 ? ": " + nm : "") : "На кольцо ✕"; }; if (o) b.title = o.nm ? "Вернуться: " + o.nm : "Вернуться"; else b.removeAttribute("title"); }
+  { const nm = o && o.nm || ""; b.textContent = o ? "← Назад" + (nm && nm.length < 30 ? ": " + nm : "") : "← На кольцо"; }; if (o) b.title = o.nm ? "Вернуться: " + o.nm : "Вернуться"; else b.removeAttribute("title"); }
 function chBack(key){ const o = CH_BACK[key]; if (!o) return false;
   NAV_SKIP = true; try { RT.go(Object.assign({ now:true }, o)); } finally { NAV_SKIP = false; } return true; }
 const RT = (() => {

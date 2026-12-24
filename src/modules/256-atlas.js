@@ -434,7 +434,7 @@ const ATL = (() => {
           for (const [s, h] of [[lS, .5], [lH, .5]]){ const im = s.material.map.image; s.scale.set(h*im.width/96*z, h*z, 1); }
         },
         pre(k, dt){ const l = FL.level || 0, w = cvs.clientWidth, h = cvs.clientHeight, port = w < 760;
-          V.draw({ R:60, el: clamp(world.rotation.x, -1.45, 1.45), az: -world.rotation.y, half: Math.tan(25*Math.PI/180)*16*zoom/13*W/RS, off:[port ? 0 : .32*pan, port ? .4*pan : 0], w: w*k, h: h*k, cap: l < 2 ? 5.2e5 : l < 4 ? 3.0e5 : 1.6e5, dt: frDt, exp:.62, dim:[port ? 0 : .72*pan, port ? .72*pan : 0] }); } };
+          V.draw({ R:60, el: clamp(world.rotation.x, -1.45, 1.45), az: -world.rotation.y, half: Math.tan(25*Math.PI/180)*16*zoom/13*W/RS, off:[port ? 0 : .32*pan, port ? 2*shF/h : 0], w: w*k, h: h*k, cap: l < 2 ? 5.2e5 : l < 4 ? 3.0e5 : 1.6e5, dt: frDt, exp:.62, dim:[port ? 0 : .72*pan, port ? .72*pan : 0] }); } };
     },
     // Столпы Творения: бирюзовый светящийся газ, три тёмных столпа (обычное смешивание), огненные края; время — испарение и зародыши звёзд
     m16(){
@@ -876,7 +876,8 @@ const ATL = (() => {
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; shift(); }
   // сдвиг кадра от панели; в полёте (pan → 0) картинка встаёт по центру
-  function shift(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16*pan, port ? h*.2*pan : 0, w, h); cam.updateProjectionMatrix(); }
+  let shF = 0, shK = 0;
+  function shift(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760; cam.setViewOffset(w, h, port ? 0 : -w*.16*pan, port ? shF = SHEET.f(h, toy)*pan : 0, w, h); cam.zoom = port ? SHEET.z(h, toy, .27) : 1; cam.updateProjectionMatrix(); }
   function frame(now){
     raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; } if (!open) return;
     const dt = Math.min(.1, (now - last)/1000 || 0), t = now/1000; last = now;
@@ -884,7 +885,7 @@ const ATL = (() => {
     if (ATL_OBJ[oI].id === "and" || ATL_OBJ[oI].id === "ton") toyV = toyT; else toyV += (toyT - toyV)*Math.min(1, dt*3);   // у симуляции — без сглаживания: шаг назад пересчитывает с начала
     const O = ATL_OBJ[oI];
     if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
-    { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); if (Math.abs(pan - pn) > 1e-4) shift(); }
+    { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); const sk = SHEET.key; if (Math.abs(pan - pn) > 1e-4 || SHEET.on && sk !== shK){ shK = sk; shift(); } }
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения

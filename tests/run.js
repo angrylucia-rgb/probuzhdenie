@@ -135,11 +135,11 @@ test('menu-layers', async () => {
   await E(() => document.querySelectorAll('#nvBody [data-g="0"][data-l]')[3].click());
   let s = await until(p, s => s.open.includes('chHuman') && /^#\/j\/earth\//.test(s.h)); ok(s.open.includes('chHuman') && s.h === '#/j/earth/3', 'переход к слою: ' + JSON.stringify(s)); ok(!(await open()), 'меню осталось открытым');
   // из главы: кнопка «← Меню», отметка «вы здесь», поиск, Esc
-  await sleep(1500); await E(() => document.getElementById('toMenu').click()); await sleep(3000); ok(await open(), 'меню не открылось из погружения');
+  await sleep(1500); await E(() => document.getElementById('menuBtn').click()); await sleep(3000); ok(await open(), 'меню не открылось из погружения');
   await E(() => document.getElementById('nvQ').focus()); await p.keyboard.type('митохондр'); await sleep(600); ok(await E(() => document.querySelectorAll('#nvBody .nv-row').length) >= 5, 'поиск в меню');
   await p.keyboard.press('Escape'); ok(await open() && await E(() => document.getElementById('nvQ').value) === '', 'Esc не очистил поиск'); await p.keyboard.press('Escape'); await sleep(2500); ok(!(await open()), 'Esc не закрыл меню'); s = await st(p); ok(s.h === '#/j/earth/3', 'после закрытия место потеряно: ' + JSON.stringify(s));
   // стрелку поворачивают рукой: прибор стоит слева, центр — посередине свободного места
-  await E(() => document.getElementById('toMenu').click()); await sleep(4000); const c = await E(() => { const q = document.getElementById('nvPanel').getBoundingClientRect(); return [q.left/2, innerHeight/2, Math.min(q.left/2, innerHeight/2)*.66, +(document.querySelector('.nv-dial [aria-current]') || { dataset: {} }).dataset.pick]; });
+  await E(() => document.getElementById('menuBtn').click()); await sleep(4000); const c = await E(() => { const q = document.getElementById('nvPanel').getBoundingClientRect(); return [q.left/2, innerHeight/2, Math.min(q.left/2, innerHeight/2)*.66, +(document.querySelector('.nv-dial [aria-current]') || { dataset: {} }).dataset.pick]; });
   await p.mouse.move(c[0] + c[2], c[1]); await p.mouse.down(); for (let i = 1; i <= 10; i++){ const a = i*.105; await p.mouse.move(c[0] + Math.cos(a)*c[2], c[1] + Math.sin(a)*c[2]); await sleep(60); } await p.mouse.up(); await sleep(1200);
   const pk = await E(() => { const q = document.querySelector('.nv-dial [aria-current]'); return q ? +q.dataset.pick : -1; }); ok(pk === 7, 'поворот стрелки рукой: станция ' + (pk + 1) + ' вместо 8');
   ok(await E(() => !!document.getElementById('mpShare')), 'нет кнопки «Ссылка на это место»');
@@ -172,7 +172,7 @@ test('first-visit', async () => {
   // в погружении циферблат в углу не нажимается
   await sleep(1500); await E(() => { location.hash = '#/j/earth/2'; }); await until(p, s => s.open.includes('chHuman')); await sleep(9000); ok(await E(() => getComputedStyle(document.getElementById('foot')).visibility) === 'hidden', 'циферблат доступен в погружении');
   // поиск: другая форма слова, жаргон, точное имя — первым
-  await E(() => document.querySelector('#toMenu').click()); await sleep(1500); ok(/Земля/.test(await E(() => document.getElementById('nvPlace').textContent)), 'нет строки «вы здесь»');
+  await E(() => document.querySelector('#menuBtn').click()); await sleep(1500); ok(/Земля/.test(await E(() => document.getElementById('nvPlace').textContent)), 'нет строки «вы здесь»');
   for (const [q, want] of [['дыхательная практика', /дых|восьми этапов/i], ['тираннозавр', /^Тираннозавр$/], ['чёрная дыра', /^Чёрная дыра$/], ['луна', /^Луна$/], ['главная', /Титул/], ['найти тиранозавра и дыхание', /./]]){ await p.fill('#nvQ', q); await sleep(500); const r = await E(() => { const b = document.querySelector('#nvBody .nv-row b'); return b ? b.textContent : ''; }); ok(want.test(r), 'поиск «' + q + '»: первым «' + r + '»'); }
   // существо открывается в своём пласте
   await p.fill('#nvQ', 'тираннозавр'); await sleep(500); await E(() => document.querySelector('#nvBody .nv-row').click()); await until(p, s => s.open.includes('chBio')); await sleep(6000);
@@ -296,9 +296,9 @@ test('shots-bare', async () => {
 test('tree-dims', async () => {
   const p = await page(); await p.goto(B + '/#/tree'); await ready(p); await until(p, s => s.h === '#/tree', 60000); await sleep(9000);
   const t = await zone(p, .4, .1, .5, .75); ok(t.n > .015 && t.rb > 1.2, 'дерева не видно: ' + JSON.stringify(t));
-  const bare = () => p.evaluate(() => ({ b: document.body.classList.contains('bare'), v: getComputedStyle(document.querySelector('.ch-time.open .time-in')).visibility, btn: !document.getElementById('btnBareCh').hidden, h: location.hash }));
+  const bare = () => p.evaluate(() => ({ b: document.body.classList.contains('bare'), v: getComputedStyle(document.querySelector('.ch-time.open .time-in')).visibility, btn: getComputedStyle(document.getElementById('btnBare')).display !== 'none', h: location.hash }));
   let s = await bare(); ok(s.btn && s.v === 'visible', 'нет кнопки «без текста» в главе: ' + JSON.stringify(s));
-  await p.evaluate(() => document.getElementById('btnBareCh').click()); await sleep(5000); s = await bare(); ok(s.b && s.v === 'hidden', 'панель главы не спрятана: ' + JSON.stringify(s));
+  await p.evaluate(() => document.getElementById('btnBare').click()); await sleep(5000); s = await bare(); ok(s.b && s.v === 'hidden', 'панель главы не спрятана: ' + JSON.stringify(s));
   const mid = await zone(p, .36, .1, .28, .8); ok(mid.n > .01, 'без текста дерево должно встать в центр: ' + mid.n);
   await p.keyboard.press('Escape'); await sleep(2000); s = await bare(); ok(!s.b && s.v === 'visible' && s.h.startsWith('#/tree'), 'Esc должен вернуть текст, а не закрыть главу: ' + JSON.stringify(s));
   for (const [h, q, lo] of [['#/dm/3', null, .004], ['#/dm/4', '[data-m4=net]', .006], ['#/dm/4', '[data-m4=knot]', .006], ['#/dm/5', '[data-m5=hose]', .003], ['#/dm/6', '[data-m6=cy]', .05], ['#/dm/7', '[data-m7=brain]', .0005]]){
@@ -329,7 +329,7 @@ test('bio-lab', async () => {
     await p.evaluate(() => document.getElementById('bioMList').click()); await sleep(800); }
   // v210: узкое окно (схема не выходит из строя) и переход к опыту из меню, когда Биосфера уже открыта
   await p.setViewportSize({ width: 860, height: 700 }); await sleep(1500);
-  for (const th of [33, 29]){ await p.evaluate(() => document.getElementById('toMenu').click()); await sleep(1500); await p.evaluate(t => { document.getElementById('nvT-ex').click(); document.querySelector('#nvBody [data-th="' + t + '"]').click(); }, th); await sleep(5000); const v = await ink(); ok(v > .002, 'опыт ' + th + ' из меню в узком окне: пусто (' + v + ')'); }
+  for (const th of [33, 29]){ await p.evaluate(() => document.getElementById('menuBtn').click()); await sleep(1500); await p.evaluate(t => { document.getElementById('nvT-ex').click(); document.querySelector('#nvBody [data-th="' + t + '"]').click(); }, th); await sleep(5000); const v = await ink(); ok(v > .002, 'опыт ' + th + ' из меню в узком окне: пусто (' + v + ')'); }
   clean(p); await p.done();
 });
 
@@ -513,8 +513,30 @@ test('calendar', async () => {
   const R = 270; await p.mouse.move(786 + R, 416); await p.mouse.down(); for (let i = 1; i <= 8; i++){ const t = i/8*.7; await p.mouse.move(786 + R*Math.cos(t), 416 + R*.89*Math.sin(t)); await sleep(60); } await p.mouse.up(); await sleep(2500); const c = await S(); ok(c.day !== b.day, 'стрелка не крутится рукой');
   await p.evaluate(() => document.querySelector('[data-nv="1"]').click()); await sleep(2500); ok((await S()).nm !== c.nm, 'листание событий'); await tap(p, '#tmCycBtn'); await sleep(1500); ok(await p.evaluate(() => !document.getElementById('tmCyc').hidden), 'циклы не открылись');
   await p.fill('#tmAge', '40'); await tap(p, '#tmAgeGo'); await sleep(4000); ok(/[78] /.test((await S()).ring), '«Ваш возраст» не довёл до последних колец');
-  await tap(p, '#btnBareCh'); await sleep(1500); await p.keyboard.press('Escape'); await sleep(800);
+  await tap(p, '#btnBare'); await sleep(1500); await p.keyboard.press('Escape'); await sleep(800);
   await tap(p, '#timeClose'); await sleep(2500); const z = await S(); ok(!z.on, 'после закрытия интерфейс кольца скрыт'); clean(p); await p.done();
+});
+
+/* ---------- v219: единая верхняя строка, карточка на телефоне, размер текста, подсказки, «Продолжить» ---------- */
+test('shell', async () => {
+  const p = await page(); await p.goto(B + '/#/tree/dino'); await ready(p); await until(p, s => s.open.includes('chTree'), 60000); await sleep(5000);
+  const R = q => p.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), c = getComputedStyle(e); return { l: r.left, t: r.top, w: r.width, h: r.height, v: c.visibility !== 'hidden' && +c.opacity > .5 && c.display !== 'none' }; }, q);
+  const pos0 = await R('#treeClose'), acts0 = await R('#acts'); ok(pos0.l < 60 && pos0.v && acts0.v, 'строка главы: ' + JSON.stringify([pos0, acts0]));
+  for (const [h, id, q] of [['#/bio', 'chBio', '#bioClose'], ['#/j/earth/2', 'chHuman', '#hBack'], ['#/ref/guide', 'chRef', '#refClose']]){ await p.evaluate(h => { location.hash = h; }, h); await until(p, s => s.open.includes(id), 30000); await sleep(2500); const a = await R(q), b = await R('#acts'); ok(Math.abs(a.t - pos0.t) < 2 && Math.abs(a.l - pos0.l) < 16 && a.v && b.v && Math.abs(b.t - acts0.t) < 2, h + ': выход и строка не на своём месте ' + JSON.stringify([a, b])); }
+  // поиск и размер текста работают прямо из главы
+  await p.click('#btnSearch'); await sleep(500); ok(await p.evaluate(() => document.getElementById('srch').classList.contains('open')), 'поиск из главы'); await p.keyboard.press('Escape'); await sleep(400);
+  const fs0 = (await R('.ref-body p')).h; await p.click('#btnText'); await p.click('#btnText'); await sleep(400); ok((await R('.ref-body p')).h > fs0*1.2, 'текст не стал крупнее'); ok(await p.evaluate(() => localStorage.getItem('cosmo-text')) === '2', 'размер не запомнился');
+  // «?» показывает жесты; «Продолжить» помнит место
+  await p.evaluate(() => { location.hash = '#/tree/dino'; }); await until(p, s => s.open.includes('chTree'), 30000); await sleep(3500); if (!await p.evaluate(() => document.getElementById('guide').classList.contains('on'))) await p.click('#btnHelp'); await sleep(900); ok((await p.evaluate(() => document.getElementById('guide').textContent)).includes('древо') && (await R('#guide')).v, 'подсказка жестов');
+  await p.goto('about:blank'); await p.goto(B + '/'); await ready(p); await sleep(7500); const nm = await p.evaluate(() => document.getElementById('again').hidden ? '' : document.getElementById('againNm').textContent); ok(/Древо жизни · Динозавры/.test(nm), '«Продолжить»: ' + nm);
+  await p.evaluate(() => document.getElementById('again').click()); const s = await until(p, s => s.h === '#/tree/dino', 40000); ok(s.h === '#/tree/dino', '«Продолжить» не вернуло: ' + s.h); clean(p); await p.done();
+  // телефон: карточка в трёх положениях, пульт не закрывает предмет
+  const m = await page({ device: 'iPhone 13' }); await m.goto(B + '/#/lab/body'); await ready(m); await until(m, s => s.open.includes('chLab'), 60000); await sleep(4000);
+  const G = () => m.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.top, b.bottom]; }; return { sheet: r('#chLab .time-in'), toy: r('#labToy'), H: innerHeight, W: document.documentElement.scrollWidth - innerWidth }; });
+  let g = await G(); ok(g.W <= 0 && g.toy[1] <= g.sheet[0] && g.toy[0] > g.H*.2, 'пульт опыта: ' + JSON.stringify(g));
+  const pull = async (y0, y1) => m.evaluate(([y0, y1]) => { const h = document.querySelector('#chLab .sh-h'), e = (t, y) => h.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: 190, clientY: y, bubbles: true, button: t === 'pointermove' ? -1 : 0 })); e('pointerdown', y0); for (let i = 1; i <= 6; i++) e('pointermove', y0 + (y1 - y0)*i/6); e('pointerup', y1); }, [y0, y1]);
+  await pull(g.sheet[0] + 8, g.H - 40); await sleep(2500); g = await G(); ok(g.H - g.sheet[0] < 130, 'карточка не сложилась: ' + JSON.stringify(g)); ok(await m.evaluate(() => document.querySelector('#chLab .sh-h b').textContent) === 'Из чего вы сделаны', 'имя в полоске');
+  await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); g = await G(); ok(g.sheet[0] < 80, 'карточка не раскрылась: ' + JSON.stringify(g)); clean(m); await m.done();
 });
 
 /* ---------- Биосфера: стена, сцена, детектив, каменные опыты (v214–v217) ---------- */

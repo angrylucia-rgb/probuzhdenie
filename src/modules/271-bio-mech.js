@@ -12,7 +12,7 @@ const BIO_MECH = (() => {
   function chart(g, R, ser, y0, y1, ylab, xmax, xlab){
     g.lineWidth = 1; g.strokeStyle = `rgba(${DIM},.10)`; g.beginPath(); for (let k = 0; k < 4; k++){ const y = R.y + R.h*k/4; g.moveTo(R.x, y); g.lineTo(R.x + R.w, y); } g.stroke();
     g.strokeStyle = `rgba(${DIM},.5)`; g.beginPath(); g.moveTo(R.x, R.y); g.lineTo(R.x, R.y + R.h); g.lineTo(R.x + R.w, R.y + R.h); g.stroke();
-    txt(g, ylab, R.x + 4, R.y - 8, DIM, 10, .95); if (xlab) BDR.late(() => { g.font = "10px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${DIM},.9)`; g.textAlign = "right"; g.fillText(xlab, R.x + R.w, R.y + R.h + 15); g.textAlign = "left"; });
+    txt(g, ylab, R.x + 4, R.y - 8, DIM, 10, .95); if (xlab) BDR.late(() => { g.font = "12px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${DIM},.9)`; g.textAlign = "right"; g.fillText(xlab, R.x + R.w, R.y + R.h + 15); g.textAlign = "left"; });
     for (const s of ser){ if (!s.v.length) continue; const P = s.v.map((v, i) => [R.x + i/Math.max(1, (xmax || s.v.length) - 1)*R.w, R.y + R.h - clamp((v - y0)/(y1 - y0), 0, 1)*R.h]), L = P[P.length - 1], line = new Path2D(); P.forEach(([x, y], i) => i ? line.lineTo(x, y) : line.moveTo(x, y));
       if (ser.length < 4){ const f = new Path2D(line); f.lineTo(L[0], R.y + R.h); f.lineTo(R.x, R.y + R.h); f.closePath(); const q = g.createLinearGradient(0, R.y, 0, R.y + R.h); q.addColorStop(0, `rgba(${s.c},.30)`); q.addColorStop(1, `rgba(${s.c},0)`); g.fillStyle = q; g.fill(f); }
       g.lineJoin = "round"; g.strokeStyle = `rgba(${s.c},.22)`; g.lineWidth = (s.w || 1.8)*3.2; g.stroke(line); g.strokeStyle = `rgba(${s.c},${s.a || .98})`; g.lineWidth = s.w || 1.8; g.stroke(line); dot(g, L[0], L[1], 4, s.c, 1); }
@@ -144,7 +144,7 @@ const BIO_MECH = (() => {
       const n = set.length, w = R.w/n, sz = Math.min(w*.9, R.h*.7);
       set.forEach(([k, c, lab], i) => { const P = S.cache[k] || (S.cache[k] = maskPts(k, 1800)), cx0 = R.x + w*(i + .5), cx = cx0 + (R.x + R.w/2 - cx0)*S.o, cy = R.y + R.h*.5;
         for (const [x, y] of P) dot(g, cx + x*sz, cy + y*sz, 1.1, c, .55 - .15*S.o);
-        BDR.late(() => { g.font = "11px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${c},1)`; g.textAlign = "center"; g.fillText(lab, cx0 + (R.x + R.w/2 - cx0)*S.o, cy + sz*.5 + 16 + i*14*S.o); g.textAlign = "left"; }); }); } },
+        BDR.late(() => { g.font = "12px 'JetBrains Mono', monospace"; g.fillStyle = `rgba(${c},1)`; g.textAlign = "center"; g.fillText(lab, cx0 + (R.x + R.w/2 - cx0)*S.o, cy + sz*.5 + 16 + i*14*S.o); g.textAlign = "left"; }); }); } },
 
   // ———————————————————— 6 · вьюрки Дарвина
   { id:"finch", bg:"galapagos", place:"Галапагосские острова · пласт «Плейстоцен»", home:{t:"era", e:"pleistocene"}, nm:"Вьюрки Дарвина", sub:"Засуха и толщина клюва",

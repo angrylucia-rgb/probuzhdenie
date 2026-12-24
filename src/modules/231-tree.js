@@ -372,7 +372,7 @@ const CHT = (() => {
       c.fillText(t, best.x0, (best.y0 + best.y1)/2);
     }
     // подписи колец: эры и вымирания — на дальней стороне кольца, если там свободно
-    c.font = `500 ${port ? 9 : 10}px "JetBrains Mono", monospace`;
+    c.font = `500 ${port ? 11 : 12}px "JetBrains Mono", monospace`;
     if (!BARE.on) for (const e of [...TREE_ERAS, ...TREE_EXT]){
       tmp.set(...P(Math.PI/2, RAD(e.t))).applyMatrix4(grp.matrixWorld).project(cam);   // точка кольца на «12 часов» в плоскости древа
       const x = (tmp.x + 1)/2*W3, y = (1 - tmp.y)/2*H3, w = c.measureText(e.nm).width;

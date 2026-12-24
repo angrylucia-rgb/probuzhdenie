@@ -344,8 +344,9 @@ function size(){
 }
 const vis = () => H/(S*AR);
 const port = () => W < 760;
-// на телефоне нижнюю половину закрывает текст — окаменелость поднимаем в верхнюю треть
-const targetScroll = k => { if (k < 0) return -.02; const F = L[k].fos, c = port() ? (F ? k + F.v - vis()*.24 : k + .5 - vis()*.25) : k + .5 - vis()/2; return Math.max(-.02, Math.min(L.length - vis() + .02, c)); };
+// на телефоне низ закрывает карточка — окаменелость стоит посередине свободного места (v219: где бы ни был край листа)
+const midY = () => SHEET.on ? (60 + Math.max(SHEET.y, H*.44))/2/H : .24;
+const targetScroll = k => { if (k < 0) return -.02; const F = L[k].fos, c = port() ? (F ? k + F.v - vis()*midY() : k + .5 - vis()*midY()) : k + .5 - vis()/2; return Math.max(-.02, Math.min(L.length - vis() + .02, c)); };
 // координаты: стена (ширины) ↔ экран (px)
 const toScr = (wu, wy) => [wu*S - offX, (wy/AR - scroll)*S*AR];
 
@@ -357,6 +358,7 @@ function go(k, now){
   cur = Math.max(0, kk); sFrom = scroll; sTo = targetScroll(kk); hover(-1, -1);
   if (now){ scroll = sTo; sT = 1; } else { sT = 0; sDur = Math.min(3.4, 1.5 + .12*Math.abs(sTo - sFrom)); }
 }
+addEventListener("sheet", () => { if (!SHEET.on || !box.classList.contains("open") || cur < 0) return; const q = targetScroll(cur); if (Math.abs(q - sTo) < .004) return; sFrom = scroll; sTo = q; sT = 0; sDur = .7; });
 // пласты грузятся по мере спуска: текущий и по одному соседу
 const LOADS = {};
 function load(E){ if (LOADS[E.id]) return LOADS[E.id];

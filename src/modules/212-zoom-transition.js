@@ -199,7 +199,7 @@ function openBH(){
 $("toBH").onclick = openBH;
 $("toHuman").onclick = openHuman;
 $("toDims").onclick = () => openDims(0);
-addEventListener("resize", () => { if (humanOpen){ drawDepth(); depthMark(); } });
+for (const ev of ["resize", "sheet"]) addEventListener(ev, () => { if (humanOpen){ drawDepth(); depthMark(); } });
 addEventListener("wheel", e => {
   if (!humanOpen || menuOpen) return;
   const b = e.target.closest && e.target.closest("#hdBody");

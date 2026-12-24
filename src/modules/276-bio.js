@@ -555,7 +555,7 @@ void main(){
     c.font = "400 17px Forum, Georgia, serif"; c.textAlign = "center"; c.textBaseline = "top";
     c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = "rgba(5,6,12,.85)"; c.strokeText(S.ru, p[0], p[1] + 4);
     c.fillStyle = "rgba(255,222,170,.92)"; c.fillText(S.ru, p[0], p[1] + 4);
-    c.font = "10px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(220,205,180,.55)"; c.fillText("нажмите — портрет", p[0], p[1] + 26);
+    c.font = "12px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(220,205,180,.55)"; c.fillText("нажмите — портрет", p[0], p[1] + 26);
   }
 
   // пласты, которые закончились одним из пяти великих вымираний
@@ -719,15 +719,15 @@ void main(){
     const steps = [.01, .05, .1, .5, 1, 2, 5, 10];
     let st = steps.find(v => v*ppm >= 50) || 10; const n = Math.max(1, Math.min(10, Math.floor(240/(st*ppm))));
     const y = a[1] + 18, xL = scr2(INST[0] ? INST[0].X - INST[0].h*.5 : -2, CMP_FLOOR, 0)[0];
-    c.strokeStyle = "rgba(214,172,94,.7)"; c.fillStyle = "rgba(230,218,192,.75)"; c.lineWidth = 1; c.font = "10px 'JetBrains Mono', monospace"; c.textAlign = "center"; c.textBaseline = "top";
+    c.strokeStyle = "rgba(214,172,94,.7)"; c.fillStyle = "rgba(230,218,192,.75)"; c.lineWidth = 1; c.font = "12px 'JetBrains Mono', monospace"; c.textAlign = "center"; c.textBaseline = "top";
     c.beginPath(); c.moveTo(xL, y); c.lineTo(xL + n*st*ppm, y); for (let i = 0; i <= n; i++){ c.moveTo(xL + i*st*ppm, y - 4); c.lineTo(xL + i*st*ppm, y + 4); } c.stroke();
     const fmt = v => v >= 1 ? (v % 1 ? String(v).replace(".", ",") : v) + " м" : Math.round(v*100) + " см";
     c.fillText("0", xL, y + 7); c.fillText(fmt(st*n), xL + n*st*ppm, y + 7);
     c.font = "400 15px Forum, Georgia, serif"; c.textBaseline = "bottom";
     INST.forEach(I => { const hh = (I.sp.ar >= 1 ? .5/I.sp.ar : .5)*I.h, p = scr2(I.X, I.Y + hh + .12, 0), SS = BIO_SP[I.k];
       c.fillStyle = "rgba(255,222,170,.92)"; c.fillText(SS.ru, p[0], p[1]);
-      c.font = "10px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(220,205,180,.6)"; c.fillText(I.k === "sapieR" || I.k === "sapie" && cmpInfo.k !== "sapie" ? "рост 1,7 м" : SS.lenT, p[0], p[1] - 18); c.font = "400 15px Forum, Georgia, serif"; });
-    if (cmpInfo.tiny){ c.font = "11px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(160,200,255,.8)"; c.textBaseline = "top"; const p = scr2(INST[0].X, CMP_FLOOR, 0);
+      c.font = "12px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(220,205,180,.6)"; c.fillText(I.k === "sapieR" || I.k === "sapie" && cmpInfo.k !== "sapie" ? "рост 1,7 м" : SS.lenT, p[0], p[1] - 18); c.font = "400 15px Forum, Georgia, serif"; });
+    if (cmpInfo.tiny){ c.font = "12px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(160,200,255,.8)"; c.textBaseline = "top"; const p = scr2(INST[0].X, CMP_FLOOR, 0);
       c.fillText(`увеличено ≈ в ${Math.round(cmpInfo.mag).toLocaleString("ru-RU")} раз`, p[0], p[1] + 34); }
   }
   function galOn(k){ if (!gal.on) gOrigin = hereNow(); panoClear(); if (bmOn) bmLeave(); if (mechOn){ mechOn = false; mi = -1; box.classList.remove("bio-mech", "bio-jr-on"); } gal.on = true; view = null; compare(k || cmpK || "anom"); card(); }
@@ -1029,7 +1029,7 @@ void main(){
   const fb = $("bioFold");
   function foldBtn(){ const h = box.classList.contains("bio-hide"), m = innerWidth <= 760; fb.textContent = h ? (m ? "⌃" : "›") : (m ? "⌄" : "‹");
     fb.setAttribute("aria-pressed", String(h)); fb.title = h ? "Показать текст" : "Скрыть текст"; fb.setAttribute("aria-label", h ? "Показать текст" : "Скрыть текст и смотреть панораму"); }
-  fb.onclick = () => { fold = !fold; }; foldBtn(); addEventListener("resize", foldBtn);
+  fb.onclick = () => { fold = !fold; }; addEventListener("sheet", () => { if (SHEET.on && box.classList.contains("open")) fold = SHEET.st === 0; }); foldBtn(); addEventListener("resize", foldBtn);
   const SPV = `uniform float uT, uPh, uAn, uZp; varying vec2 vUv, vW;
 void main(){ vUv = uv; vec3 p = position; float sd = uv.x - 0.5, e = smoothstep(0.18, 0.5, abs(sd));
   if (uAn < 0.5){ p.y += uv.y*0.012*sin(uT*1.3 + uPh) + sin(uT*0.7 + uPh)*0.018*e*uv.y; }
@@ -1648,7 +1648,7 @@ void main(){
     // место для картины: справа от панели (ПК) или над ней (телефон)
     let x0, Wi, xc, yc, hf;
     if (!mob){ const pw = Math.min(640, W*.5); free = [pw, 0, W - pw, H]; xc = pw + (W - pw)/2; Wi = Math.max((W - pw)*1.3, (xc - .55*pw)/.515); yc = H/2; hf = H; }
-    else { free = [0, 0, W, H*.42]; xc = W/2; Wi = W*1.12; yc = H*.21; hf = H*.42; }
+    else { const y1 = SHEET.on ? Math.min(SHEET.y, H*.72) : H*.42; free = [0, 0, W, y1]; xc = W/2; Wi = Math.max(W*1.12, y1*1.0); yc = y1/2; hf = y1; }
     const Hi = Wi*AR, vc = vcAt(o.d, hf, Hi);
     vcS = vcS < 0 ? vc : vcS + (vc - vcS)*Math.min(1, dt*6);
     const pxn = o.mx/W - .5, pyn = o.my/H - .5;

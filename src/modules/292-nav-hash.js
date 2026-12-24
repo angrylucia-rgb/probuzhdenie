@@ -70,7 +70,7 @@ const NAVH = (() => {
     } catch(e){ return null; }
   }
   const kind = h => { const m = /^#\/([a-z]+)(?:\/([^/?]*))?/.exec(h); if (!m) return "ring"; return m[1] === "s" || m[1] === "po" ? "ring" : m[1] === "j" ? "j/" + m[2] : m[1]; };
-  let lastH = location.hash || "", cand = null, candN = 0, hold = 0, softNext = false;
+  let lastH = location.hash || "", cand = null, candN = 0, hold = 0, softNext = false, kept = "";
   function write(h, push){
     const url = location.pathname + location.search + h;   // полный путь: на /en/ стоит <base href="/">, относительный «#…» увёл бы на русскую версию
     try { if (push && !framed) history.pushState({ cosmo: 1 }, "", url); else history.replaceState(history.state, "", url); } catch(e){}
@@ -81,6 +81,7 @@ const NAVH = (() => {
     if (!force && (!o || o.t === "s" || o.t === "po") && (pendingDive || Math.abs(pos - target) > .03)) return;   // кольцо ещё крутится
     const h = enc(o);
     if (!force){ if (h !== cand){ cand = h; candN = 0; return; } if (++candN < 1) return; }   // место устоялось ≈0,7 с — без промежуточных кадров переходов
+    if (h !== kept){ kept = h; AGAIN.keep(o, h); }
     if (h === lastH) return;
     const push = !softNext && kind(h) !== kind(lastH);
     softNext = false; lastH = h; write(h, push);
@@ -119,6 +120,8 @@ const NAVH = (() => {
     setTimeout(() => { sb.innerHTML = lbl; sb.classList.remove("ok"); }, 1800);
   };
   return {
+    go(h){ const o = dec(h); if (!o) return false; apply(o); softNext = false; return true; },
+    ok(h){ return !!dec(h); },
     start(){
       const o = dec(location.hash);
       if (location.hash && !o){ write("", false); lastH = ""; }
@@ -128,7 +131,7 @@ const NAVH = (() => {
     dbg: { here, enc, dec, sync }
   };
 })();
-NAVH.start();
+NAVH.start(); AGAIN.show();
 INTRO.start();
 requestAnimationFrame(t => { last = t; loop(t); });
 setTimeout(() => $("loader").classList.add("done"), 250);

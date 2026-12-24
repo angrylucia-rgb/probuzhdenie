@@ -29,14 +29,10 @@ const LANGS = (() => {
   return { lang:SITE_LANG };
 })();
 function mpHere(){ if (typeof insideOpen !== "undefined" && insideOpen && diveSt >= 0) return diveSt; if (pos < -.5) return -1; const m = mod(Math.round(pos), 14); return m <= 6 ? m : m >= 8 && m <= 12 ? m - 1 : -1; }
-// v157: кнопка «← Меню» видна, пока открыта любая глава; ведёт обратно в меню (глава остаётся под ним)
-const toMenu = $("toMenu");
-function syncToMenu(){ toMenu.hidden = menuOpen || !document.querySelector(".chapter.open"); }
-toMenu.onclick = () => toggleMenu(true);
-{ const mo = new MutationObserver(syncToMenu); document.querySelectorAll(".chapter").forEach(el => mo.observe(el, { attributes: true, attributeFilter: ["class"] })); }
+// v219: верхняя строка одна на весь сайт: слева выход из главы (.close / .back), справа — .acts (поиск, музыка, размер текста, меню)
 let menuOpen = false;
 // v210: меню — прибор (173 — модель, 287-navi — панель и управление)
-function toggleMenu(on){ if (on === menuOpen) return; menuOpen = on; menu.classList.toggle("open", on); menu.setAttribute("aria-hidden", String(!on)); document.body.classList.toggle("nv-on", on); NAVI.toggle(on); syncToMenu(); }
+function toggleMenu(on){ if (on === menuOpen) return; menuOpen = on; menu.classList.toggle("open", on); menu.setAttribute("aria-hidden", String(!on)); document.body.classList.toggle("nv-on", on); NAVI.toggle(on); }
 $("menuBtn").onclick = () => toggleMenu(true);
 $("menuClose").onclick = () => toggleMenu(false);
 

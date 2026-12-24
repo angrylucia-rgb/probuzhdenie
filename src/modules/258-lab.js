@@ -324,7 +324,7 @@ const LAB = (() => {
   function build(){
     built = true;
     rend = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, alpha: false, powerPreference: "high-performance" }); rend.setClearColor(0x05040a, 1);
-    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { PX.value = v; }); world = new THREE.Group(); world.position.z = -13; scn.add(world);
+    scn = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, .05, 400); FL = KADR.chapter(rend, scn, cam, {}, v => { pxB = v; PX.value = v*cam.zoom; }); world = new THREE.Group(); world.position.z = -13; scn.add(world);
     sky = cloud(1600, (i, o) => { const v = dir(), r = 90; o.splice(0, 7, v[0]*r, v[1]*r, v[2]*r, .8, .75, 1, .5 + Math.pow(Math.random(), 6)*2); }); scn.add(sky);
     cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
   }
@@ -335,7 +335,7 @@ const LAB = (() => {
     const nc = cvs.cloneNode(false); cvs.replaceWith(nc); cvs = nc;
   }
   // сдвиг кадра от панели; в режиме «без текста» (v208) предмет встаёт по центру
-  let bkL = 0; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? h*.2*bk : 0, w, h); cam.updateProjectionMatrix(); }
+  let bkL = 0, pxB = 1; function vo(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, port = w < 760, bk = 1 - BARE.k; bkL = SHEET.on ? SHEET.key : BARE.k; cam.setViewOffset(w, h, port ? 0 : -w*.16*bk, port ? SHEET.f(h, toy) : 0, w, h); cam.zoom = port ? SHEET.z(h, toy, LAB_X[xI].id === "body" ? .37 : .30) : 1; PX.value = pxB*cam.zoom; cam.updateProjectionMatrix(); }
   function size(){ const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight; rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(w, h, false); FL.size(w, h);
     cam.aspect = w/h; const port = w < 760; vo(); world.scale.setScalar(port ? .78 : 1); }
   let hT = 0, aT = 0;
@@ -348,7 +348,7 @@ const LAB = (() => {
     if (cur) cur.upd(t, dt, toyV, toyB);
     hT += dt; if (hT > .2){ hT = 0; hint(); }
     aT += dt; if (aT > 1 && LAB_X[xI].id === "age"){ aT = 0; ageTick(); }
-    if (bkL !== BARE.k) vo();
+    if (bkL !== (SHEET.on ? SHEET.key : BARE.k)) vo();
     FL.render();
   }
   function openL(i){

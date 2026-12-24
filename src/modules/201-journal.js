@@ -31,7 +31,7 @@ function jrClear(){
     const rm = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("astro-") && k !== "astro-compass-invite") rm.push(k); }
     rm.forEach(k => localStorage.removeItem(k));
   } catch(e){}
-  visited.clear();
+  visited.clear(); AGAIN.wipe();
 }
 const visited = new Set();
 try { JSON.parse(localStorage.getItem("astro-visited") || "[]").forEach(v => visited.add(v)); } catch(e){}

@@ -166,7 +166,7 @@ const DIMS = (() => {
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, v = new THREE.Vector3();
     const P = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1)/2*W3, (1 - v.y)/2*H3, v.z]; };
-    c.font = "10px " + mono; c.textAlign = "left";
+    c.font = "12px " + mono; c.textAlign = "left";
     const V = DIM_TIME.views.find(q => q[0] === tView);
     
     c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(V[1].toUpperCase() + (tTilt ? " · «СЕЙЧАС» ДРУГОГО НАБЛЮДАТЕЛЯ" : ""), x0, yT);
@@ -279,7 +279,7 @@ const DIMS = (() => {
   function overlay5(c, pb, cb, port, T){
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460);
-    c.font = "10px " + mono; c.textAlign = "left";
+    c.font = "12px " + mono; c.textAlign = "left";
     const cap = (t, t2) => { c.fillStyle = "rgba(214,172,94,.92)"; c.fillText(t, x0, yT); if (t2){ c.fillStyle = "rgba(233,226,208,.6)"; c.fillText(t2, x0, yT + 16); } };
     if (mode5 === "penta"){ const on = PL5N.filter((_, k) => pl5[k]); cap("ПЕНТЕРАКТ · ТЕНЬ ТЕНИ: 5D → 4D → 3D", (on.length ? "ВРАЩЕНИЕ: " + on.join(" · ") : "ВРАЩЕНИЕ ВЫКЛЮЧЕНО")); 
       const y = port ? yT + 40 : H3 - 34; let x = x0; c.fillStyle = "rgba(5,6,12,.6)"; c.fillRect(x0 - 8, y - 12, 250, 20);
@@ -412,7 +412,7 @@ const DIMS = (() => {
   function overlay67(c, pb, cb, port, T){
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76, wT = Math.min(W3 - x0 - 24, 460), v = new THREE.Vector3();
-    c.font = "10px " + mono; c.textAlign = "left";
+    c.font = "12px " + mono; c.textAlign = "left";
     if (step === 6){
       if (mode6 === "hexa"){ const on = PL6N.filter((_, k) => pl6[k]); capBox(c, x0, yT, wT, "ГЕКСЕРАКТ · 6D → 5D → 4D → 3D", on.length ? "ВРАЩЕНИЕ: " + on.join(" · ") : "ВРАЩЕНИЕ ВЫКЛЮЧЕНО");
         const y = port ? yT + 40 : H3 - 34; let x = x0; c.fillStyle = "rgba(5,6,12,.6)"; c.fillRect(x0 - 8, y - 12, 290, 20);
@@ -443,7 +443,7 @@ const DIMS = (() => {
   function tools6(){
     let ex = "";
     if (mode6 === "hexa") ex += `<div class="dm-row"><button class="btn" id="dmExt" data-hover>${ext < .985 ? "Протянуть" : "Протянуть заново"}</button></div><div class="dm-row dm-pl" role="group" aria-label="Плоскости вращения">${PL6N.map((n, k) => `<button class="dm-chip${k ? " w" : ""}" data-p6="${k}" aria-pressed="${pl6[k]}" data-hover>${n}</button>`).join("")}</div>`;
-    if (mode6 === "cy") ex += `<div class="dm-row dm-pl" role="group" aria-label="Колебание струны"><span class="mono" style="font-size:9.5px;letter-spacing:.14em;color:var(--faint)">СТРУНА:</span>${[2, 3, 5, 8].map(m => `<button class="dm-chip" data-sm="${m}" aria-pressed="${strM === m}" data-hover>${m} горба</button>`).join("")}</div>`;
+    if (mode6 === "cy") ex += `<div class="dm-row dm-pl" role="group" aria-label="Колебание струны"><span class="mono" style="font-size:12px;letter-spacing:.1em;color:var(--faint)">СТРУНА:</span>${[2, 3, 5, 8].map(m => `<button class="dm-chip" data-sm="${m}" aria-pressed="${strM === m}" data-hover>${m} горба</button>`).join("")}</div>`;
     ex += `<p class="dm-note">${esc(DIM6_MODE[mode6])}</p>`;
     toolsGen([["hexa", "Гексеракт"], ["cy", "Калаби — Яу"], ["pts", "В каждой точке"]], mode6, "m6", ex);
     $("dmTools").querySelectorAll("[data-m6]").forEach(b => b.onclick = () => setMode6(b.dataset.m6));
@@ -558,7 +558,7 @@ const DIMS = (() => {
     if (step === 4){ overlay4(c, pb, cb, port, T); return; }
     if (step === 5){ overlay5(c, pb, cb, port, T); return; }
     if (step >= 6){ overlay67(c, pb, cb, port, T); return; }
-    if (step > 0){ const v = new THREE.Vector3(); c.font = "11px " + (getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace"); c.textAlign = "center";
+    if (step > 0){ const v = new THREE.Vector3(); c.font = "12px " + (getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace"); c.textAlign = "center";
       for (let a = 0; a < step; a++){ const u = [0, 0, 0, 0, 0, 0]; u[a] = a === step - 1 ? 1.25*ext + .35 : 1.6; if (step >= 3){ rot(u, 0, 2, rotA[0]); rot(u, 1, 2, rotA[1]*.6); }
         const p = project(u); v.set(p[0], p[1], p[2]).project(cam); if (v.z > 1) continue;
         const x = (v.x + 1)/2*W3, y = (1 - v.y)/2*H3; const k = AXC[a]; c.fillStyle = `rgba(${k[0]*255|0},${k[1]*255|0},${k[2]*255|0},.85)`; c.fillText(AXN[a], x, y); } }
@@ -567,7 +567,7 @@ const DIMS = (() => {
     const x0 = port ? 16 : pb.right - cb.left + 40, w = Math.min(560, W3 - x0 - 30), y0 = 76, h = 18;
     c.fillStyle = "rgba(5,6,12,.85)"; c.fillRect(x0 - 8, y0 - 26, w + 16, h + 40);
     c.strokeStyle = "rgba(214,172,94,.4)"; c.strokeRect(x0 - .5, y0 - .5, w + 1, h + 1);
-    c.font = "10px " + (getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace"); c.textAlign = "left"; c.fillStyle = "rgba(214,172,94,.8)";
+    c.font = "12px " + (getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace"); c.textAlign = "left"; c.fillStyle = "rgba(214,172,94,.8)";
     c.fillText(step === 1 ? "ТАК ВИДИТ ЖИТЕЛЬ ЛИНЛЯНДИИ — ТОЛЬКО ТОЧКИ СОСЕДЕЙ" : "ТАК ВИДИТ ПЛОСКАТИК — ВЕСЬ МИР В ОДНОЙ ЛИНИИ", x0, y0 - 10);
     if (step === 1){
       const me = beads.slice().sort((a, b) => a.x - b.x), k = 2, L = me[k - 1], R = me[k + 1];
@@ -594,7 +594,7 @@ const DIMS = (() => {
     if (lens4 === "time"){ overlayTime(c, pb, cb, port, T); return; }
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace";
     const x0 = port ? 16 : pb.right - cb.left + 40, yT = port ? 70 : 76;
-    c.textAlign = "left"; c.font = "10px " + mono;
+    c.textAlign = "left"; c.font = "12px " + mono;
     const back = (y, h, w) => { };
     const capt = (t, y, col) => { c.fillStyle = col || "rgba(214,172,94,.9)"; c.fillText(t, x0, y); };
     const wLegend = y => { const g = c.createLinearGradient(x0, 0, x0 + 150, 0); g.addColorStop(0, "rgb(255,219,143)"); g.addColorStop(1, "rgb(255,107,199)");

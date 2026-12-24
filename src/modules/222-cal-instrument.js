@@ -107,7 +107,7 @@ const CALI = (() => {
   const rc = new THREE.Raycaster(), pl = new THREE.Plane(new V3(0, 1, 0), 0), n2 = new THREE.Vector2(), h3 = new V3();
   function at(x, y){ const S = Math.pow(QQ, st.k - st.z); n2.set(x/W*2 - 1, 1 - y/Hh*2); rc.setFromCamera(n2, ncam); pl.constant = -yOf(S); return rc.ray.intersectPlane(pl, h3) ? { r:Math.hypot(h3.x, h3.z)/S, a:Math.atan2(h3.x, -h3.z) } : { r:99, a:0 }; }
   // ---- подписи: холст над прибором; раскладка без наложений, важные — первыми, выноска — к камню ----
-  function obst(){ ob = []; const add = (e, p) => { if (!e) return; const b = e.getBoundingClientRect(); if (b.width) ob.push({ x0:b.left - p, x1:b.right + p, y0:b.top - p, y1:b.bottom + p }); }; if (!BARE.on){ add(X.tin, 10); add($("timeClose"), 8); add($("btnBareCh"), 8); add(document.querySelector(".tomenu"), 8); } }
+  function obst(){ ob = []; const add = (e, p) => { if (!e) return; const b = e.getBoundingClientRect(); if (b.width) ob.push({ x0:b.left - p, x1:b.right + p, y0:b.top - p, y1:b.bottom + p }); }; if (!BARE.on){ add(X.tin, 10); add($("timeClose"), 8); add($("acts"), 8); } }
   function labels(){
     const c = X.cv.getContext("2d"), dp = X.cv.width/Math.max(1, X.cv.clientWidth); c.setTransform(dp, 0, 0, dp, 0, 0); c.clearRect(0, 0, W, Hh); hits.length = 0; const L = lv[st.k]; if (!L || asm < 1) return;
     const S = Math.pow(QQ, st.k - st.z), y = yOf(S), al = (1 - smooth(.05, .30, Math.abs(st.k - st.z)))*k, LB = [], O = proj(0, 0, y), F = (z, a) => { c.font = `400 ${z}px Forum, Georgia, serif`; };

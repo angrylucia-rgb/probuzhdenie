@@ -5,7 +5,7 @@ const BIO_BASICS = (() => {
   const dot = BDR.ball;
   function lab(g, s, x, y, c, size, al, align){ BDR.late(() => { g.font = `${size || 11}px 'JetBrains Mono', monospace`; g.fillStyle = `rgba(${c || "220,205,180"},${al == null ? .85 : al})`; g.textAlign = align || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; }); }
   function title(g, s, x, y){ BDR.late(() => { g.font = "400 16px Forum, Georgia, serif"; g.fillStyle = "rgba(255,222,170,.9)"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); }); }
-  function lead(g, x0, y0, x1, y1, s, c){ g.strokeStyle = `rgba(${c || DIM},.5)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); dot(g, x0, y0, 2.2, c || DIM, .9); const rt = x1 >= x0; BDR.late(() => { g.font = "11px 'JetBrains Mono', monospace"; const w = g.measureText(s).width, W = g.canvas.width/(g.getTransform().a || 1), X = rt ? Math.min(x1 + 6, W - w - 8) : Math.max(x1 - 6, w + 8); lab(g, s, X, y1, c || "230,215,190", 11, 1, rt ? "left" : "right"); }); }
+  function lead(g, x0, y0, x1, y1, s, c){ g.strokeStyle = `rgba(${c || DIM},.5)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); dot(g, x0, y0, 2.2, c || DIM, .9); const rt = x1 >= x0; BDR.late(() => { g.font = "12px 'JetBrains Mono', monospace"; const w = g.measureText(s).width, W = g.canvas.width/(g.getTransform().a || 1), X = rt ? Math.min(x1 + 6, W - w - 8) : Math.max(x1 - 6, w + 8); lab(g, s, X, y1, c || "230,215,190", 11, 1, rt ? "left" : "right"); }); }
   const ball2 = BDR.ball;
   // маленькие молекулы: шарики привычных цветов — кислород красный, углерод серый, водород белый
   const OX = "255,96,84", CA = "120,124,136", HY = "240,242,250";

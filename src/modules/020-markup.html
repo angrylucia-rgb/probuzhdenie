@@ -10,7 +10,7 @@
   <span class="mono eyebrow">12 станций: от Единого — в частицу, из пустоты — обратно</span>
   <h1>Космолябия</h1>
   <p>Интерактивный атлас о Вселенной, Земле и человеке: что открыла наука, чему учат духовные традиции и что можно попробовать самому.</p>
-  <button class="begin" id="begin" data-hover><span class="mono">Начать путь</span></button>
+  <div class="in-go"><button class="begin" id="begin" data-hover><span class="mono">Начать путь</span></button><button class="begin again" id="again" hidden data-hover><span class="mono">Продолжить</span><b id="againNm"></b></button></div>
 </div>
 
 <section class="portal" id="portal" aria-live="polite" hidden>
@@ -24,13 +24,6 @@
 <div class="ui" id="ui">
   <div class="bar">
     <button class="brand" id="toTitle" title="На титул" aria-label="Космолябия. На титул" data-hover>Космолябия<small>Атлас пробуждения</small></button>
-    <div class="acts">
-      <nav class="tlang mono" id="tLang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><i aria-hidden="true">·</i><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav>
-      <button class="act mono" id="btnSearch" aria-label="Поиск по сайту (Ctrl+K)" data-hover><span class="lbl">Поиск</span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg></button>
-      <button class="act mono" id="sound" aria-pressed="false" data-hover><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Музыка</span></button>
-      <button class="act mono" id="btnBare" aria-pressed="false" aria-label="Без текста — только сцена (T)" title="Без текста — только сцена (T)" data-hover><span class="lbl lbl-w">Без текста</span><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4V1h3M11 1h3v3M14 8v3h-3M4 11H1V8"/><circle cx="7.5" cy="6" r="1.6"/></svg></button>
-      <button class="act mono act-menu" id="menuBtn" aria-haspopup="dialog" aria-label="Меню: оглавление всего сайта" data-hover><span class="lbl">Меню</span><svg width="22" height="22" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" aria-hidden="true"><circle r="10"/><circle r="6.6" stroke-dasharray="1.6 1.05"/><circle r="2.1" fill="currentColor" stroke="none"/><path class="mb-ptr" d="M0 -2.4V-9.4" stroke-width="1.6"/></svg></button>
-    </div>
   </div>
 
   <div class="gauge" id="gauge" aria-hidden="true">
@@ -84,11 +77,21 @@
       <button role="tab" class="mono" id="nvT-go" data-tab="go" aria-controls="nvBody" data-hover>Маршруты</button>
     </div>
     <div class="nv-body" id="nvBody" role="tabpanel" tabindex="-1"></div>
-    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Скопировать ссылку на место, где вы сейчас" data-hover>Ссылка на это место</button><nav class="mp-lang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>Без текста</button><span class="mp-sp"></span><button id="mHow" data-hover>Как пользоваться</button><button id="mLegal" data-hover>Правовая информация</button><span class="mp-age" title="Возрастная категория">12+</span><span class="mp-own">© 2026 __OWNER__</span></footer>
+    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Скопировать ссылку на место, где вы сейчас" data-hover>Ссылка на это место</button><nav class="mp-lang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>Без текста</button><span class="mp-tz" role="group" aria-label="Размер текста"><button type="button" data-tz="0" aria-label="Обычный текст" data-hover>А</button><button type="button" data-tz="1" aria-label="Крупнее" data-hover>А</button><button type="button" data-tz="2" aria-label="Самый крупный" data-hover>А</button></span><span class="mp-sp"></span><button id="mHow" data-hover>Как пользоваться</button><button id="mLegal" data-hover>Правовая информация</button><span class="mp-age" title="Возрастная категория">12+</span><span class="mp-own">© 2026 __OWNER__</span></footer>
   </section>
 </nav>
 
-<button class="tomenu mono" id="toMenu" data-hover hidden><span aria-hidden="true">←</span> Меню</button>
+<div class="acts" id="acts">
+  <nav class="tlang mono" id="tLang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><i aria-hidden="true">·</i><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav>
+  <button class="act mono" id="btnSearch" aria-label="Поиск по сайту (Ctrl+K)" data-hover><span class="lbl">Поиск</span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg></button>
+  <button class="act mono" id="sound" aria-pressed="false" data-hover><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Музыка</span></button>
+  <button class="act mono act-aa" id="btnText" aria-label="Размер текста" title="Размер текста" data-hover><span aria-hidden="true">A<i>a</i></span></button>
+  <button class="act mono act-help" id="btnHelp" aria-label="Как управлять сценой" title="Как управлять сценой" hidden data-hover><span aria-hidden="true">?</span></button>
+  <button class="act mono" id="btnBare" aria-pressed="false" aria-label="Без текста — только сцена (T)" title="Без текста — только сцена (T)" data-hover><span class="lbl lbl-w">Без текста</span><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4V1h3M11 1h3v3M14 8v3h-3M4 11H1V8"/><circle cx="7.5" cy="6" r="1.6"/></svg></button>
+  <button class="act mono act-menu" id="menuBtn" aria-haspopup="dialog" aria-label="Меню: оглавление всего сайта" data-hover><span class="lbl">Меню</span><svg width="22" height="22" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" aria-hidden="true"><circle r="10"/><circle r="6.6" stroke-dasharray="1.6 1.05"/><circle r="2.1" fill="currentColor" stroke="none"/><path class="mb-ptr" d="M0 -2.4V-9.4" stroke-width="1.6"/></svg></button>
+</div>
+<div class="tz-say mono" id="tzSay" role="status" aria-live="polite"></div>
+<div class="gd" id="guide" aria-hidden="true"></div>
 <div class="reticle" id="reticle" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle class="r1" r="96"/><circle class="r2" r="84"/><g class="ticks" id="rticks"></g></svg><span class="rlab mono" id="rlab">Погрузиться</span></div>
 <div class="reveal" id="reveal" aria-hidden="true"></div>
 <div class="loopfx" id="loopFx" aria-hidden="true"></div>
@@ -108,7 +111,7 @@
 
 <section class="interior" id="interior" aria-hidden="true" aria-label="Станция изнутри">
   <div class="in-panel">
-    <button class="back mono" id="surface" data-hover>↑ На кольцо</button>
+    <button class="back mono" id="surface" data-hover>← На кольцо</button>
     <header class="in-head">
       <span class="mono eyebrow" id="inNum"></span>
       <h2 id="inName"></h2>
@@ -122,7 +125,7 @@
 </section>
 
 <aside class="chapter ch-human" id="chHuman" aria-hidden="true" aria-label="Погружение в человека">
-  <button class="back mono" id="hBack" data-hover>↑ На кольцо</button>
+  <button class="back mono" id="hBack" data-hover>← На кольцо</button>
   <div class="hd-grid">
     <nav class="depth" aria-label="Глубина погружения"><svg id="dsvg"></svg></nav>
     <div class="hd-main">
@@ -139,7 +142,7 @@
 </aside>
 
 <section class="chapter ch-path" id="chPath" aria-hidden="true" aria-label="Глава: путь">
-  <button class="close mono" id="pathClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="pathClose" data-hover>← На кольцо</button>
   <div class="path-in">
     <header class="path-head">
       <span class="mono eyebrow">Глава · Октава погружения</span>
@@ -161,7 +164,7 @@
 
 <section class="chapter ch-time" id="chTime" aria-hidden="true" aria-label="Космический календарь">
   <canvas id="tcv" aria-label="Астролябия времени: вложенные кольца календаря"></canvas>
-  <button class="close mono" id="timeClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="timeClose" data-hover>← На кольцо</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Космический календарь<span class="tm-hide-m"> · 13,8 млрд лет в году</span></span><button class="tm-max-btn" id="tmMax" aria-pressed="false" data-hover>⤢ Читать</button></div>
     <div class="tm-now" title="Большой взрыв — 1 января, 00:00. Сейчас — полночь 31 декабря. Каждое следующее кольцо — последнее деление предыдущего, развёрнутое на весь круг.">
@@ -181,7 +184,7 @@
 <section class="chapter ch-time ch-tree" id="chTree" aria-hidden="true" aria-label="Древо жизни">
   <canvas id="treeCv" aria-label="Радиальное древо жизни: общий предок в центре, сегодняшний день — внешний край"></canvas>
   <canvas id="treeLab" aria-hidden="true"></canvas>
-  <button class="close mono" id="treeClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="treeClose" data-hover>← На кольцо</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Древо жизни<span class="tm-hide-m"> · 4 млрд лет родства</span></span><button class="tm-max-btn" id="trMax" aria-pressed="false" data-hover>⤢ Читать</button></div>
     <div class="tm-ctl"><span class="tr-path"><span class="mono">Путь к нам</span><button id="trPrev" aria-label="Предыдущий шаг" data-hover>←</button><span class="mono" id="trStep">1/11</span><button id="trNext" aria-label="Следующий шаг" data-hover>→</button></span><button class="btn" id="trWalk" aria-pressed="false" data-hover>▶ Пройти путь</button><button class="tm-link" id="trHome" data-hover>⟲ Всё древо</button></div>
@@ -192,9 +195,9 @@
 
 <section class="chapter ch-time ch-thought" id="chThought" aria-hidden="true" aria-label="Нить мысли">
   <svg id="thSvg" aria-label="Река идей: верхний берег — опыт, нижний — измерение"></svg>
-  <button class="close mono" id="thClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="thClose" data-hover>← На кольцо</button>
   <div class="time-in">
-    <div class="tm-head"><span class="mono eyebrow">Нить мысли<span class="tm-hide-m"> · опыт и измерение</span></span><span class="th-hbtn"><button class="tm-link" id="thHome" data-hover>⟲ Вся река</button><button class="tm-max-btn" id="thMax" aria-pressed="false" data-hover>⤢ Читать</button><button class="tm-max-btn th-fold-btn" id="thFold" data-hover>▾ Свернуть</button></span></div>
+    <div class="tm-head"><span class="mono eyebrow">Нить мысли<span class="tm-hide-m"> · опыт и измерение</span></span><span class="th-hbtn"><button class="tm-link" id="thHome" data-hover>⟲ Вся река</button><button class="tm-max-btn" id="thMax" aria-pressed="false" data-hover>⤢ Читать</button></span></div>
     <span class="mono tm-hint tr-hint th-hint">Клик — карточка · колесо — ближе · тяните — сдвиг · ← → — по времени</span>
     <div class="tm-scroll" id="thScroll"><article class="tm-card" id="thCard" aria-live="polite"></article></div>
   </div>
@@ -203,7 +206,7 @@
 <section class="chapter ch-time ch-dims" id="chDims" aria-hidden="true" aria-label="Лестница измерений">
   <canvas id="dimCv" aria-label="Объект ступени из золотых частиц: точка, отрезок, квадрат, куб"></canvas>
   <canvas id="dimLab" aria-hidden="true"></canvas>
-  <button class="close mono" id="dmClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="dmClose" data-hover>← На кольцо</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Лестница измерений<span class="tm-hide-m"> · 0D → 6D</span></span><button class="tm-max-btn" id="dmMax" aria-pressed="false" data-hover>⤢ Читать</button></div>
     <nav class="dm-ladder" id="dmLadder" aria-label="Ступени"></nav>
@@ -215,7 +218,7 @@
 
 <section class="chapter ch-time ch-fly" id="chFly" aria-hidden="true" aria-label="Глубокий космос: сколько лететь, свет из прошлого, звезда рождения">
   <canvas id="flyCv" aria-label="Полёт к цели: звёздное небо, на подлёте — сама цель"></canvas>
-  <button class="close mono" id="flyClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="flyClose" data-hover>← На кольцо</button>
   <div class="fl-hud" id="flyHud"><b class="fl-t1"></b><span class="fl-t2"></span><span class="mono fl-t3"></span><span class="mono fl-t4"></span></div>
   <div class="fl-rul" id="flyRul" aria-hidden="true"></div>
   <div class="fl-ret" id="flyRet" aria-hidden="true"><i></i></div>
@@ -238,7 +241,7 @@
 
 <section class="chapter ch-time ch-atl" id="chAtl" aria-hidden="true" aria-label="Атлас чудес">
   <canvas id="atlCv" aria-label="Сцена объекта: потяните, чтобы повернуть, колесо — приблизить"></canvas>
-  <button class="close mono" id="atlClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="atlClose" data-hover>← На кольцо</button>
   <div class="at-toy" id="atlToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Глубокий космос · Атлас чудес</span></div>
@@ -249,7 +252,7 @@
 
 <section class="chapter ch-time ch-atl ch-scl" id="chScl" aria-hidden="true" aria-label="Масштабы: размеры и наш радиопузырь">
   <canvas id="sclCv" aria-label="Сравнение размеров и радиопузырь Земли"></canvas>
-  <button class="close mono" id="sclClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="sclClose" data-hover>← На кольцо</button>
   <div class="at-toy" id="sclToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Глубокий космос · Масштабы</span></div>
@@ -263,7 +266,7 @@
 
 <section class="chapter ch-time ch-atl ch-lab" id="chLab" aria-hidden="true" aria-label="Опыты: тело как вселенная">
   <canvas id="labCv" aria-label="Сцена опыта"></canvas>
-  <button class="close mono" id="labClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="labClose" data-hover>← На кольцо</button>
   <div class="at-toy" id="labToy"></div>
   <div class="time-in at-in">
     <div class="tm-head"><span class="mono eyebrow">Опыты · тело как вселенная</span></div>
@@ -280,7 +283,7 @@
   <canvas id="bioLab" aria-hidden="true"></canvas>
   <canvas id="bioSim" aria-label="Живая модель опыта"></canvas>
   <nav class="bio-col" id="bioCol" aria-label="Колонна пластов: сверху — сегодня, внизу — древнейшие"></nav>
-  <button class="close mono" id="bioClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="bioClose" data-hover>← На кольцо</button>
   <div class="time-in">
     <div class="tm-head"><span class="mono eyebrow">Биосфера<span class="tm-hide-m"> · пласты камня</span></span><button class="tm-max-btn" id="bioMax" aria-pressed="false" data-hover>⤢ Читать</button></div>
     <div class="tm-ctl" id="bioTools"><button class="tm-tog" id="bioXBack" hidden data-hover>← Назад</button><button class="tm-tog" id="bioGalB" aria-pressed="false" data-hover>Галерея существ</button><button class="tm-tog" id="bioMechB" aria-pressed="false" data-hover>Механизмы эволюции</button><button class="tm-tog" id="bioBasB" aria-pressed="false" data-hover>Основы биологии</button><button class="tm-tog" id="bioDetB" data-hover>Палеодетектив</button><button class="tm-tog" id="bioBmB" aria-pressed="false" data-hover>Биомы Земли</button><button class="tm-tog" id="bioLife" aria-pressed="false" hidden data-hover>Оживить окаменелости</button><button class="tm-tog" id="bioFilm" hidden data-hover>▶ Фильм эпохи</button></div>
@@ -290,23 +293,22 @@
 </section>
 
 <section class="chapter ch-compass" id="chCompass" aria-hidden="true" aria-label="Компас пути">
-  <button class="close mono" id="cpClose" data-hover>Закрыть ✕</button>
+  <button class="close mono" id="cpClose" data-hover>← На кольцо</button>
   <div class="cp-in"><div class="cp-body" id="cpBody"></div></div>
 </section>
 
 <div class="bare-cap" id="bareCap" aria-live="polite"></div>
-<button class="bare-ch mono" id="btnBareCh" hidden title="Без текста — только сцена (T)" data-hover>Без текста</button>
 <button class="bare-out mono" id="bareOut" hidden data-hover>Вернуть текст</button>
 
 <aside class="cp-invite" id="cpInvite" aria-hidden="true"><span>Не знаете, с чего начать? <b>Компас пути</b> — одна минута.</span><button class="btn" id="cpInvGo" data-hover>Открыть</button><button class="rb-x" id="cpInvX" aria-label="Закрыть приглашение" data-hover>✕</button></aside>
 
 <section class="chapter ch-mine" id="chMine" aria-hidden="true" aria-label="Моя астролябия">
-  <button class="close mono" id="mnClose" data-hover>Закрыть ✕</button>
+  <button class="close mono" id="mnClose" data-hover>← На кольцо</button>
   <div class="mn-in" id="mnBody"></div>
 </section>
 
 <section class="chapter ch-routes" id="chRoutes" aria-hidden="true" aria-label="Маршруты">
-  <button class="close mono" id="routesClose" data-hover>Закрыть ✕</button>
+  <button class="close mono" id="routesClose" data-hover>← На кольцо</button>
   <div class="rt-in">
     <span class="mono eyebrow">Экскурсии сквозь весь сайт</span>
     <h2>Маршруты</h2>
@@ -330,7 +332,7 @@
 </aside>
 
 <section class="chapter ch-ref" id="chRef" aria-hidden="true" aria-label="Справочник">
-  <button class="close mono" id="refClose" data-hover>На кольцо ✕</button>
+  <button class="close mono" id="refClose" data-hover>← На кольцо</button>
   <div class="ref-in">
     <nav class="ref-tabs" id="refTabs" aria-label="Разделы справочника">
       <button class="reftab on" data-tab="guide" data-hover>Как пользоваться</button>

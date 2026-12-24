@@ -181,7 +181,7 @@ const CP = (() => {
   $("cpInvGo").onclick = () => { hideInvite(); openC(); };
   $("cpInvX").onclick = hideInvite;
   let seen = false; try { seen = !!localStorage.getItem("astro-compass-invite"); } catch(e){}
-  if (!seen){
+  if (!seen && !AGAIN.has){
     const tryShow = () => {
       if (!TERMS.ok || INTRO.on || locked() || RT.on || humanOpen || document.querySelector(".chapter.open")){ setTimeout(tryShow, 4000); return; }   // только на кольце
       inv.classList.add("open"); inv.setAttribute("aria-hidden", "false");

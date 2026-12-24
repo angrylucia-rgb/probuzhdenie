@@ -132,7 +132,7 @@ const SRCH = (() => {
   });
   box.addEventListener("click", e => { if (e.target === box) close(); });
   addEventListener("keydown", e => {
-    if (open) return;
+    if (open){ if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); } return; }
     const typing = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
     if ((e.key === "k" || e.key === "K" || e.key === "л" || e.key === "Л") && (e.ctrlKey || e.metaKey)){ e.preventDefault(); openS(); }
     else if (e.key === "/" && !typing && !IZ.active){ e.preventDefault(); openS(); }
