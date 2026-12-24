@@ -22,15 +22,16 @@ const NAVI = (() => {
     radio:{ nm:"Наш радиопузырь", k:"тишина", sub:"Куда успели долететь наши радиосигналы", th:21, go:() => openScl("radio") },
     born:{ nm:"Звезда вашего рождения", k:"личное", sub:"Звезда, свет которой вышел в год вашего рождения", th:22, go:() => openFly(null, null, "born") },
     lab:{ nm:"Тело как вселенная", k:"пять опытов", sub:"Атомы тела, дыхание, эритроцит, нейрон, ваш возраст", th:23, go:() => openLab() },
-    bas:{ nm:"Основы биологии", k:"пять тем", sub:"Клетка, ДНК, фотосинтез, пищевые сети, круговороты", th:28, go:() => openBio(undefined, () => BIO.basics(-1)) },
+    bas:{ nm:"Основы биологии", k:"восемь тем", sub:"Клетка, ДНК, пищевые сети, окаменелости, возраст камня", th:28, go:() => openBio(undefined, () => BIO.basics(-1)) },
+    det:{ nm:"Палеодетектив", k:"шесть дел", sub:"Угадайте эпоху по камню, окаменелости и инструментам", th:51, go:() => openBio(undefined, () => BIO.detective()) },
     mech:{ nm:"Механизмы эволюции", k:"девять опытов", sub:"Отбор, дрейф, симбиоз, гонка вооружений", th:33, go:() => openBio(undefined, () => BIO.journal()) }
   };
   const REL = { 0:["dm"], 2:["sky", "atl", "dm"], 3:["fly", "atl", "radio"], 4:["size", "fly", "born"], 5:["bas", "mech"], 6:["lab"], 7:["bas", "lab"], 9:["dm"], 10:["dm"] };
-  // куда смотрит око: снимки в maps/nav-atlas.webp, 8 × 6
+  // куда смотрит око: снимки в maps/nav-atlas.webp, 8 × 7
   const BR = { moon:43, jup:44, bh:45, dream:46 };
-  const cell = n => [n % 8, n/8 | 0, 6], tint = i => new THREE.Color(TINT[mod(i, 12)]);
+  const cell = n => [n % 8, n/8 | 0, 7], tint = i => new THREE.Color(TINT[mod(i, 12)]);
   const eye = (n, i) => NAVM.eye(n == null || !eye.ok ? null : cell(n), tint(i == null ? NAVM.sel : i));
-  const thumbCss = n => `background-position:${(n % 8)/7*100}% ${(n/8 | 0)/5*100}%`;
+  const thumbCss = n => `background-position:${(n % 8)/7*100}% ${(n/8 | 0)/6*100}%`;
   const has = k => !k ? false : k.startsWith("fly:") ? Object.keys(seen).some(q => q.startsWith(k + ":") || q === k) : !!seen[k];
   const sup = s => esc(s);
 
@@ -62,7 +63,7 @@ const NAVI = (() => {
   const row = (d, sub) => `<button class="nv-row" data-i="${SRCH.all.indexOf(d)}" data-hover><b>${esc(d.nm)}</b>${sub === "" ? "" : `<span>${esc(sub || d.ctx)}</span>`}${dotOf(d.key, d.key && d.key === hereKey())}</button>`;
   const exTab = () => head("Глубокий космос", 6) + `<div class="nv-cs g2">${["fly", "sky", "atl", "size", "radio", "born"].map(k => card(X[k], "x:" + k)).join("")}</div>`
     + head("Тело как вселенная", LAB_X.length) + `<div class="nv-cs g2">${list(TY.lab).map((d, i) => `<button class="nv-c" data-i="${SRCH.all.indexOf(d)}" data-hover><span class="nv-pic" style="${thumbCss(23 + i)}"></span><span class="nv-ct"><b>${esc(d.nm)}</b><span>${esc(d.ctx)}</span></span></button>`).join("")}</div>`
-    + head("Основы биологии", BIO_BASICS.length) + `<div class="nv-cs g2">${BIO_BASICS.map((M, i) => bioCard(M, 28 + i)).join("")}</div>`
+    + head("Основы биологии", BIO_BASICS.length) + `<div class="nv-cs g2">${BIO_BASICS.map((M, i) => bioCard(M, i < 5 ? 28 + i : 43 + i)).join("")}${card(X.det, "x:det")}</div>`
     + head("Механизмы эволюции", BIO_MECH.length) + `<div class="nv-cs g2">${BIO_MECH.map((M, i) => bioCard(M, 33 + i)).join("")}</div>`;
   const bioCard = (M, n) => { const d = SRCH.all.find(q => q.type === TY.bio && q.nm === M.nm); return `<button class="nv-c" data-i="${SRCH.all.indexOf(d)}" data-th="${n}" data-hover><span class="nv-pic" style="${thumbCss(n)}"></span><span class="nv-ct"><b>${esc(M.nm)}</b><span>${esc(M.sub)}</span></span></button>`; };
   function goTab(){   // вкладка «Маршруты»

@@ -500,6 +500,41 @@ test('mobile', async () => {
 });
 
 /* ---------- касание (v196): след, поворот рукой, лампа, поток между станциями ---------- */
+/* ---------- Биосфера: стена, сцена, детектив, каменные опыты (v214–v217) ---------- */
+const bioAt = async (p, h) => { await p.goto(B + '/#/bio' + h, { waitUntil: 'load', timeout: 120000 }); await ready(p); await p.waitForFunction(() => document.getElementById('chBio').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500); };
+const tap = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('нет ' + s); e.click(); }, s);
+test('bio-bag', async () => {
+  const p = await page(); await bioAt(p, '?e=cretaceous'); await p.waitForFunction(() => { const e = document.querySelector('.bio-bag'); return e && !e.hidden; }, null, { timeout: 60000 });
+  for (const [k, re] of [['uv', /мел/i], ['loupe', /кокколит/i], ['acid', /10 %/], ['age', /полураспад/i]]){ await tap(p, `[data-bag="${k}"]`); await sleep(900); const t = await p.evaluate(() => document.getElementById('bagCap').textContent); ok(re.test(t), k + ': подпись «' + t.slice(0, 60) + '»'); ok(await p.evaluate(k => document.querySelector(`[data-bag="${k}"]`).getAttribute('aria-pressed') === 'true', k), k + ' не выбран'); }
+  clean(p); await p.done();
+});
+test('bio-scene', async () => {
+  const p = await page(); await bioAt(p, '?e=cretaceous'); await tap(p, '#bioLife');
+  await p.waitForFunction(() => { const e = document.querySelector('.bio-inst'); return e && !e.hidden && e.querySelector('[data-web]'); }, null, { timeout: 120000 });
+  await p.focus('#biDial'); await p.keyboard.press('End'); await sleep(1500); ok(await p.evaluate(() => document.getElementById('biDial').getAttribute('aria-valuetext')) === 'полночь', 'круг суток не дошёл до полуночи');
+  await tap(p, '[data-wx]'); await sleep(1500); await p.keyboard.press('Home');
+  await tap(p, '[data-web]'); await sleep(1500); ok(/ест|пищ/i.test(await p.evaluate(() => document.getElementById('biCap').textContent)), 'пищевая сеть без подписи');
+  await tap(p, '[data-man]'); await sleep(1200); ok(await p.evaluate(() => document.querySelector('[data-web]').getAttribute('aria-pressed') === 'false' && document.querySelector('[data-man]').getAttribute('aria-pressed') === 'true'), 'человек и сеть включены вместе');
+  await tap(p, '[data-air]'); await sleep(600); ok(await p.evaluate(() => document.querySelectorAll('#biCap .ba-r').length) === 3, 'нет трёх шкал воздуха');
+  await tap(p, '[data-ext]'); await sleep(2500); ok(await p.evaluate(() => !document.querySelector('.bio-ext').hidden && document.getElementById('bxH').textContent.length > 3), 'вымирание не началось');
+  await p.keyboard.press('Escape'); await sleep(800); ok(await p.evaluate(() => document.querySelector('.bio-ext').hidden && document.getElementById('chBio').classList.contains('open')), 'Escape не закрыл вымирание'); clean(p); await p.done();
+});
+test('bio-detective', async () => {
+  const p = await page(); await bioAt(p, '?e=cretaceous'); await tap(p, '#bioDetB'); await sleep(1500);
+  ok(await p.evaluate(() => !document.querySelector('.bio-det').hidden && document.querySelectorAll('[data-o]').length === 4), 'нет дела с четырьмя ответами');
+  for (const c of ['fos', 'uv', 'th', 'ac', 'age']){ await tap(p, `[data-c="${c}"]`); await sleep(500); } ok(await p.evaluate(() => document.querySelectorAll('.bd-cl li').length) === 5, 'улик не пять');
+  for (let i = 0; i < 4 && !(await p.evaluate(() => !!document.getElementById('bdN'))); i++){ await tap(p, '[data-o]:not([disabled])'); await sleep(500); }
+  ok(await p.evaluate(() => !!document.getElementById('bdN') && document.querySelectorAll('.bd-st b.on').length >= 1), 'дело не раскрыто'); await sleep(2000); await tap(p, '#bdN'); await sleep(1500);
+  ok(/2 из 6/.test(await p.evaluate(() => document.querySelector('.bio-det .eyebrow').textContent)), 'нет второго дела'); await p.keyboard.press('Escape'); await sleep(600);
+  ok(await p.evaluate(() => document.querySelector('.bio-det').hidden && document.getElementById('chBio').classList.contains('open')), 'Escape не закрыл дело'); clean(p); await p.done();
+});
+test('bio-stone', async () => {
+  const p = await page(); await bioAt(p, '?e=jurassic'); await tap(p, '#bioBasB'); await sleep(1500);
+  const N = await p.evaluate(() => document.querySelectorAll('.bio-jr-ph').length); ok(N === 8, 'тем в журнале ' + N);
+  for (const [i, L] of [[5, ['[data-mv="open"]', '[data-mv="anox"]', '[data-mb="again"]']], [6, ['[data-mv="C"]', '[data-mv="K"]', '[data-mb="run"]']], [7, ['lay', 'fold', 'cut', 'lay', 'dike', 'fault', 'reset'].map(k => `[data-mb="${k}"]`)]]){ await tap(p, `[data-mi="${i}"]`); await sleep(900); for (const s of L){ await tap(p, s); await sleep(500); } await tap(p, '#bioMList'); await sleep(700); }
+  clean(p); await p.done();
+});
+
 test('touch', async () => {
   const p = await page(); await p.goto(B + '/#/s/3'); await ready(p); await until(p, s => s.h === '#/s/3'); await sleep(5000);
   for (let i = 0; i < 12; i++) await p.mouse.move(560 + i*18, 330 + Math.sin(i)*40);

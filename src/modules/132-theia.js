@@ -81,7 +81,7 @@ const THEIA = (() => {
     fog.onBeforeRender = (r, sc, cam) => { const T = r.getRenderTarget(), v = T ? T : r.getDrawingBufferSize(vsz), W = T ? T.width : v.x, H = T ? T.height : v.y; u.uB1.value.set(1/W, 1/H); u.uPx.value = H*cam.projectionMatrix.elements[5]; mG.uniformsNeedUpdate = true; };   // кадр кино бывает крупнее экрана (высокое качество)
     const fl = glow(0xffe2b0, 3, 0); fl.userData.self = true; tilt.add(fl);
 
-    const S = { s:0, play:true, mode:0, ready:false, grp, W:0, hr:-1, stage:0 }; let F = null, X = null, cur = null, busy = false, cutBusy = false, wh = 0, ww = 0;
+    const S = { s:0, play:true, mode:0, ready:false, grp, W:0, hr:-.3, stage:0 }; let F = null, X = null, cur = null, busy = false, cutBusy = false, wh = 0, ww = 0;
     const setD = D => { if (cur === D) return; cur = D; u.uD.value = D.tx; u.uDim.value.set(W, D.H); u.uRow.value = D.R; pZ.geometry = pA.geometry = fog.geometry = D.g; };
     S.load = () => { if (busy || !META) return; busy = true; unpack("maps/theia-film.webp", META.film).then(D => { F = D; setD(D); S.ready = true; fog.visible = true; S.s = Math.min(S.s, 1); }).catch(e => { busy = false; console.warn("theia", e); }); };
     S.setMode = m => { S.mode = m; if (m === 2 && !X && !cutBusy){ cutBusy = true; unpack("maps/theia-cut.webp", META.cut).then(D => { X = D; }).catch(() => { cutBusy = false; }); } };

@@ -40,6 +40,7 @@ const SRCH = (() => {
       Object.keys(BIO_SP).forEach(k => { const S = BIO_SP[k]; add(TY.sp, S.ru, S.lat + " · " + S.grp, [S.inv, S.wow, S.legacy, flat(S.sci)].join(" "), () => RT.go({ t:"bio", sp: k }), "bio:sp:" + k, eraOf(k)); });
       BIO_MECH.forEach((M, i) => add(TY.bio, M.nm, "механизм эволюции", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", m: i }), "bio:mech:" + M.id, "Механизмы эволюции"));
       BIO_BASICS.forEach((M, i) => add(TY.bio, M.nm, "основы биологии", [M.sub, M.lead, M.how, M.nature].join(" "), () => RT.go({ t:"bio", b: i }), "bio:basics:" + M.id, "Основы биологии"));
+      add(TY.bio, "Палеодетектив", "угадайте эпоху по камню", "окаменелость порода ультрафиолет шлиф кислота возраст загадка викторина игра геолог", () => openBio(undefined, () => BIO.detective()), "bio:detective", "Основы биологии");
       BIO_BIOMES.forEach((B, i) => add(TY.bio, B.nm, "биом Земли", [B.where, B.lead, B.who, B.wow, B.threat].join(" "), () => RT.go({ t:"bio", bm: i }), "bio:biome:" + B.id, "Биомы Земли"));
     } catch(e){}
     // нить мысли

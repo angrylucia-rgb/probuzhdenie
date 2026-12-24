@@ -479,18 +479,23 @@ void main(){
     RU.uOff.value = rockOff; RU.uTr.value = trn ? 1 : 0; RU.uBy.value = trn ? -7.6 + trT*15.2 : 99;
     setEra(RU.uCA, RU.uIA, trn ? trn.from : cur); setEra(RU.uCB, RU.uIB, trn ? trn.to : cur);
     RU.uLife.value = !trn && cur >= 0 ? life : 0; RU.uPort.value = port ? 1 : 0; pR.visible = !cmp && !bmOn && !(PAN && !trn && life > .9);
-    if (ST){ ST.show(open && !FILM.opaque && !mechOn && !cmp && !bmOn && !gal.on && (lifeT < .5 || ST.busy)); if (ST.active !== box.classList.contains("bio-strata")) box.classList.toggle("bio-strata", ST.active); }
+    if (ST){ ST.show(open && !FILM.opaque && !mechOn && !cmp && !bmOn && !gal.on && (lifeT < .5 || ST.busy)); if (ST.active !== box.classList.contains("bio-strata")) box.classList.toggle("bio-strata", ST.active); BBAG.attach(ST); BBAG.show(ST.active && !ST.busy && lifeT < .5 && cur >= 0 && !view && !BDET.on, cur >= 0 ? BIO_ERAS[cur].id : null); }
     const under = ST && ST.covers();                 // стена закрывает сцену целиком — её не рисуем
     if (!under) drawRock(trT, cmp || bmOn ? 0 : trn || cur < 0 ? 1 : 1 - smooth(.05, .8, life));
     // среда
     const envA = cmp ? 0 : bmOn ? 1 : smooth(.25, 1, life)*(trn ? Math.max(0, 1 - trT*3) : 1);
     EU.uT.value = T; EU.uA.value = envA; EU.uPort.value = port ? 1 : 0; if (pEnv) pEnv.visible = envA > .01;
     if (PAN){ const k = 1 - Math.exp(-Math.min(dt, .1)*2.4);
-      if (PAN.img){ panX += (gpx - panX)*k; panY += (gpy - panY)*k; }
+      sceneT = T;
+      if (PAN.img){ const shown = bmOn ? !cmp : !cmp && !trn && lifeT > .5 && life > .5, id = bmOn ? "bm_" + BIO_BIOMES[bi].id : cur >= 0 ? BIO_ERAS[cur].id : null;
+        if (shown && !view){ BSKY.enter(id, !bmOn); skyOn = true; } else if (!shown && skyOn){ BSKY.leave(); skyOn = false; }
+        BSKY.show(!BEXT.on && !BDET.on && shown && !gal.on && envA > .6 && !(ST && ST.busy && ST.left > .4));
+        const ik = skyOn && !BEXT.on ? BSKY.frame(dt, T, PAN, cam, ZP) : 0, ax = Math.sin(T*.052)*.9, tx = port ? gpx : gpx + (ax - gpx)*ik; panX += (tx - panX)*k*(1 - .75*ik); panY += (gpy*(1 - ik) - panY)*k*(1 - .75*ik); panZ += (ik*.07*(.5 + .5*Math.sin(T*.041 + 1)) - panZ)*Math.min(1, dt*.6); }
+      if (PAN.img && BEXT.on) extStep(dt, T); else if (PAN.ext){ PAN.ext = null; BLIGHT.calm(); BSKY.set(.5); }
       // один сглаженный сигнал и для сдвига панорамы, и для глубинного параллакса — иначе два слоя движения с разной инерцией дают рывки
-      PAN.update(T, cmp ? 0 : bmOn ? (PAN.img ? 1 : 0) : envA, port ? 0 : (PAN.img ? panX : ptr.nx)*.9, -(PAN.img ? panY : ptr.ny)*.5);
+      PAN.update(T, cmp ? 0 : bmOn ? (PAN.img ? 1 : 0) : envA, port ? 0 : (PAN.img ? panX : ptr.nx)*.9, -(PAN.img ? panY : ptr.ny)*.5, dt);
       if (PAN.img){ if (!(fc % 30) && !fold){ const r = box.querySelector(".time-in").getBoundingClientRect(); panL = port ? 0 : Math.min(.6, (r.right + 24)/W3); }
-        PAN.layout(cam, port, ZP, port ? -ptr.nx : panX, foldK, panL, panY); panoLayoutImg();
+        PAN.layout(cam, port, ZP, port ? -ptr.nx : panX, foldK, panL, panY, panZ); panoLayoutImg(); manFrame(T, envA);
         if (PAN.C.wl && PAN.st.rect && life > .5){ WLV.set(0, PAN.st.rect.y1 - PAN.C.wl*PAN.st.rect.H, ZP).project(cam); const under = (gpy + 1)/2 > (1 - WLV.y)/2 ? 1 : 0;   // v145: курсор ниже линии воды
           if (under !== wetSnd){ wetSnd = under; Music.muffle(under); } } else if (wetSnd){ wetSnd = 0; Music.muffle(0); } } }
     const pon = !!PAN && (bmOn ? !!PAN.img : envA > .35) && !cmp; if (pon !== box.classList.contains("bio-pano")) box.classList.toggle("bio-pano", pon);
@@ -510,8 +515,8 @@ void main(){
       else if (I.anim === "swim" || I.anim === "eel") Yb += Math.sin(T*.7 + I.ph)*.1*lifeI;
       else if (I.anim === "walk") Yb += .02*I.h*Math.abs(Math.sin(T*3.4 + I.ph))*I.act;
       u.uT.value = T; u.uLife.value = lifeI; u.uAl.value = PAN ? instA*(1 - smooth(.86, 1, asm)) : instA; u.uHov.value = q === hov || q === sel ? 1 : 0;
-      if (I.spr){ const su = I.spr.material.uniforms, rev = smooth(.62, .97, asm); su.uT.value = T; su.uRev.value = rev;   // v145: рисунок «проявляется» из частиц фронтом с золотой кромкой
-        su.uA.value = instA*Math.min(1, rev*8)*(cmp || (bmOn && !(PAN && PAN.img)) ? 0 : 1); su.uHov.value = u.uHov.value; I.spr.visible = su.uA.value > .004; if (I.shd){ I.shd.material.uniforms.uA.value = su.uA.value*rev*.55*Math.max(0, 1 - 1.6*(I.hz || 0)); I.shd.visible = I.spr.visible; } }
+      if (I.spr){ const su = I.spr.material.uniforms, rev = smooth(.62, .97, asm)*(BEXT.on ? BEXT.life(I.k, (I.ph*7.13) % 1) : 1); su.uT.value = T; su.uRev.value = rev;   // v145: рисунок «проявляется» из частиц фронтом с золотой кромкой
+        su.uA.value = instA*Math.min(1, rev*8)*(cmp || (bmOn && !(PAN && PAN.img)) ? 0 : 1); su.uHov.value = u.uHov.value; I.spr.visible = su.uA.value > .004; if (I.shd){ I.shd.material.uniforms.uA.value = su.uA.value*rev*.55*Math.max(0, 1 - 1.6*(I.hz || 0)); I.shd.visible = I.spr.visible; } if (I.cst){ const L = BLIGHT.S; I.cst.material.uniforms.uA.value = su.uA.value*rev*(.34*L.day + .40*L.gold + .16*L.night)*(1 - .85*BLIGHT.U.uStorm.value)*Math.max(0, 1 - 1.6*(I.hz || 0)); I.cst.visible = I.spr.visible; } }
       u.uC.value.set(I.X, Yb, I.Z); u.uF.value = I.F; u.uTilt.value = I.tl; u.uAct.value = I.act;
       I.o.visible = instA > .005 && !(PAN && life > .975);
       I.sx = I.X; I.sy = Yb;
@@ -527,7 +532,7 @@ void main(){
   const V3 = new THREE.Vector3();
   function scr2(x, y, z){ V3.set(x, y, z).project(cam); return [(V3.x + 1)/2*W3, (1 - V3.y)/2*H3]; }
   function pick(px, py){
-    if (cmp || (cur < 0 && !bmOn) || trn || life < .8) return -1;
+    if (cmp || (cur < 0 && !bmOn) || trn || life < .8 || BEXT.on) return -1;
     let best = -1, bs = 1e9;
     INST.forEach((I, q) => { if (I.fossilOnly) return; const sp = I.sp, hw = (sp.ar >= 1 ? .5 : .5*sp.ar)*I.h, hh = (sp.ar >= 1 ? .5/sp.ar : .5)*I.h;
       const a = scr2(I.sx - hw, I.sy + hh, I.Z), b = scr2(I.sx + hw, I.sy - hh, I.Z);
@@ -541,7 +546,8 @@ void main(){
   let labDirty = true;
   function overlay(T){
     const c = ctx2, q = hov >= 0 ? hov : -1, draw = cmp || (q >= 0 && INST[q] && !trn);
-    if (!draw && !labDirty) return;   // пустой слой подписей не перерисовываем каждый кадр
+    if (!draw && !labDirty && !webOn && webK <= .01) return;   // пустой слой подписей не перерисовываем каждый кадр
+    if (webOn || webK > .01){ webK += ((webOn ? 1 : 0) - webK)*.06; labClear(); labDirty = true; c.setTransform(DPR3, 0, 0, DPR3, 0, 0); if (PAN && PAN.img && !trn && !BEXT.on && webK > .02) webDraw(c, T); return; }
     labClear(); labDirty = draw; c.setTransform(DPR3, 0, 0, DPR3, 0, 0);
     if (cmp){ cmpOverlay(c); return; }
     if (!draw) return;
@@ -552,10 +558,13 @@ void main(){
     c.font = "10px 'JetBrains Mono', monospace"; c.fillStyle = "rgba(220,205,180,.55)"; c.fillText("нажмите — портрет", p[0], p[1] + 26);
   }
 
+  // пласты, которые закончились одним из пяти великих вымираний
+  const MASS = { ordovician:"вымирание · 443 млн лет", devonian:"вымирание · 372–359 млн лет", permian:"вымирание · 252 млн лет", triassic:"вымирание · 201 млн лет", cretaceous:"вымирание · 66 млн лет" };
   // ---- колонна пластов ----
   function column(){
-    colEl.innerHTML = BIO_ERAS.slice().reverse().map(E => { const i = E.n - 1;
-      return `<button data-e="${i}" class="${i === cur && !cmp ? "on" : ""} ${E.ready ? "rd" : ""}" style="--c:${E.col};flex-grow:${W_ERA[i]}" aria-label="${esc(E.nm + ", " + E.t)}" data-hover><span>${esc(E.nm)}</span></button>`; }).join("");
+    // v215: керн — столбик настоящих пород (миниатюры стен); цветная кайма слева — цвет эпохи на международной шкале, красная черта — массовое вымирание на границе
+    colEl.innerHTML = BIO_ERAS.slice().reverse().map(E => { const i = E.n - 1, x = MASS[E.id];
+      return `<button data-e="${i}" class="${i === cur && !cmp ? "on" : ""} ${E.ready ? "rd" : ""}${x ? " mx" : ""}" style="--c:${E.col};--r:url(${"strata/th/"}${E.id}.webp);flex-grow:${W_ERA[i]}" aria-label="${esc(E.nm + ", " + E.t + (x ? ". На верхней границе — массовое вымирание" : ""))}" data-hover><span>${esc(E.nm)}${x ? `<em>${x}</em>` : ""}</span></button>`; }).join("");
     colEl.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go(+b.dataset.e));
   }
   function hint(){
@@ -571,7 +580,7 @@ void main(){
     const gb = $("bioGalB"); if (gb){ gb.textContent = gal.on ? "← Назад" : "Галерея существ"; gb.setAttribute("aria-pressed", String(gal.on)); tt(gb, gal.on, gOrigin); }
     // v177: «Назад» туда, откуда пришли в Биосферу (слой станции и т. п.), — пока не включён ни один режим
     const xb = $("bioXBack"); if (xb){ xb.hidden = !(xOrigin && !mechOn && !bmOn && !gal.on); if (xOrigin) xb.title = backLabel(xOrigin); }
-    const lb = $("bioLife"); if (lb){ lb.hidden = mechOn || cmp || bmOn || !(cur >= 0 && BIO_ERAS[cur].ready); lb.textContent = lifeT > .5 ? "Вернуть в камень" : "Оживить окаменелости"; lb.setAttribute("aria-pressed", String(lifeT > .5)); }
+    const db = $("bioDetB"); if (db) db.hidden = mechOn || cmp || bmOn || gal.on; const lb = $("bioLife"); if (lb){ lb.hidden = mechOn || cmp || bmOn || !(cur >= 0 && BIO_ERAS[cur].ready); lb.textContent = lifeT > .5 ? "Вернуть в камень" : "Оживить окаменелости"; lb.setAttribute("aria-pressed", String(lifeT > .5)); }
     const fb = $("bioFilm"); if (fb) fb.hidden = mechOn || cmp || bmOn || gal.on || !(cur >= 0 && BIO_ERAS[cur].ready && FILM.has(BIO_ERAS[cur].id));
   }
 
@@ -752,7 +761,7 @@ void main(){
     if (h.t === "biome"){ const n = BIO_BIOMES.findIndex(b => b.id === h.b), o0 = hereNow(); mechOn = false; mi = -1; box.classList.remove("bio-mech", "bio-jr-on"); if (gal.on){ gal.on = false; cmp = false; cmpK = null; labClear(); } bmOn_(Math.max(0, n)); bOrigin = "o" in h ? h.o : o0; card(); }
   }
   // «механизм здесь»: какие опыты журнала видны в этом пласте или биоме
-  const ERA_MECH = { now:["mech:moth"], pleistocene:["mech:finch"], paleogene:["mech:rad"], cretaceous:["mech:rad"], jurassic:["mech:conv"] };
+  const ERA_MECH = { now:["mech:moth"], pleistocene:["mech:finch"], paleogene:["mech:rad"], cretaceous:["mech:rad", "basics:clock"], jurassic:["mech:conv", "basics:fossil"], devonian:["basics:steno"], hadean:["basics:clock"], archean:["basics:clock"], cambrian:["basics:fossil"] };
   const BM_MECH = { taiga:["mech:queen"], sav:["basics:pyr"], rain:["mech:coev", "mech:sex"] };
   function hereHTML(L){
     if (!L || !L.length) return "";
@@ -794,7 +803,7 @@ void main(){
     jrLayout();
   }
   function mechFrame(dt, T){
-    if (!simG) simG = simC.getContext("2d");
+    if (!simG) simG = simC.getContext("2d"); BBAG.show(false, null); BSKY.show(false);
     const d = DPR3; if (simC.width !== Math.round(W3*d) || simC.height !== Math.round(H3*d)){ simC.width = Math.round(W3*d); simC.height = Math.round(H3*d); }
     simG.setTransform(1, 0, 0, 1, 0, 0); simG.clearRect(0, 0, simC.width, simC.height); simG.clearRect(0, 0, simC.width, simC.height); simG.setTransform(d, 0, 0, d, 0, 0);
     box.classList.toggle("bio-jr-on", mi < 0);
@@ -806,7 +815,7 @@ void main(){
     const B = MK === "basics", N = MSET.length;
     if (mi < 0) return `<div class="tm-bar"><span class="mono eyebrow tm-cat">Биосфера · ${B ? "основы" : "механизмы"}</span><span class="tm-nav"><button id="bioMechX" title="${esc(backLabel(mOrigin))}" data-hover>← Назад</button></span></div>
       <h3>${B ? "Основы биологии" : "Механизмы эволюции"}</h3><p class="tm-ago2">${N} ${B ? "тем" : "опытов"}</p>
-      <p class="tm-lead">${B ? "Из чего сделано живое и как оно работает: клетка, гены, энергия, пищевые цепи и вечное движение атомов. Каждая тема — живая схема." : "Как из случайных изменений и отбора получается всё разнообразие жизни. Каждый опыт — маленькая живая модель: меняйте условия и смотрите, что происходит."}</p>
+      <p class="tm-lead">${B ? "Из чего сделано живое, как оно работает — и как о нём рассказывает камень: клетка, гены, энергия, окаменелости, возраст пород. Каждая тема — живая схема." : "Как из случайных изменений и отбора получается всё разнообразие жизни. Каждый опыт — маленькая живая модель: меняйте условия и смотрите, что происходит."}</p>
       <div class="bio-mlist">${MSET.map((M, i) => `<button data-mi="${i}" data-hover><b>${i + 1}</b><span><i>${esc(M.nm)}</i><small>${esc(M.sub)}</small></span></button>`).join("")}</div>
       <p class="bio-cr">${mk("h")} ${B ? "Схемы упрощены и не в масштабе; числа и факты — в каждой теме, с пометками надёжности." : "Модели упрощены: они показывают сам механизм, а не точные числа. Факты о природе — в каждом опыте."}</p>
       <div class="tm-gos"><button class="btn tm-go" id="bioMSwap" data-hover>${B ? "Механизмы эволюции →" : "Основы биологии →"}</button></div>`;
@@ -1012,7 +1021,8 @@ void main(){
     jrMark("bio", "sp:" + k, BIO_SP[k].ru); card();
   }
   // ======== панорама эпохи: пейзаж (bio_pano.js) + существа-рисунки на своих местах ========
-  let PAN = null, fold = false, foldK = 0, panX = 0, panY = 0, panL = .38, gpx = 0, gpy = 0;
+  const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches; let sceneT = 0, skyOn = false;
+  let PAN = null, fold = false, foldK = 0, panX = 0, panY = 0, panZ = 0, panL = .38, gpx = 0, gpy = 0;
   // по панораме водит курсор в любом месте главы (и над текстом, и над колонной)
   box.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; gpx = clamp(e.clientX/innerWidth*2 - 1, -1, 1); gpy = clamp(e.clientY/innerHeight*2 - 1, -1, 1); });
   // свернуть текст и смотреть панораму целиком
@@ -1032,11 +1042,12 @@ void main(){ vUv = uv; vec3 p = position; float sd = uv.x - 0.5, e = smoothstep(
   // uHz/uHc (v138): воздушная дымка для дальних существ — цвет уходит к цвету дали, как у самой картинки
   // v145: uOcc — передний план панорамы (карта глубины ближе, чем низ существа uDs) закрывает существо: папоротники — лапы, коряги — рыбу;
   //       uAmb — средний цвет окружения: оттенок и яркость существа подстраиваются под свет места
-  const SPF = `uniform sampler2D uTex, uDep, uPan; uniform float uA, uHov, uWet, uHz, uOcc, uDs, uKp, uAmbK, uGrass, uRev, uT, uWlv; uniform vec3 uWc, uHc, uAmb; uniform vec4 uRc; uniform vec2 uPar; varying vec2 vUv, vW;
-float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+  const SPF = `uniform sampler2D uTex, uDep, uPan; uniform float uA, uHov, uWet, uHz, uOcc, uDs, uKp, uAmbK, uGrass, uRev, uT, uWlv, uSd, uFar; uniform vec3 uWc, uHc, uAmb; uniform vec4 uRc; uniform vec2 uPar; varying vec2 vUv, vW;
+${BLIGHT.GLSL}
 void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) discard;
-  vec3 col = c.rgb*(1.0 + 0.25*uHov); col = mix(col, col*uWc, uWet*0.6);
+  vec3 col = c.rgb*(1.0 + 0.25*uHov);
+  // v214: вода красит пловца в свой цвет — бурая в бурой, синяя в синей (раньше все были бирюзовые), вглубь гаснут тёплые тона
+  if (uWet > 0.5){ float lm = dot(col, LW), am = max(dot(uAmb, LW), 0.03); vec3 tn = mix(uWc, uAmb/am, uAmbK); col = mix(col, vec3(lm), 0.25)*mix(vec3(1.0), tn, 0.62); col = mix(col, uAmb*1.05, 0.13*uAmbK); }
   float glow = 0.0;
   if (uRev < 0.999){ float n = 0.55*vn(vUv*vec2(11.0, 7.0)) + 0.25*vn(vUv*vec2(31.0, 23.0)) + 0.2*vUv.y, t = uRev*1.3 - 0.15;   // от лап вверх, рваным фронтом
     float m = smoothstep(n - 0.05, n, t); glow = smoothstep(n - 0.13, n - 0.04, t) - m; a *= max(m, glow*0.9); if (a < 0.01) discard; }
@@ -1054,7 +1065,16 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
         col = mix(col, pc, band*smoothstep(0.05, 0.16, tx)*smoothstep(0.0, 0.05, pc.g - pc.b)); } }
     if (a < 0.01) discard; }
   float la = max(dot(uAmb, vec3(0.299, 0.587, 0.114)), 0.02); col *= mix(vec3(1.0), uAmb/la, 0.22*uAmbK)*mix(1.0, clamp(la/0.42, 0.55, 1.12), 0.5*uAmbK);
-  col = mix(col, uHc, uHz); col = mix(col, vec3(1.0, 0.82, 0.45)*1.35, clamp(glow*1.6, 0.0, 1.0)); gl_FragColor = vec4(col, a); }`;
+  col = mix(col, uHc, uHz);
+  if (uWet > 0.5){ vec2 g = vW*2.2; float n1 = vn(g + vec2(uT*0.34, uT*0.21)), n2 = vn(g*1.7 - vec2(uT*0.28, uT*0.37) + 5.0), cs = pow(1.0 - abs(n1 - n2), 9.0);   // солнечная сетка бежит по спине
+    col += col*cs*smoothstep(0.35, 0.95, vUv.y)*0.55*(uLw.x + 0.7*uLw.y + 0.05*uLw.z)*(1.0 - 0.7*uStorm); }
+  else if (uLw.y + uLw.z > 0.001){ float aL = texture2D(uTex, vUv + vec2(uSd*0.012, 0.016)).a; col += (uGh*0.34*uLw.y + vec3(0.30, 0.38, 0.55)*0.50*uLw.z)*(1.0 - aL)*c.a*(1.0 - uHz); }   // кромка, обращённая к низкому солнцу или Луне
+  col = relight(col, clamp(uHz*1.6 + uFar, 0.0, 1.0), uWet);
+  col = mix(col, vec3(1.0, 0.82, 0.45)*1.35, clamp(glow*1.6, 0.0, 1.0)); gl_FragColor = vec4(col, a); }`;
+  // тень-силуэт на земле: рисунок существа, положенный на грунт в сторону от солнца
+  const CSV = `uniform float uSx, uSy; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; float h = uv.y; p.x += uSx*h; p.y = -0.5 + h*uSy; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.0); }`;
+  const CSF = `uniform sampler2D uTex; uniform float uA; varying vec2 vUv; void main(){ float a = 0.0; vec2 s = vec2(0.010, 0.018)*(0.4 + vUv.y); for (int i = 0; i < 8; i++){ float f = float(i), an = f*2.39996, r = sqrt((f + 0.5)/8.0); a += texture2D(uTex, vUv + vec2(cos(an), sin(an))*r*s).a; }
+    gl_FragColor = vec4(0.02, 0.02, 0.04, a/8.0*uA*(1.0 - 0.55*vUv.y)); }`;
   const SHF = `uniform float uA; varying vec2 vUv; void main(){ vec2 d = vUv - 0.5; float r = dot(d, d)*4.0; gl_FragColor = vec4(0.0, 0.0, 0.0, smoothstep(1.0, 0.0, r)*uA); }`;
   // силуэт без рисунка: тёмная фигура с золотым ореолом
   function silCanvas(k){
@@ -1081,7 +1101,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       const ar = I.sp.ar, w = (ar >= 1 ? I.h : I.h*ar)*sx, h = (ar >= 1 ? I.h/ar : I.h)*sy, wet = I.Y < PS.floor - .2;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 14, 6), new THREE.ShaderMaterial({ vertexShader: SPV, fragmentShader: SPF, transparent: true, depthWrite: false,
-        uniforms: { uTex:{ value:tex }, uT:{ value:0 }, uA:{ value:0 }, uPh:{ value:I.ph }, uAn:{ value:ANIM[I.anim] || 0 }, uHov:{ value:0 }, uWet:{ value:wet ? 1 : 0 }, uWc:{ value:wc } } }));
+        uniforms: { uTex:{ value:tex }, uT:{ value:0 }, uA:{ value:0 }, uPh:{ value:I.ph }, uAn:{ value:ANIM[I.anim] || 0 }, uHov:{ value:0 }, uWet:{ value:wet ? 1 : 0 }, uWc:{ value:wc }, uAmb:{ value:new THREE.Vector3(.5, .5, .5) }, ...BLIGHT.U } }));
       m.scale.set(w*I.F, h, 1); m.position.set(I.X, I.Y, I.Z); m.renderOrder = wet ? 850 + I.Z : 1000 + I.Z*10; m.visible = false; scn.add(m); I.spr = m;
       if (!wet && I.anim !== "fly"){ if (!SHT) SHT = new THREE.PlaneGeometry(1, 1);
         const sh = new THREE.Mesh(SHT, new THREE.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }", fragmentShader: SHF, transparent: true, depthWrite: false, uniforms: { uA:{ value:0 } } }));
@@ -1097,19 +1117,86 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 14, 6), new THREE.ShaderMaterial({ vertexShader: SPV, fragmentShader: SPF, transparent: true, depthWrite: false, depthTest: false,
       uniforms: { uTex:{ value:tex }, uT:{ value:0 }, uA:{ value:0 }, uPh:{ value:I.ph }, uAn:{ value:ANIM[I.anim] || 0 }, uHov:{ value:0 }, uWet:{ value:wet ? 1 : 0 }, uWc:{ value:new THREE.Vector3(.55, .95, .85) }, uHz:{ value:0 }, uHc:{ value:new THREE.Vector3(.8, .82, .85) },
-        uZp:{ value:-4 }, uDep:{ value:null }, uOcc:{ value:0 }, uDs:{ value:2 }, uPan:{ value:null }, uGrass:{ value:0 }, uRev:{ value:1 }, uWlv:{ value:0 }, uKp:{ value:.022 }, uRc:{ value:RC }, uPar:{ value:new THREE.Vector2() }, uAmb:{ value:new THREE.Vector3(.5, .5, .5) }, uAmbK:{ value:0 } } }));
+        uZp:{ value:-4 }, uDep:{ value:null }, uOcc:{ value:0 }, uDs:{ value:2 }, uPan:{ value:null }, uGrass:{ value:0 }, uRev:{ value:1 }, uWlv:{ value:0 }, uKp:{ value:.022 }, uRc:{ value:RC }, uPar:{ value:new THREE.Vector2() }, uAmb:{ value:new THREE.Vector3(.5, .5, .5) }, uAmbK:{ value:0 }, uSd:{ value:1 }, uFar:{ value:0 }, ...BLIGHT.U } }));
     m.userData = { sx, sy }; m.visible = false; scn.add(m); I.spr = m;
     if (!wet && I.anim !== "fly" && !I.plant){ if (!SHT) SHT = new THREE.PlaneGeometry(1, 1);
       const sh = new THREE.Mesh(SHT, new THREE.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }", fragmentShader: SHF, transparent: true, depthWrite: false, depthTest: false, uniforms: { uA:{ value:0 } } }));
-      if (flatShadow) sh.rotation.x = -Math.PI/2; sh.visible = false; scn.add(sh); I.shd = sh; }
+      if (flatShadow) sh.rotation.x = -Math.PI/2; sh.visible = false; scn.add(sh); I.shd = sh;
+      if (!flatShadow){ const cs = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 1), new THREE.ShaderMaterial({ vertexShader: CSV, fragmentShader: CSF, transparent: true, depthWrite: false, depthTest: false, uniforms: { uTex:{ value:tex }, uA:{ value:0 }, uSx:{ value:0 }, uSy:{ value:0 } } })); cs.visible = false; scn.add(cs); I.cst = cs; } }
     return m;
   }
   function panoBuildImg(E, PI){
     PAN = PIMG.build(E.id, PANO_BASE); if (!PAN) return; scn.add(PAN.grp);
     for (const I of INST){ if (I.fossilOnly || I.pu == null) continue; const m = sprite(I, I.wet, false); m.renderOrder = 100 + (I.pv + (I.anim === "fly" ? .5 : 0))*100;   // v140: летящие — перед дальними наземными
       const su = m.material.uniforms; su.uZp.value = ZP; su.uDep.value = PAN.dep; su.uPar.value = PAN.st.par; su.uKp.value = PAN.kPar.value; su.uOcc.value = I.anim === "fly" ? 0 : 1; su.uPan.value = PAN.tex; su.uWlv.value = PAN.C.wl || 0; su.uGrass.value = !I.wet && I.anim !== "fly" && I.lane !== "water" ? 1 : 0;
-      if (I.hz){ su.uHz.value = I.hz; if (PI && PI.hc) su.uHc.value.fromArray(PI.hc); } if (I.shd) I.shd.renderOrder = 99 + I.pv*100; }
+      if (I.hz){ su.uHz.value = I.hz; if (PI && PI.hc) su.uHc.value.fromArray(PI.hc); } if (I.shd) I.shd.renderOrder = 99 + I.pv*100; if (I.cst) I.cst.renderOrder = 98.5 + I.pv*100; }
   }
+  // ======== v216 · вымирание на картине ========
+  function extStep(dt, T){
+    const V = BEXT.frame(dt), U = BLIGHT.U; if (!V) return; PAN.ext = V; U.uAsh.value = V.ash; U.uAshC.value.set(...V.ac); U.uExp.value = V.ex; U.uCold.value = V.cold; U.uSea.value.set(...V.sea); U.uFlash.value = V.flash*1.2; U.uStorm.value = 0; BSKY.set(.5 + .24*V.gold, true); BLIGHT.set(.5 + .24*V.gold);
+    const im = PAN.IU.uImp.value; if (V.imp > .01 && V.imp < .995){ const x = Math.min(1, V.imp/.55); const sx = PAN.IU.uSun.value.x, hy = PAN.IU.uHz.value; im.set(sx - .42*(1 - x), hy + (1 - hy)*(.92 - .90*x), Math.min(1, V.imp*3)); } else im.z = 0;
+    if (!reduceM && V.shake > .01){ panX += Math.sin(T*47)*.010*V.shake; panY += Math.sin(T*59 + 1)*.014*V.shake; }
+    const ax = Math.sin(T*.06)*.5; panX += (ax - panX)*Math.min(1, dt*.35);
+  }
+  // «Палеодетектив»: стена без названий; после верного ответа камень раскалывается
+  function detGo(){ if (BDET.on){ BDET.stop(); return; } if (bmOn) bmLeave(); BDET.start(); hint(); }
+  Object.assign(BDET.IO, { go: n => { if (n === cur && !mechOn && !gal.on && !cmp && !bmOn){ if (lifeT > .5) toStone(); trn = null; return; } go(n); }, revive: () => reviveStone(), tool: k => { if (ST && ST.tool){ ST.tool(k); ST.aim(k === "acid" && BDET.on); } },
+    end: id => { if (id) go(BIO_ERAS.findIndex(e => e.id === id)); card(); hint(); } });
+  function extGo(){ const id = cur >= 0 ? BIO_ERAS[cur].id : null; if (!id || !BEXT.has(id) || BEXT.on) return; webOn = false; manOff(); hov = sel = -1; box.classList.add("bio-exting"); Music.weather("");
+    BEXT.start(id, () => { box.classList.remove("bio-exting"); BLIGHT.calm(); if (PAN && PAN.img){ PAN.ext = null; BSKY.set(.27, true); BSKY.set(.5); } }, () => { if (cur < NE - 1) go(cur + 1); }); }
+  // ======== v216 · человек рядом: размер — по перспективе картины ========
+  let MAN = null, manDrag = false;
+  const manId = () => bmOn ? null : cur >= 0 ? BIO_ERAS[cur].id : null;
+  // сколько долей высоты картинки занимает один метр в точке (u, v)
+  function perM(u, v, wet){ const S = BIO_SCL[manId()], q = S && (wet ? S.w : S.l); if (q && v > q[0] + .01) return (v - q[0])/q[1];
+    let a = 0, b = 0; INST.forEach(I => { if (I.pu == null || !!I.wet !== wet || I.anim === "fly" || I.k === "sapieR") return; const L = (BIO_SP[I.k] || {}).len; if (!L || L < .3) return; const w = I.ps/(.02 + (I.pu - u)*(I.pu - u) + 6*(I.pv - v)*(I.pv - v)); a += w*Math.log(I.ps/L); b += w; }); return b ? Math.exp(a/b) : .1; }
+  function manOff(){ if (!MAN) return; const m = MAN; MAN = null; [m.spr, m.shd, m.cst].forEach(o => { if (o){ scn.remove(o); o.material.dispose(); if (o !== m.shd) o.geometry.dispose(); } }); if (m.dtex) m.dtex.dispose(); }
+  // водолаз: простой силуэт — под водой человек не ходит
+  function diver(){ const c = document.createElement("canvas"); c.width = 640; c.height = 230; const x = c.getContext("2d"); x.lineJoin = x.lineCap = "round"; const P = (d, f) => { x.fillStyle = f; x.fill(new Path2D(d)); };
+    const L = (pts, w, f) => { x.strokeStyle = f; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
+    L([[330, 128], [430, 138], [505, 122]], 30, "#1d2a33"); L([[330, 118], [425, 112], [500, 134]], 32, "#263741"); P("M495 112C540 104 600 92 632 82C628 108 580 128 505 134Z", "#d8a53a"); P("M490 126C540 136 596 152 626 168C596 176 536 160 494 146Z", "#b98a2c");
+    P("M150 92C200 74 300 78 345 98C360 112 352 146 330 150C270 160 190 158 150 142C136 128 136 104 150 92Z", "#2c414d"); L([[196, 66], [292, 74]], 32, "#c9ced2"); L([[196, 58], [290, 66]], 7, "#eef2f4"); L([[180, 136], [128, 168], [86, 150]], 21, "#263741"); L([[92, 152], [70, 146]], 15, "#d9a987");
+    x.fillStyle = "#1d2a33"; x.beginPath(); x.ellipse(116, 104, 35, 32, .1, 0, 7); x.fill(); P("M80 92C78 80 96 74 110 80L112 106C96 112 82 106 80 92Z", "#8fd0e4"); L([[84, 116], [100, 124], [150, 88], [190, 72]], 6, "#10181d"); return c; }
+  function manOn(){ manOff(); const id = manId(); if (!id || !PAN || !PAN.img) return; const [u, v] = BIO_MAN[id] || [.6, .6]; manMake(u, v); BSKY.say(manText(), 14000); }
+  function manMake(u, v){ manOff(); const wl = PAN.C.wl || 0, wet = !!wl && v > wl, A = ART.sapieR; if (!wet && !A) return;
+    const H = { k: "sapieR", pu: u, pv: v, wet, ps: .1, F: 1, fl: 1, ph: 1, anim: wet ? "swim" : "still", lane: wet ? "water" : "floor", sp: { ar: wet ? 640/230 : A.w/A.h }, U: { uS: { value: 1 } }, hz: 0 };
+    if (wet){ const c = diver(), was = ART.sapieR; ART.sapieR = { im: c, w: c.width, h: c.height }; sprite(H, true, false); ART.sapieR = was; } else sprite(H, false, false);
+    const su = H.spr.material.uniforms; su.uZp.value = ZP; su.uDep.value = PAN.dep; su.uPar.value = PAN.st.par; su.uKp.value = PAN.kPar.value; su.uPan.value = PAN.tex; su.uWlv.value = wl; su.uRev.value = 1; su.uOcc.value = 0; H.spr.renderOrder = 100 + v*100 + .3; if (H.shd) H.shd.renderOrder = 99 + v*100; if (H.cst) H.cst.renderOrder = 98.5 + v*100; H.spr.visible = true; MAN = H; manPut(u, v); }
+  function manPut(u, v){ const wl = PAN.C.wl || 0, S = BIO_SCL[manId()] || {}; const wet = !!wl && v > wl + .005; if (wet !== MAN.wet){ manMake(u, wet ? Math.max(v, wl + .03) : v); return; } const top = wet ? wl + .02 : (S.l ? S.l[0] + .02 : .2); MAN.pu = clamp(u, .02, .98); MAN.pv = clamp(v, top, .985); MAN.ps = perM(MAN.pu, MAN.pv, wet)*(wet ? 2.2 : 1.75); MAN.spr.renderOrder = 100 + MAN.pv*100 + .3; if (MAN.shd) MAN.shd.renderOrder = 99 + MAN.pv*100; }
+  function manText(){ if (!MAN) return ""; let b = null, bd = 1e9; INST.forEach(I => { const S = BIO_SP[I.k]; if (!S || !S.len || I.pu == null || I.plant) return; const d = Math.hypot((I.pu - MAN.pu)*1.8, I.pv - MAN.pv) + (!!I.wet !== MAN.wet ? 1 : 0); if (d < bd){ bd = d; b = S; } });
+    const n = b ? b.len/1.75 : 0, f = x => { const v = x >= 10 ? Math.round(x) : Math.round(x*10)/10, z = v % 1 ? "раза" : v % 10 >= 2 && v % 10 <= 4 && !(v % 100 >= 12 && v % 100 <= 14) ? "раза" : "раз"; return EN_L ? v + " times" : String(v).replace(".", ",") + " " + z; }; return `<b>Человек рядом</b>${MAN.wet ? "Водолаз с ластами — 2,2 м." : "Рост — 1,75 м."} Тяните его ${MAN.wet ? "по воде или на берег" : "по земле" + (PAN.C.wl ? " или в воду" : "")}: вдали он меньше, вблизи больше.${b ? ` Ближайший сосед — ${b.ru.toLowerCase()}: ${n >= 1.25 ? `в ${f(n)} больше вашего роста` : n > .8 ? "примерно с вас" : `в ${f(1/n)} меньше вас`}.` : ""} ${mk("h")}`; }
+  function manFrame(T, envA){ if (!MAN) return; const r = PAN.st.rect; if (!r) return; const I = MAN, hs = I.ps*r.H, ar = I.sp.ar, sw = ar >= 1 ? hs : hs*ar, sh = ar >= 1 ? hs/ar : hs, [wx, wy] = PAN.toWorld(I.pu, I.pv), [dx, dy] = PAN.shift(I.pu, I.pv), u = I.spr.userData, bob = I.wet ? Math.sin(T*.8)*.006*r.H : 0;
+    I.spr.scale.set(sw*u.sx, sh*u.sy, 1); I.spr.position.set(wx + dx, (I.wet ? wy : wy + sh/2) + dy + bob, ZP + .9); const su = I.spr.material.uniforms; su.uT.value = T; su.uA.value = envA; su.uHov.value = manDrag ? 1 : .25; if (!I.amb || !(fc % 40)){ const c = PAN.colorAt(I.pu, I.pv, .05); if (c){ su.uAmb.value.fromArray(c); su.uAmbK.value = 1; I.amb = true; } }
+    if (I.shd){ I.shd.scale.set(sw*1.3, sw*.22, 1); I.shd.position.set(wx + dx, wy + dy + sw*.01, ZP + .895); I.shd.material.uniforms.uA.value = .55; I.shd.visible = true; }
+    if (I.cst){ const S = BLIGHT.S, side = I.pu < S.sun ? -1 : 1, len = Math.min(.42, .10/Math.max(.12, Math.abs(S.elev))); I.cst.scale.set(sw, sh, 1); I.cst.position.set(wx + dx, wy + dy + sh*.52, ZP + .89); const cu = I.cst.material.uniforms; cu.uSx.value = side*len*2.2*(sh/sw); cu.uSy.value = -len; cu.uA.value = .34*(1 - .85*BLIGHT.U.uStorm.value); I.cst.visible = true; } }
+  // точка экрана → координаты картинки
+  function toUV(px, py){ const r = PAN && PAN.st.rect; if (!r) return null; V3.set(px/W3*2 - 1, 1 - py/H3*2, .5).unproject(cam).sub(cam.position).normalize(); const t = (ZP - cam.position.z)/V3.z; return [(cam.position.x + V3.x*t - r.x0)/r.W, (r.y1 - cam.position.y - V3.y*t)/r.H]; }
+  function onMan(px, py){ if (!MAN) return false; const q = toUV(px, py), I = MAN, A = PAN.C.ar || 3168/1344; if (!q) return false; const ar = I.sp.ar, h = ar >= 1 ? I.ps/ar : I.ps, w = (ar >= 1 ? I.ps : I.ps*ar)/A, cy = I.wet ? I.pv : I.pv - h/2; return Math.abs(q[0] - I.pu) < w/2 + .012 && Math.abs(q[1] - cy) < h/2 + .02; }
+  // ======== v216 · кто кого ест: дуги идут от пищи к едоку, как идёт энергия ========
+  let webOn = false, webK = 0, webSel = null;
+  function webNodes(id){ const W = BIO_WEB[id], r = PAN.st.rect, N = {}; for (const k in W.env){ const [t, u, v] = W.env[k], [x, y] = PAN.toWorld(u, v), p = scr2(x, y, ZP); N[k] = { x: p[0], y: clamp(p[1], 60, H3 - 30), t, env: true }; }
+    INST.forEach(I => { if (I.pu == null) return; const p = scr2(I.sx, I.sy, I.Z), hh = ((I.sp.ar >= 1 ? .5/I.sp.ar : .5)*I.h), q = scr2(I.sx, I.sy + hh, I.Z); if (!N[I.k] || Math.abs(p[0] - W3*.6) < Math.abs(N[I.k].x - W3*.6)) N[I.k] = { x: p[0], y: p[1], top: q[1], t: BIO_SP[I.k].ru }; }); return N; }
+  function webDraw(c, T){ const id = manId(), W = BIO_WEB[id]; if (!W || !PAN.st.rect) return; const N = webNodes(id), foc = webSel || (hov >= 0 && INST[hov] ? INST[hov].k : null), vis = p => p && p.x > -80 && p.x < W3 + 80;
+    c.save(); c.globalAlpha = webK; c.lineCap = "round";
+    W.e.forEach(([a, b, m], i) => { const A = N[a], B = N[b]; if (!vis(A) && !vis(B) || !A || !B) return; const on = !foc || foc === a || foc === b, dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, lift = Math.min(120, 26 + L*.24), mx = (A.x + B.x)/2, my = (A.y + B.y)/2 - lift, gr = Math.min(1, Math.max(0, webK*2.2 - i*.05));
+      const at = t => { const s = 1 - t; return [s*s*A.x + 2*s*t*mx + t*t*B.x, s*s*A.y + 2*s*t*my + t*t*B.y]; }; const col = m === "s" ? "255,214,132" : "190,176,255"; c.lineWidth = on ? 2.6 : 1; c.strokeStyle = `rgba(${col},${on ? .95 : .18})`; c.setLineDash(m === "s" ? [] : [7, 7]); c.shadowColor = "rgba(0,0,0,.95)"; c.shadowBlur = 7; c.beginPath(); for (let k = 0; k <= 24*gr; k++){ const p = at(k/24); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); c.setLineDash([]); if (!on || gr < 1) return;
+      const e = at(1), d = at(.94), an = Math.atan2(e[1] - d[1], e[0] - d[0]); c.fillStyle = `rgba(${col},.95)`; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(e[0] - 13*Math.cos(an - .42), e[1] - 13*Math.sin(an - .42)); c.lineTo(e[0] - 13*Math.cos(an + .42), e[1] - 13*Math.sin(an + .42)); c.fill();
+      for (let k = 0; k < 2; k++){ const p = at((T*.16 + i*.37 + k*.5) % 1); c.beginPath(); c.arc(p[0], p[1], 3, 0, 7); c.fill(); } });
+    // подписи не налезают друг на друга: сначала размеры, потом раздвигаем по высоте
+    const LB = []; for (const k in N){ const n = N[k]; if (!vis(n) || !W.e.some(e => e[0] === k || e[1] === k)) continue; c.font = n.env ? "400 14px Inter, sans-serif" : "400 16px Forum, Georgia, serif"; n.w = c.measureText(n.t).width + 20; n.ly = n.env ? n.y : Math.max(24, (n.top || n.y) - 15); LB.push(n); }
+    for (let it = 0; it < 6; it++) for (let i = 0; i < LB.length; i++) for (let j = i + 1; j < LB.length; j++){ const a = LB[i], b = LB[j]; if (Math.abs(a.x - b.x) < (a.w + b.w)/2 + 4 && Math.abs(a.ly - b.ly) < 29){ const d = (29 - Math.abs(a.ly - b.ly))/2, s = a.ly <= b.ly ? 1 : -1; a.ly = Math.max(20, a.ly - d*s); b.ly = Math.max(20, b.ly + d*s); } }
+    c.shadowBlur = 4; c.textAlign = "center"; c.textBaseline = "middle"; for (const k in N){ const n = N[k], used = W.e.some(e => e[0] === k || e[1] === k); if (!used || !vis(n)) continue; const on = !foc || k === foc || W.e.some(e => (e[0] === foc && e[1] === k) || (e[1] === foc && e[0] === k)); c.font = n.env ? "400 14px Inter, sans-serif" : "400 16px Forum, Georgia, serif"; const w = n.w, y = n.ly; n.bx = [n.x - w/2, y - 13, w, 26];
+      c.globalAlpha = webK*(on ? 1 : .28); c.fillStyle = n.env ? "rgba(20,44,26,.86)" : "rgba(6,8,12,.80)"; c.beginPath(); c.roundRect(n.x - w/2, y - 13, w, 26, 13); c.fill(); c.shadowBlur = 0; c.fillStyle = n.env ? "#cfeec2" : "#ffe7bb"; c.fillText(n.t, n.x, y + 1); c.shadowBlur = 4; }
+    c.restore(); webDraw.N = N; }
+  function webPick(k){ const W = BIO_WEB[manId()]; if (!W) return; webSel = webSel === k ? null : k; if (!webSel){ BSKY.say(webText(), 0x7fffffff); return; } const nm = x => (W.env[x] || [])[0] || (BIO_SP[x] || {}).ru || x, eats = W.e.filter(e => e[1] === k), by = W.e.filter(e => e[0] === k);
+    BSKY.say(`<b>${nm(k)}</b>${eats.map(e => `<span class="bw-r"><u>ест: ${nm(e[0]).toLowerCase()}</u> ${e[3]} ${mk(e[2])}</span>`).join("")}${by.map(e => `<span class="bw-r"><u>достаётся: ${nm(e[1]).toLowerCase()}</u> ${e[3]} ${mk(e[2])}</span>`).join("")}`, 0x7fffffff); }
+  const webText = () => `<b>Кто кого ест</b>${BIO_WEB[manId()].t}<span class="bw-r"><i class="bw-l"></i> есть прямые следы ${mk("s")} &nbsp; <i class="bw-l d"></i> вероятно ${mk("h")}</span><span class="bw-r">Нажмите на имя — чем это доказано.</span>`;
+  // кнопки сцены под прибором суток
+  BSKY.extra = id => { const m = !bmOn && BIO_MAN[id], w = !bmOn && BIO_WEB[id], x = !bmOn && BEXT.has(id); return (m ? `<button class="bi-b" data-man aria-pressed="${!!MAN}" data-hover>Человек рядом</button>` : "") + (w ? `<button class="bi-b" data-web aria-pressed="${webOn}" data-hover>Кто кого ест</button>` : "") + (!bmOn && BAIR.has(id) ? `<button class="bi-b" data-air data-hover>Вдохнуть здесь</button>` : "") + (x ? `<button class="bi-b bi-x" data-ext data-hover>Вымирание</button>` : ""); };
+  BSKY.bind = el => { const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = () => f(b); };
+    on("[data-man]", b => { if (MAN){ manOff(); BSKY.hush(); } else { webOn = false; const w = el.querySelector("[data-web]"); if (w) w.setAttribute("aria-pressed", "false"); manOn(); } b.setAttribute("aria-pressed", String(!!MAN)); });
+    on("[data-web]", b => { webOn = !webOn; webSel = null; if (webOn){ manOff(); const m = el.querySelector("[data-man]"); if (m) m.setAttribute("aria-pressed", "false"); } b.setAttribute("aria-pressed", String(webOn)); if (webOn) BSKY.say(webText(), 0x7fffffff); else BSKY.hush(); });
+    on("[data-air]", () => { BSKY.say(BAIR.text(BSKY.id), 22000); BAIR.breathe(BSKY.id); }); on("[data-ext]", () => extGo()); };
   // раскладка существ по картинке: размер — доля высоты, ступни на земле картинки, сдвиг — тот же параллакс, что у её пикселей
   // окаменелость в породе: место по слоту картинки, разнесено по всему срезу; те же числа задают uFos при создании (v105: иначе все окаменелости — в одной точке)
   const fosPos = I => [(I.pu - .5)*9, 2.4 - (I.pv - .15)*5.5, -.35, clamp(I.ps*6, .7, 1.9)];
@@ -1120,17 +1207,24 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
       if (!r){ I.h = F[3]; I.U.uS.value = F[3]; I.X = F[0]; I.Y = F[1]; I.Z = F[2]; return; }
       const hs = I.ps*r.H, ar = I.sp.ar, sw = ar >= 1 ? hs : hs*ar, sh = (ar >= 1 ? hs/ar : hs)*(I.fl || 1), [wx, wy] = PAN.toWorld(I.pu, I.pv), [dx, dy] = PAN.shift(I.pu, I.pv);
       const land = !I.wet && I.anim !== "fly" && I.lane !== "water";
-      const PX = wx + dx, PY = (land ? wy + sh/2 : wy) + dy, PZ = ZP + .5 + q*.01, mixF = (a, b) => a + (b - a)*kF;
+      // v214: пловцы и летуны медленно ходят по картине (пути разной длины, без петель), сидящие и наземные стоят
+      let mx = 0, my = 0; if (!land && !I.plant && I.fl == null && I.anim !== "still" && !reduceM){ const f = I.anim === "fly" ? 1 : 0, A = (f ? .045 : .022)*r.W, w = (f ? .16 : .085)/(1 + I.ps*2); mx = A*Math.sin(sceneT*w + I.ph)*(1 - .8*(q === sel ? 1 : 0)); my = (f ? .020 : .010)*r.H*Math.sin(sceneT*w*1.7 + I.ph*2); }
+      const PX = wx + dx + mx, PY = (land ? wy + sh/2 : wy) + dy + my, PZ = ZP + .5 + q*.01, mixF = (a, b) => a + (b - a)*kF;
       I.h = mixF(F[3], hs); I.U.uS.value = I.h; I.X = mixF(F[0], PX); I.Y = mixF(F[1], PY); I.Z = mixF(F[2], PZ);
       if (I.spr){ const u = I.spr.userData; I.spr.scale.set(sw*u.sx*I.F, sh*u.sy, 1); I.spr.position.set(PX, PY, PZ);
         const su = I.spr.material.uniforms;
         if (su.uOcc.value) su.uDs.value = PAN.depthAt(I.pu, land ? I.pv : I.pv + sh*.5/r.H);   // глубина низа существа: лапы — или нижний край пловца
         if (!I.amb){ const cA = PAN.colorAt(I.pu, land ? I.pv - sh*.3/r.H : I.pv, .05); if (cA){ su.uAmb.value.fromArray(cA); su.uAmbK.value = 1; I.amb = true; } } }
-      if (I.shd){ I.shd.scale.set(sw*.9, sw*.09, 1); I.shd.position.set(PX, wy + dy + sw*.01, PZ - .005); } });
+      if (I.shd){ I.shd.scale.set(sw*.9, sw*.09, 1); I.shd.position.set(PX, wy + dy + sw*.01, PZ - .005); }
+      if (I.cst && I.spr){ const S = BLIGHT.S, side = I.pu < S.sun ? -1 : 1, el = Math.max(.12, Math.abs(S.elev)), len = Math.min(.42, .10/el), u = I.spr.userData;   // чем ниже солнце, тем длиннее тень; падает к зрителю и вбок от солнца
+        I.cst.scale.set(sw*u.sx*I.F, sh*u.sy, 1); I.cst.position.set(PX, wy + dy + sh*u.sy*.5 + sh*.03, PZ - .006); const cu = I.cst.material.uniforms; cu.uSx.value = side*len*2.2*(sh/sw)*I.F; cu.uSy.value = -len; }
+      if (I.spr){ const su = I.spr.material.uniforms; su.uSd.value = (I.pu < BLIGHT.S.sun ? 1 : -1)*I.F; su.uFar.value = I.wet ? 0 : Math.max(0, .30 - su.uDs.value)*1.2; } });
     if (r) RC.set(r.x0, r.y1 - r.H, r.W, r.H);
   }
   function panoClear(){
-    for (const I of INST){ if (I.spr){ scn.remove(I.spr); I.spr.geometry.dispose(); I.spr.material.uniforms.uTex.value.dispose(); I.spr.material.dispose(); I.spr = null; } if (I.shd){ scn.remove(I.shd); I.shd.material.dispose(); I.shd = null; } }
+    BEXT.stop(); BLIGHT.calm(); manOff(); webOn = false; webK = 0;
+    if (skyOn){ BSKY.leave(); BSKY.show(false); skyOn = false; }
+    for (const I of INST){ if (I.spr){ scn.remove(I.spr); I.spr.geometry.dispose(); I.spr.material.uniforms.uTex.value.dispose(); I.spr.material.dispose(); I.spr = null; } if (I.shd){ scn.remove(I.shd); I.shd.material.dispose(); I.shd = null; } if (I.cst){ scn.remove(I.cst); I.cst.geometry.dispose(); I.cst.material.dispose(); I.cst = null; } }
     if (PAN){ scn.remove(PAN.grp); PAN.dispose(); PAN = null; }
   }
   // ---- переходы по пластам ----
@@ -1165,14 +1259,18 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     makeEnv(E && E.ready && !PS && !PI ? E.world : null); sky.dataset.w = E && E.ready ? E.world : "";
     if (PI) panoBuildImg(E, PI); else if (PS) panoBuild(E, PS);
     if (E && E.ready && !ST) lifeAt = performance.now() + 1300;
-    if (E) jrMark("bio", E.id, E.nm);
+    if (E && !BDET.on) jrMark("bio", E.id, E.nm);
     Music.voice("bio:" + (E && E.ready && !ST ? E.world : "rock"), false);   // со стеной пород: пока камень — гул породы, мир эпохи звучит после раскола
     hint();
   }
   // ---- ввод ----
-  cvs.addEventListener("pointermove", e => { const r = cvs.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = true; ptr.mv = true; });
+  cvs.addEventListener("pointermove", e => { const r = cvs.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = true; ptr.mv = true; if (manDrag && MAN){ const q = toUV(ptr.x, ptr.y); if (q){ const h = MAN.wet ? 0 : MAN.ps*.45; manPut(q[0], q[1] + h); } ptr.mv = false; } });
+  const manUp = () => { if (manDrag){ manDrag = false; cvs.style.cursor = ""; if (MAN) BSKY.say(manText(), 14000); } }; cvs.addEventListener("pointerup", manUp); cvs.addEventListener("pointercancel", manUp);
   cvs.addEventListener("pointerleave", () => { ptr.in = false; hov = -1; cvs.style.cursor = ""; });
-  cvs.addEventListener("pointerdown", e => { const r = cvs.getBoundingClientRect(); const q = pick(e.clientX - r.left, e.clientY - r.top); if (q >= 0) portrait(INST[q].k === "sapieR" ? "sapie" : INST[q].k, q); });
+  cvs.addEventListener("pointerdown", e => { const r = cvs.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; if (BEXT.on) return;
+    if (onMan(mx, my)){ manDrag = true; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; e.preventDefault(); return; }
+    if (webOn){ const N = webDraw.N || {}; for (const k in N){ const b = N[k].bx; if (b && mx > b[0] - 4 && mx < b[0] + b[2] + 4 && my > b[1] - 4 && my < b[1] + b[3] + 4){ webPick(k); return; } } const q = pick(mx, my); if (q >= 0){ webPick(INST[q].k); return; } webSel = null; return; }
+    const q = pick(e.clientX - r.left, e.clientY - r.top); if (q >= 0) portrait(INST[q].k === "sapieR" ? "sapie" : INST[q].k, q); });
   let wheelAt = 0;
   // вверх: с самого верха (введение или верхний пласт, если пришли от корней) — обратно к корням сейбы
   function up(){
@@ -1191,16 +1289,16 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
         setBranch("bio", d); depth = depthT = d; lastDepthInput = performance.now(); BSC.rise(); rising = false; if (post) post(); };
       tryOpen(); }, 650);
   }
-  box.addEventListener("wheel", e => { if (!open) return; if (e.target.closest && e.target.closest(".time-in, .bio-jr, .bio-col, button, input")) return; e.preventDefault(); if (cmp || mechOn || bmOn) return; const now = performance.now(); if (now - wheelAt < 650 || Math.abs(e.deltaY) < 8) return; wheelAt = now;
+  box.addEventListener("wheel", e => { if (!open) return; if (e.target.closest && e.target.closest(".time-in, .bio-jr, .bio-col, .bio-det, button, input")) return; e.preventDefault(); if (cmp || mechOn || bmOn || BDET.on) return; const now = performance.now(); if (now - wheelAt < 650 || Math.abs(e.deltaY) < 8) return; wheelAt = now;
     if (e.deltaY > 0){ if (cur !== 0) go(cur < 0 ? NE - 1 : cur - 1); } else up(); }, { passive:false });
   let tY = null;
-  const tOk = e => !(e.target.closest && e.target.closest(".time-in, .bio-jr, .bio-col, button, input"));
+  const tOk = e => !(e.target.closest && e.target.closest(".time-in, .bio-jr, .bio-col, .bio-det, button, input"));
   box.addEventListener("touchstart", e => { tY = tOk(e) ? e.touches[0].clientY : null; }, { passive:true });
-  box.addEventListener("touchend", e => { if (tY == null) return; const dy = tY - e.changedTouches[0].clientY; tY = null; if (Math.abs(dy) < 40 || cmp || mechOn || bmOn) return;
+  box.addEventListener("touchend", e => { if (tY == null) return; const dy = tY - e.changedTouches[0].clientY; tY = null; if (Math.abs(dy) < 40 || cmp || mechOn || bmOn || BDET.on) return;
     if (dy > 0){ if (cur !== 0) go(cur < 0 ? NE - 1 : cur - 1); } else up(); }, { passive:true });
   addEventListener("keydown", e => { if (!open || (e.target && e.target.tagName === "INPUT")) return;
     if (e.key === "Escape"){ e.stopPropagation(); if (mechOn){ if (mi >= 0){ mi = -1; card(); } else goBack(); } else if (view){ view = null; sel = -1; card(); } else if (bmOn) bmExit(); else if (gal.on) galExit(); else close(); }
-    else if (cmp || mechOn || bmOn) return;
+    else if (cmp || mechOn || bmOn || BDET.on) return;
     else if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); if (cur !== 0) go(cur < 0 ? NE - 1 : cur - 1); }
     else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); up(); } }, true);
   function size(){ DPR3 = Math.min(1.6, devicePixelRatio || 1); W3 = cvs.clientWidth || box.clientWidth || innerWidth; H3 = cvs.clientHeight || box.clientHeight || innerHeight;   // в опытах этот холст скрыт (ширина 0)
@@ -1208,7 +1306,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
   function openB(target){
     if (!built) build(); open = bioOn = true; size(); artPreload();
     if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "strata/") : null;
-      if (ST){ ST.cb.fossil = () => { if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
+      if (ST){ ST.cb.fossil = () => { if (BDET.on) BDET.fossil(); else if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
     if (target != null && target !== -2 && bmOn) bmLeave();
     const spE = typeof target === "string" && BIO_SP[target] ? BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)) : -1, n = spE >= 0 ? spE : typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
     if (n != null && n !== -2){ cur = n; trn = null; view = null; arrive(n); column(); card(); if (ST) ST.go(n >= 0 ? NE - 1 - n : -1, true); }
@@ -1219,16 +1317,16 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     $("bioFilm").onclick = () => { if (cur >= 0) FILM.open(BIO_ERAS[cur].id); };
     $("bioGalB").onclick = () => gal.on ? galExit() : galOn();
     $("bioMechB").onclick = () => mechOn && MK === "mech" ? goBack() : mechOn_();
-    $("bioBasB").onclick = () => mechOn && MK === "basics" ? goBack() : mechOn_(-1, "basics");
+    $("bioDetB").onclick = () => detGo(); $("bioBasB").onclick = () => mechOn && MK === "basics" ? goBack() : mechOn_(-1, "basics");
     $("bioBmB").onclick = () => bmOn ? bmExit() : bmOn_();
     $("bioXBack").onclick = () => { if (xOrigin) backTo(xOrigin); };
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  function close(){ if (!open) return; open = bioOn = false; xOrigin = null; if (typeof shown !== "undefined" && shown >= 0) Music.voice("st:" + shown, false); else Music.voice("", false); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  function close(){ if (!open) return; BDET.stop(); BAIR.stop(); open = bioOn = false; xOrigin = null; if (typeof shown !== "undefined" && shown >= 0) Music.voice("st:" + shown, false); else Music.voice("", false); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   addEventListener("resize", () => { if (open) size(); });
   const mxb = $("bioMax");
   mxb.onclick = () => { const on = !box.classList.contains("tm-max"); box.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Сцена" : "⤢ Читать"; };
-  return { open: openB, close, get on(){ return open; }, go, portrait,
+  return { open: openB, close, detective: () => { if (!BDET.on) detGo(); }, get on(){ return open; }, go, portrait,
     place: () => bmOn ? { bm: bi } : !mechOn && !gal.on && cur >= 0 ? { e: BIO_ERAS[cur].id } : {},
     gallery: k => galOn(k), journal: () => { mechOn_(-1, "mech"); }, mech: (i, ext) => { mechOn_(i); if (ext) mOrigin = ext; card(); hint(); }, basics: (i, ext) => { mechOn_(i, "basics"); if (ext) mOrigin = ext; card(); hint(); },
     // откуда пришли в главу (v177): ext = { t:"ext", go:<шаг RT>, nm }
