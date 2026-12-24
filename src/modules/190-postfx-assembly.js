@@ -32,6 +32,6 @@ for (let i = 0; i < N; i++){
   await frame();
 }
 // v223: шейдеры титула — разом; кружок загрузки живёт, пока драйвер их собирает. Чего на титуле не видно, собирается сразу после него
-{ const vis = SHC.shown(scene), J = SHC.job(renderer, [[scene, camera, vis], [tscene, tcam], [mscene, mcam]], [...(film && film.mats || []), ...V3D.first]); while (!J.step(12)){ progress(.9 + .1*J.k); await frame(); } SHC.rest(renderer, scene, camera, vis); }
+{ const vis = SHC.shown(scene), J = SHC.job(renderer, [[scene, camera, vis], [tscene, tcam], [mscene, mcam]], [...(film && film.mats || []), ...V3D.first, ...SHC.twins(vis)]); while (!J.step(12)){ progress(.9 + .1*J.k); await frame(); } SHC.rest(renderer, scene, camera, vis); }
 progress(1);
 

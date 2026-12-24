@@ -41,12 +41,16 @@ const SHC = (() => {
   function sync(R, s, c){ if (seen.get(s) !== s.children.length){ seen.set(s, s.children.length); wait.push(job(R, [[s, c]])); } while (wait.length) wait.shift().now(); }
   // rest — то, что есть в сцене, но на титуле не видно (слои внутри станций): собирается сразу после титула, понемногу
   const shown = s => { const a = []; s.traverse(o => { let v = true; for (let q = o; q && v; q = q.parent) v = q.visible || q.userData.tit; if (v) a.push(o); }); return a; };   // tit — включается с первого кадра титула
-  function rest(R, s, c, not){ const Q = [], W = [], was = new Set(not); s.traverse(o => { if (o.material && !was.has(o)) Q.push(o); });
+  // twins — фигуры человека сначала плоские, а когда придут карты рельефа, материал меняет шейдер (rlBind, 119). Собираем второй вид заранее, на материале-двойнике:
+  // three узнает готовую программу по ключу, и подмена проходит без паузы
+  const kept = [];
+  function twins(list){ const a = []; for (const o of list){ const m = o.material, u = m && m.uniforms; if (!u || !u.uZ || !u.uN || m.userData.rl) continue; const t = new THREE.ShaderMaterial(); for (const k of Object.keys(m)) if (!/^(uuid|userData|version|_listeners)$/.test(k)) t[k] = m[k]; t.defines = { ...m.defines, RELIEF:1 }; a.push(t); } kept.push(...a); return a; }
+  function rest(R, s, c, not){ const Q = [], W = [], was = new Set(not); s.traverse(o => { if (o.material && !was.has(o)) Q.push(o); }); const g = new THREE.PlaneGeometry(1, 1); Q.push(...twins(Q).map(m => new THREE.Mesh(g, m)));
     (function go(){ const t0 = performance.now(), more = () => performance.now() - t0 < 4;
       while (W.length && more() && W[0].step(4)) W.shift();
       while (Q.length && W.length < 2 && more()){ const J = job(R, [[s, c, Q.splice(0, 1)]], null, true); if (!J.ready) W.push(J); }      // не больше двух сразу: видеокарта в это время рисует титул
       if (Q.length || W.length) setTimeout(go, 30); })(); }
-  return { job, bg, sync, rest, shown };
+  return { job, bg, sync, rest, shown, twins };
 })();
 /* ---------- v223: миры, которых нет на титуле, строятся после него ----------
    Микромир (180) и слои Земли (181) — секунда работы процессора и десятки мегабайт, а увидеть их можно, только погрузившись. Теперь строитель — генератор:
