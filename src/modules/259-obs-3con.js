@@ -38,7 +38,7 @@ const OBCON = (() => {
   const GOLD = [1, .66, .28], PALE = [.95, .74, .44], MAS = Math.PI/180/3.6e6, LC = 299792.458, nf = (n, d) => n.toLocaleString(SITE_LANG === "en" ? "en-US" : "ru-RU", { maximumFractionDigits:d || 0 });
   const sm = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
   function make(X){          // X — оснастка главы: rend, scn, cam, PX, sky, labs(…), hdr
-    let F = null, M = null, st = [], U = 1, fi = 0, t0 = 0, fy = -2, step = 100, neb = null, nebOn = 0;
+    let ext = [.2, .2], F = null, M = null, st = [], U = 1, fi = 0, t0 = 0, fy = -2, step = 100, neb = null, nebOn = 0;
     let az = 0, el = 0, zo = 1, azT = 0, elT = 0, zoT = 1, T = 0, TT = 0, Tk = 0, play = 0, auto = 0, off = 0, u = 0, fly = null;
     const LN = OSKY.lines(220), SR = OSKY.stars(24); X.scn.add(LN.mesh, SR.mesh);
     const V = () => new THREE.Vector3(), P = new THREE.Vector3(0, 0, -7), O = V(), a = V(), b = V(), LK = V();
@@ -49,7 +49,7 @@ const OBCON = (() => {
       st = D.map(([nm, ra, de, m, bv, d, pa, pd, rv, q]) => { const c = OSKY.dirOf(ra, de), n = new THREE.Vector3(0, 0, 1), e = V().crossVectors(n, c).normalize(), no = V().crossVectors(c, e), v = c.clone().multiplyScalar(rv/LC).addScaledVector(e, pa*MAS*d).addScaledVector(no, pd*MAS*d);
         const col = OSKY.bv(bv), mx = Math.max(...col); return { nm, d, q, m, c:col.map(x => x/mx), p:c.clone().multiplyScalar(d*U).applyMatrix4(M), v:v.multiplyScalar(U).applyMatrix4(M), F:Math.pow(10, -.4*(m - 1)), P:V() }; });
       fy = Math.min(...st.map(s => s.p.y), F.neb ? -.6 : 0) - .9; const mx = 14/U; step = [10, 20, 25, 50, 100, 250, 500].find(q => mx/q <= 6) || 500;
-      if (neb){ X.scn.remove(neb.g); neb.free(); neb = null; } nebOn = 0;
+      if (neb){ X.scn.remove(neb.g); neb.free(); neb = null; } nebOn = 0; ext = [Math.max(...st.map(s => Math.abs(s.p.x/s.p.z))), Math.max(...st.map(s => Math.abs(s.p.y/s.p.z)))];
       if (F.neb && NEB.ok(X.rend)){ neb = NEB.scene(X.rend, "ori", X.PX, { hdr:X.hdr, lite:true }); if (neb){ const c = OSKY.dirOf(F.neb[0], F.neb[1]).multiplyScalar(F.neb[2]*U).applyMatrix4(M); neb.g.position.copy(c); neb.g.lookAt(0, 0, 0); X.scn.add(neb.g); neb.g.children.forEach(o => { o.renderOrder = -5; }); } }
       az = azT = el = elT = 0; zo = zoT = 1; T = TT = 0; play = 0; t0 = performance.now(); fly = null; auto = quiet ? 0 : 1; if (X.prep) X.prep(); }
     const touch = () => { auto = 0; fly = null; };
@@ -69,7 +69,7 @@ const OBCON = (() => {
         if (play){ TT += dt*15000; if (TT >= 100000){ TT = 100000; play = 0; } } T += (TT - T)*(1 - Math.exp(-dt*6)); Tk += ((Math.abs(TT) > 400 || play ? 1 : 0) - Tk)*(1 - Math.exp(-dt*2.5));
         off = Math.acos(clamp(Math.cos(az)*Math.cos(el), -1, 1)); u = Math.max(sm(.02, .62, off), sm(.06, .5, Math.abs(Math.log(zo)))); const uf = sm(0, 1.0, off), cam = X.cam;
         // с Земли камера стоит ровно в Солнце; сбоку отходит так, чтобы вся глубина вошла в кадр
-        const fE = clamp(F.ang*(asp < 1 ? 1.25/asp*.62 : 1.32), 12, 78), fS = 40; { const z = X.z(.52); cam.fov = 2*Math.atan(Math.tan((fE + (fS - fE)*uf)*Math.PI/360)/(z + (1 - z)*uf))*180/Math.PI; } const R = 7 + (7.7/(Math.tan(fS*Math.PI/360)*clamp(asp*.92, .42, 1.5)) - 7)*uf, r = R*zo;
+        const Q = X.free, tE = Math.max(ext[1]*1.16, ext[0]*1.2/Q.asp, .1), tS = Math.tan(20*Math.PI/180); cam.fov = 2*Math.atan((tE + (tS - tE)*uf)/Q.h)*180/Math.PI; const R = 7 + (7.9/(tS*clamp(Q.asp, .42, 1.75)) - 7)*uf, r = R*zo;
         LK.set(P.x, P.y + (fy*.34)*uf, P.z); cam.position.set(LK.x + r*Math.sin(az)*Math.cos(el), P.y + (fy*.34)*uf + r*Math.sin(el), LK.z + r*Math.cos(az)*Math.cos(el)); if (uf < 1e-4 && Math.abs(zo - 1) < 1e-3) cam.position.set(0, 0, 0); cam.up.set(0, 1, 0); cam.lookAt(LK); cam.near = .01; cam.far = 400; X.fit();
         // линии рисунка: на открытии прорастают от звезды к звезде
         const gr = clamp((age - .8)/2.6, 0, 1)*F.L.length; LN.begin(); SR.begin(); st.forEach(s => at(s, T, s.P));
