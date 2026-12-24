@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-xhQlofordMLECw0fOONVxy+gLf+BQ5FM6BFD3cfgJgg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="preload" as="script" href="/app/en.js?v=6d85044e6b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-R3kZXDZKj7Cz7IXQaRZggNxUO/08A9j77eVxEIAqQ9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="preload" as="script" href="/app/en.js?v=be8de82ec5">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -1337,6 +1337,16 @@ body.bh-dive .ch-human,body.bh-dive .ui,body.bh-dive .cur,body.bh-dive .dot{opac
 .lab-chip{display:inline-flex;align-items:center;gap:5px;margin:2px 8px 2px 0;white-space:nowrap}.lab-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .lab-age{grid-template-columns:1fr 1fr}.lab-born{margin:4px 0 6px}
 .scl-modes{grid-template-columns:repeat(2,1fr)}
+/* v224: “Обсерватория” */
+.ch-obs .at-tr{flex-wrap:nowrap}.ch-obs .at-tr input[type=range]{flex:1 1 220px;min-width:90px;width:auto}.ch-obs .at-tv{min-width:10.5em}.ch-obs .at-tb{white-space:nowrap}
+.ob-v{display:flex;gap:inherit}.ch-obs .at-tr{justify-content:center}.ch-obs .at-tr .btn{flex:none}
+@media(max-width:760px){.ch-obs .at-tr{padding:5px 12px;gap:8px;min-width:0}.ch-obs .at-tr .btn{padding:0 11px;font-size:13px;letter-spacing:0}.ch-obs .at-tr input[type=range]{flex:1 1 60px;min-width:50px}.ch-obs .at-tv{min-width:0;font-size:12px;flex:0 1 auto;text-align:right}.ch-obs .at-tl{display:none}.ch-obs:not(.sh-peek) .ob-r2{display:none}.ch-obs .at-tr:has(.ob-v){flex-wrap:wrap;border-radius:22px}.ob-v{flex:1 0 100%;justify-content:center}.ch-obs .at-hint{font-size:12px}}
+#obsCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#obsCv:active{cursor:grabbing}
+@media(min-width:761px){.ch-obs::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--pad) + min(460px,36vw) + 120px);pointer-events:none;background:linear-gradient(90deg,rgba(1,2,7,.86),rgba(1,2,7,.74) 62%,transparent);transition:opacity .9s}.bare .ch-obs::after{opacity:0}.ch-obs .time-in,.ch-obs .close{z-index:1}}
+.ob-labs{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .6s}
+.ob-l{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;display:grid;gap:0;will-change:transform,opacity;text-shadow:0 0 6px #010207,0 0 14px #010207}
+.ob-l b{font:400 15px/1.1 var(--display);color:#f3e6c8;letter-spacing:.02em}.ob-l span{font:400 12px/1.2 var(--body);color:rgba(214,190,146,.86)}
+.ob-l.k1 b{color:#ffd98e}.ob-l.k2 span{font:400 12px/1.2 var(--mono);color:rgba(214,172,94,.78)}
 .scl-radio #sclList{display:none}
 #atlCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #atlCv:active{cursor:grabbing}
@@ -1886,6 +1896,19 @@ body.calm-on :is(.moonbtn,.ebound,.ttip,.reticle,.grab-tip,.acts){opacity:0!impo
   </div>
 </section>
 
+<section class="chapter ch-time ch-atl ch-obs" id="chObs" aria-hidden="true" aria-label="Observatory">
+  <canvas id="obsCv" aria-label="Scene: drag to turn; wheel or two fingers to come closer; double tap to restore the view"></canvas>
+  <div class="ob-labs" id="obsLabs" aria-hidden="true"></div>
+  <button class="close mono" id="obsClose" data-hover>← To the ring</button>
+  <div class="at-toy" id="obsToy"></div>
+  <div class="time-in at-in">
+    <div class="tm-head"><span class="mono eyebrow">Deep space · Observatory</span></div>
+    <div class="fl-modes scl-modes" id="obsModes" role="tablist" aria-label="Scene"></div>
+    <div class="at-grid" id="obsList" role="group" aria-label="What to show"></div>
+    <div class="tm-scroll" id="obsScroll"><article class="tm-card" id="obsCard" aria-live="polite"></article></div>
+  </div>
+</section>
+
 <section class="chapter ch-time ch-atl ch-lab" id="chLab" aria-hidden="true" aria-label="Experiments: the body as a universe">
   <canvas id="labCv" aria-label="The experiment's scene"></canvas>
   <button class="close mono" id="labClose" data-hover>← To the ring</button>
@@ -2096,7 +2119,7 @@ body.calm-on :is(.moonbtn,.ebound,.ttip,.reticle,.grab-tip,.acts){opacity:0!impo
 })();
 </script>
 <script>window.__lib = new Promise(function(ok){ var n = 0; (function go(){ var s = document.createElement("script"), t; s.async = true; s.src = "/vendor/lib.75440d1b.js" + (n ? "?r=" + n : ""); function next(){ if (window.THREE || !t) return; clearTimeout(t); t = 0; if (++n < 4) setTimeout(go, 500*n); else ok(); } s.onload = function(){ if (window.THREE) ok(); else next(); }; s.onerror = next; t = setTimeout(next, 9000 + 6000*n); document.head.appendChild(s); })(); });</script>
-<script>(function go(n){ var s = document.createElement("script"); s.async = true; s.src = "/app/en.js?v=6d85044e6b" + (n ? "&r=" + n : ""); s.onerror = function(){ if (n < 4) setTimeout(function(){ go(n + 1); }, 600*(n + 1)); }; document.head.appendChild(s); })(0);</script>
+<script>(function go(n){ var s = document.createElement("script"); s.async = true; s.src = "/app/en.js?v=be8de82ec5" + (n ? "&r=" + n : ""); s.onerror = function(){ if (n < 4) setTimeout(function(){ go(n + 1); }, 600*(n + 1)); }; document.head.appendChild(s); })(0);</script>
 
 </body>
 </html>

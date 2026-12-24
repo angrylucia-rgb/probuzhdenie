@@ -18,6 +18,7 @@ const NAVI = (() => {
     fly:{ nm:"Сколько лететь", k:"расстояние", sub:"До Луны, звёзд и галактик — пешком, на «Вояджере», со скоростью света", th:17, go:() => openFly(null, null, "fly") },
     sky:{ nm:"Свет из прошлого", k:"время", sub:"Когда вышел свет, который мы видим, и что было тогда на Земле", th:18, go:() => openFly(null, null, "sky") },
     atl:{ nm:"Атлас чудес", k:"объекты", sub:"Квазар, туманность Ориона, пульсар Краба, Бетельгейзе, TON 618", th:19, go:() => openAtl() },
+    obs:{ nm:"Обсерватория", k:"новое", sub:"Созвездия в глубину и слияние чёрных дыр — в объёме, по законам физики", th:52, go:() => openObs() },
     size:{ nm:"Размеры", k:"масштаб", sub:"Один ползунок: от Луны до горизонта TON 618", th:20, go:() => openScl("size") },
     radio:{ nm:"Наш радиопузырь", k:"тишина", sub:"Куда успели долететь наши радиосигналы", th:21, go:() => openScl("radio") },
     born:{ nm:"Звезда вашего рождения", k:"личное", sub:"Звезда, свет которой вышел в год вашего рождения", th:22, go:() => openFly(null, null, "born") },
@@ -26,7 +27,7 @@ const NAVI = (() => {
     det:{ nm:"Палеодетектив", k:"шесть дел", sub:"Угадайте эпоху по камню, окаменелости и инструментам", th:51, go:() => openBio(undefined, () => BIO.detective()) },
     mech:{ nm:"Механизмы эволюции", k:"девять опытов", sub:"Отбор, дрейф, симбиоз, гонка вооружений", th:33, go:() => openBio(undefined, () => BIO.journal()) }
   };
-  const REL = { 0:["dm"], 2:["sky", "atl", "dm"], 3:["fly", "atl", "radio"], 4:["size", "fly", "born"], 5:["bas", "mech"], 6:["lab"], 7:["bas", "lab"], 9:["dm"], 10:["dm"] };
+  const REL = { 0:["dm"], 2:["sky", "atl", "dm"], 3:["obs", "fly", "atl", "radio"], 4:["size", "fly", "born"], 5:["bas", "mech"], 6:["lab"], 7:["bas", "lab"], 9:["dm"], 10:["dm"] };
   // куда смотрит око: снимки в maps/nav-atlas.webp, 8 × 7
   const BR = { moon:43, jup:44, bh:45, dream:46 };
   const cell = n => [n % 8, n/8 | 0, 7], tint = i => new THREE.Color(TINT[mod(i, 12)]);
@@ -61,7 +62,7 @@ const NAVI = (() => {
   const list = (type, f) => SRCH.all.filter(d => d.type === type && (!f || f(d)));
   const hereKey = () => { const c = cur(); return c ? "lv:" + c.id + ":" + c.d : ""; };
   const row = (d, sub) => `<button class="nv-row" data-i="${SRCH.all.indexOf(d)}" data-hover><b>${esc(d.nm)}</b>${sub === "" ? "" : `<span>${esc(sub || d.ctx)}</span>`}${dotOf(d.key, d.key && d.key === hereKey())}</button>`;
-  const exTab = () => head("Глубокий космос", 6) + `<div class="nv-cs g2">${["fly", "sky", "atl", "size", "radio", "born"].map(k => card(X[k], "x:" + k)).join("")}</div>`
+  const exTab = () => head("Глубокий космос", 7) + `<div class="nv-cs g2">${["obs", "fly", "sky", "atl", "size", "radio", "born"].map(k => card(X[k], "x:" + k)).join("")}</div>`
     + head("Тело как вселенная", LAB_X.length) + `<div class="nv-cs g2">${list(TY.lab).map((d, i) => `<button class="nv-c" data-i="${SRCH.all.indexOf(d)}" data-hover><span class="nv-pic" style="${thumbCss(23 + i)}"></span><span class="nv-ct"><b>${esc(d.nm)}</b><span>${esc(d.ctx)}</span></span></button>`).join("")}</div>`
     + head("Основы биологии", BIO_BASICS.length) + `<div class="nv-cs g2">${BIO_BASICS.map((M, i) => bioCard(M, i < 5 ? 28 + i : 43 + i)).join("")}${card(X.det, "x:det")}</div>`
     + head("Механизмы эволюции", BIO_MECH.length) + `<div class="nv-cs g2">${BIO_MECH.map((M, i) => bioCard(M, 33 + i)).join("")}</div>`;
@@ -85,7 +86,7 @@ const NAVI = (() => {
       { id:"bio", nm:"Биосфера", sub:"пласты, существа, биомы, опыты", th:14, go:THEMES[2].go, kids:[...["Пласты", "Биомы Земли", "Основы биологии", "Механизмы эволюции"].map(g => ({ nm:g, kids:B.filter(d => d.g === g) })), { nm:"Существа по эпохам", kids:G("", T(TY.sp), d => d.g).kids }] },
       { id:"th", nm:"Нить мысли", sub:"мыслители, тексты, открытия", th:15, go:THEMES[3].go, kids:G("", T(TY.fg), d => d.g).kids },
       { id:"dm", nm:"Лестница измерений", sub:"от точки до 6D", th:16, go:THEMES[4].go, kids:T(TY.dm) },
-      { id:"cos", nm:"Глубокий космос", sub:"полёт, свет, объекты, размеры", th:19, kids:[{ nm:"Сколько лететь", kids:T(TY.fly), go:X.fly.go }, { nm:"Свет из прошлого", kids:T(TY.sky), go:X.sky.go }, { nm:"Атлас чудес", kids:T(TY.atl), go:X.atl.go }, ...["Размеры", "Наш радиопузырь", "Звезда вашего рождения"].map(n => A.find(d => d.type === TY.ch && d.nm === n))] },
+      { id:"cos", nm:"Глубокий космос", sub:"полёт, свет, объекты, размеры", th:19, kids:[{ nm:"Сколько лететь", kids:T(TY.fly), go:X.fly.go }, { nm:"Свет из прошлого", kids:T(TY.sky), go:X.sky.go }, { nm:"Обсерватория", kids:T(TY.obs), go:X.obs.go }, { nm:"Атлас чудес", kids:T(TY.atl), go:X.atl.go }, ...["Размеры", "Наш радиопузырь", "Звезда вашего рождения"].map(n => A.find(d => d.type === TY.ch && d.nm === n))] },
       { id:"lab", nm:"Опыты: тело как вселенная", sub:"пять интерактивов", th:23, go:X.lab.go, kids:T(TY.lab) },
       { id:"iz", nm:"Изнанка", sub:"вторая часть сайта, без слов", th:42, go:() => RT.go({ t:"iz" }), kids:[] },
       { id:"rt", nm:"Маршруты", sub:"готовые экскурсии", th:9, go:() => openRouteList(), kids:T(TY.rt) },
@@ -95,7 +96,7 @@ const NAVI = (() => {
     const cnt = g => g.act ? 1 : (g.kids || []).reduce((s, q) => s + cnt(q), 0); (function walk(L, p){ L.forEach((g, i) => { if (g.act) return; g.key = p + "/" + (g.id || i); g.n = cnt(g); walk(g.kids || [], g.key); }); })(sec, ""); toc.all = A.length; return toc.c = sec;
   }
   // раздел открытой главы — в оглавлении он отмечен «вы здесь»
-  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chRoutes:"rt", chCalm:"calm", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
+  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chObs:"cos", chRoutes:"rt", chCalm:"calm", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
   const chHere = () => { const c = document.querySelector(".chapter.open"); return c ? CH[c.id] || "" : ""; };
   function node(g, lv){
     if (g.act){ const c = g.ctx || "", hide = [TY.lv, TY.fly, TY.sky, TY.dm, TY.tr, TY.ev, TY.ref].includes(g.type) || ["биом Земли", "механизм эволюции", "основы биологии"].includes(c); return row(g, hide ? "" : g.type === TY.bio && c.includes(" · ") ? c.split(" · ").slice(1).join(" · ") : c); }

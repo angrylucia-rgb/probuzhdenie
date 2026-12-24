@@ -385,6 +385,6 @@ const CHR = (() => {
 })();
 const chTime = $("chTime");
 function closeTime(){ CHR.close(); }
-function openTime(){ chFrom("time"); closeHuman(); closePath(); closeRef(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); toggleMenu(false); surface(); chTime.classList.add("open"); chTime.setAttribute("aria-hidden", "false"); CHR.open(); $("timeClose").focus({preventScroll:true}); }
+function openTime(){ chFrom("time"); closeHuman(); closePath(); closeRef(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeObs(); toggleMenu(false); surface(); chTime.classList.add("open"); chTime.setAttribute("aria-hidden", "false"); CHR.open(); $("timeClose").focus({preventScroll:true}); }
 $("timeClose").onclick = () => { if (!chBack("time")) closeTime(); };
 

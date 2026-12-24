@@ -32,7 +32,7 @@ async function page(opt = {}){
 const ready = p => p.waitForFunction(() => document.getElementById('loader').classList.contains('done'), null, { timeout: 90000 });
 const clean = p => { ok(!p.errs.length, 'ошибки JS: ' + p.errs.slice(0, 3).join(' | ')); ok(!p.csp.length, 'нарушения CSP: ' + p.csp.slice(0, 2).join(' | ')); ok(!p.fails.length, 'ответы с ошибкой: ' + p.fails.slice(0, 4).join(', ')); };
 const st = p => p.evaluate(() => ({ h: location.hash, path: location.pathname,
-  open: ['chHuman', 'chBio', 'chDims', 'chTime', 'chTree', 'chThought', 'chRef', 'chPath', 'chFly', 'chAtl', 'chScl', 'chLab'].filter(id => { const e = document.getElementById(id); return e && e.classList.contains('open'); }) }));
+  open: ['chHuman', 'chBio', 'chDims', 'chTime', 'chTree', 'chThought', 'chRef', 'chPath', 'chFly', 'chAtl', 'chScl', 'chLab', 'chObs'].filter(id => { const e = document.getElementById(id); return e && e.classList.contains('open'); }) }));
 // ждать, пока условие на состоянии не выполнится (графика программная — сцены грузятся по-разному)
 async function until(p, f, ms = 30000){ const t0 = Date.now(); let s; while (Date.now() - t0 < ms){ s = await st(p); if (f(s)) return s; await sleep(500); } return s; }
 
@@ -429,6 +429,20 @@ test('fly', async () => {
 });
 
 /* ---------- «Атлас чудес»: адрес страницы, смена объекта, игрушки, выход ---------- */
+test('obs', async () => {      // v224: «Обсерватория» — созвездия в глубину и слияние чёрных дыр
+  const p = await page(); await p.goto(B + '/#/obs/con/uma'); await ready(p); let s = await until(p, s => s.open.includes('chObs'), 60000); ok(s.h === '#/obs/con/uma', 'адрес сцены: ' + s.h);
+  await p.waitForFunction(() => /Большой Ковш/.test(document.getElementById('obsCard').innerText) && document.querySelectorAll('#obsList .at-c').length === 6, null, { timeout: 30000 });
+  await p.waitForFunction(() => [...document.querySelectorAll('.ob-l b')].some(b => b.textContent === 'Дубхе'), null, { timeout: 60000 });
+  await p.evaluate(() => document.getElementById('obS').click()); await p.waitForFunction(() => [...document.querySelectorAll('.ob-l span')].some(b => /123 св\. лет/.test(b.textContent)) && document.getElementById('obS').getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });
+  await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 100; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /через 100.000 лет/.test(document.getElementById('obV').textContent), null, { timeout: 30000 });
+  const bx = await p.locator('#obsCv').boundingBox(); await p.mouse.dblclick(bx.width*.7, bx.height*.4); await p.waitForFunction(() => document.getElementById('obE').getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });   // двойное нажатие — вид с Земли
+  await p.evaluate(() => document.querySelector('#obsModes [data-m=gw]').click()); s = await until(p, s => s.h === '#/obs/gw/gw250114', 20000); ok(s.h === '#/obs/gw/gw250114', 'адрес слияния: ' + s.h);
+  await p.waitForFunction(() => /До слияния 0,\d+ с/.test(document.getElementById('obH').textContent), null, { timeout: 60000 }); ok(/240.000 → 370.000/.test(await p.locator('#obsCard').innerText()), 'площадь горизонтов');
+  await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 1000; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /Новая дыра/.test(document.getElementById('obH').textContent), null, { timeout: 60000 });
+  await p.evaluate(() => document.getElementById('obM').click()); await sleep(1500); await p.evaluate(() => document.getElementById('obM').click());
+  await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 300; r.dispatchEvent(new Event('input')); }); await sleep(3000); ok((await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length > 150000, 'дыры не нарисованы');
+  await p.keyboard.press('Escape'); s = await until(p, s => !s.open.length, 15000); ok(!s.open.length, 'глава не закрылась'); clean(p); await p.done(); });
+
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
   let s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас не открылся по адресу');

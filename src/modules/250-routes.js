@@ -124,6 +124,7 @@ function navHere(){
     if (DIMS.on) return { t:"dm", n:DIMS.n, k:"dm", nm:"Лестница измерений" };
     if (BIO.on) return Object.assign({ t:"bio", k:"bio", nm:"Биосфера" }, BIO.place());
     if (pathOpen) return { t:"path", k:"path", nm:"Путь из восьми этапов" };
+    if (OBS.on) return { t:"obs", m: OBS.m, id: OBS.id, k:"obs", nm:"Обсерватория" };
     if (LAB.on) return { t:"lab", id: LAB.id, k:"lab", nm:"Опыты" };
     if (SCL.on) return { t:"scl", m: SCL.m, k:"scl", nm: SCL.m === "radio" ? "Наш радиопузырь" : "Размеры" };
     if (ATL.on) return { t:"atl", id: ATL.id, k:"atl", nm:"Атлас чудес" };
@@ -138,7 +139,7 @@ function navHere(){
 // v178: «Назад» у глав. Глава запоминает, откуда её открыли (слой станции или другая глава); тогда её верхняя
 // кнопка называется «← Назад» и возвращает туда. Открыта с кольца или из меню без источника — «← На кольцо».
 let NAV_SKIP = false, NAV_PENDING;
-const CH_BACK = {}, CH_CLOSE = { time:"timeClose", tree:"treeClose", th:"thClose", dm:"dmClose", path:"pathClose", bio:"bioClose", fly:"flyClose", atl:"atlClose", scl:"sclClose", lab:"labClose" };
+const CH_BACK = {}, CH_CLOSE = { time:"timeClose", tree:"treeClose", th:"thClose", dm:"dmClose", path:"pathClose", bio:"bioClose", fly:"flyClose", atl:"atlClose", scl:"sclClose", lab:"labClose", obs:"obsClose" };
 function navMark(){ NAV_PENDING = navHere(); setTimeout(() => { NAV_PENDING = undefined; }, 0); }   // перед закрытием главы ради ссылки в другую
 function chFrom(key){
   if (NAV_SKIP) return;
@@ -157,7 +158,7 @@ const RT = (() => {
   function go(s){
     const from = s.t !== "j" && !NAV_SKIP ? navHere() : null, ext = from ? { t:"ext", go:from, nm:from.nm } : null;
     NAV_PENDING = from; setTimeout(() => { NAV_PENDING = undefined; }, 0);
-    closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab();
+    closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeObs();
     if (s.t === "s"){ closeChapters(); surface(); goTo(s.i); }
     else if (s.t === "cal"){ closeTree(); openTime(); CHR.goAgo(s.ago); }
     else if (s.t === "tree"){ openTree(s.id); }
@@ -167,6 +168,7 @@ const RT = (() => {
     else if (s.t === "path"){ closeTime(); closeTree(); openPath(); }
     else if (s.t === "fly"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openFly(s.d, s.v, "fly"); }
     else if (s.t === "lab"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openLab(s.id); }
+    else if (s.t === "obs"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openObs(s.m, s.id); }
     else if (s.t === "scl"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openScl(s.m); }
     else if (s.t === "atl"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openAtl(s.id); }
     else if (s.t === "sky"){ closeTime(); closeTree(); closePath(); closeRef(); if (humanOpen) closeHuman(); openFly(s.d === "born" ? null : s.d, null, s.d === "born" ? "born" : "sky"); }

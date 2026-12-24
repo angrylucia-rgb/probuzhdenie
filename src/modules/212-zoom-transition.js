@@ -239,5 +239,5 @@ $("stages").querySelectorAll(".go").forEach(b => b.onclick = () => { const k = +
 function openPath(){ chFrom("path"); closeChapters(); toggleMenu(false); surface(); pathOpen = true; chPath.classList.add("open"); chPath.setAttribute("aria-hidden","false"); $("pathClose").focus(); }
 function closePath(){ if (!pathOpen) return; pathOpen = false; chPath.classList.remove("open"); chPath.setAttribute("aria-hidden","true"); }
 $("pathClose").onclick = () => { if (!chBack("path")) closePath(); };
-function closeSide(){ closePath(); closeRef(); closeTime(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeRouteList(); closeCalm(); }   // все главы, кроме погружения
+function closeSide(){ closePath(); closeRef(); closeTime(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeObs(); closeRouteList(); closeCalm(); }   // все главы, кроме погружения
 function closeChapters(){ closeHuman(); closeSide(); }

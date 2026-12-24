@@ -4,13 +4,13 @@
    Соседние сцены одного погружения и соседние станции соединены полётом; остальные — через темноту (#calmVeil).
    Сцена: { t, i | id, d | e, s — секунды покоя, sel — планета, trip — пролёт сквозь туманность }. */
 const CALM = (() => {
-  const J = (id, d, s, o) => ({ t:"j", id, d, s, ...(o || {}) }), A = (id, s, o) => ({ t:"atl", id, s, ...(o || {}) }), E = e => ({ t:"bio", e, s:42 });
+  const J = (id, d, s, o) => ({ t:"j", id, d, s, ...(o || {}) }), A = (id, s, o) => ({ t:"atl", id, s, ...(o || {}) }), E = e => ({ t:"bio", e, s:42 }), B = (m, id, s) => ({ t:"obs", m, id, s });
   const SETS = [
     { id:"ring", nm:"Кольцо станций", sub:"Двенадцать станций по кругу: от Единого — в глубину атома и обратно", L:Array.from({ length:12 }, (_, i) => ({ t:"s", i, s:20 })) },
     { id:"in", nm:"Вглубь себя", sub:"Одно непрерывное погружение: тело, нейроны, клетка, ДНК, атом, пустота", L:[J("human", 4, 16), ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(d => J("human", d, 14)), J("g7", 0, 16), J("g7", 1, 14), J("g8", 0, 16), J("g8", 1, 13), J("g8", 2, 13), J("g9", 0, 16), J("g10", 0, 18), J("g11", 0, 24)] },
     { id:"out", nm:"К звёздам", sub:"От Земли наружу: Луна, планеты, Солнце, Галактика, сеть Вселенной", L:[J("earth", 0, 22), J("moon", 0, 22), J("jup", 0, 22), J("g4", 0, 14), J("g4", 0, 20, { sel:"sat" }), J("g4", 1, 24), J("g3", 1, 24), J("bh", 0, 18), J("bh", 2, 20), A("and", 26), J("g3", 0, 24), J("g2", 0, 28)] },
     { id:"life", nm:"Живая Земля", sub:"Камень раскрывается — и за ним оживает эпоха: от первых морей до наших дней", L:["archean", "ediacaran", "cambrian", "devonian", "carboniferous", "jurassic", "cretaceous", "paleogene", "pleistocene", "now"].map(E) },
-    { id:"deep", nm:"Туманности и тени", sub:"Полёты сквозь облака газа, чёрные дыры и далёкие галактики", L:[A("ori", 42, { trip:1 }), A("bet", 24), A("crab", 42, { trip:1 }), A("eht", 26), A("m16", 42, { trip:1 }), A("q3c", 24), A("ome", 26), A("and", 30)] },
+    { id:"deep", nm:"Туманности и тени", sub:"Полёты сквозь облака газа, чёрные дыры и далёкие галактики", L:[A("ori", 42, { trip:1 }), A("bet", 24), B("con", "ori", 30), A("crab", 42, { trip:1 }), B("gw", "gw250114", 36), A("eht", 26), A("m16", 42, { trip:1 }), A("q3c", 24), B("con", "cyg", 30), A("ome", 26), B("gw", "smbh", 36), A("and", 30)] },
     { id:"sleep", nm:"Перед сном", sub:"Засыпание, сновидения, глубокий сон — самая тихая прогулка", L:[J("dream", 0, 44), J("dream", 1, 44), J("dream", 2, 44), J("dream", 3, 60)] }
   ];
   const TIN = 2.6, TOUT = 1.7, GL = 6.5, KEY = "cosmo-calm", O = { p:0, snd:1, br:0, loop:0, fs:0 };
@@ -28,7 +28,7 @@ const CALM = (() => {
   // мы на месте b и сцена успокоилась
   const there = b => b.t === "s" ? !locked() && Math.abs(pos - target) < .01 && stopOf(mod(Math.round(pos), 14)).st === b.i
     : b.t === "j" ? humanOpen && jId === b.id && !tr && !zm && hm > .96 && Math.abs(depth - b.d) < .03
-    : b.t === "atl" ? ATL.on && ATL.id === b.id && t > 1.4 : b.t === "bio" ? BIO.on && t > 1.6 && (chBio.classList.contains("bio-strata") && (st => !st || st.ready)(BIO.dbg.strata()) || t > 12) : true;
+    : b.t === "obs" ? OBS.on && OBS.m === b.m && OBS.id === b.id && t > 2.2 : b.t === "atl" ? ATL.on && ATL.id === b.id && t > 1.4 : b.t === "bio" ? BIO.on && t > 1.6 && (chBio.classList.contains("bio-strata") && (st => !st || st.ready)(BIO.dbg.strata()) || t > 12) : true;
   function put(b){
     NAV_SKIP = true;
     try { if (typeof solarOn === "function" && solarOn() && SOLAR.sel >= 0) solarSelect(-1);
@@ -64,8 +64,8 @@ const CALM = (() => {
       if (t >= hold){ if (i < S.L.length - 1) next(i + 1); else if (O.loop) next(0); else stop(true); }
     }
   }
-  function hold0(b){ hold = b.trip ? b.s : b.s*pace(); act = 0; tryT = 0; to("hold"); if (b.t === "atl" || b.t === "bio") say(b); }
-  function say(b){ const n = b.t === "bio" ? (BIO_ERAS.find(q => q.id === b.e) || {}).nm : (ATL_OBJ.find(q => q.id === b.id) || {}).nm; if (n) BARE.say(n); }
+  function hold0(b){ hold = b.trip ? b.s : b.s*pace(); act = 0; tryT = 0; to("hold"); if (b.t === "atl" || b.t === "bio" || b.t === "obs") say(b); }
+  function say(b){ const n = b.t === "obs" ? (OBS_SC.find(q => q.id === b.m).items().find(q => q.id === b.id) || {}).nm : b.t === "bio" ? (BIO_ERAS.find(q => q.id === b.e) || {}).nm : (ATL_OBJ.find(q => q.id === b.id) || {}).nm; if (n) BARE.say(n); }
   async function awake(){ try { if (on && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch(e){ lock = null; } }
   function wake(ms){ box.classList.add("aw"); clearTimeout(tA); tA = setTimeout(() => box.classList.remove("aw"), ms || 2600); }
   function start(id, k){
