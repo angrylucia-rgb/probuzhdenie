@@ -1327,7 +1327,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
   const mxb = $("bioMax");
   mxb.onclick = () => { const on = !box.classList.contains("tm-max"); box.classList.toggle("tm-max", on); mxb.setAttribute("aria-pressed", String(on)); mxb.textContent = on ? "⤡ Сцена" : "⤢ Читать"; };
   return { open: openB, close, detective: () => { if (!BDET.on) detGo(); }, get on(){ return open; }, go, portrait,
-    place: () => bmOn ? { bm: bi } : !mechOn && !gal.on && cur >= 0 ? { e: BIO_ERAS[cur].id } : {},
+    place: () => BDET.on && !BDET.done ? {} : bmOn ? { bm: bi } : !mechOn && !gal.on && cur >= 0 ? { e: BIO_ERAS[cur].id } : {},
     gallery: k => galOn(k), journal: () => { mechOn_(-1, "mech"); }, mech: (i, ext) => { mechOn_(i); if (ext) mOrigin = ext; card(); hint(); }, basics: (i, ext) => { mechOn_(i, "basics"); if (ext) mOrigin = ext; card(); hint(); },
     // откуда пришли в главу (v177): ext = { t:"ext", go:<шаг RT>, nm }
     from: ext => { xOrigin = ext || null; hint(); },

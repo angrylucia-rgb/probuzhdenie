@@ -522,7 +522,7 @@ test('bio-scene', async () => {
 test('bio-detective', async () => {
   const p = await page(); await bioAt(p, '?e=cretaceous'); await tap(p, '#bioDetB'); await sleep(1500);
   ok(await p.evaluate(() => !document.querySelector('.bio-det').hidden && document.querySelectorAll('[data-o]').length === 4), 'нет дела с четырьмя ответами');
-  for (const c of ['fos', 'uv', 'th', 'ac', 'age']){ await tap(p, `[data-c="${c}"]`); await sleep(500); } ok(await p.evaluate(() => document.querySelectorAll('.bd-cl li').length) === 5, 'улик не пять');
+  for (const c of ['fos', 'uv', 'th', 'ac', 'age']){ await tap(p, `[data-c="${c}"]`); await sleep(500); } ok(await p.evaluate(() => document.querySelectorAll('.bd-cl li').length) === 5, 'улик не пять'); ok(!/e=/.test(await p.evaluate(() => location.hash)), 'адрес выдаёт ответ');
   for (let i = 0; i < 4 && !(await p.evaluate(() => !!document.getElementById('bdN'))); i++){ await tap(p, '[data-o]:not([disabled])'); await sleep(500); }
   ok(await p.evaluate(() => !!document.getElementById('bdN') && document.querySelectorAll('.bd-st b.on').length >= 1), 'дело не раскрыто'); await sleep(2000); await tap(p, '#bdN'); await sleep(1500);
   ok(/2 из 6/.test(await p.evaluate(() => document.querySelector('.bio-det .eyebrow').textContent)), 'нет второго дела'); await p.keyboard.press('Escape'); await sleep(600);
