@@ -146,6 +146,20 @@ test('menu-layers', async () => {
   clean(p); await p.done(); return t.n + ' страниц в оглавлении, всего ' + t.said;
 });
 
+/* ---------- рождение Луны (v213): запись расчёта загружается, идёт по времени, режимы и ползунок работают ---------- */
+test('theia', async () => {
+  const p = await page(); await p.goto(B + '/#/j/moon/1'); await ready(p); await until(p, s => s.open.includes('chHuman')); await p.waitForSelector('.th-cap.on', { timeout: 90000 }); await sleep(2500);
+  const E = f => p.evaluate(f), seek = v => p.evaluate(v => { const r = document.getElementById('thS'); r.value = v; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }, v);
+  const lum = async () => { const b = (await p.screenshot({ clip: { x: 500, y: 90, width: 680, height: 560 } })).toString('base64'); return p.evaluate(async b => { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let lit = 0, w = 0, r = 0, bl = 0; for (let i = 0; i < d.length; i += 4){ const m = Math.max(d[i], d[i + 1], d[i + 2]); if (m > 60) lit++; if (d[i] > 249 && d[i + 1] > 249 && d[i + 2] > 249) w++; r += d[i]; bl += d[i + 2]; } const n = d.length/4; return { lit: lit/n, white: w/n, rb: r/(bl + 1) }; }, b); };
+  await seek(9); await sleep(3000); const a = await lum(); ok(a.lit > .03 && a.white < .03, 'удар: ' + JSON.stringify(a)); const t1 = await E(() => document.getElementById('thT').textContent);
+  await seek(24); await sleep(3000); const b = await lum(), t2 = await E(() => document.getElementById('thT').textContent); ok(b.lit > .01 && t1 !== t2, 'рукав: ' + JSON.stringify([b, t1, t2]));
+  await E(() => document.querySelector('[data-thm="1"]').click()); await sleep(2500); const o = await lum(); ok(o.rb < b.rb*.9, 'режим «чьё вещество» не меняет цвет: ' + JSON.stringify([b.rb, o.rb]));
+  await E(() => document.querySelector('[data-thm="2"]').click()); await sleep(6000); ok((await lum()).lit > .02, 'разрез пустой');
+  await E(() => { document.querySelector('[data-thm="0"]').click(); }); await seek(76); await sleep(4000); ok((await lum()).lit > .02, 'в финале нет Луны');
+  await E(() => { location.hash = '#/j/moon/2'; }); await sleep(6000); ok(!(await E(() => document.querySelector('.th-cap').classList.contains('on'))), 'подпись осталась на другом слое');
+  clean(p); await p.done();
+});
+
 /* ---------- первый визит (v211): плашка ничего не закрывает, кнопки соседних станций, логотип, колесо, поиск по смыслу ---------- */
 test('first-visit', async () => {
   const p = await page(); await p.addInitScript(() => { if (!sessionStorage.getItem('fv')){ localStorage.removeItem('cosmo-terms'); sessionStorage.setItem('fv', '1'); } }); await p.goto(B + '/'); await ready(p); await sleep(6500);

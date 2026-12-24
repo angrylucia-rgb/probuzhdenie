@@ -157,6 +157,17 @@ const ATOM_HS = {
   "4f":"восемь долей. Такие облака заполняются у редкоземельных элементов — неодима, европия",
   note:"Золотой и голубой — знак волны, а не заряд: там, где он меняется, проходит узел"
 };
+// v213: рождение Луны — управление записью расчёта (132-theia.js)
+function theiaCtl(){ return `<section class="th-ctl"><h3>Время после касания</h3><div class="th-row"><button class="btn" id="thPlay" data-hover></button><span class="mono" id="thT"></span></div><input type="range" id="thS" min="0" max="${THEIA.SE}" step="0.05" value="0" aria-label="Время симуляции"><div class="th-row th-modes" role="group" aria-label="Что показывает цвет">${["Температура", "Чьё вещество", "Разрез: ядра"].map((n, i) => `<button class="tm-tog" data-thm="${i}" data-hover>${n}</button>`).join("")}</div><p class="th-leg" id="thLeg"></p></section>`; }
+function theiaNote(){ return `<section><h3>Как это посчитано</h3><p class="hd-par">${mk("s")} Гидродинамика и взаимное тяготение ${THEIA.N} частиц вещества: у каждой — плотность, давление и температура. Земля — 0,887 её нынешней массы, Тейя — 0,133; у обеих железное ядро в 30 % массы и мантия из оливина. Угол 48°, скорость 9,2 км/с. Угловой момент — в 1,3 раза больше нынешнего у Земли и Луны.</p><p class="hd-par">${mk("h")} ${THEIA.RES}</p><p class="hd-par">${mk("t")} В рекордных расчётах частиц в тысячу раз больше, и спутник получается надёжнее. Здесь исход сильно зависит от угла: при 48° Луна родилась, при 46–47° сгусток проходил слишком близко к Земле, при 49° весь рукав упал обратно. Последний отрывок, «Недели и годы», — схема, а не расчёт.</p></section>`; }
+const TH_LEG = ["Тёмное — корка, 1500–2000 К · красное — 2500 К · жёлтое — 4000 К · белое — горячее 7000 К", "Синее — вещество Земли · оранжевое — вещество Тейи", "Срез по плоскости удара, первые шесть часов: светлое — железное ядро Земли, жёлтое — железо Тейи. Оно тонет и сливается с ядром Земли"];
+const thTime = h => { if (h >= 0 && h < 1) return "+ " + Math.round(h*60) + " мин"; if (h < 0) return "− " + Math.round(-h*60) + " мин"; const m = Math.round(h*60); return h < 10 ? `+ ${m/60 | 0} ч ${String(m % 60).padStart(2, "0")} мин` : "+ " + Math.round(h) + " ч"; };
+let thDrag = false;
+function theiaBind(){ const S = THEIA_S, r = $("thS"); if (!S || !r) return; r.oninput = () => { thDrag = true; S.play = false; S.seek(+r.value); theiaUi(true); }; r.onchange = () => { thDrag = false; }; $("thPlay").onclick = () => { if (S.s >= THEIA.SE) S.seek(0); S.play = !S.play; theiaUi(true); }; hdBody.querySelectorAll("[data-thm]").forEach(b => b.onclick = () => { S.setMode(+b.dataset.thm); if (S.mode === 2 && S.hr > 6) S.seek(THEIA.S0); theiaUi(true); }); theiaUi(true); }
+let thAt = 0; const thCap = (() => { const e = document.createElement("div"); e.className = "th-cap"; e.setAttribute("aria-live", "off"); e.innerHTML = `<span class="mono"></span><b></b><p></p>`; document.body.appendChild(e); return e; })();
+function theiaUi(force){ const S = THEIA_S; if (!S) return; const now = performance.now(); if (!force && now - thAt < 90) return; thAt = now; const on = S.W > .45 && S.ready && humanOpen && jId === "moon" && !menuOpen; thCap.classList.toggle("on", on); if (S.W <= .004 && !force) return;
+  const st = THEIA.STG[S.stage], ep = S.s > THEIA.SF, tx = ep ? "недели → годы" : thTime(S.hr); if (thCap.dataset.k !== S.stage + SITE_LANG){ thCap.dataset.k = S.stage + SITE_LANG; thCap.children[1].textContent = st[1]; thCap.children[2].textContent = st[2]; } thCap.children[0].textContent = tx;
+  const r = $("thS"); if (!r) return; if (!thDrag) r.value = Math.min(S.s, THEIA.SE); r.style.setProperty("--p", Math.min(1, S.s/THEIA.SE)*100 + "%"); $("thT").textContent = tx; $("thPlay").textContent = S.play ? "❚❚ Пауза" : S.s >= THEIA.SE ? "↺ Сначала" : "▶ Смотреть"; hdBody.querySelectorAll("[data-thm]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.thm === S.mode))); const lg = $("thLeg"); if (lg.dataset.k !== "" + S.mode){ lg.dataset.k = S.mode; lg.textContent = TH_LEG[S.mode]; } }
 function atomInfo(){
   const A = ATOM; if (!A) return;
   const E = ATOM_EL[A.el], ai = $("atInfo");
@@ -260,8 +271,8 @@ function renderLevel(L){
     $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${v.scale}`;
     $("hdHint").textContent = v.hint;
     const pl = v.planet ? PLN.find(x => x.k === v.planet) : null;
-    h = `<p class="hd-lead">${esc(v.lead)}</p>` + (pl ? planetFacts(pl) : `<p class="mono hd-scale">${v.kind === "dream" ? "" : "Масштаб "}${esc(v.scale)}</p>`)
-      + listHTML("Наука", v.sci) + listHTML("Традиции", v.trad)
+    h = (v.short === "Тейя" ? theiaCtl() : "") + `<p class="hd-lead">${esc(v.lead)}</p>` + (pl ? planetFacts(pl) : `<p class="mono hd-scale">${v.kind === "dream" ? "" : "Масштаб "}${esc(v.scale)}</p>`)
+      + listHTML("Наука", v.sci) + (v.short === "Тейя" ? theiaNote() : "") + listHTML("Традиции", v.trad)
       + (v.prac ? `<section><h3>Практика</h3><p class="hd-par">${esc(v.prac)}</p></section>` : "")
       + (pl ? `<p class="note">${mk("s")}<span>Голос планеты: ${esc(PLN_SND_TXT[pl.k])}. Это синтез по характеру сонификаций NASA, а не сама запись.</span></p>` : "");
   } else if (jKind === "g"){
@@ -319,7 +330,7 @@ function renderLevel(L){
     if (ths.length) h += `<section class="hd-th"><h3>Нить мысли · идеи этого места</h3><div class="hd-thl">${ths.map(f => `<button data-th="${f.id}" class="${f.b}" data-hover>${esc(f.nm)}</button>`).join("")}</div></section>`;
   } catch(e){}
   chars($("hdName"), name, 0); $("hdSub").textContent = sub;
-  hdBody.innerHTML = h;
+  hdBody.innerHTML = h; theiaBind();
   hdBody.querySelectorAll("button[data-th]").forEach(b => b.onclick = () => openThought(b.dataset.th)); hdBody.scrollTop = 0;
   hdBody.querySelectorAll("button[data-dims]").forEach(b => b.onclick = () => openDims(+b.dataset.dims));
   hdBody.querySelectorAll("button[data-lab]").forEach(b => b.onclick = () => { navMark(); RT.go({ t:"lab", id: b.dataset.lab }); });

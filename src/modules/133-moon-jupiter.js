@@ -22,15 +22,6 @@ const B_MOON = `vec3 q = position; q.xz = rot(uTime*0.025)*q.xz; vec3 nq = norma
   col = mix(col, vec3(1.0,0.99,0.96), clamp(tr, 0.0, 1.0)*0.7);
   p = q;`;
 
-// протоЗемля и Тейя: расплав
-const B_MOLT = `vec3 q = position; q.xz = rot(uTime*0.2)*q.xz; vec3 nq = normalize(q);
-  float f = fbm(nq*3.2 + vec3(0.0, uTime*0.15, 0.0));
-  col = mix(vec3(0.40,0.07,0.02), vec3(1.0,0.62,0.18), f);
-  night += 0.45 + 0.5*uProg;
-  p = q;`;
-const B_THEIA = `vec3 nq = normalize(position);
-  col = mix(vec3(0.36,0.30,0.26), vec3(0.70,0.58,0.46), fbm(nq*3.0));`;
-
 // Европа: лёд, сеть рыжих линий-разломов, области «хаоса»
 const B_EUR = `vec3 q = position; q.xz = rot(uTime*0.03)*q.xz; vec3 nq = normalize(q);
   col = mix(vec3(0.78,0.75,0.69), vec3(0.97,0.96,0.94), fbm(nq*3.0));
@@ -77,7 +68,7 @@ function bSphere(n, R, chunk){
   return o;
 }
 
-let B_DBG_PH = null;   // для проверки: зафиксировать фазу сцены «Тейя» (только preview)
+let THEIA_S = null, THEIA_UIW = false;
 const touchBody = o => { const u = o.material.uniforms; u.uLk = U.lampK; u.uDq = U.dq; return o; };   // v196: лампа-курсор и свет, который не крутится вместе с шаром
 const makeBodyDive = g => {
   const root = new THREE.Group(); root.visible = false; g.add(root);
@@ -92,29 +83,8 @@ const makeBodyDive = g => {
   const moon0 = P(bSphere(17000, 2.3, B_MOON)); m0.add(moon0);
   const earthFar = Sp(glow(0x5aa8ff, 1.3, .8)); earthFar.position.set(-5.2, 2.6, -7); m0.add(earthFar);
 
-  // 1 · Тейя: столкновение, диск обломков, сборка Луны. Цикл 16 с, фаза — в uProg
-  const m1 = layer();
-  const proto = P(bSphere(5000, 1.5, B_MOLT)); m1.add(proto);
-  const theia = P(bSphere(1600, .8, B_THEIA)); m1.add(theia);
-  const IMP = [1.25, .55, .55];
-  const flash = Sp(glow(0xffd9a0, 3.2, 0), .95); flash.position.set(IMP[0]*1.05, IMP[1]*1.05, IMP[2]*1.05); m1.add(flash);
-  const disk = new THREE.Group(); m1.add(disk);
-  const debris = P(pts(3200*Q, (i, o) => { const v = dir(); o.p = [v[0]*.32, v[1]*.32, v[2]*.32];
-      o.rnd = [Math.random()*TAU, 2.2 + Math.pow(Math.random(), .7)*2.0, (Math.random() - .5)*.12];
-      o.c = mixc(C(0xffb060), C(0xfff0d0), Math.random()); o.s = .5 + Math.random()*.7; },
-    `float ph = uProg;
-     vec3 imp = vec3(${IMP.map(v => v.toFixed(2)).join(",")});
-     float s1 = smoothstep(0.30, 0.55, ph), s2 = smoothstep(0.62, 0.92, ph);
-     float ang = aRnd.x + uTime*0.9/aRnd.y;
-     // диск виден наклонно: его плоскость задаём прямо в формуле (группу не наклоняем — иначе точка удара
-     // в системе диска уехала бы от точки удара на протоЗемле)
-     vec3 ring = vec3(cos(ang)*aRnd.y, sin(ang)*aRnd.y*0.36 + aRnd.z, sin(ang)*aRnd.y);
-     float ma = uTime*0.9/3.4 + 0.6;
-     vec3 moonP = vec3(cos(ma)*3.4, sin(ma)*3.4*0.36, sin(ma)*3.4) + position;
-     p = mix(mix(imp, ring, s1), moonP, s2);
-     col = mix(col, vec3(0.78,0.78,0.80), s2);
-     a = uSharp*step(0.30, ph)*(1.0 - smoothstep(0.94, 1.0, ph))*mix(0.6, 0.16, s2);   // собравшись, облако не выгорает в белое`));
-  disk.add(debris);
+  // 1 · Тейя: запись расчёта столкновения (132-theia.js)
+  const m1 = layer(); THEIA_S = THEIA.make(); THEIA_S.grp.traverse(o => { o.userData.self = true; }); m1.add(THEIA_S.grp); THEIA_S.mkMoon = () => BMAP.get("moon") ? moonMesh() : null;
 
   // 2 · Приливы: горбы океана тянутся к Луне и чуть опережают её; Луна повёрнута к Земле одной стороной
   // v195: вместо точечных шаров — настоящие Луна и Земля, как только загружены карты
@@ -244,7 +214,7 @@ const makeBodyDive = g => {
 
   const LAYERS = { moon:[m0, m1, m2, m3], jup:[j0, j1, j2, j3] };
   const EXT = { moon:[[2.6, 2.6], [4.0, 2.4], [4.4, 3.0], [3.4, 3.6]], jup:[[5.2, 2.4], [5.4, 4.2], [3.4, 4.0], [2.9, 2.8]] };
-  let cur = null, curD = 0, theiaPh = 0, moonHD = null, hdK = 0, jupHD = null, eurHD = null;
+  let cur = null, curD = 0, moonHD = null, hdK = 0, jupHD = null, eurHD = null;
   const tv = new THREE.Vector3();
 
   const ws = new THREE.Vector3();
@@ -256,6 +226,7 @@ const makeBodyDive = g => {
     update(kind, d, vis, t, dt){
       root.visible = !!kind && vis > .003;
       cur = kind; curD = d;
+      if (!root.visible && THEIA_UIW){ THEIA_UIW = false; THEIA_S.W = 0; theiaUi(true); }
       if (!root.visible){ for (const G of [...LAYERS.moon, ...LAYERS.jup]) G.visible = false; return; }
       for (const o of PT){ const u = o.material.uniforms; u.uPush.value = 0; }
       // окно слоя: приходит мелким и прозрачным, уходит крупным — «пролетаем сквозь»
@@ -276,14 +247,7 @@ const makeBodyDive = g => {
         if (moonHD){ hdK = Math.min(1, hdK + dt*1.6);
           bodyA(moonHD, (m0.userData.w || 0)*hdK); moonHD.visible = m0.visible;
           moon0.material.uniforms.uSharp.value *= 1 - hdK; moon0.visible = hdK < 1; }
-        // Тейя: цикл 16 с — подлёт (0…0,3), удар, диск обломков, сборка Луны, пауза
-        theiaPh = B_DBG_PH !== null ? B_DBG_PH : (t/16) % 1;
-        for (const o of [proto, debris]) o.material.uniforms.uProg.value = theiaPh;
-        const ap = Math.min(1, theiaPh/.3);
-        theia.visible = theiaPh < .305;
-        theia.position.set(6.2 + (IMP[0] - 6.2)*ap*ap, 2.4 + (IMP[1] - 2.4)*ap*ap, -1.5 + (IMP[2] + .4 + 1.5)*ap*ap);
-        const fl = Math.exp(-Math.pow((theiaPh - .31)*22, 2));
-        flash.material.opacity = .95*fl*(m1.userData.w || 0); flash.scale.setScalar(2.2 + 3.5*fl);
+        if (m1.visible) THEIA_S.load(); THEIA_S.update(dt, m1.visible ? m1.userData.w || 0 : 0); if (!m1.visible && THEIA_UIW) { THEIA_UIW = false; theiaUi(true); } if (m1.visible) THEIA_UIW = true;
         if (mt && !moon2M){ moon2M = moonMesh(); moon2M.scale.setScalar(.5); moon2M.renderOrder = 0; moon2M.material.uniforms.uSpin.value = -Math.PI/2; moon2.add(moon2M);
           for (let k = 0; k < 8; k++){ const q = moonMesh(), th = Math.PI/2 - k*Math.PI/4, ph = k*Math.PI/4; q.position.set(Math.cos(th)*RP, Math.sin(th)*RP, 0); q.material.uniforms.uSolid.value = Math.atan2(-Math.cos(ph), Math.sin(ph)); m3.add(q); ph3M.push(q); } }
         if (moon2M){ const w2 = m2.userData.w || 0, w3 = m3.userData.w || 0, on = Math.floor(U.time.value/1.6) % 8;
