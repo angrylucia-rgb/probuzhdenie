@@ -500,9 +500,25 @@ test('mobile', async () => {
 });
 
 /* ---------- касание (v196): след, поворот рукой, лампа, поток между станциями ---------- */
+const tap = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('нет ' + s); e.click(); }, s);
+/* ---------- Космический календарь — прибор (v218) ---------- */
+test('calendar', async () => {
+  const p = await page(); await p.goto(B + '/#/cal/13800000000', { waitUntil: 'load', timeout: 120000 }); await ready(p); await p.waitForFunction(() => document.getElementById('chTime').classList.contains('open'), null, { timeout: 60000 }); await sleep(9000);
+  const S = () => p.evaluate(() => ({ day: document.getElementById('tmDay').textContent + document.getElementById('tmClock').textContent, ring: document.getElementById('tmRing').textContent, nm: (document.querySelector('#tmCard h3') || {}).textContent, c3: document.getElementById('chTime').classList.contains('c3'), on: document.documentElement.classList.contains('cal-on') }));
+  let a = await S(); ok(a.c3 && a.on, 'прибор не включился'); ok(/Большой взрыв/.test(a.nm), 'первое событие: ' + a.nm);
+  // яркость прибора: в центре правой части кадра не чернота
+  const px = await p.screenshot({ clip: { x: 640, y: 250, width: 300, height: 300 } }); ok(px.length > 60000, 'кадр прибора пустой (' + px.length + ')');
+  await p.mouse.move(786, 416); await p.mouse.wheel(0, 700); await sleep(3500); let b = await S(); ok(b.day !== a.day, 'колесо не двигает стрелку');
+  // стрелку крутим рукой по лимбу: круг кольца — вокруг (786, 416)
+  const R = 270; await p.mouse.move(786 + R, 416); await p.mouse.down(); for (let i = 1; i <= 8; i++){ const t = i/8*.7; await p.mouse.move(786 + R*Math.cos(t), 416 + R*.89*Math.sin(t)); await sleep(60); } await p.mouse.up(); await sleep(2500); const c = await S(); ok(c.day !== b.day, 'стрелка не крутится рукой');
+  await p.evaluate(() => document.querySelector('[data-nv="1"]').click()); await sleep(2500); ok((await S()).nm !== c.nm, 'листание событий'); await tap(p, '#tmCycBtn'); await sleep(1500); ok(await p.evaluate(() => !document.getElementById('tmCyc').hidden), 'циклы не открылись');
+  await p.fill('#tmAge', '40'); await tap(p, '#tmAgeGo'); await sleep(4000); ok(/[78] /.test((await S()).ring), '«Ваш возраст» не довёл до последних колец');
+  await tap(p, '#btnBareCh'); await sleep(1500); await p.keyboard.press('Escape'); await sleep(800);
+  await tap(p, '#timeClose'); await sleep(2500); const z = await S(); ok(!z.on, 'после закрытия интерфейс кольца скрыт'); clean(p); await p.done();
+});
+
 /* ---------- Биосфера: стена, сцена, детектив, каменные опыты (v214–v217) ---------- */
 const bioAt = async (p, h) => { await p.goto(B + '/#/bio' + h, { waitUntil: 'load', timeout: 120000 }); await ready(p); await p.waitForFunction(() => document.getElementById('chBio').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500); };
-const tap = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('нет ' + s); e.click(); }, s);
 test('bio-bag', async () => {
   const p = await page(); await bioAt(p, '?e=cretaceous'); await p.waitForFunction(() => { const e = document.querySelector('.bio-bag'); return e && !e.hidden; }, null, { timeout: 60000 });
   for (const [k, re] of [['uv', /мел/i], ['loupe', /кокколит/i], ['acid', /10 %/], ['age', /полураспад/i]]){ await tap(p, `[data-bag="${k}"]`); await sleep(900); const t = await p.evaluate(() => document.getElementById('bagCap').textContent); ok(re.test(t), k + ': подпись «' + t.slice(0, 60) + '»'); ok(await p.evaluate(k => document.querySelector(`[data-bag="${k}"]`).getAttribute('aria-pressed') === 'true', k), k + ' не выбран'); }

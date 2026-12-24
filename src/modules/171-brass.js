@@ -15,11 +15,17 @@ const BRASS = (() => {
   // шум — готовой картинкой 128×128: одна выборка вместо восьми вычислений
   { const n = 128, d = new Uint8Array(n*n*4); for (let i = 0; i < d.length; i++) d[i] = Math.random()*256; const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; U0.uNz.value = t; }
   const VS = `varying vec3 vP; varying vec3 vW; varying vec3 vN; varying vec3 vR;
-  void main(){ vP = position; vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; vN = mat3(modelMatrix)*normal;
-    #if BRUSH == 1
-      vR = mat3(modelMatrix)*vec3(1.0, 0.0, 0.0);
+  void main(){ vP = position;
+    #ifdef USE_INSTANCING
+      mat4 mm = modelMatrix*instanceMatrix;
     #else
-      vR = mat3(modelMatrix)*vec3(position.x, 0.0, position.z);
+      mat4 mm = modelMatrix;
+    #endif
+    vec4 w = mm*vec4(position, 1.0); vW = w.xyz; vN = mat3(mm)*normal;
+    #if BRUSH == 1
+      vR = mat3(mm)*vec3(1.0, 0.0, 0.0);
+    #else
+      vR = mat3(mm)*vec3(position.x, 0.0, position.z);
     #endif
     gl_Position = projectionMatrix*viewMatrix*w; }`;
   const FS = `
@@ -86,6 +92,22 @@ const BRASS = (() => {
     }
     return g; }
   #endif
+  #if NV == 2
+  uniform float uYb, uSc;
+  #endif
+  #if ENG == 4
+  uniform sampler2D uTn; uniform float uG0, uEd, uLife; float g4 = 0.0;                     // кольцо календаря: гравировка — готовой полосой, 8 рядов по 45°
+  float eng(float deg, float r){
+    float s = deg/45.0, k = mod(floor(s), 8.0), fv = (r - 8.40)/1.50, g = 0.0;
+    if (fv > 0.0 && fv < 1.0){
+      #if GL2 == 1
+        g = texture2DGradEXT(uTn, vec2(fract(s), (k + 1.0 - fv)/8.0), vec2(dFdx(s), -dFdx(fv)/8.0), vec2(dFdy(s), -dFdy(fv)/8.0)).r;
+      #else
+        g = texture2D(uTn, vec2(fract(s), (k + 1.0 - fv)/8.0)).r;
+      #endif
+    }
+    if (r < 9.05){ g4 = g; return 0.0; } return g; }
+  #endif
   void main(){
     vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot(N, V) < 0.0) N = -N;
     vec3 B = normalize(vR - N*dot(vR, N) + vec3(1e-5)); vec3 T = cross(N, B);
@@ -104,7 +126,7 @@ const BRASS = (() => {
     vec3 I = -V; float spr = mix(0.10, 0.30, top);
     vec3 ref = env(reflect(I, N))*0.40 + env(reflect(I, normalize(N + B*spr*0.95)))*0.30 + env(reflect(I, normalize(N - B*spr*0.95)))*0.30;
     float fr = pow(1.0 - max(dot(N, V), 0.0), 5.0);
-    #if NV == 1
+    #if NV > 0
       // точёная поверхность: свет ложится клиньями от центра детали; клинья поворачиваются за курсором
       { vec2 rd = normalize(vR.xz + vec2(1e-5)); float w0 = -0.92 + uMs.x*0.55 + uMs.y*0.25, w1 = w0 + 1.75, w2 = w0 + 2.55; float c0 = abs(dot(rd, vec2(sin(w0), -cos(w0)))), c1 = abs(dot(rd, vec2(sin(w1), -cos(w1)))), c2 = abs(dot(rd, vec2(sin(w2), -cos(w2))));
         #if BRUSH == 1
@@ -151,12 +173,20 @@ const BRASS = (() => {
       { float ra = length(vW.xz), lowK = smoothstep(-0.02, -0.12, vW.y);         col *= mix(1.0, mix(0.42, 1.0, smoothstep(6.0, 5.1, ra)*smoothstep(2.7, 3.7, ra)), lowK); }                                              // тень от борта кольца и от оправы ока
       col *= mix(0.16, 1.0, smoothstep(-1.05, 0.02, vW.y));                            // чем глубже колесо, тем темнее: видно, что механизм в несколько этажей
     #endif
+    #if ENG == 4
+      { float tp = abs(vN.y) > 0.7 ? 1.0 : 0.0, b4 = band(r, 8.41, 8.92)*tp, c4 = band(r, 9.06, 9.51)*tp, u4 = deg/360.0, fu4 = 0.0006, gt = smoothstep(uG0 - fu4, uG0, u4), tg = step(uG0 - uEd, u4)*(1.0 - step(1.0 - uEd, u4));
+        col = mix(col, col*0.09 + vec3(0.006, 0.007, 0.016), max(b4, c4)); col += vec3(1.0, 0.50, 0.12)*gt*(b4*0.16 + c4*0.30); col += mix(vec3(0.86, 0.76, 0.58), vec3(1.35, 0.86, 0.36), tg)*g4*b4;
+        if (uLife > 0.0){ float lf = smoothstep(1.0 - uLife - fu4, 1.0 - uLife, u4); col += vec3(1.0, 0.36, 0.62)*lf*c4*(0.35 + 1.1*exp(-pow((r - 9.285)*9.0, 2.0))); } }                       // «ваша жизнь» — розовая нить в канавке
+    #endif
+    #if NV == 2
+      { float h = (vW.y - uYb)/uSc; col *= mix(0.20, 1.0, smoothstep(-1.75, 0.0, h)); }
+    #endif
     // под заголовком титула латунь в тени — буквы читаются
     col *= mix(1.0, 0.34, uTi*(1.0 - smoothstep(7.0, 17.0, abs(vW.z))));
     gl_FragColor = vec4(col*uLum*uDim, uOpacity); }`;
   const mats = [];
   function mat(o){
-    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, NV:o.nv ? 1 : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
+    const m = new THREE.ShaderMaterial({ defines:{ ENG:o.eng || 0, BRUSH:o.lin ? 1 : 0, STL:o.st ? 1 : 0, NV:o.nv ? +o.nv : 0, GL2:renderer.capabilities.isWebGL2 ? 1 : 0 },
       uniforms:{ ...U0, ...(o.u || {}), uOpacity:{ value:1 }, uDim:{ value:o.dim || 1 }, uTone:{ value:new THREE.Color(...(o.tone || [1.0, .79, .45])) } },
       vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:true, side:THREE.DoubleSide });
     m.extensions = { derivatives:true }; if (!o.nv) mats.push(m); return m;

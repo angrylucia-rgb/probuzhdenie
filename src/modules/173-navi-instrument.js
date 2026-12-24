@@ -159,7 +159,7 @@ const NAVM = (() => {
     ncam.position.set(Math.sin(az)*Math.sin(tl)*D, Math.cos(tl)*D, Math.cos(az)*Math.sin(tl)*D); ncam.up.set(0, 0, -1); ncam.lookAt(0, 0, 0); ncam.setViewOffset(W, H, W/2 - X1, H/2 - Y1, W, H); ncam.updateProjectionMatrix(); ncam.updateMatrixWorld(); }
   const lerp1 = (a, b, t) => a + (b - a)*t;
   function update(dt, T){
-    if (!built) return; kT = kT; k += clamp(kT - k, -dt/(reduce ? .01 : .45), dt/(reduce ? .01 : quick ? .95 : 1.9)); if (k <= 0 && kT === 0){ k = 0; return; }
+    if (!built) return; kT = kT; k += clamp(kT - k, -dt/(reduce ? .01 : .45), dt/(reduce ? .01 : quick ? .95 : 1.9)); if (k <= 0 && kT === 0){ k = 0; root.visible = false; return; }
     lean[0] += (leanT[0] - lean[0])*Math.min(1, dt*3); lean[1] += (leanT[1] - lean[1])*Math.min(1, dt*3); EU.uMs.value.set(lean[0], -lean[1]);
     // стрелка: пружина с лёгким перелётом, как у настоящего прыгающего хода
     if (!drag){ const d = thT - th; thV += (d*46 - thV*10.5)*dt; th += thV*dt; if (Math.abs(d) < 1e-4 && Math.abs(thV) < 1e-3){ th = thT; thV = 0; } }

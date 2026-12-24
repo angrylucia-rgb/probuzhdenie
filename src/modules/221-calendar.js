@@ -19,8 +19,8 @@ const CHR = (() => {
     { S: 3600,     B: even(60), lab: i => "23:" + String(i).padStart(2, "0"), every: 5, name: "Последний час",  unit: "1 минута ≈ 26 тыс. лет" },
     { S: 60,       B: even(6),  lab: i => ":" + String(i*10).padStart(2, "0"), every: 1, edge: true, name: "Последняя минута", unit: "10 секунд ≈ 4400 лет" },
     { S: 10,       B: even(10), lab: i => ":5" + i,                       every: 1, edge: true, name: "Последние 10 секунд", unit: "1 секунда ≈ 440 лет" },
-    { S: 1,        B: even(10), lab: i => "0," + i,                       every: 1, edge: true, name: "Последняя секунда",  unit: "0,1 секунды ≈ 44 года" },
-    { S: .1,       B: even(10), lab: i => "0,9" + i,                      every: 1, edge: true, name: "Последняя десятая секунды", unit: "0,01 секунды ≈ 4,4 года" }
+    { S: 1,        B: even(10), lab: i => (EN_L ? "0." : "0,") + i,                       every: 1, edge: true, name: "Последняя секунда",  unit: "0,1 секунды ≈ 44 года" },
+    { S: .1,       B: even(10), lab: i => (EN_L ? "0.9" : "0,9") + i,                      every: 1, edge: true, name: "Последняя десятая секунды", unit: "0,01 секунды ≈ 4,4 года" }
   ];
   const NR = RINGS.length, SMAX = NR, Q = .58;
   RINGS.forEach(R => R.A = YS - R.S);                        // кольцо кончается полуночью 31 декабря
@@ -104,10 +104,18 @@ const CHR = (() => {
   const dust = Array.from({length: 260}, () => [Math.random(), Math.random(), Math.random()]);
   function size(){ DPR = Math.min(2, devicePixelRatio || 1); W2 = cv.clientWidth; H2 = cv.clientHeight; cv.width = W2*DPR; cv.height = H2*DPR; }
   const setS = v => { sT = clamp(v, 0, SMAX); };
+  // стрелку можно крутить рукой: угол → прокрутка; на границе кольца движение продолжается в следующее
+  let dr = null, drAt = 0;
+  const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const onDial = (x, y) => { if (!CALI.on || CALI.asm < 1) return null; const h = CALI.at(x, y); return h.r > 8.2 && h.r < 10.6 ? h : null; };
+  function dragTo(x, y){ const a = CALI.at(x, y).a; let d = a - dr.a; d = Math.atan2(Math.sin(d), Math.cos(d)); dr.a = a; dr.m += Math.abs(d); const k = Math.min(NR - 1, Math.floor(clamp(sT, 0, SMAX - 1e-9))), R = RINGS[k], sp = k < NR - 1 ? (R.S - RINGS[k + 1].S)/ZF : R.S; setS(sT + d/TAU*R.S/sp); }
+  cv.addEventListener("pointerdown", e => { const [x, y] = loc(e), h = onDial(x, y); if (!h || e.button) return; if (e.pointerType === "touch"){ const t = clamp((timeOf(s) - RINGS[Math.min(NR - 1, Math.floor(s))].A)/RINGS[Math.min(NR - 1, Math.floor(s))].S, 0, 1)*TAU, d = Math.atan2(Math.sin(h.a - t), Math.cos(h.a - t)); if (Math.abs(d) > .3) return; } dr = { a:h.a, m:0, id:e.pointerId }; play = false; syncPlay(); });
+  addEventListener("pointermove", e => { if (dr && e.pointerId === dr.id) dragTo(...loc(e)); }, { passive:true });
+  const drUp = e => { if (dr && e.pointerId === dr.id){ if (dr.m > .03) drAt = performance.now(); dr = null; cv.style.cursor = ""; } }; addEventListener("pointerup", drUp); addEventListener("pointercancel", drUp);
   cv.addEventListener("wheel", e => { e.preventDefault(); play = false; syncPlay(); const k = e.deltaMode === 1 ? .045 : .0013; setS(sT + clamp(e.deltaY*k, -.35, .35)); }, {passive:false});
   let tyy = null;
   cv.addEventListener("touchstart", e => { tyy = e.touches[0].clientY; }, {passive:true});
-  cv.addEventListener("touchmove", e => { if (tyy === null) return; const y = e.touches[0].clientY; play = false; syncPlay(); setS(sT + (tyy - y)*.0035); tyy = y; }, {passive:true});
+  cv.addEventListener("touchmove", e => { if (tyy === null || dr) return; const y = e.touches[0].clientY; play = false; syncPlay(); setS(sT + (tyy - y)*.0035); tyy = y; }, {passive:true});
   cv.addEventListener("touchend", () => { tyy = null; });
   addEventListener("keydown", e => {
     if (!open) return;
@@ -322,7 +330,7 @@ const CHR = (() => {
       + `<div class="tm-gos">` + (e.st ? `<button class="btn tm-go" data-st="${e.st}" data-hover>Станция «${STN[e.st] || e.st}» →</button>` : "")
       + (EV2TH[e.id] ? `<button class="btn tm-go tm-th" data-th="${EV2TH[e.id]}" data-hover>В Нити мысли: ${esc(TH_FIG.find(f => f.id === EV2TH[e.id]).nm)} →</button>` : "")
       + (EV2TREE[e.id] ? `<button class="btn tm-go tm-tree" data-tr="${EV2TREE[e.id]}" data-hover>В Древе жизни: ${esc(TREE_NAME(EV2TREE[e.id]))} →</button>` : "")
-      + (() => { const b = (e.c === "ear" || e.c === "hum") && typeof bioOfEvent === "function" ? bioOfEvent(e) : null; return b ? `<button class="btn tm-go tm-bio" data-bio="${b.id}" data-hover>В Биосфере: пласт «${esc(b.nm)}» →</button>` : ""; })()
+      + (() => { const b = (e.c === "ear" || e.c === "hum") && typeof bioOfEvent === "function" ? bioOfEvent(e) : null; return b ? `<button class="btn tm-go tm-bio" data-bio="${b.id}" data-hover>В Биосфере: пласт «${esc(b.nm.replace(/[«»]/g, ""))}» →</button>` : ""; })()
       + (() => { const d = skyOfAgo(e.ago); return d ? `<button class="btn tm-go tm-sky" data-sky="${d.id}" data-hover>Свет того времени: ${esc(d.nm)} →</button>` : ""; })() + `</div>`;
     box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap");
     if (!cycOn) $("tmScroll").scrollTop = 0;
@@ -339,9 +347,10 @@ const CHR = (() => {
   const mx = $("tmMax");
   mx.onclick = () => { const on = !chTime.classList.contains("tm-max"); chTime.classList.toggle("tm-max", on); mx.setAttribute("aria-pressed", String(on)); mx.textContent = on ? "⤡ Циферблат" : "⤢ Читать"; };
   // клик по метке — стрелка встаёт на событие; наведение подсвечивает
-  const pick = (x, y) => { let best = null, bd = W2 < 760 ? 22 : 16; for (const [hx, hy, e] of hits){ const d = Math.hypot(hx - x, hy - y); if (d < bd){ bd = d; best = e; } } return best; };
-  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); hovEv = pick(e.clientX - r.left, e.clientY - r.top); cv.style.cursor = hovEv ? "pointer" : ""; });
-  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), ev = pick(e.clientX - r.left, e.clientY - r.top); if (!ev) return;
+  const pick = (x, y) => { let best = null, bd = W2 < 760 ? 22 : 16; for (const [hx, hy, e] of CALI.on ? CALI.hits : hits){ const d = Math.hypot(hx - x, hy - y); if (d < bd){ bd = d; best = e; } } return best; };
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); if (dr){ cv.style.cursor = "grabbing"; return; } hovEv = pick(e.clientX - r.left, e.clientY - r.top); cv.style.cursor = hovEv ? "pointer" : onDial(e.clientX - r.left, e.clientY - r.top) ? "grab" : ""; });
+  cv.addEventListener("pointerleave", () => { if (hovEv) hovEv = null; });
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), ev = performance.now() - drAt < 250 ? null : pick(e.clientX - r.left, e.clientY - r.top); if (!ev) return;
     pinEv = ev; play = false; syncPlay(); setS(sOf(ev.t) + 1e-6); if (typeof Music !== "undefined" && Music.hover) Music.hover(); });
   // переключатель слоя циклов и его пояснения в панели
   const cb = $("tmCycBtn"), cl = $("tmCyc");
@@ -358,18 +367,21 @@ const CHR = (() => {
     raf = open ? requestAnimationFrame(frame) : 0; if (menuOpen){ last = performance.now(); return; }
     const dt = Math.min(.1, (now - last)/1000 || 0); last = now;
     if (play){ sT = Math.min(SMAX, sT + dt/12); if (sT >= SMAX){ play = false; syncPlay(); } }
-    s += (sT - s)*Math.min(1, dt*(play ? 12 : 5));
+    s += (sT - s)*Math.min(1, dt*(dr ? 20 : play ? 12 : 5));
     cycA += ((cycOn ? 1 : 0) - cycA)*Math.min(1, dt*4);
-    if (Math.abs(sT - s) < 1e-5) s = sT;
-    draw(now/1000); panel();
+    if (Math.abs(sT - s) < 1e-5) s = sT; if (Math.abs((cycOn ? 1 : 0) - cycA) < .002) cycA = cycOn ? 1 : 0;
+    if (CALI.on){ const t = timeOf(s); CALI.state({ z:zoomOf(s), t, k:Math.min(NR - 1, Math.floor(clamp(s, 0, SMAX))), ev:evAt(t), hov:hovEv, cyc:cycA, life:ageY > 0 ? ageY/AGE*YS : 0 }); }
+    else draw(now/1000);
+    panel();
   }
+  const calX = { RINGS, EV, CAT, CYC, NR, YS, AGE, cv, tin, ago:agoStr, lifeTx: v => `ваша жизнь · ${nf(v, v < .1 ? 3 : 2)} с` };
   function openT(){
-    if (open) return; open = timeOn = true; size(); syncPlay(); lastTxt = "";
+    if (open) return; open = timeOn = true; size(); chTime.classList.toggle("c3", CALI.use); if (CALI.use) CALI.open(calX); syncPlay(); lastTxt = "";
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  function close(){ if (!open) return; open = timeOn = false; play = false; chTime.classList.remove("open"); chTime.setAttribute("aria-hidden", "true"); }
+  function close(){ if (!open) return; open = timeOn = false; play = false; CALI.close(); chTime.classList.remove("open"); chTime.setAttribute("aria-hidden", "true"); }
   addEventListener("resize", () => { if (open) size(); });
-  return { open: openT, close, get on(){ return open; }, get ago(){ return AGE*(1 - timeOf(s)/YS); }, goAgo: y => { play = false; syncPlay(); s = sT = sOf(YS*(1 - clamp(y, 0, AGE)/AGE)) + 1e-7; }, dbg: { set: v => { s = sT = v; }, time: () => timeOf(s), ago: () => agoStr(timeOf(s)) } };
+  return { open: openT, close, warm: () => { if (CALI.use && !open) CALI.warm(calX); }, get on(){ return open; }, get ago(){ return AGE*(1 - timeOf(s)/YS); }, goAgo: y => { play = false; syncPlay(); s = sT = sOf(YS*(1 - clamp(y, 0, AGE)/AGE)) + 1e-7; }, dbg: { set: v => { s = sT = v; }, time: () => timeOf(s), ago: () => agoStr(timeOf(s)) } };
 })();
 const chTime = $("chTime");
 function closeTime(){ CHR.close(); }

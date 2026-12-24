@@ -266,3 +266,9 @@
 .th-cap.on{opacity:1}.th-cap .mono{color:var(--brass);text-transform:none;letter-spacing:.06em;font-size:13px}.th-cap b{font:400 26px/1.1 var(--display)}.th-cap p{margin:0;font-size:14px;line-height:1.45;color:#d8d2c4}
 @media (max-width:760px){.th-cap{left:var(--pad);right:var(--pad);width:auto;text-align:left;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 74px)}.th-cap p{display:none}.th-cap b{font-size:20px}}
 body.bare .th-cap,.nv-on .th-cap{opacity:0!important}
+
+/* v218: календарь-прибор рисуется на общем холсте под главой — фон главы прозрачный, остальной интерфейс скрыт */
+.ch-time.c3{background:none;backdrop-filter:none}
+.ch-time.c3 .time-in::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-90px;bottom:-30px;left:calc(-1*var(--pad));right:-80px;background:linear-gradient(90deg,rgba(5,6,12,.92) 70%,rgba(5,6,12,0))}.ch-time.c3 .time-in{isolation:isolate}
+.cal-on :is(.ui,.intro,.shade,.portal,.bsc-cv,.bsc-ov,.vign,.routebar){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .35s,visibility .35s!important}
+@media (max-width:760px){.ch-time.c3 .time-in::before{top:-34px;bottom:-20px;right:calc(-1*var(--pad));background:linear-gradient(rgba(5,6,12,0),rgba(5,6,12,.92) 40px)}}
