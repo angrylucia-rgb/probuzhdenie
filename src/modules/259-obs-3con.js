@@ -85,9 +85,9 @@ const OBCON = (() => {
         }
         // пути звёзд за двести тысяч лет
         if (Tk > .01) st.forEach(s => { at(s, -100000, a); at(s, 100000, b); const c = F.fold ? (s === st[0] || s === st[6] ? [1, .42, .24] : [.45, .72, 1]) : [.62, .74, 1]; LN.add(a, s.P, c, .42*Tk, .8, 0, 10, .02, 1); LN.add(s.P, b, c, .24*Tk, .8, 10, 0, 1, .02); });
-        st.forEach(s => SR.add(s.P, s.F*Math.pow(s.d*U, 2), s.c, sm(0, .6, age - .1))); if (u > .02) SR.add(O, .10*Math.pow(U*32.6, 2)*.62 + .012, [1, .88, .62], u);
+        st.forEach(s => SR.add(s.P, s.F*Math.pow(s.d*U, 2)*(1 + 3*uf), s.c, sm(0, .6, age - .1))); if (u > .02) SR.add(O, .10*Math.pow(U*32.6, 2)*.62 + .012, [1, .88, .62], u);
         LN.end(w, h, pr); SR.end(w, h, pr, t, 1 - u);
-        if (neb){ nebOn += ((age > .4 ? 1 : 0) - nebOn)*(1 - Math.exp(-dt*2)); const s = 24*U/17*(1 + 9*uf); neb.g.scale.setScalar(s); neb.upd(t, dt, 0, 0); neb.show(nebOn*(.8 + .75*uf)); neb.g.children.forEach(o => { if (o.isPoints) o.visible = false; }); }
+        if (neb){ nebOn += ((age > .4 ? 1 : 0) - nebOn)*(1 - Math.exp(-dt*2)); const s = 24*U/17*(1 + 7*uf); neb.g.scale.setScalar(s); neb.upd(t, dt, 0, 0); neb.show(nebOn*(.8 + .15*uf)); neb.g.children.forEach(o => { if (o.isPoints) o.visible = false; }); }
         X.sky.upd(cam, M, t, h*pr, { b:(1.25 - .45*u)*(1 - .4*Tk), s:(1 - .55*u)*(1 - .55*Tk), tw:1 - u });
         // подписи
         const L = X.labs; L.begin(cam, w, h); const la = sm(1.6, 3.2, age); st.forEach(s => L.add(s.P, s.nm, u > .35 ? (s.q ? "≈ " : "") + nf(s.d) + " св. лет" : "", la, 0, s.F)); if (neb) L.add(neb.g.position, "Туманность Ориона", u > .35 ? "1 344 св. года" + (uf > .3 ? " · увеличена" : "") : "", la, 0, .3);
