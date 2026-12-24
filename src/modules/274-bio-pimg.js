@@ -147,7 +147,7 @@ void main(){ float x = vUv.x*7.0 - vUv.y*1.8; float s = pow(max(0.0, sin(x + sin
       const a = at(-1, -1), b = at(1, 1), rw = b.x - a.x, rh = b.y - a.y, A = C.ar || 3168/1344;
       img.scale.set(rw*1.02, rh*1.02, 1); img.position.set((a.x + b.x)/2, (a.y + b.y)/2, Z);
       let W, H, cx, cy;
-      if (port){ H = rh*(.48 + .47*fold); W = H*A; cx = (a.x + b.x)/2 + (W - rw)*.5*(pan || 0); cy = (b.y - rh*.235)*(1 - fold) + ((a.y + b.y)/2 + rh*.035)*fold; }
+      if (port){ const bo = BARE.own; H = rh*(.48 + .47*fold + .08*fold*bo);   /* v222: без текста — во весь экран */ W = H*A; cx = (a.x + b.x)/2 + (W - rw)*.5*(pan || 0); cy = (b.y - rh*.235)*(1 - fold) + ((a.y + b.y)/2 + rh*.035*(1 - bo))*fold; }
       else { // ПК: картинка крупно (чуть выше экрана), курсор водит по ней: у левого края виден левый край картины, у правого — правый
         H = rh*1.12; W = H*A; if (W < rw*1.15){ W = rw*1.15; H = W/A; } W *= 1 + (zoom || 0); H *= 1 + (zoom || 0);
         const L = a.x + rw*(left || 0)*(1 - fold), xl = L + W/2, xr = b.x - W/2, t = ((pan || 0) + 1)/2;

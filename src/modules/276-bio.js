@@ -500,7 +500,7 @@ void main(){
           if (under !== wetSnd){ wetSnd = under; Music.muffle(under); } } else if (wetSnd){ wetSnd = 0; Music.muffle(0); } } }
     const pon = !!PAN && (bmOn ? !!PAN.img : envA > .35) && !cmp; if (pon !== box.classList.contains("bio-pano")) box.classList.toggle("bio-pano", pon);
     const hid = fold && pon; if (hid !== box.classList.contains("bio-hide")){ box.classList.toggle("bio-hide", hid); foldBtn(); }
-    foldK += ((hid ? 1 : 0) - foldK)*Math.min(1, dt*3.2);
+    foldK += ((hid || BARE.on ? 1 : 0) - foldK)*Math.min(1, dt*3.2);
     // существа: режиссура на процессоре (несколько чисел), точки — в шейдере
     const instA = trn ? Math.max(0, 1 - trT*3.2) : 1, living = (cur >= 0 || bmOn) && !trn && !cmp;
     if (living && life > .6) direct(dt, T);

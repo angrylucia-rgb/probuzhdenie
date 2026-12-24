@@ -29,7 +29,7 @@ function jrClear(){
   JR_DB = { v:1, seen:{}, prac:[], days:{} };
   try {
     const rm = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("astro-") && k !== "astro-compass-invite") rm.push(k); }
-    rm.forEach(k => localStorage.removeItem(k));
+    rm.forEach(k => localStorage.removeItem(k)); localStorage.removeItem("cosmo-calm");
   } catch(e){}
   visited.clear(); AGAIN.wipe();
 }

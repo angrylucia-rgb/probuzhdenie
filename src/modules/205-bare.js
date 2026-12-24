@@ -23,6 +23,8 @@ const BARE = (() => {
   // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
   function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
     pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
-  return { get on(){ return on; }, get own(){ return k; }, get k(){ return Math.max(k, SHEET.k); }, set,
+  // v222: имя сцены из «Созерцания» (для глав со своим холстом)
+  const say = s => { clearTimeout(pend); cap.classList.remove("on"); pend = setTimeout(() => { if (!on) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 4200); }, 500); };
+  return { say, get on(){ return on; }, get own(){ return k; }, get k(){ return Math.max(k, SHEET.k); }, set,
     step(dt, id){ const w = on ? 1 : 0; k += (w - k)*(1 - Math.exp(-dt*2.4)); if (Math.abs(w - k) < .001) k = w; if (on) name(chap() ? "" : id); } };
 })();

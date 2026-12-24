@@ -89,12 +89,13 @@ const NAVI = (() => {
       { id:"lab", nm:"Опыты: тело как вселенная", sub:"пять интерактивов", th:23, go:X.lab.go, kids:T(TY.lab) },
       { id:"iz", nm:"Изнанка", sub:"вторая часть сайта, без слов", th:42, go:() => RT.go({ t:"iz" }), kids:[] },
       { id:"rt", nm:"Маршруты", sub:"готовые экскурсии", th:9, go:() => openRouteList(), kids:T(TY.rt) },
+      { id:"calm", nm:"Созерцание", sub:"сайт ведёт сам, без текста", th:0, go:() => CALM.open(), kids:[] },
       { id:"me", nm:"Начало, практика, личное", sub:"титул, компас, дыхание, дневник", th:47, kids:["Титул · начало сайта", "Компас пути", "Путь из восьми этапов", "Моя астролябия"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
       { id:"ref", nm:"Справочник и документы", sub:"как пользоваться, источники, права", th:47, kids:T(TY.ref) } ];
     const cnt = g => g.act ? 1 : (g.kids || []).reduce((s, q) => s + cnt(q), 0); (function walk(L, p){ L.forEach((g, i) => { if (g.act) return; g.key = p + "/" + (g.id || i); g.n = cnt(g); walk(g.kids || [], g.key); }); })(sec, ""); toc.all = A.length; return toc.c = sec;
   }
   // раздел открытой главы — в оглавлении он отмечен «вы здесь»
-  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chRoutes:"rt", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
+  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chRoutes:"rt", chCalm:"calm", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
   const chHere = () => { const c = document.querySelector(".chapter.open"); return c ? CH[c.id] || "" : ""; };
   function node(g, lv){
     if (g.act){ const c = g.ctx || "", hide = [TY.lv, TY.fly, TY.sky, TY.dm, TY.tr, TY.ev, TY.ref].includes(g.type) || ["биом Земли", "механизм эволюции", "основы биологии"].includes(c); return row(g, hide ? "" : g.type === TY.bio && c.includes(" · ") ? c.split(" · ").slice(1).join(" · ") : c); }

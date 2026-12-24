@@ -11,6 +11,7 @@
   <h1>Космолябия</h1>
   <p>Интерактивный атлас о Вселенной, Земле и человеке: что открыла наука, чему учат духовные традиции и что можно попробовать самому.</p>
   <div class="in-go"><button class="begin" id="begin" data-hover><span class="mono">Начать путь</span></button><button class="begin again" id="again" hidden data-hover><span class="mono">Продолжить</span><b id="againNm"></b></button></div>
+  <button class="to-calm" id="toCalm" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="10.6" opacity=".3"/></svg><span>Созерцание</span><em>сайт ведёт сам</em></button>
 </div>
 
 <section class="portal" id="portal" aria-live="polite" hidden>
@@ -77,7 +78,7 @@
       <button role="tab" class="mono" id="nvT-go" data-tab="go" aria-controls="nvBody" data-hover>Маршруты</button>
     </div>
     <div class="nv-body" id="nvBody" role="tabpanel" tabindex="-1"></div>
-    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Скопировать ссылку на место, где вы сейчас" data-hover>Ссылка на это место</button><nav class="mp-lang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>Без текста</button><span class="mp-tz" role="group" aria-label="Размер текста"><button type="button" data-tz="0" aria-label="Обычный текст" data-hover>А</button><button type="button" data-tz="1" aria-label="Крупнее" data-hover>А</button><button type="button" data-tz="2" aria-label="Самый крупный" data-hover>А</button></span><span class="mp-sp"></span><button id="mHow" data-hover>Как пользоваться</button><button id="mLegal" data-hover>Правовая информация</button><span class="mp-age" title="Возрастная категория">12+</span><span class="mp-own">© 2026 __OWNER__</span></footer>
+    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Скопировать ссылку на место, где вы сейчас" data-hover>Ссылка на это место</button><nav class="mp-lang" aria-label="Язык сайта"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>Без текста</button><button type="button" class="mp-bare" id="mCalm" data-hover>Созерцание</button><span class="mp-tz" role="group" aria-label="Размер текста"><button type="button" data-tz="0" aria-label="Обычный текст" data-hover>А</button><button type="button" data-tz="1" aria-label="Крупнее" data-hover>А</button><button type="button" data-tz="2" aria-label="Самый крупный" data-hover>А</button></span><span class="mp-sp"></span><button id="mHow" data-hover>Как пользоваться</button><button id="mLegal" data-hover>Правовая информация</button><span class="mp-age" title="Возрастная категория">12+</span><span class="mp-own">© 2026 __OWNER__</span></footer>
   </section>
 </nav>
 
@@ -317,8 +318,27 @@
     <p class="lede">Каждый маршрут — ответ на один вопрос. Шаг за шагом он ведёт через кольцо станций, погружения, Космический календарь и Древо жизни. Полоса маршрута остаётся с вами, куда бы вы ни перешли.</p>
     <button class="rt-compass" id="rtCompass" data-hover><span class="mono eyebrow">Компас пути</span><b>Собрать свой маршрут</b><span>Шесть вопросов — около минуты</span></button>
     <div class="rt-list" id="routeList"></div>
+    <button class="rt-compass rt-calm" id="rtCalm" data-hover><span class="mono eyebrow">Созерцание</span><b>Просто смотреть</b><span>Сайт сам медленно ведёт вас, без текста и с тихой музыкой</span></button>
   </div>
 </section>
+
+<section class="chapter ch-routes ch-calm" id="chCalm" aria-hidden="true" aria-label="Созерцание">
+  <button class="close mono" id="calmClose" data-hover>← На кольцо</button>
+  <div class="rt-in">
+    <span class="mono eyebrow">Сайт ведёт сам</span>
+    <h2>Созерцание</h2>
+    <p class="lede">Выберите прогулку и просто смотрите: сцены медленно сменяют друг друга, без текста, с тихой музыкой. Коснитесь экрана, чтобы остановиться, — вы останетесь там, на что смотрели.</p>
+    <div class="cm-opt" id="calmOpt" role="group" aria-label="Как смотреть"></div>
+    <div class="rt-list" id="calmList"></div>
+  </div>
+</section>
+
+<div class="calm" id="calm" hidden>
+  <div class="calm-veil" id="calmVeil"></div>
+  <div class="calm-br" id="calmBr" aria-hidden="true"><i></i><i></i></div>
+  <div class="calm-bar"><div class="calm-dots" id="calmDots" aria-hidden="true"></div><button class="calm-stop" id="calmStop">Коснитесь, чтобы остановиться</button></div>
+</div>
+<button class="calm-pill" id="calmPill" hidden data-hover></button>
 
 <div class="srch" id="srch" aria-hidden="true" role="dialog" aria-label="Поиск по сайту">
   <div class="sr-box">

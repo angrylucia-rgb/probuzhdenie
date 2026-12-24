@@ -72,7 +72,7 @@ const GUIDE = (() => {
 
 // «Продолжить»: последнее место хранится только в этом браузере (адрес места и его имя на языке страницы)
 const AGAIN = (() => {
-  const KEY = "astro-last", b = $("again"), nm = $("againNm"), SKIP = new Set(["iz", "compass", "mine", "routes", "ref"]);
+  const KEY = "astro-last", b = $("again"), nm = $("againNm"), SKIP = new Set(["iz", "compass", "mine", "routes", "ref", "calm"]);
   let v = null; try { v = JSON.parse(localStorage.getItem(KEY)); if (!v || typeof v.h !== "string" || v.h.length > 160) v = null; } catch(e){}
   const label = o => {
     if (o.t === "s" || o.t === "in") return ST[o.i].name; if (o.t === "po") return PORTALS[o.i].title;

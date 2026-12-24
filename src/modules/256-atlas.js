@@ -887,6 +887,7 @@ const ATL = (() => {
     if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
     { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); const sk = SHEET.key; if (Math.abs(pan - pn) > 1e-4 || SHEET.on && sk !== shK){ shK = sk; shift(); } }
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
+    if (CALM.on && !trip && !O.flat && !O.still) zoomT *= 1 - dt*.007;                  // v222: в созерцании камера едва заметно подходит ближе
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
     if (cur && cur.view && !drag) pitchT = cur.view(); frDt = dt;
@@ -906,7 +907,7 @@ const ATL = (() => {
   function close(){ if (!open) return; open = atlOn = false; pulsarOff(); tripEnd(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
-  return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; } };
+  return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; }, trip: end => end ? tripEnd() : tripGo() };
 })();
 const chAtl = $("chAtl");
 function openAtl(id){ chFrom("atl"); closeChapters(); toggleMenu(false); surface(); chAtl.classList.add("open"); chAtl.setAttribute("aria-hidden", "false");

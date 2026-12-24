@@ -125,7 +125,7 @@ test('menu-layers', async () => {
     const walk = (find, deep) => { const n = find().length; for (let i = 0; i < n; i++){ const b = find()[i].querySelector(':scope > .nv-gh [data-k]'); if (!b) continue; if (b.getAttribute('aria-expanded') === 'false') b.click(); document.querySelectorAll('.nv-toc .nv-row').forEach(r => { if (!(+r.dataset.i >= 0) || !r.querySelector('b').textContent.trim()) bad++; __toc.set(r.dataset.i, 1); }); if (deep < 3) walk(() => { const g = find()[i]; return g ? [...g.querySelectorAll(':scope > .nv-gk > .nv-g')] : []; }, deep + 1); } };
     walk(() => [...document.querySelectorAll('.nv-toc > .nv-g')], 0); __toc.sec = top; __toc.bad = bad; });
   const t = await E(() => ({ sec: __toc.sec, n: __toc.size, bad: __toc.bad, said: +/\d+/.exec(document.querySelector('.nv-note').textContent)[0] }));
-  ok(t.sec === 13 && t.n > 690 && !t.bad, 'оглавление: ' + JSON.stringify(t)); ok(t.said - t.n <= 24, 'в оглавлении не хватает страниц: ' + JSON.stringify(t));
+  ok(t.sec === 14 && t.n > 690 && !t.bad, 'оглавление: ' + JSON.stringify(t)); ok(t.said - t.n <= 24, 'в оглавлении не хватает страниц: ' + JSON.stringify(t));
   // остальные вкладки не пустые
   for (const [id, sel, min] of [['th', '.nv-c', 5], ['ex', '.nv-c', 25], ['go', '.nv-row', 8], ['st', '.nv-go button', 2]]){ await E('document.getElementById("nvT-' + id + '").click()'); const n = await E('document.querySelectorAll("#nvBody ' + sel + '").length'); ok(n >= min, 'вкладка ' + id + ': ' + n); }
   // станция VI: слои; переход к слою
@@ -567,6 +567,26 @@ test('instruments', async () => {
   let tp = ''; for (let y = 90; y < 330 && !/Абсолют/.test(tp); y += 7){ await p.mouse.move(880, y); await sleep(120); tp = await E(() => { const t = document.getElementById('mnTip'); return t.classList.contains('on') ? t.textContent : ''; }); } ok(/Абсолют/.test(tp), 'камень Абсолюта не отозвался: ' + tp);
   await rest('астролябия');
   ok(await E(() => document.querySelectorAll('.mn-stats [data-r]').length) === 11, 'строк счётчиков не 11'); await tap(p, '#mnClose'); await sleep(2500); ok(!await E(() => document.documentElement.classList.contains('cal-on')), 'интерфейс кольца скрыт после закрытия'); clean(p); await p.done();
+});
+
+/* ---------- v222: «Созерцание»: сайт ведёт сам, касание останавливает, глава под ним не закрывается ---------- */
+test('calm', async () => {
+  const p = await page(); await p.goto(B + '/#/calm'); await ready(p); await p.waitForFunction(() => document.getElementById('chCalm').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500);
+  const E = f => p.evaluate(f), cur = () => E(() => [...document.querySelectorAll('#calmDots i')].findIndex(x => x.className === 'c')), clear = () => p.waitForFunction(() => document.getElementById('calmVeil').style.opacity === '0', null, { timeout: 90000 });
+  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 6 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
+  await tap(p, '#calmOpt [data-k="snd"]'); ok(await p.getAttribute('#calmOpt [data-k="snd"]', 'aria-pressed') === 'false', 'настройка музыки не переключилась');
+  // кольцо: первая станция, стрелка — к следующей; истории браузера прогулка не засоряет
+  const h0 = await E(() => history.length); await tap(p, '.cm-card[data-r="ring"]'); await p.waitForFunction(() => document.body.classList.contains('calm-on') && document.body.classList.contains('bare'), null, { timeout: 15000 });
+  let s = await until(p, s => s.h === '#/s/0', 60000); ok(s.h === '#/s/0', 'первая станция: ' + s.h); await clear(); ok(!(await E(() => document.getElementById('chCalm').classList.contains('open'))), 'выбор прогулок остался открыт');
+  await sleep(3000); await p.keyboard.press('ArrowRight'); ok(await cur() === 1, 'стрелка не перевела к следующей сцене'); s = await until(p, s => s.h === '#/s/1', 60000); ok(s.h === '#/s/1', 'вторая станция: ' + s.h); await clear(); ok(await E(() => history.length) <= h0 + 1, 'прогулка пишет историю браузера');
+  // касание останавливает и до сцены не доходит
+  await p.mouse.click(700, 330); await sleep(2500); const a = await E(() => ({ c: document.body.className, box: document.getElementById('calm').hidden, pill: !document.getElementById('calmPill').hidden, st: getComputedStyle(document.getElementById('st')).visibility }));
+  ok(!/calm-on|bare\b/.test(a.c) && a.box && a.pill && a.st === 'visible', 'остановка касанием: ' + JSON.stringify(a)); s = await st(p); ok(s.h === '#/s/1' && !s.open.length, 'касание нажало на сцену: ' + JSON.stringify(s));
+  // «Продолжить», затем глава со своим холстом: Esc останавливает прогулку, а атлас остаётся
+  await tap(p, '#calmPill'); await p.waitForFunction(() => document.body.classList.contains('calm-on'), null, { timeout: 15000 }); await p.keyboard.press('Escape'); await sleep(1500); ok(!(await E(() => document.body.classList.contains('calm-on'))), 'Esc не остановил прогулку');
+  await p.evaluate(() => { location.hash = '#/calm'; }); await p.waitForFunction(() => document.getElementById('chCalm').classList.contains('open'), null, { timeout: 30000 }); await sleep(1500); await tap(p, '.cm-card[data-r="deep"]'); s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас в прогулке не открылся'); await clear();
+  await p.keyboard.press('Escape'); await sleep(2500); s = await st(p); ok(s.open.includes('chAtl') && s.h === '#/atl/ori' && !(await E(() => document.body.classList.contains('calm-on'))), 'Esc закрыл главу под прогулкой: ' + JSON.stringify(s));
+  clean(p); await p.done();
 });
 
 /* ---------- Биосфера: стена, сцена, детектив, каменные опыты (v214–v217) ---------- */

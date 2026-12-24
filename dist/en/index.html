@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-PWevQxnISf6Un6es1X1XZURfQaky6FwRS0vgedqJ6N4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-otv3vfJqAtvjByotAqJ9OGp6H+6SiEnIE8be65ATnuo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -215,7 +215,7 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .nv-dial .on{border-color:var(--brass)}
 .nv-dial button:hover{background:rgba(214,172,94,.12);color:var(--ink)}
 .nv-pic{display:block;flex:none;width:64px;height:64px;border-radius:50%;border:1px solid rgba(214,172,94,.45);background:radial-gradient(circle at 40% 35%,#26283f,#090a14 75%);box-shadow:inset 0 0 14px rgba(0,0,0,.55)}
-.nv-pics .nv-pic{background-image:url("v/1aaee9189e/maps/nav-atlas.webp");background-size:800% 700%}
+.nv-pics .nv-pic{background-image:url("v/acaf882dc1/maps/nav-atlas.webp");background-size:800% 700%}
 .nv-pic.s{width:42px;height:42px}
 .nv-cs{display:grid;gap:8px}
 .nv-cs.g2{grid-template-columns:1fr 1fr}
@@ -1265,7 +1265,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 .bio-jr-c div button:hover{background:rgba(214,172,94,.15)}
 @media (max-width:760px){.bio-jr{left:12px;right:12px;top:70px;bottom:auto;height:calc(42vh - 80px)}.bio-jr-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.bio-jr-c{flex:0 0 min(44vw,200px);scroll-snap-align:start}.bio-jr-c h5{font-size:15px}.bio-jr-c p{display:none}.bio-jr-c div{flex-wrap:nowrap}.bio-jr-c div button{padding:4px 7px;font-size:12px;letter-spacing:.05em}}
 .ch-bio.bio-rise{filter:brightness(0);transition:filter .6s ease-in}
-.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/1aaee9189e/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
+.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/acaf882dc1/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
 .ch-bio.bio-mech.bio-jr-on .bio-jrbg{display:block}
 .ch-bio:not(.bio-mech) .bio-jrbg,.ch-bio:not(.bio-jr-on) .bio-jrbg,.ch-bio:not(.bio-mech) .bio-jr{display:none!important}
 .bio-jr.on-pages{left:0;right:0;top:0;bottom:0;overflow:visible;pointer-events:none}
@@ -1588,6 +1588,33 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
 .fl-cab .fl-t3,.fl-cab .fl-t4{letter-spacing:.02em;max-width:calc(var(--fr)*1.62);text-wrap:balance;text-shadow:0 0 8px #05060c,0 0 3px #05060c}
 @media (max-width:760px){.fl-cab .fl-hud{top:calc(var(--fy) - var(--fr)*.68);width:calc(var(--fr)*1.7)}.fl-cab .fl-t1{font-size:16px;max-width:none;white-space:nowrap}.fl-cab .fl-t2{font-size:13px}.fl-cab .fl-t3{display:none}.fl-tag b{top:22px;font-size:15px}}
 @media (min-width:761px){.ch-fly:not(.fl-sky) .fl-rul{right:calc(var(--pad) + 290px)}}
+/* v222: “Созерцание” — прозрачный лист поверх сайта, темнота между сценами, точки пути, круг дыхания */
+.calm{position:fixed;inset:0;z-index:58;touch-action:none;user-select:none;-webkit-user-select:none}
+.calm[hidden],.calm-pill[hidden]{display:none}
+.calm-veil{position:absolute;inset:0;background:#030409;opacity:0;will-change:opacity}
+.calm-bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:grid;justify-items:center;gap:10px;opacity:0;transition:opacity 1.2s}
+.calm.aw .calm-bar{opacity:1;transition-duration:.35s}
+.calm-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:0 var(--pad)}
+.calm-dots i{width:5px;height:5px;border-radius:50%;background:rgba(239,231,212,.28);transition:background .6s,box-shadow .6s}
+.calm-dots i.p{background:rgba(214,172,94,.7)}.calm-dots i.c{background:#ffe2a8;box-shadow:0 0 9px #ffd070}
+.calm-stop{font:400 15px/1.3 var(--body);color:var(--muted);background:none;border:0;padding:8px 14px;text-shadow:0 0 8px #05060c,0 0 3px #05060c;outline:none}
+.calm-br{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);width:0;height:0;display:none;opacity:.75}
+.calm.br .calm-br{display:block;filter:drop-shadow(0 0 3px rgba(5,6,12,.7))}
+.calm-br i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,226,168,.75);box-shadow:0 0 18px rgba(255,208,112,.22),inset 0 0 18px rgba(255,208,112,.12);animation:calmbr 10s ease-in-out infinite}
+.calm-br i+i{border-color:rgba(255,226,168,.22);box-shadow:none;animation:none}
+@keyframes calmbr{0%,100%{transform:scale(.36)}50%{transform:scale(1)}}
+body.calm-on .bare-out{display:none!important}body.calm-on .bare-cap{z-index:61;bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}body.calm-on:has(.calm.br) .bare-cap{bottom:calc(env(safe-area-inset-bottom,0px) + 184px)}
+body.calm-on .cur,body.calm-on .dot{opacity:0!important}body.calm-on .calm:not(.aw),body.calm-on .calm:not(.aw) *{cursor:none!important}
+body.calm-on :is(.moonbtn,.ebound,.ttip,.reticle,.grab-tip,.acts){opacity:0!important;visibility:hidden;pointer-events:none!important}
+.calm-pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:59;display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 20px;border:1px solid var(--line);border-radius:999px;background:rgba(8,9,18,.9);color:var(--muted);font-size:14px;white-space:nowrap;opacity:0;transition:opacity .5s,transform .5s,border-color .3s}
+.calm-pill.on{opacity:1;transform:translate(-50%,0)}.calm-pill b{font-weight:400;color:var(--brass)}.calm-pill:hover{border-color:var(--brass)}
+.to-calm{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px;color:var(--muted);font:400 16px/1.2 var(--body);text-shadow:0 0 8px #05060c,0 0 3px #05060c;transition:color .3s}
+.to-calm svg{width:22px;height:22px;color:var(--brass)}.to-calm em{font-style:normal;color:var(--faint);font-size:14px}.to-calm:hover{color:var(--ink)}
+.cm-opt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px}.cm-opt .tm-tog{min-height:38px;padding:5px 16px;font-size:14px}
+.cm-card{padding:0 0 16px;overflow:hidden;align-content:start}.cm-card>:not(img){margin:0 18px}.cm-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;opacity:.86;transition:opacity .5s,transform 6s ease-out;margin-bottom:6px}.cm-card:hover img{opacity:1;transform:scale(1.05)}
+.rt-calm{margin-top:18px}
+@media (prefers-reduced-motion:reduce){.cm-card:hover img{transform:none}}
+@media (max-width:760px){.to-calm em{display:none}.calm-pill{top:calc(env(safe-area-inset-top,0px) + 64px)}}
 </style>
 </head>
 <body>
@@ -1604,6 +1631,7 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
   <h1>Cosmolabe</h1>
   <p>An interactive atlas of the Universe, the Earth and the human being: what science has found, what spiritual traditions teach and what you can try yourself.</p>
   <div class="in-go"><button class="begin" id="begin" data-hover><span class="mono">Begin the journey</span></button><button class="begin again" id="again" hidden data-hover><span class="mono">Continue</span><b id="againNm"></b></button></div>
+  <button class="to-calm" id="toCalm" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="10.6" opacity=".3"/></svg><span>Contemplation</span><em>the site leads the way</em></button>
 </div>
 
 <section class="portal" id="portal" aria-live="polite" hidden>
@@ -1670,7 +1698,7 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
       <button role="tab" class="mono" id="nvT-go" data-tab="go" aria-controls="nvBody" data-hover>Tours</button>
     </div>
     <div class="nv-body" id="nvBody" role="tabpanel" tabindex="-1"></div>
-    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Copy a link to where you are now" data-hover>Link to this place</button><nav class="mp-lang" aria-label="Site language"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>No text</button><span class="mp-tz" role="group" aria-label="Text size"><button type="button" data-tz="0" aria-label="Normal text" data-hover>A</button><button type="button" data-tz="1" aria-label="Larger" data-hover>A</button><button type="button" data-tz="2" aria-label="Largest" data-hover>A</button></span><span class="mp-sp"></span><button id="mHow" data-hover>How to use the site</button><button id="mLegal" data-hover>Legal information</button><span class="mp-age" title="Age rating">12+</span><span class="mp-own">© 2026 Vladimir Igorevich Shatrov</span></footer>
+    <footer class="mp-foot mono"><button type="button" class="mp-share" id="mpShare" title="Copy a link to where you are now" data-hover>Link to this place</button><nav class="mp-lang" aria-label="Site language"><a data-l="ru" lang="ru" hreflang="ru" title="Русский" data-hover>RU</a><a data-l="en" lang="en" hreflang="en" title="English" data-hover>EN</a></nav><button type="button" class="mp-bare" id="mBare" data-hover>No text</button><button type="button" class="mp-bare" id="mCalm" data-hover>Contemplation</button><span class="mp-tz" role="group" aria-label="Text size"><button type="button" data-tz="0" aria-label="Normal text" data-hover>A</button><button type="button" data-tz="1" aria-label="Larger" data-hover>A</button><button type="button" data-tz="2" aria-label="Largest" data-hover>A</button></span><span class="mp-sp"></span><button id="mHow" data-hover>How to use the site</button><button id="mLegal" data-hover>Legal information</button><span class="mp-age" title="Age rating">12+</span><span class="mp-own">© 2026 Vladimir Igorevich Shatrov</span></footer>
   </section>
 </nav>
 
@@ -1910,8 +1938,27 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
     <p class="lede">Each tour answers one question. Step by step it leads you around the ring of stations, through the dives, the Cosmic Calendar and the Tree of Life. The tour bar stays with you wherever you go.</p>
     <button class="rt-compass" id="rtCompass" data-hover><span class="mono eyebrow">Path Compass</span><b>Build your own tour</b><span>Six questions, about a minute</span></button>
     <div class="rt-list" id="routeList"></div>
+    <button class="rt-compass rt-calm" id="rtCalm" data-hover><span class="mono eyebrow">Contemplation</span><b>Just watch</b><span>The site slowly leads you by itself, without text and with quiet music</span></button>
   </div>
 </section>
+
+<section class="chapter ch-routes ch-calm" id="chCalm" aria-hidden="true" aria-label="Contemplation">
+  <button class="close mono" id="calmClose" data-hover>← To the ring</button>
+  <div class="rt-in">
+    <span class="mono eyebrow">The site leads the way</span>
+    <h2>Contemplation</h2>
+    <p class="lede">Choose a walk and simply watch: scenes slowly follow one another, without text, with quiet music. Touch the screen to stop — you will stay with what you were looking at.</p>
+    <div class="cm-opt" id="calmOpt" role="group" aria-label="How to watch"></div>
+    <div class="rt-list" id="calmList"></div>
+  </div>
+</section>
+
+<div class="calm" id="calm" hidden>
+  <div class="calm-veil" id="calmVeil"></div>
+  <div class="calm-br" id="calmBr" aria-hidden="true"><i></i><i></i></div>
+  <div class="calm-bar"><div class="calm-dots" id="calmDots" aria-hidden="true"></div><button class="calm-stop" id="calmStop">Touch to stop</button></div>
+</div>
+<button class="calm-pill" id="calmPill" hidden data-hover></button>
 
 <div class="srch" id="srch" aria-hidden="true" role="dialog" aria-label="Search the site">
   <div class="sr-box">
@@ -2017,7 +2064,7 @@ body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;p
     <h3>4. Privacy policy</h3>
     <ol>
       <li><b>The Site does not collect personal data.</b> It has no registration, forms, comments, advertising, analytics or tracking cookies.</li>
-      <li><b>Browser storage.</b> Stations you have visited, the last place you opened, diary entries, practice marks, language choice, text size and your acceptance of these terms are stored only in the browser on your device (localStorage). The Author does not receive or see them. You can erase them in “My astrolabe” (the “Erase everything” button) or in your browser settings.</li>
+      <li><b>Browser storage.</b> Stations you have visited, the last place you opened, diary entries, practice marks, language choice, text size, contemplation settings and your acceptance of these terms are stored only in the browser on your device (localStorage). The Author does not receive or see them. You can erase them in “My astrolabe” (the “Erase everything” button) or in your browser settings.</li>
       <li><b>Hosting.</b> The Site is hosted by Vercel Inc. Like any web server, the host technically processes your IP address and browser information to deliver the page and may keep request logs under its own rules. The Author does not request these logs and does not use them to identify visitors. Fonts and libraries are loaded from the Site’s own server, not from third-party services. The version of the Site on claude.ai runs on Anthropic’s platform and is subject to its privacy policy.</li>
       <li><b>Letters.</b> If you write to the Author, your address and the text of your letter are used only to reply and are not passed on to third parties.</li>
       <li><b>Changes.</b> If the Site begins to collect any data (for example, a newsletter subscription), this policy will be supplemented in advance in accordance with Federal Law No. 152-FZ “On Personal Data”.</li>
@@ -2139,6 +2186,8 @@ const FIT_Y = .80, FIT_R = .93, FIT_L = .44;   // допустимые гран�
 const TAU = Math.PI*2, N = 12, NS_STOPS = 14;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer: coarse)").matches;
+// v222: первые в очереди на клавиши — раньше всех глав (созерцание останавливается любой клавишей, глава под ним не закрывается)
+const KEYS = {}; addEventListener("keydown", e => { for (const k in KEYS) KEYS[k](e); }, true);
 const mobile = innerWidth < 760;
 const Q = mobile ? 0.5 : 1;
 const $ = id => document.getElementById(id);
@@ -2555,7 +2604,7 @@ const ANAT = (() => {
   return { paint };
 })();
 
-const REFIMG = {"mus": "v/1aaee9189e/refimg/mus.webp", "org": "v/1aaee9189e/refimg/org.webp", "bone": "v/1aaee9189e/refimg/bone.webp", "mus_d": "v/1aaee9189e/refimg/mus_d.png", "org_d": "v/1aaee9189e/refimg/org_d.png", "bone_d": "v/1aaee9189e/refimg/bone_d.png", "body": "v/1aaee9189e/refimg/body.webp", "mus_s": "v/1aaee9189e/refimg/mus_s.png", "org_s": "v/1aaee9189e/refimg/org_s.png", "bone_s": "v/1aaee9189e/refimg/bone_s.png"};
+const REFIMG = {"mus": "v/acaf882dc1/refimg/mus.webp", "org": "v/acaf882dc1/refimg/org.webp", "bone": "v/acaf882dc1/refimg/bone.webp", "mus_d": "v/acaf882dc1/refimg/mus_d.png", "org_d": "v/acaf882dc1/refimg/org_d.png", "bone_d": "v/acaf882dc1/refimg/bone_d.png", "body": "v/acaf882dc1/refimg/body.webp", "mus_s": "v/acaf882dc1/refimg/mus_s.png", "org_s": "v/acaf882dc1/refimg/org_s.png", "bone_s": "v/acaf882dc1/refimg/bone_s.png"};
 const REGIONS = {"mus": [{"id": 1, "key": "head", "name": "Facial muscles", "desc": "More than 40 facial muscles create expressions, from a smile to concentration.", "note": "Relax your forehead, jaw and tongue; the face is the first to betray tension.", "fx": 0, "type": null, "parts": [[0.5077, 0.1775, 0.0828]], "c": [0.5065, 0.1685], "n": 20252}, {"id": 2, "key": "neck", "name": "Neck muscles", "desc": "The sternocleidomastoid muscle turns and tilts the head.", "note": "Slow head tilts on the out-breath, 5 to each side.", "fx": 0, "type": null, "parts": [[0.5137, 0.2982, 0.0612]], "c": [0.5094, 0.2921], "n": 9408}, {"id": 3, "key": "trap", "name": "Trapezius", "desc": "Raises and draws together the shoulder blades; the first to store tension from stress.", "note": "On the out-breath, lower your shoulders and feel your neck lengthen.", "fx": 0, "type": null, "parts": [[0.4327, 0.32, 0.0271], [0.5812, 0.3195, 0.0271]], "c": [0.5079, 0.3195], "n": 4768}, {"id": 4, "key": "delt", "name": "Deltoid", "desc": "Raises the arm to the side, forward and back.", "note": "Slow shoulder circles, 10 forward and 10 back.", "fx": 0, "type": null, "parts": [[0.3521, 0.3854, 0.0447], [0.6629, 0.3844, 0.0439]], "c": [0.5089, 0.3838], "n": 12439}, {"id": 5, "key": "pec", "name": "Pectoralis major", "desc": "Brings the arm toward the body and rotates it inward; helps a deep in-breath.", "note": "Opening the chest against a wall: palm on the wall, a gentle turn of the torso.", "fx": 0, "type": null, "parts": [[0.4415, 0.4105, 0.0722], [0.5693, 0.4096, 0.0693]], "c": [0.5029, 0.4099], "n": 32917}, {"id": 6, "key": "arm", "name": "Biceps and triceps", "desc": "The biceps bends the arm at the elbow and turns the palm up; the triceps straightens it.", "note": "Wall push-ups and arm curls with a light weight.", "fx": 0, "type": null, "parts": [[0.3491, 0.5072, 0.0573], [0.666, 0.5086, 0.0567]], "c": [0.5044, 0.5072], "n": 21151}, {"id": 7, "key": "fore", "name": "Forearm muscles", "desc": "About twenty muscles control the hand and fingers.", "note": "Wrist stretch: palm facing away, fingers gently drawn toward you.", "fx": 0, "type": null, "parts": [[0.3222, 0.651, 0.0577], [0.6915, 0.6497, 0.0587]], "c": [0.51, 0.6503], "n": 22290}, {"id": 8, "key": "obl", "name": "Obliques", "desc": "Turn and bend the torso, help a full out-breath.", "note": "Gentle seated twists on the out-breath.", "fx": 0, "type": null, "parts": [[0.4178, 0.5915, 0.0585], [0.6007, 0.594, 0.0536]], "c": [0.5082, 0.5852], "n": 18751}, {"id": 9, "key": "abs", "name": "Rectus abdominis", "desc": "Bends the torso and, together with the other abdominal muscles, holds the internal organs in place.", "note": "Plank for 30–60 seconds, Navasana (boat pose).", "fx": 0, "type": null, "parts": [[0.5064, 0.6342, 0.1174]], "c": [0.5061, 0.6322], "n": 44750}, {"id": 10, "key": "thigh", "name": "Thigh muscles", "desc": "The quadriceps, one of the strongest muscles in the body, straightens the knee; the adductors bring the legs together.", "note": "Utkatasana (chair pose) and slow squats.", "fx": 0, "type": null, "parts": [[0.2959, 0.7853, 0.0859], [0.4134, 0.8774, 0.067], [0.7024, 0.7828, 0.0842]], "c": [0.4549, 0.8102], "n": 38195}, {"id": 11, "key": "knee", "name": "Knee tendons", "desc": "The quadriceps tendon wraps around the kneecap and continues as a ligament.", "note": "When standing, do not lock your knees; keep them soft.", "fx": 0, "type": null, "parts": [[0.2164, 0.8509, 0.0602], [0.8116, 0.8443, 0.0591]], "c": [0.5106, 0.8458], "n": 21037}, {"id": 12, "key": "shin", "name": "Lower leg muscles", "desc": "The gastrocnemius and soleus lift the body onto the toes; the tibialis anterior lifts the foot.", "note": "Calf raises, 3 sets of 15.", "fx": 0, "type": null, "parts": [[0.6674, 0.8709, 0.0618], [0.4855, 0.8206, 0.0875]], "c": [0.5352, 0.843], "n": 34387}, {"id": 13, "key": "foot", "name": "Foot muscles", "desc": "They hold the arches of the foot, the body’s natural spring.", "note": "Walking barefoot and rolling from heel to toe.", "fx": 0, "type": null, "parts": [[0.3668, 0.7726, 0.0371], [0.6692, 0.7713, 0.0455]], "c": [0.5485, 0.7718], "n": 11340}], "org": [{"id": 1, "key": "vess", "name": "Blood vessels", "desc": "Arteries (red) carry blood away from the heart; veins (blue) carry it back to the heart.", "note": "Listen to your pulse; the flow of blood can be felt even in your fingertips.", "fx": 6, "type": null, "parts": [[0.5072, 0.8326, 0.1825], [0.3513, 0.5117, 0.0931], [0.6551, 0.5043, 0.0925], [0.5078, 0.2951, 0.0533]], "c": [0.5058, 0.706], "n": 172089}, {"id": 2, "key": "brain", "name": "Brain", "desc": "About 2% of body mass, yet at rest it uses roughly a fifth of the body’s energy.", "note": "A minute of silence: observe your thoughts without following them.", "fx": 4, "type": null, "parts": [[0.5062, 0.1339, 0.0567]], "c": [0.5062, 0.1339], "n": 10600}, {"id": 3, "key": "trach", "name": "Trachea and thyroid gland", "desc": "Air travels down the trachea to the lungs; the thyroid influences the rate of metabolism.", "note": "Bhramari, the “humming bee” breath, 5 cycles.", "fx": 7, "type": null, "parts": [[0.5042, 0.3149, 0.0282]], "c": [0.5042, 0.3149], "n": 2627}, {"id": 4, "key": "lung", "name": "Lungs", "desc": "At rest we take 12–20 breaths a minute; the lungs hold hundreds of millions of alveoli.", "note": "Breathe 6 times a minute: in for 5 seconds, out for 5 seconds.", "fx": 1, "type": null, "parts": [[0.4446, 0.4292, 0.0655], [0.5656, 0.4212, 0.0601]], "c": [0.4997, 0.4248], "n": 24715}, {"id": 5, "key": "heart", "name": "Heart", "desc": "About 100,000 beats a day; slow breathing makes the heart rhythm more flexible.", "note": "Place your palm on your heart and breathe slowly for 3 minutes.", "fx": 2, "type": null, "parts": [[0.5147, 0.4258, 0.0427]], "c": [0.5147, 0.4258], "n": 6008}, {"id": 6, "key": "liver", "name": "Liver", "desc": "The largest gland in the body: it cleans the blood, stores energy and produces bile.", "note": "Seated twists gently massage the liver area.", "fx": 5, "type": null, "parts": [[0.4603, 0.5286, 0.0512]], "c": [0.4605, 0.5277], "n": 8415}, {"id": 7, "key": "stom", "name": "Stomach", "desc": "Its walls contract in waves about three times a minute.", "note": "Eat slowly: take the first five bites with attention.", "fx": 3, "type": null, "parts": [[0.5408, 0.5536, 0.0359]], "c": [0.5441, 0.5505], "n": 3775}, {"id": 8, "key": "colon", "name": "Large intestine", "desc": "It absorbs water; trillions of beneficial bacteria live here.", "note": "Clockwise self-massage of the belly, 2–3 minutes.", "fx": 8, "type": null, "parts": [[0.5059, 0.664, 0.0929]], "c": [0.5066, 0.6665], "n": 11266}, {"id": 9, "key": "small", "name": "Small intestine", "desc": "Several meters long; most nutrients are absorbed here.", "note": "A short walk after a meal aids digestion.", "fx": 8, "type": null, "parts": [[0.5054, 0.6626, 0.072]], "c": [0.5054, 0.6626], "n": 17072}, {"id": 10, "key": "gall", "name": "Gallbladder", "desc": "Stores bile and releases it to digest fats.", "note": "Warm water in the morning and a calm pace of eating.", "fx": 5, "type": null, "parts": [[0.457, 0.5666, 0.0135]], "c": [0.457, 0.5666], "n": 597}, {"id": 11, "key": "panc", "name": "Pancreas", "desc": "Secretes digestive enzymes and insulin.", "note": "Regular mealtimes support its rhythm.", "fx": 5, "type": null, "parts": [[0.5083, 0.5833, 0.0173]], "c": [0.5083, 0.5833], "n": 981}], "bone": [{"id": 1, "key": "skull", "name": "Skull", "desc": "22 bones in an adult (not counting the ear ossicles); the cranium protects the brain.", "note": "Flat bones: two plates of compact bone with spongy bone between them, the diploë.", "fx": 0, "type": "flat", "parts": [[0.507, 0.1832, 0.0894]], "c": [0.507, 0.1832], "n": 19888}, {"id": 2, "key": "cerv", "name": "Cervical vertebrae", "desc": "Seven vertebrae hold the head and let it turn.", "note": "Short bones: spongy bone under a thin compact shell.", "fx": 0, "type": "spongy", "parts": [[0.5068, 0.3197, 0.0398]], "c": [0.5068, 0.3197], "n": 3946}, {"id": 3, "key": "girdle", "name": "Collarbone and shoulder blade", "desc": "The shoulder girdle connects the arm to the trunk.", "note": "The shoulder blade is a flat bone; the collarbone is almost entirely spongy inside.", "fx": 0, "type": "flat", "parts": [[0.4167, 0.3647, 0.0429], [0.5969, 0.3648, 0.0429]], "c": [0.5068, 0.3647], "n": 9160}, {"id": 4, "key": "ribs", "name": "Ribs and sternum", "desc": "12 pairs of ribs protect the heart and lungs and move with every breath.", "note": "Flat bones with spongy bone; the sternum holds red bone marrow, where blood cells are born.", "fx": 0, "type": "flat", "parts": [[0.5069, 0.4576, 0.1158]], "c": [0.5069, 0.4576], "n": 33414}, {"id": 5, "key": "spine", "name": "Spine", "desc": "33–34 vertebrae with cartilage discs between them as shock absorbers.", "note": "The vertebral bodies are spongy bone: light and strong, they bear the load.", "fx": 0, "type": "spongy", "parts": [[0.5069, 0.5887, 0.0603]], "c": [0.5069, 0.5887], "n": 9068}, {"id": 6, "key": "pelvis", "name": "Pelvis and sacrum", "desc": "A support for the trunk and a bowl for the pelvic organs.", "note": "Flat bones; their spongy bone holds red bone marrow.", "fx": 0, "type": "flat", "parts": [[0.5082, 0.706, 0.0898]], "c": [0.5082, 0.706], "n": 20081}, {"id": 7, "key": "hum", "name": "Humerus", "desc": "The long bone of the upper arm, a lever for arm movements.", "note": "A long bone: a dense wall with a canal of yellow bone marrow inside and spongy bone at the ends.", "fx": 0, "type": "long", "parts": [[0.3532, 0.4832, 0.0491], [0.661, 0.4836, 0.0491]], "c": [0.5071, 0.4834], "n": 12026}, {"id": 8, "key": "fore", "name": "Radius and ulna", "desc": "The two bones of the forearm; the radius rotates around the ulna.", "note": "Long bones: a compact wall and a marrow canal.", "fx": 0, "type": "long", "parts": [[0.3229, 0.6693, 0.0432], [0.6896, 0.6649, 0.0417]], "c": [0.4997, 0.6672], "n": 8977}, {"id": 9, "key": "hand", "name": "Bones of the hand", "desc": "27 bones: the wrist, the palm and the finger phalanges.", "note": "The wrist has short spongy bones; the fingers have small long bones.", "fx": 0, "type": "spongy", "parts": [[0.3033, 0.8407, 0.0268], [0.7143, 0.8398, 0.0273]], "c": [0.513, 0.8402], "n": 3645}, {"id": 10, "key": "femur", "name": "Femur", "desc": "The longest and strongest bone in the body.", "note": "A long bone: a thick compact wall with yellow bone marrow in the canal; the head and condyles are spongy.", "fx": 0, "type": "long", "parts": [[0.2703, 0.7896, 0.0625], [0.7384, 0.7832, 0.0605]], "c": [0.4969, 0.7865], "n": 18862}, {"id": 11, "key": "tib", "name": "Tibia and fibula", "desc": "The bones of the lower leg; the tibia carries almost the entire body weight.", "note": "Long bones with spongy ends.", "fx": 0, "type": "long", "parts": [[0.42, 0.822, 0.075], [0.64, 0.836, 0.06]], "c": [0.5036, 0.8314], "n": 26292}, {"id": 12, "key": "foot", "name": "Bones of the foot", "desc": "26 bones form the arches, a spring for walking.", "note": "The tarsal bones are spongy; the metatarsals and toes are small long bones.", "fx": 0, "type": "spongy", "parts": [[0.3967, 0.7784, 0.0511], [0.6388, 0.7779, 0.0546]], "c": [0.5259, 0.7781], "n": 13922}]};
 
 // v203: где в квадрате картинки есть фигура (64×64 бита) — сетка строится только там (src/tools/human/build.py)
@@ -2576,8 +2625,8 @@ const HMAP = (() => {
       try { renderer.initTexture(t); } catch(e){}
       if ((k === "z" || k === "body") && !--l1){ s1 = 2; at1 = performance.now(); } if (!--left){ st = 2; at = performance.now(); } };
     im.onerror = () => { st = -1; }; im.src = src; };
-  const VT = () => renderer.capabilities.maxVertexTextures > 0, want1 = () => { if (s1 || !VT()) return; s1 = 1; load("z", "v/1aaee9189e/maps/human-z.webp"); load("body", "v/1aaee9189e/maps/human-n-body.webp", 1); };
-  return { T, want1, want(){ if (st) return; st = 1; if (!VT()){ st = -1; return; } want1(); load("fib", "v/1aaee9189e/maps/human-fib.webp"); load("mus", "v/1aaee9189e/maps/human-n-mus.webp", 1); load("org", "v/1aaee9189e/maps/human-n-org.webp", 1); load("bone", "v/1aaee9189e/maps/human-n-bone.webp", 1); },
+  const VT = () => renderer.capabilities.maxVertexTextures > 0, want1 = () => { if (s1 || !VT()) return; s1 = 1; load("z", "v/acaf882dc1/maps/human-z.webp"); load("body", "v/acaf882dc1/maps/human-n-body.webp", 1); };
+  return { T, want1, want(){ if (st) return; st = 1; if (!VT()){ st = -1; return; } want1(); load("fib", "v/acaf882dc1/maps/human-fib.webp"); load("mus", "v/acaf882dc1/maps/human-n-mus.webp", 1); load("org", "v/acaf882dc1/maps/human-n-org.webp", 1); load("bone", "v/acaf882dc1/maps/human-n-bone.webp", 1); },
     get on1(){ return s1 === 2; }, get k1(){ return s1 === 2 ? smooth(0, 1, (performance.now() - at1)/900) : 0; },
     get on(){ return st === 2; }, get busy(){ return st === 1; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/900) : 0; },
     // глубина точки (u, v снизу вверх) слоя s в пикселях шкалы 512
@@ -3740,8 +3789,8 @@ const THEIA = (() => {
 
     const S = { s:0, play:true, mode:0, ready:false, grp, W:0, hr:-.3, stage:0 }; let F = null, X = null, cur = null, busy = false, cutBusy = false, wh = 0, ww = 0;
     const setD = D => { if (cur === D) return; cur = D; u.uD.value = D.tx; u.uDim.value.set(W, D.H); u.uRow.value = D.R; pZ.geometry = pA.geometry = fog.geometry = D.g; };
-    S.load = () => { if (busy || !META) return; busy = true; unpack("v/1aaee9189e/maps/theia-film.webp", META.film).then(D => { F = D; setD(D); S.ready = true; fog.visible = true; S.s = Math.min(S.s, 1); }).catch(e => { busy = false; console.warn("theia", e); }); };
-    S.setMode = m => { S.mode = m; if (m === 2 && !X && !cutBusy){ cutBusy = true; unpack("v/1aaee9189e/maps/theia-cut.webp", META.cut).then(D => { X = D; }).catch(() => { cutBusy = false; }); } };
+    S.load = () => { if (busy || !META) return; busy = true; unpack("v/acaf882dc1/maps/theia-film.webp", META.film).then(D => { F = D; setD(D); S.ready = true; fog.visible = true; S.s = Math.min(S.s, 1); }).catch(e => { busy = false; console.warn("theia", e); }); };
+    S.setMode = m => { S.mode = m; if (m === 2 && !X && !cutBusy){ cutBusy = true; unpack("v/acaf882dc1/maps/theia-cut.webp", META.cut).then(D => { X = D; }).catch(() => { cutBusy = false; }); } };
     S.end = SE; let real = null; S.mkMoon = null; S.seek = s => { S.s = clamp(s, 0, SE); };
     const e1 = new THREE.Euler(), sz = new THREE.Vector2();
     S.update = (dt, w) => { S.W = w; const k = u.uK; k.value = w; grp.visible = w > .004 && S.ready; if (!grp.visible) return; if (S.play && !document.hidden){ S.s += dt; if (S.s > SE + 3) S.s = 0; } const s = Math.min(S.s, SE), ep = clamp((s - SF)/EPI, 0, 1);
@@ -4890,7 +4939,7 @@ const EMAP = (() => {
       if (!--left){ st = 2; at = performance.now(); } }; im.decode ? im.decode().then(go, go) : go(); };
     im.onerror = () => { st = -1; }; im.src = src;
   }
-  return { want(){ if (st) return; st = 1; load("day", MAPS_BIG() ? "v/1aaee9189e/maps/earth-day-4096.webp" : "v/1aaee9189e/maps/earth-day-2048.webp", THREE.RGBFormat); load("night", "v/1aaee9189e/maps/earth-lights.webp", THREE.LuminanceFormat); load("cloud", "v/1aaee9189e/maps/earth-clouds.webp", THREE.LuminanceFormat); },
+  return { want(){ if (st) return; st = 1; load("day", MAPS_BIG() ? "v/acaf882dc1/maps/earth-day-4096.webp" : "v/acaf882dc1/maps/earth-day-2048.webp", THREE.RGBFormat); load("night", "v/acaf882dc1/maps/earth-lights.webp", THREE.LuminanceFormat); load("cloud", "v/acaf882dc1/maps/earth-clouds.webp", THREE.LuminanceFormat); },
     // 0…1: карты готовы и плавно проявились
     get k(){ return st === 2 ? Math.min(1, (performance.now() - at)/900) : 0; }, get on(){ return st === 2; }, T };
 })();
@@ -4993,7 +5042,7 @@ const MMAP = (() => {
     x.putImageData(im, 0, 0); disc = c;
   }
   function step(){ const t0 = performance.now(); while (job && performance.now() - t0 < 9) if (job.next().done) job = null; if (job) setTimeout(step, 0); }
-  return { want(){ if (st) return; st = 1; const b = MAPS_BIG(); load("color", b ? "v/1aaee9189e/maps/moon-color-4096.webp" : "v/1aaee9189e/maps/moon-color-2048.webp", THREE.RGBFormat); load("e", b ? "v/1aaee9189e/maps/moon-slope-e-4096.webp" : "v/1aaee9189e/maps/moon-slope-e-2048.webp", THREE.LuminanceFormat); load("n", b ? "v/1aaee9189e/maps/moon-slope-n-4096.webp" : "v/1aaee9189e/maps/moon-slope-n-2048.webp", THREE.LuminanceFormat); },
+  return { want(){ if (st) return; st = 1; const b = MAPS_BIG(); load("color", b ? "v/acaf882dc1/maps/moon-color-4096.webp" : "v/acaf882dc1/maps/moon-color-2048.webp", THREE.RGBFormat); load("e", b ? "v/acaf882dc1/maps/moon-slope-e-4096.webp" : "v/acaf882dc1/maps/moon-slope-e-2048.webp", THREE.LuminanceFormat); load("n", b ? "v/acaf882dc1/maps/moon-slope-n-4096.webp" : "v/acaf882dc1/maps/moon-slope-n-2048.webp", THREE.LuminanceFormat); },
     get st(){ return st; }, get disc(){ return disc; }, T };
 })();
 const MOON_L = [Math.cos(.7), 0, Math.sin(.7)], MOON_B = .55;     // свет на странице Луны (uSolid = 0,7) и сила рельефа
@@ -5481,7 +5530,7 @@ const SUNLV = [
    Под телом — его отражение: спящий лежит на краю тёмной воды. */
 const SLP = (() => { const T = {}; let st = 0, left = 3, at = 0;
   const load = (k, src, lum) => { const im = new Image(); im.decoding = "async"; im.onload = () => { const t = new THREE.Texture(im); if (lum) t.format = THREE.LuminanceFormat; t.minFilter = k === "z" ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = k !== "z"; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = k === "z" ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; T[k] = t; try { renderer.initTexture(t); } catch(e){} if (!--left){ st = 2; at = performance.now(); } }; im.onerror = () => { st = -1; }; im.src = src; };
-  return { T, want(){ if (st) return; st = 1; load("tex", "v/1aaee9189e/maps/sleep-body.webp"); load("n", "v/1aaee9189e/maps/sleep-n.webp", 1); load("z", "v/1aaee9189e/maps/sleep-z.webp", 1); }, get on(){ return st === 2; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/1100) : 0; } }; })();
+  return { T, want(){ if (st) return; st = 1; load("tex", "v/acaf882dc1/maps/sleep-body.webp"); load("n", "v/acaf882dc1/maps/sleep-n.webp", 1); load("z", "v/acaf882dc1/maps/sleep-z.webp", 1); }, get on(){ return st === 2; }, get k(){ return st === 2 ? smooth(0, 1, (performance.now() - at)/1100) : 0; } }; })();
 function makeSleeper(SK){
   const grp = new THREE.Group(), w = SLEEPER.W*SK, h = SLEEPER.H*SK, YB = (SLEEPER.H/2 - 325)*SK, X = x => (x - SLEEPER.W/2)*SK, Y = y => (SLEEPER.H/2 - y)*SK;
   const sh = { uKey:{ value:new THREE.Color(.6, .6, 1) }, uLt:{ value:0 }, uBt:{ value:0 }, uGold:{ value:0 }, uT:U.time, uSK:{ value:SK }, uYb:{ value:YB }, uCb:{ value:new THREE.Vector3(0, 0, 9) }, uM0:{ value:new THREE.Matrix3() } };
@@ -7081,7 +7130,7 @@ g => {
       if (bodyP.ready && !SUB.figM.uniforms.uTex.value) SUB.figM.uniforms.uTex.value = bodyP.mat.uniforms.uTex.value;
       if (LV > .02 || h > 0){ rlBind(SUB.figM, "body"); rlBind(bodyP.mat, "body"); rlBind(refs[0].mat, "mus"); rlBind(refs[1].mat, "org"); rlBind(refs[2].mat, "bone"); }
       if (an > 0 || relK > 0 || LV > .02){
-        if (!bone2 && HMAP.on && refs[2].ready && MAPS_BIG()){ bone2 = 1; new THREE.TextureLoader().load("v/1aaee9189e/maps/human-bone-2048.webp", tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 4; refs[2].mat.uniforms.uTex.value = tx; }); }
+        if (!bone2 && HMAP.on && refs[2].ready && MAPS_BIG()){ bone2 = 1; new THREE.TextureLoader().load("v/acaf882dc1/maps/human-bone-2048.webp", tx => { tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 4; refs[2].mat.uniforms.uTex.value = tx; }); }
         relK = RLU.uRk.value = D > 5.15 && h > .5 ? HMAP.k : HMAP.k1; const still = 1 - smooth(8.0, 8.25, D), f = relK*still*(reduce ? 0 : 1);
         relE.set((Math.sin(t*.17)*.014 - H.y*.035*(H.h || 0))*f, (Math.sin(t*.23)*.060 + H.x*.075*(H.h || 0))*f, 0); rel.quaternion.setFromEuler(relE); if (GRAB.lim2) rel.quaternion.premultiply(relQ.copy(GRAB.q).slerp(RLQ0, 1 - relK*still));
         RLU.uBr.value = reduce ? 0 : (.5 - .5*Math.cos(t*TAU/10))*still;                        // вдох 5 с, выдох 5 с
@@ -8588,7 +8637,7 @@ function makeTissue(){
     run(0, big ? .19 : .30, RE, top - (big ? .10 : .30), 0); run(2.1, big ? .22 : .34, BL, top - (big ? .13 : .32), 1); run(4.2, big ? .17 : .22, GO, top + (big ? -.05 : h ? .20 : .08), 2); });
   // передний срез: каналы остеонов с перемычками и двигательный нерв на мышце — готовая цельная кожа (229-skin.js, tools/skin/tissue_layout.py): ветви сливаются без стыков
   const mSk = () => S.mat({ ...FOG, fs:VFS }), VFS = `float pu = pow(0.5 + 0.5*sin(x.x*2.2 - uTime*(x.y > 1.5 ? 2.6 : 1.7) + x.z), 14.0); wet = 0.75; sss = 1.0; if (x.y > 1.5){ c *= 0.86 + 0.22*vn(vec3(vO.x*30.0, vO.y*5.0, vO.z*30.0)); em = vec3(1.0, 0.74, 0.34)*(0.13 + 0.85*pu); } else em = c*(0.03 + 0.10*pu); if (x.w > 0.5){ em *= 0.2; sss = 0.35; wet = 0.35; H = vn(vO*60.0)*0.004; n = bumpN(n, H, 1.0); }`;
-  SKIN.load("v/1aaee9189e/maps/tissue-skin.webp", true).then(({ geo }) => { g.add(S.mesh(SKIN.solid(geo, (id, a, b, l) => [[RE, BL, GO][id], [l*2.4, id, 20, 0]]), mSk(), -1.45)); if (g.userData.onGrown) g.userData.onGrown(); }).catch(e => console.warn("tissues: the mesh did not load", e));
+  SKIN.load("v/acaf882dc1/maps/tissue-skin.webp", true).then(({ geo }) => { g.add(S.mesh(SKIN.solid(geo, (id, a, b, l) => [[RE, BL, GO][id], [l*2.4, id, 20, 0]]), mSk(), -1.45)); if (g.userData.onGrown) g.userData.onGrown(); }).catch(e => console.warn("tissues: the mesh did not load", e));
   // ---- мышца: пучок волокон, срезанный ступенями ----
   const mM = S.mb(), FB = [], RF = .445; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) FB.push([1.42 + c*.90 + (r % 2 ? .45 : 0), .62 - r*.79, [.7, 1.35, 1.95, 2.45, 2.85][r] + .22*Math.sin(c*2.1 + r), r*5 + c]);
   const fp = (f, z) => [f[0] + .10*Math.sin(z*.55 + f[0]), f[1] + .10*Math.sin(z*.7 + 1) - .030*Math.max(0, z + 1)*Math.max(0, z + 1), z];
@@ -8695,7 +8744,7 @@ const MICRO = (() => {
     // данные сетки: x — расстояние вдоль отростка, y — номер нейрона, z — вид (0 дендрит и тело, 1 аксон, 2 миелин, 4 бляшка), w — доля тела клетки
     TG.forEach((t, i) => { AXL[i] = .8*Math.hypot(SOM[t][0] - SOM[i][0], SOM[t][1] - SOM[i][1], SOM[t][2] - SOM[i][2]) - .1; });
     const mixC = (a, b, k) => [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k, a[2] + (b[2] - a[2])*k];
-    const grown = SKIN.load("v/1aaee9189e/maps/neuron-skin.webp", true).then(({ geo, meta }) => {
+    const grown = SKIN.load("v/acaf882dc1/maps/neuron-skin.webp", true).then(({ geo, meta }) => {
       g.add(SOLID.mesh(SKIN.solid(geo, (id, ax, so, l, r) => [mixC(mixC(DC, AC, ax), SC_, so), [l, id, ax > .5 ? 1 : 0, so]]), nMat));
       // шипики — места, где приходят сигналы: растут из готовой поверхности дендритов
       const P = geo.attributes.position.array, Nn = geo.attributes.normal.array, A = geo.attributes.aL.array, q = geo.attributes.aQ.array, id = geo.attributes.aI.array, n = P.length/3; for (let i = 0, k = Math.round(1100*Math.min(1, Q)); i < 60000 && k; i++){ const v = Math.random()*n | 0, r = q[v*4 + 2]/255*meta.rm; if (q[v*4] > 20 || q[v*4 + 1] > 5 || A[v*4] < .10 || r > .046 || r < .008) continue; k--; const e = nrm([Nn[v*4] + rn()*30, Nn[v*4 + 1] + rn()*30, Nn[v*4 + 2] + rn()*30]), p = [P[v*3], P[v*3 + 1], P[v*3 + 2]], b2 = add(p, e, .026 + Math.random()*.016), x = [A[v*4], id[v*4], 0, 0]; mbN.tube([add(p, e, -.006), add(p, e, .012), b2], t => .0085 - .004*t, DC, x, { sides: 5, cap: false }); mbN.ball(b2, .011 + Math.random()*.006, [.62, .56, .92], x, { u: 7, v: 5 }); }
@@ -12806,7 +12855,7 @@ function jrClear(){
   JR_DB = { v:1, seen:{}, prac:[], days:{} };
   try {
     const rm = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("astro-") && k !== "astro-compass-invite") rm.push(k); }
-    rm.forEach(k => localStorage.removeItem(k));
+    rm.forEach(k => localStorage.removeItem(k)); localStorage.removeItem("cosmo-calm");
   } catch(e){}
   visited.clear(); AGAIN.wipe();
 }
@@ -13395,7 +13444,9 @@ const BARE = (() => {
   // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
   function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
     pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
-  return { get on(){ return on; }, get own(){ return k; }, get k(){ return Math.max(k, SHEET.k); }, set,
+  // v222: имя сцены из “Созерцания” (для глав со своим холстом)
+  const say = s => { clearTimeout(pend); cap.classList.remove("on"); pend = setTimeout(() => { if (!on) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 4200); }, 500); };
+  return { say, get on(){ return on; }, get own(){ return k; }, get k(){ return Math.max(k, SHEET.k); }, set,
     step(dt, id){ const w = on ? 1 : 0; k += (w - k)*(1 - Math.exp(-dt*2.4)); if (Math.abs(w - k) < .001) k = w; if (on) name(chap() ? "" : id); } };
 })();
 /* ---------- v219: общая оболочка — размер текста, подсказки жестов, “Продолжить” ---------- */
@@ -13472,7 +13523,7 @@ const GUIDE = (() => {
 
 // “Продолжить”: последнее место хранится только в этом браузере (адрес места и его имя на языке страницы)
 const AGAIN = (() => {
-  const KEY = "astro-last", b = $("again"), nm = $("againNm"), SKIP = new Set(["iz", "compass", "mine", "routes", "ref"]);
+  const KEY = "astro-last", b = $("again"), nm = $("againNm"), SKIP = new Set(["iz", "compass", "mine", "routes", "ref", "calm"]);
   let v = null; try { v = JSON.parse(localStorage.getItem(KEY)); if (!v || typeof v.h !== "string" || v.h.length > 160) v = null; } catch(e){}
   const label = o => {
     if (o.t === "s" || o.t === "in") return ST[o.i].name; if (o.t === "po") return PORTALS[o.i].title;
@@ -14314,7 +14365,7 @@ $("stages").querySelectorAll(".go").forEach(b => b.onclick = () => { const k = +
 function openPath(){ chFrom("path"); closeChapters(); toggleMenu(false); surface(); pathOpen = true; chPath.classList.add("open"); chPath.setAttribute("aria-hidden","false"); $("pathClose").focus(); }
 function closePath(){ if (!pathOpen) return; pathOpen = false; chPath.classList.remove("open"); chPath.setAttribute("aria-hidden","true"); }
 $("pathClose").onclick = () => { if (!chBack("path")) closePath(); };
-function closeSide(){ closePath(); closeRef(); closeTime(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeRouteList(); }   // все главы, кроме погружения
+function closeSide(){ closePath(); closeRef(); closeTime(); closeTree(); closeThought(); closeCompass(); closeMine(); closeDims(); closeBio(); closeFly(); closeAtl(); closeScl(); closeLab(); closeRouteList(); closeCalm(); }   // все главы, кроме погружения
 function closeChapters(){ closeHuman(); closeSide(); }
 /* ---------- v183: полёт Земля ↔ Луна без вспышки ----------
    Туда (клик по Луне на “космических” слоях Земли):
@@ -15550,7 +15601,7 @@ const CALI = (() => {
     const cv = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = c.height = 384; const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return { c, t }; });
     const eu = { uOp:uFade, uA0:{ value:cv[0].t }, uA1:{ value:cv[1].t }, uMix:{ value:1 }, uMs };
     e.add(mesh(BRASS.ring([[2.41, 0], [.001, 0]], 80), shm(`uniform sampler2D uA0, uA1; uniform float uMix; uniform vec2 uMs; void main(){ vec2 p = vec2(vP.x, -vP.z)/2.40; float r = length(p); if (r > 1.0) discard; float z = sqrt(1.0 - r*r); vec2 q = p*(0.80 + 0.20*r*r) + vec2(uMs.x, -uMs.y)*0.05*z, v = clamp(q*0.5 + 0.5, 0.004, 0.996); vec3 c = pow(mix(texture2D(uA0, v).rgb, texture2D(uA1, v).rgb, clamp((uMix*1.4 - r)/0.4, 0.0, 1.0)), vec3(1.9))*1.25; c *= 1.0 - 0.75*smoothstep(0.66, 1.0, r); vec3 n = normalize(vec3(p, z)); float sp = pow(max(0.0, dot(n, normalize(vec3(-0.50 + uMs.x*0.2, 0.62, 0.60)))), 60.0); c += vec3(1.0, 0.97, 0.9)*sp*0.55 + vec3(0.30, 0.38, 0.65)*pow(1.0 - z, 3.0)*0.30; gl_FragColor = vec4(c, uOp); }`, eu, { depthWrite:true }), 4)); e.position.y = -H*(1 + QQ) - .02; root.add(e); EY = { e, pale, cv, eu, i:0, id:null };
-    const im = new Image(); im.onload = () => { EY.im = im; EY.id = null; dirty = Math.max(dirty, 2); }; im.src = "v/1aaee9189e/maps/cal-lens.webp"; }
+    const im = new Image(); im.onload = () => { EY.im = im; EY.id = null; dirty = Math.max(dirty, 2); }; im.src = "v/acaf882dc1/maps/cal-lens.webp"; }
   // ---- линза: снимок с сайта, а где его нет — медальон с датой ----
   const LENS = { bb:0, cmb:1, stars:2, gal:3, reion:3, mw:5, gse:5, noon:3, accel:3, sun:6, earth:7, moon:8, zircon:12, lhb:8, life:13, photo:13, goe:14, euk:11, boring:15, multi:15, snow:16, ediac:17, camb:18, burgess:18, ordo:19, land:20, jaws:20, insect:21, forest:21, tetra:21, devon:21, carbon:22, amniote:22, pangea:23, perm:23, dino:24, mamm:24, trj:24, archae:25, flower:26, kpg:26, primate:27, petm:27, whale:27, antarc:27, apes:28, homin:28, zancl:28, ardi:28, laetoli:28, tools:28, lucy:28, homo:28, ice:29, erectus:29, fire:29, neand:29, sap:29, out:29, neandx:29, lgm:29, america:29, dog:29, agri:30, wheel:30, hubble:3, dna:4, genome:4, vaccine:11, penic:11, ligo:9, higgs:10, quant:10, gagarin:7, earthrise:7, apollo:8, jwst:2, pop8:31, now:7 };
   const ROM = n => { let s = ""; for (const [v, c] of [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v){ s += c; n -= v; } return s; };
@@ -16501,7 +16552,7 @@ const CHT = (() => {
           float ph = vL.x*0.30 - uT*0.085, pl = pow(0.5 + 0.5*cos(6.2832*ph), 22.0), cr = mix(1.0, cv*cv, px), au = vQ.x; c += vC*(0.03 + 0.26*(1.0 - px)) + vC*pl*(0.10 + 0.95*cr)*(0.50 + 0.55*au) + vC*au*(0.62*cr*mix(0.30, 1.0, px) + 0.02);
           c += vC*vF.y*0.45; c = mix(c, vec3(1.0, 0.36, 0.26)*(0.10 + 0.8*df), vQ.y*vQ.y*0.65);   // ветвь, которая оборвалась, к концу остывает
           c += vC*exp(-gr*7.0)*1.6; gl_FragColor = vec4(c*lit, 1.0); }` }); wm.extensions.derivatives = true;
-    SKIN.load("v/1aaee9189e/maps/tree-skin.webp").then(({ geo, meta }) => { wood = new THREE.Mesh(geo, wm); wood.renderOrder = 1; wood.frustumCulled = false; grp.add(wood); grow = reduce ? meta.lm + 1 : .5; growMax = meta.lm + 1; }).catch(() => { grow = growMax = 1; });
+    SKIN.load("v/acaf882dc1/maps/tree-skin.webp").then(({ geo, meta }) => { wood = new THREE.Mesh(geo, wm); wood.renderOrder = 1; wood.frustumCulled = false; grp.add(wood); grow = reduce ? meta.lm + 1 : .5; growMax = meta.lm + 1; }).catch(() => { grow = growMax = 1; });
     // крона: у живых ветвей — облачко светящихся листьев, у вымерших — один тлеющий уголёк
     const lf = []; NODES.forEach(n => { if (n.ch.length) return; const m = n.t1 > 0 ? 3 : Math.round(120*Math.sqrt(n.w)), c = n.id === "sap" ? [1, .86, .55] : G3(n.g);
       for (let k = 0; k < m; k++){ const t = n.t1 > 0 ? 1 : 1 - .34*Math.pow(Math.random(), 1.6), TP = TREE_GEO.tip[n.id], u = t*(TP.length/3 - 1), i0 = Math.min(TP.length/3 - 2, u | 0), f = u - i0, [x, y, z] = [0, 1, 2].map(c => (TP[i0*3 + c]*(1 - f) + TP[i0*3 + 3 + c]*f)/1000), q = Math.pow(Math.random(), .6)*(n.t1 > 0 ? .03 : .16 + .34*Math.max(0, (t - .6)/.4)), d = dir(); lf.push([x + d[0]*q + Math.cos(n.a)*q*.4, y + d[1]*q + Math.sin(n.a)*q*.4, z + d[2]*q*.7 + q*.3, n.i, n.t1 > 0 ? [1, .4, .28] : mixc(c, [1, 1, .94], Math.random()*.35), n.t1 > 0 ? 1.8 : .8 + Math.pow(Math.random(), 2)*1.9]); } });
@@ -18028,6 +18079,7 @@ const SRCH = (() => {
     // маршруты и главы
     ROUTES.forEach(r => add(TY.rt, r.nm, `${r.steps.length} steps`, r.sub + " " + r.steps.map(s => s.h + " " + s.tx).join(" "), () => RT.start(r.id), "rt:" + r.id));
     add(TY.ch, "The Eight-Stage Path", "heart breathing", "learn feel live reflect practice breathing breath breathing exercise meditation exercise yoga qigong timer", () => RT.go({ t:"path" }));
+    add(TY.ch, "Contemplation", "the site leads the way · without text", "meditation calm silence music walk screensaver screen background automatic sleep before sleep breathing relax ambient", () => CALM.open());
     add(TY.ch, "The Underside", "the second part of the site", "experience without words sound color movement worlds", () => RT.go({ t:"iz" }));
     add(TY.ch, "How long to fly", "deep space · flight to the stars", "distance speed light light-year voyager ship rocket moon mars sun proxima andromeda galaxy relativity twin paradox", () => openFly(null, null, "fly"));
     add(TY.ch, "Experiments · the body as a universe", "the “Human” station · interactives", "body atoms elements stars breathing heart pulse red blood cell blood neuron impulse myelin age", () => RT.go({ t:"lab" }));
@@ -20318,6 +20370,7 @@ const ATL = (() => {
     if (trip) tripStep(dt); else if (off[0] || off[1]) off = off.map(q => Math.abs(q) < .002 ? 0 : q*Math.exp(-dt*1.2));
     { const pn = pan; pan += ((trip || BARE.on ? 0 : 1) - pan)*Math.min(1, dt*1.4); const sk = SHEET.key; if (Math.abs(pan - pn) > 1e-4 || SHEET.on && sk !== shK){ shK = sk; shift(); } }
     if (!drag && !trip && !O.flat) yawT += dt*(cur && cur.vol ? .02 : .03);
+    if (CALM.on && !trip && !O.flat && !O.still) zoomT *= 1 - dt*.007;                  // v222: в созерцании камера едва заметно подходит ближе
     yaw += (yawT - yaw)*Math.min(1, dt*4); pitch += (pitchT - pitch)*Math.min(1, dt*4); zoom += (zoomT - zoom)*Math.min(1, dt*4);
     const flat = O.flat || (O.id === "bet" || O.id === "ome") && toyB;   // плоские сцены и небо Земли — без вращения
     if (cur && cur.view && !drag) pitchT = cur.view(); frDt = dt;
@@ -20337,7 +20390,7 @@ const ATL = (() => {
   function close(){ if (!open) return; open = atlOn = false; pulsarOff(); tripEnd(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
   addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
-  return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; } };
+  return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; }, trip: end => end ? tripEnd() : tripGo() };
 })();
 const chAtl = $("chAtl");
 function openAtl(id){ chFrom("atl"); closeChapters(); toggleMenu(false); surface(); chAtl.classList.add("open"); chAtl.setAttribute("aria-hidden", "false");
@@ -21952,7 +22005,7 @@ const BIO_ERA_OF = {"cyano":"archean","dick":"ediacaran","charn":"ediacaran","ki
 const BIO_CREDITS = {"cyano":["Guillaume Dera","publicdomain/zero/1.0","Arthrospira platensis"],"dick":["Caleb M. Gordon","publicdomain/zero/1.0","Dickinsonia"],"charn":["Caleb M. Gordon","publicdomain/zero/1.0","Charnia"],"kimb":["Nobu Tamura (vectorized by T. Michael Keesey)","licenses/by/4.0","Kimberella quadrata"],"sprig":["Caleb M. Gordon","publicdomain/zero/1.0","Spriggina floundersi"],"anom":["Amy Beauvois","publicdomain/zero/1.0","Anomalocaris canadensis"],"opab":["Nobu Tamura (vectorized by T. Michael Keesey)","licenses/by/3.0","Opabinia regalis"],"hall":["Martin R. Smith","licenses/by/4.0","Aysheaia pedunculata"],"pika":["Giovanni Mussini","licenses/by/4.0","Pikaia gracilens"],"trilo":["Charles Doolittle Walcott (vectorized by T. Michael Keesey)","publicdomain/mark/1.0","Olenellus thompsoni"],"marr":["Martin R. Smith","licenses/by/4.0","Marrella splendens"],"wiwa":["Martin R. Smith","publicdomain/zero/1.0","Wiwaxia corrugata"],"haik":["Scott Hartman","publicdomain/zero/1.0","Myllokunmingia fengjiaoa"],"astra":["Philippe Janvier (vectorized by T. Michael Keesey)","licenses/by/3.0","Astraspis desiderata"],"euryp":["Gareth Monger","licenses/by/3.0","Eurypterus remipes"],"ptery":["Original drawing by Dmitry Bogdanov, vectorized by Roberto Díaz Sibaja","licenses/by/3.0","Pterygotus anglicus"],"guiyu":["Xindong Cui","licenses/by/4.0","Guiyu oneiros"],"cooks":["T. Michael Keesey","publicdomain/zero/1.0","Cooksonia"],"dunk":["Olof Moleman","licenses/by/4.0","Dunkleosteus terrelli"],"tikt":["Tetsuo Kon, MD, PhD","publicdomain/zero/1.0","Tiktaalik roseae"],"acan":["Tetsuo Kon, MD, PhD","publicdomain/zero/1.0","Acanthostega gunnari"],"ichth":["Scott Hartman","publicdomain/zero/1.0","Ichthyostega"],"eusth":["Steven Coombs (vectorized by T. Michael Keesey)","publicdomain/zero/1.0","Eusthenopteron foordi"],"clado":["Lankester Edwin Ray (vectorized by T. Michael Keesey)","publicdomain/mark/1.0","Cladoselache fyleri"],"megan":["Joseba Iza","publicdomain/zero/1.0","Meganeura"],"arthr":["Jun","licenses/by/4.0","Arthropleura armata"],"hylo":["Conty (vectorized by T. Michael Keesey)","licenses/by/3.0","Paleothyris acadiana"],"lepid":["Eliana P. Coturel","licenses/by/3.0","Lepidodendron"],"pulmo":["Shyamal","publicdomain/zero/1.0","Scorpio indicus"],"petro":["Caleb Gordon (based on holotype specimen KU 12484)","publicdomain/zero/1.0","Spinoaequalis schultzei"],"dimet":["Dmitry Bogdanov","licenses/by/3.0","Dimetrodon angelensis"],"edaph":["Matt Celeskey","licenses/by/3.0","Edaphosaurus pogonias"],"inos":["Will Toosey","licenses/by/4.0","Inostrancevia alexandri"],"scut":["Chris Jennings (Risiatto)","publicdomain/zero/1.0","Scutosaurus karpinskii"],"helic":["Olof Moleman","licenses/by/4.0","Helicoprion davisii"],"estem":["Dmitry Bogdanov (vectorized by T. Michael Keesey)","licenses/by/3.0","Estemmenosuchus uralensis"],"lystr":["Matt Celeskey","publicdomain/zero/1.0","Lystrosaurus murrayi"],"coelo":["Tasman Dixon","publicdomain/zero/1.0","Coelophysis bauri"],"herre":["Ivan Iofrida","licenses/by/4.0","Herrerasaurus ischigualastensis"],"posto":["Wani2Y","licenses/by/4.0","Postosuchus"],"notho":["Amy Beauvois","publicdomain/zero/1.0","Nothosaurus"],"shoni":["Amy Beauvois","publicdomain/zero/1.0","Shonisaurus popularis"],"thrin":["Christine Axon","publicdomain/zero/1.0","Thrinaxodon liorhinus"],"morga":["Elis Newham","publicdomain/zero/1.0","Morganucodon watsoni"],"brach":["Amy Beauvois","publicdomain/zero/1.0","Giraffatitan brancai"],"diplo":["Scott Hartman","licenses/by/3.0","Diplodocus carnegii"],"stego":["Andrew A. Farke","licenses/by/3.0","Stegosaurus"],"allo":["Jagged Fang Designs","publicdomain/zero/1.0","Allosaurus europaeus"],"archx":["T. Michael Keesey","publicdomain/zero/1.0","Archaeopteryx lithographica"],"ichsa":["Jagged Fang Designs","publicdomain/zero/1.0","Ichthyosaurus communis"],"plesi":["Gareth Monger","licenses/by/3.0","Microcleidus"],"liopl":["JFstudios","publicdomain/zero/1.0","Liopleurodon"],"anchi":["TotalDino","licenses/by/4.0","Anchiornis huxleyi"],"jurama":["T. Michael Keesey","publicdomain/zero/1.0","Sinodelphys szalayi"],"trex":["Fred Wierum","licenses/by/4.0","Tyrannosaurus"],"trice":["Jagged Fang Designs","publicdomain/zero/1.0","Triceratops prorsus"],"veloc":["Gareth Monger","licenses/by/3.0","Velociraptor mongoliensis"],"spino":["Tasman Dixon","publicdomain/zero/1.0","Spinosaurus aegyptiacus"],"ptera":["Scott Hartman","publicdomain/zero/1.0","Pteranodon longiceps"],"mosa":["Cy Marchant","licenses/by/4.0","Clidastes propython"],"micro":["Brad McFeeters (vectorized by T. Michael Keesey)","publicdomain/zero/1.0","Microraptor zhaoianus"],"iguan":["Jaime Headden","licenses/by/3.0","Iguanodon bernissartensis"],"ankyl":["Itai Fein","publicdomain/zero/1.0","Ankylosaurus magniventris"],"repen":["Ivan Iofrida","licenses/by/4.0","Repenomamus robustus"],"purga":["Nobu Tamura","licenses/by/4.0","Purgatorius"],"pakic":["Michael Tripoli","licenses/by/4.0","Pakicetus attocki"],"ambul":["Nobu Tamura","licenses/by/3.0","Ambulocetus natans"],"basil":["Michael Tripoli","licenses/by/4.0","Basilosaurus isis"],"gasto":["Colin McElroy (vectorized by Andrew Schwartz)","licenses/by/4.0","Gastornis"],"titan":["Nobu Tamura (modified by T. Michael Keesey)","licenses/by/3.0","Titanoboa cerrejonensis"],"hyrac":["Scott Hartman","licenses/by/3.0","Eohippus angustidens"],"parac":["Michael Tripoli","licenses/by/4.0","Paraceratherium orgosense"],"megal":["Vincent BACHA","publicdomain/mark/1.0","Otodus megalodon"],"smilo":["Ivan Iofrida","licenses/by/4.0","Smilodon populator"],"glypt":["Steven Traver","publicdomain/zero/1.0","Glyptodon"],"austr":["T. Michael Keesey","publicdomain/zero/1.0","Praeanthropus afarensis"],"deino":["Dmitry Bogdanov","licenses/by/3.0","Deinotherium giganteum"],"mammo":["Amy Beauvois","publicdomain/zero/1.0","Mammuthus primigenius"],"rhino":["Steven Traver","publicdomain/zero/1.0","Coelodonta antiquitatis"],"megac":["Steven Traver","publicdomain/zero/1.0","Megaloceros giganteus"],"neand":["T. Michael Keesey","publicdomain/mark/1.0","Homo neanderthalensis neanderthalensis"],"diprot":["Steven Traver","publicdomain/zero/1.0","Diprotodon optatum"],"sapie":["T. Michael Keesey","publicdomain/zero/1.0","Homo sapiens njarasensis"],"dog":["Caleb M. Gordon","publicdomain/zero/1.0","Canis familiaris"],"cow":["Ivan Iofrida","licenses/by/4.0","Bos primigenius"],"wheat":["Forest and Kim Starr","licenses/by/4.0","Triticum turgidum subsp. durum"],"dodo":["Steven Traver","publicdomain/zero/1.0","Raphus cucullatus"],"thyla":["Ivan Iofrida","licenses/by/4.0","Thylacinus cynocephalus"],"tardi":["Fernando Carezzano","publicdomain/zero/1.0","Tardigrada"],"axolo":["Jake Warner","publicdomain/zero/1.0","Ambystoma mexicanum"],"octo":["Margot Michaud","publicdomain/zero/1.0","Octopus vulgaris"],"bee":["Melissa Broussard","licenses/by/4.0","Apis mellifera"],"coela":["Chuanixn Yu","publicdomain/zero/1.0","Latimeria chalumnae"],"limul":["Andy Wilson","publicdomain/zero/1.0","Limulus polyphemus"],"nauti":["Guillaume Dera","publicdomain/zero/1.0","Nautilus"],"bwhale":["Scott Hartman","licenses/by/3.0","Balaenoptera musculus"],"ginkg":["Guillaume Dera","publicdomain/zero/1.0","Ginkgo biloba"],"physa":["Guillaume Dera","publicdomain/zero/1.0","Physarum polycephalum"],"ortho":["Amy Beauvois","publicdomain/zero/1.0","Orthocerida"],"isot":["Tyler Greenfield","licenses/by/3.0","Pseudogygites latimarginatus"],"sacab":["Petr Menshikov (original illustration), T. Michael Keesey (vectorization)","licenses/by/4.0","Sacabambaspis janvieri"],"meso":["Slate Weasel (modified by Cy Marchant)","publicdomain/mark/1.0","Mesosaurus tenuidens"],"eudim":["Steven Traver","publicdomain/zero/1.0","Eudimorphodon ranzii"],"rhamp":["Dmitry Bogdanov","publicdomain/mark/1.0","Rhamphorhynchus muensteri"],"quetz":["Mark P. Witton & Darren Naish","licenses/by/3.0","Quetzalcoatlus northropi"],"argen":["Cy Marchant","licenses/by/4.0","Tiamat valdecii"],"sinos":["Scott Hartman","licenses/by/3.0","Sinosauropteryx prima"],"sahel":["T. Michael Keesey","publicdomain/zero/1.0","Sahelanthropus tchadensis"],"jagua":["Manabu Sakamoto","licenses/by/3.0","Panthera onca"],"touca":["Gabriela Palomo-Munoz","licenses/by/4.0","Ramphastos sulfuratus"],"orang":["Gareth Monger","licenses/by/3.0","Pongo pygmaeus"],"howl":["Lucas Damasio","publicdomain/zero/1.0","Alouatta"],"sloth":["Guillaume Dera","publicdomain/zero/1.0","Bradypus tridactylus"],"eleph":["Margot Michaud","publicdomain/zero/1.0","Loxodonta africana"],"giraf":["Steven Traver","publicdomain/zero/1.0","Giraffa"],"zebra":["Andy Wilson","publicdomain/zero/1.0","Equus quagga chapmani"],"lion":["Margot Michaud","publicdomain/zero/1.0","Panthera leo"],"moose":["Rebecca Collins","licenses/by/3.0","Alces alces"],"bear":["xgirouxb","publicdomain/mark/1.0","Ursus arctos horribilis"],"lynx":["Margot Michaud","publicdomain/zero/1.0","Lynx pardinus"],"capce":["Elisabeth Östman","publicdomain/mark/1.0","Tetrao urogallus"],"reind":["Laura Barbero-Palacios","publicdomain/zero/1.0","Rangifer tarandus"],"afox":["T. Michael Keesey","publicdomain/mark/1.0","Vulpes lagopus"],"sowl":["Steven Traver","publicdomain/zero/1.0","Bubo scandiacus"],"lemm":["Edwin Price","publicdomain/zero/1.0","Microtus pennsylvanicus"],"camel":["Katy Lawler","publicdomain/zero/1.0","Camelus dromedarius"],"fenec":["Margot Michaud","publicdomain/zero/1.0","Vulpes zerda"],"jerbo":["Maija Karala","licenses/by/3.0","Jaculus jaculus"],"scorp":["Christoph Schomburg","publicdomain/zero/1.0","Centruroides"],"clown":["Lily Hughes","publicdomain/zero/1.0","Amphiprion"],"turtl":["Edwin Price","publicdomain/zero/1.0","Chelonia mydas"],"parro":["John Hlavin","publicdomain/mark/1.0","Sparisoma chrysopterum"],"manta":["Guillaume Dera","publicdomain/zero/1.0","Mobula birostris"],"tuna":["Stuart Humphries","publicdomain/zero/1.0","Thunnus thynnus"],"bshark":["Fidji Berio","publicdomain/zero/1.0","Prionace glauca"],"albat":["Alexandre Vong","publicdomain/zero/1.0","Diomedea exulans"],"jelly":["Amy Beauvois","publicdomain/zero/1.0","Pelagia noctiluca"],"angle":["S.Martini","publicdomain/zero/1.0","Melanocetus"],"gsquid":["Jamie Whitehouse","publicdomain/zero/1.0","Architeuthis dux"],"riftia":["Guillaume Dera","publicdomain/zero/1.0","Riftia pachyptila"],"dumbo":["Margot Michaud","publicdomain/zero/1.0","Opisthoteuthis californiana"],"steth":["Mike Coates (drawing) and Richard Dearden (modification)","licenses/by/4.0","Akmonistion zangerli"],"aqtet":["Will Toosey","licenses/by/4.0","Greererpeton burkemorani"]};
 
 // Рисунки существ “Космолябии” (Люсия): код → { img: WebP, f: куда смотрит (1 вправо, -1 влево), a: движение }. Генератор — art/make_art.py
-const BIO_ART = {"argen":{"img":"v/1aaee9189e/art/img/argen.webp","f":-1,"a":null},"megat":{"img":"v/1aaee9189e/art/img/megat.webp","f":1,"a":null},"micro":{"img":"v/1aaee9189e/art/img/micro.webp","f":1,"a":"still"},"mosa":{"img":"v/1aaee9189e/art/img/mosa.webp","f":-1,"a":null},"quetz":{"img":"v/1aaee9189e/art/img/quetz.webp","f":1,"a":"walk"},"sahel":{"img":"v/1aaee9189e/art/img/sahel.webp","f":-1,"a":null},"allo":{"img":"v/1aaee9189e/art/img/allo.webp","f":-1,"a":null},"anchi":{"img":"v/1aaee9189e/art/img/anchi.webp","f":-1,"a":"still"},"archx":{"img":"v/1aaee9189e/art/img/archx.webp","f":-1,"a":"fly"},"brach":{"img":"v/1aaee9189e/art/img/brach.webp","f":-1,"a":null},"diplo":{"img":"v/1aaee9189e/art/img/diplo.webp","f":-1,"a":null},"ichsa":{"img":"v/1aaee9189e/art/img/ichsa.webp","f":-1,"a":null},"jurama":{"img":"v/1aaee9189e/art/img/jurama.webp","f":-1,"a":"still"},"liopl":{"img":"v/1aaee9189e/art/img/liopl.webp","f":-1,"a":null},"plesi":{"img":"v/1aaee9189e/art/img/plesi.webp","f":1,"a":null},"rhamp":{"img":"v/1aaee9189e/art/img/rhamp.webp","f":1,"a":"fly"},"stego":{"img":"v/1aaee9189e/art/img/stego.webp","f":-1,"a":null},"trex":{"img":"v/1aaee9189e/art/img/trex.webp","f":-1,"a":null},"eorap":{"img":"v/1aaee9189e/art/img/eorap.webp","f":-1,"a":null},"herre":{"img":"v/1aaee9189e/art/img/herre.webp","f":-1,"a":null},"lystr":{"img":"v/1aaee9189e/art/img/lystr.webp","f":-1,"a":null},"coelo":{"img":"v/1aaee9189e/art/img/coelo.webp","f":1,"a":null},"eudim":{"img":"v/1aaee9189e/art/img/eudim.webp","f":-1,"a":"fly"},"morga":{"img":"v/1aaee9189e/art/img/morga.webp","f":1,"a":null},"notho":{"img":"v/1aaee9189e/art/img/notho.webp","f":-1,"a":null},"posto":{"img":"v/1aaee9189e/art/img/posto.webp","f":-1,"a":null},"shoni":{"img":"v/1aaee9189e/art/img/shoni.webp","f":-1,"a":null},"thrin":{"img":"v/1aaee9189e/art/img/thrin.webp","f":1,"a":null},"ankyl":{"img":"v/1aaee9189e/art/img/ankyl.webp","f":-1,"a":null},"axolo":{"img":"v/1aaee9189e/art/img/axolo.webp","f":-1,"a":null},"bee":{"img":"v/1aaee9189e/art/img/bee.webp","f":1,"a":"fly"},"bwhale":{"img":"v/1aaee9189e/art/img/bwhale.webp","f":-1,"a":null},"coela":{"img":"v/1aaee9189e/art/img/coela.webp","f":-1,"a":null},"ginkg":{"img":"v/1aaee9189e/art/img/ginkg.webp","f":1,"a":"still"},"iguan":{"img":"v/1aaee9189e/art/img/iguan.webp","f":-1,"a":null},"limul":{"img":"v/1aaee9189e/art/img/limul.webp","f":1,"a":null},"nauti":{"img":"v/1aaee9189e/art/img/nauti.webp","f":-1,"a":null},"octo":{"img":"v/1aaee9189e/art/img/octo.webp","f":1,"a":null},"physa":{"img":"v/1aaee9189e/art/img/physa.webp","f":1,"a":"still"},"ptera":{"img":"v/1aaee9189e/art/img/ptera.webp","f":-1,"a":"fly"},"repen":{"img":"v/1aaee9189e/art/img/repen.webp","f":-1,"a":null},"sinos":{"img":"v/1aaee9189e/art/img/sinos.webp","f":1,"a":null},"spino":{"img":"v/1aaee9189e/art/img/spino.webp","f":-1,"a":null},"tardi":{"img":"v/1aaee9189e/art/img/tardi.webp","f":-1,"a":null},"trice":{"img":"v/1aaee9189e/art/img/trice.webp","f":-1,"a":null},"veloc":{"img":"v/1aaee9189e/art/img/veloc.webp","f":-1,"a":null},"anom":{"img":"v/1aaee9189e/art/img/anom.webp","f":-1,"a":null},"aqtet":{"img":"v/1aaee9189e/art/img/aqtet.webp","f":1,"a":null},"arthr":{"img":"v/1aaee9189e/art/img/arthr.webp","f":1,"a":null},"haik":{"img":"v/1aaee9189e/art/img/haik.webp","f":-1,"a":null},"hall":{"img":"v/1aaee9189e/art/img/hall.webp","f":1,"a":null},"hylo":{"img":"v/1aaee9189e/art/img/hylo.webp","f":-1,"a":null},"lepid":{"img":"v/1aaee9189e/art/img/lepid.webp","f":1,"a":null},"marr":{"img":"v/1aaee9189e/art/img/marr.webp","f":1,"a":null},"megan":{"img":"v/1aaee9189e/art/img/megan.webp","f":-1,"a":"fly"},"opab":{"img":"v/1aaee9189e/art/img/opab.webp","f":-1,"a":null},"pika":{"img":"v/1aaee9189e/art/img/pika.webp","f":1,"a":null},"pulmo":{"img":"v/1aaee9189e/art/img/pulmo.webp","f":1,"a":null},"steth":{"img":"v/1aaee9189e/art/img/steth.webp","f":-1,"a":null},"trilo":{"img":"v/1aaee9189e/art/img/trilo.webp","f":1,"a":null},"wiwa":{"img":"v/1aaee9189e/art/img/wiwa.webp","f":1,"a":null},"austr":{"img":"v/1aaee9189e/art/img/austr.webp","f":-1,"a":null},"deino":{"img":"v/1aaee9189e/art/img/deino.webp","f":1,"a":null},"dimet":{"img":"v/1aaee9189e/art/img/dimet.webp","f":-1,"a":null},"diprot":{"img":"v/1aaee9189e/art/img/diprot.webp","f":-1,"a":null},"dunk":{"img":"v/1aaee9189e/art/img/dunk.webp","f":-1,"a":null},"edaph":{"img":"v/1aaee9189e/art/img/edaph.webp","f":-1,"a":null},"erect":{"img":"v/1aaee9189e/art/img/erect.webp","f":-1,"a":null},"estem":{"img":"v/1aaee9189e/art/img/estem.webp","f":-1,"a":null},"glypt":{"img":"v/1aaee9189e/art/img/glypt.webp","f":-1,"a":null},"helic":{"img":"v/1aaee9189e/art/img/helic.webp","f":-1,"a":null},"inos":{"img":"v/1aaee9189e/art/img/inos.webp","f":-1,"a":null},"mammo":{"img":"v/1aaee9189e/art/img/mammo.webp","f":-1,"a":null},"megac":{"img":"v/1aaee9189e/art/img/megac.webp","f":-1,"a":null},"megal":{"img":"v/1aaee9189e/art/img/megal.webp","f":-1,"a":null},"meso":{"img":"v/1aaee9189e/art/img/meso.webp","f":-1,"a":null},"neand":{"img":"v/1aaee9189e/art/img/neand.webp","f":1,"a":null},"rhino":{"img":"v/1aaee9189e/art/img/rhino.webp","f":-1,"a":null},"scut":{"img":"v/1aaee9189e/art/img/scut.webp","f":-1,"a":null},"smilo":{"img":"v/1aaee9189e/art/img/smilo.webp","f":-1,"a":null},"acan":{"img":"v/1aaee9189e/art/img/acan.webp","f":-1,"a":null},"beetl":{"img":"v/1aaee9189e/art/img/beetl.webp","f":1,"a":null},"camel":{"img":"v/1aaee9189e/art/img/camel.webp","f":1,"a":null},"clado":{"img":"v/1aaee9189e/art/img/clado.webp","f":-1,"a":null},"cow":{"img":"v/1aaee9189e/art/img/cow.webp","f":-1,"a":null},"cyano":{"img":"v/1aaee9189e/art/img/cyano.webp","f":1,"a":null},"dodo":{"img":"v/1aaee9189e/art/img/dodo.webp","f":-1,"a":null},"dog":{"img":"v/1aaee9189e/art/img/dog.webp","f":1,"a":null},"eusth":{"img":"v/1aaee9189e/art/img/eusth.webp","f":-1,"a":null},"fenec":{"img":"v/1aaee9189e/art/img/fenec.webp","f":-1,"a":null},"harpy":{"img":"v/1aaee9189e/art/img/harpy.webp","f":-1,"a":null},"howl":{"img":"v/1aaee9189e/art/img/howl.webp","f":1,"a":null},"jagua":{"img":"v/1aaee9189e/art/img/jagua.webp","f":-1,"a":null},"jerbo":{"img":"v/1aaee9189e/art/img/jerbo.webp","f":-1,"a":null},"sapie":{"img":"v/1aaee9189e/art/img/sapie.webp","f":-1,"a":null},"scorp":{"img":"v/1aaee9189e/art/img/scorp.webp","f":1,"a":null},"sloth":{"img":"v/1aaee9189e/art/img/sloth.webp","f":1,"a":null},"squir":{"img":"v/1aaee9189e/art/img/squir.webp","f":1,"a":null},"thyla":{"img":"v/1aaee9189e/art/img/thyla.webp","f":-1,"a":null},"tikt":{"img":"v/1aaee9189e/art/img/tikt.webp","f":-1,"a":null},"touca":{"img":"v/1aaee9189e/art/img/touca.webp","f":-1,"a":"fly"},"wheat":{"img":"v/1aaee9189e/art/img/wheat.webp","f":1,"a":null},"worm":{"img":"v/1aaee9189e/art/img/worm.webp","f":1,"a":null},"afox":{"img":"v/1aaee9189e/art/img/afox.webp","f":1,"a":null},"astra":{"img":"v/1aaee9189e/art/img/astra.webp","f":-1,"a":null},"bear":{"img":"v/1aaee9189e/art/img/bear.webp","f":-1,"a":null},"capce":{"img":"v/1aaee9189e/art/img/capce.webp","f":-1,"a":null},"charn":{"img":"v/1aaee9189e/art/img/charn.webp","f":1,"a":null},"cooks":{"img":"v/1aaee9189e/art/img/cooks.webp","f":1,"a":null},"dick":{"img":"v/1aaee9189e/art/img/dick.webp","f":1,"a":null},"eleph":{"img":"v/1aaee9189e/art/img/eleph.webp","f":1,"a":null},"euryp":{"img":"v/1aaee9189e/art/img/euryp.webp","f":-1,"a":null},"giraf":{"img":"v/1aaee9189e/art/img/giraf.webp","f":-1,"a":null},"guiyu":{"img":"v/1aaee9189e/art/img/guiyu.webp","f":-1,"a":null},"isot":{"img":"v/1aaee9189e/art/img/isot.webp","f":-1,"a":null},"kimb":{"img":"v/1aaee9189e/art/img/kimb.webp","f":1,"a":null},"lemm":{"img":"v/1aaee9189e/art/img/lemm.webp","f":1,"a":null},"lion":{"img":"v/1aaee9189e/art/img/lion.webp","f":1,"a":null},"lynx":{"img":"v/1aaee9189e/art/img/lynx.webp","f":-1,"a":null},"moose":{"img":"v/1aaee9189e/art/img/moose.webp","f":-1,"a":null},"ortho":{"img":"v/1aaee9189e/art/img/ortho.webp","f":-1,"a":null},"ptery":{"img":"v/1aaee9189e/art/img/ptery.webp","f":-1,"a":null},"reind":{"img":"v/1aaee9189e/art/img/reind.webp","f":1,"a":null},"sacab":{"img":"v/1aaee9189e/art/img/sacab.webp","f":-1,"a":null},"sowl":{"img":"v/1aaee9189e/art/img/sowl.webp","f":-1,"a":"fly"},"sprig":{"img":"v/1aaee9189e/art/img/sprig.webp","f":-1,"a":null},"zebra":{"img":"v/1aaee9189e/art/img/zebra.webp","f":1,"a":null},"ambul":{"img":"v/1aaee9189e/art/img/ambul.webp","f":-1,"a":null},"basil":{"img":"v/1aaee9189e/art/img/basil.webp","f":-1,"a":null},"gasto":{"img":"v/1aaee9189e/art/img/gasto.webp","f":-1,"a":null},"hyrac":{"img":"v/1aaee9189e/art/img/hyrac.webp","f":-1,"a":null},"pakic":{"img":"v/1aaee9189e/art/img/pakic.webp","f":-1,"a":null},"parac":{"img":"v/1aaee9189e/art/img/parac.webp","f":-1,"a":null},"purga":{"img":"v/1aaee9189e/art/img/purga.webp","f":-1,"a":"still"},"titan":{"img":"v/1aaee9189e/art/img/titan.webp","f":1,"a":"still"},"sapieR":{"img":"v/1aaee9189e/art/img/sapieR.webp","f":-1,"a":null},"albat":{"img":"v/1aaee9189e/art/img/albat.webp","f":-1,"a":"fly"},"angle":{"img":"v/1aaee9189e/art/img/angle.webp","f":-1,"a":null},"bshark":{"img":"v/1aaee9189e/art/img/bshark.webp","f":-1,"a":null},"clown":{"img":"v/1aaee9189e/art/img/clown.webp","f":-1,"a":null},"dumbo":{"img":"v/1aaee9189e/art/img/dumbo.webp","f":1,"a":null},"gsquid":{"img":"v/1aaee9189e/art/img/gsquid.webp","f":-1,"a":null},"jelly":{"img":"v/1aaee9189e/art/img/jelly.webp","f":1,"a":null},"manta":{"img":"v/1aaee9189e/art/img/manta.webp","f":1,"a":null},"parro":{"img":"v/1aaee9189e/art/img/parro.webp","f":-1,"a":null},"riftia":{"img":"v/1aaee9189e/art/img/riftia.webp","f":1,"a":null},"tuna":{"img":"v/1aaee9189e/art/img/tuna.webp","f":-1,"a":null},"turtl":{"img":"v/1aaee9189e/art/img/turtl.webp","f":-1,"a":null},"ichth":{"img":"v/1aaee9189e/art/img/ichth.webp","f":-1,"a":null}};
+const BIO_ART = {"argen":{"img":"v/acaf882dc1/art/img/argen.webp","f":-1,"a":null},"megat":{"img":"v/acaf882dc1/art/img/megat.webp","f":1,"a":null},"micro":{"img":"v/acaf882dc1/art/img/micro.webp","f":1,"a":"still"},"mosa":{"img":"v/acaf882dc1/art/img/mosa.webp","f":-1,"a":null},"quetz":{"img":"v/acaf882dc1/art/img/quetz.webp","f":1,"a":"walk"},"sahel":{"img":"v/acaf882dc1/art/img/sahel.webp","f":-1,"a":null},"allo":{"img":"v/acaf882dc1/art/img/allo.webp","f":-1,"a":null},"anchi":{"img":"v/acaf882dc1/art/img/anchi.webp","f":-1,"a":"still"},"archx":{"img":"v/acaf882dc1/art/img/archx.webp","f":-1,"a":"fly"},"brach":{"img":"v/acaf882dc1/art/img/brach.webp","f":-1,"a":null},"diplo":{"img":"v/acaf882dc1/art/img/diplo.webp","f":-1,"a":null},"ichsa":{"img":"v/acaf882dc1/art/img/ichsa.webp","f":-1,"a":null},"jurama":{"img":"v/acaf882dc1/art/img/jurama.webp","f":-1,"a":"still"},"liopl":{"img":"v/acaf882dc1/art/img/liopl.webp","f":-1,"a":null},"plesi":{"img":"v/acaf882dc1/art/img/plesi.webp","f":1,"a":null},"rhamp":{"img":"v/acaf882dc1/art/img/rhamp.webp","f":1,"a":"fly"},"stego":{"img":"v/acaf882dc1/art/img/stego.webp","f":-1,"a":null},"trex":{"img":"v/acaf882dc1/art/img/trex.webp","f":-1,"a":null},"eorap":{"img":"v/acaf882dc1/art/img/eorap.webp","f":-1,"a":null},"herre":{"img":"v/acaf882dc1/art/img/herre.webp","f":-1,"a":null},"lystr":{"img":"v/acaf882dc1/art/img/lystr.webp","f":-1,"a":null},"coelo":{"img":"v/acaf882dc1/art/img/coelo.webp","f":1,"a":null},"eudim":{"img":"v/acaf882dc1/art/img/eudim.webp","f":-1,"a":"fly"},"morga":{"img":"v/acaf882dc1/art/img/morga.webp","f":1,"a":null},"notho":{"img":"v/acaf882dc1/art/img/notho.webp","f":-1,"a":null},"posto":{"img":"v/acaf882dc1/art/img/posto.webp","f":-1,"a":null},"shoni":{"img":"v/acaf882dc1/art/img/shoni.webp","f":-1,"a":null},"thrin":{"img":"v/acaf882dc1/art/img/thrin.webp","f":1,"a":null},"ankyl":{"img":"v/acaf882dc1/art/img/ankyl.webp","f":-1,"a":null},"axolo":{"img":"v/acaf882dc1/art/img/axolo.webp","f":-1,"a":null},"bee":{"img":"v/acaf882dc1/art/img/bee.webp","f":1,"a":"fly"},"bwhale":{"img":"v/acaf882dc1/art/img/bwhale.webp","f":-1,"a":null},"coela":{"img":"v/acaf882dc1/art/img/coela.webp","f":-1,"a":null},"ginkg":{"img":"v/acaf882dc1/art/img/ginkg.webp","f":1,"a":"still"},"iguan":{"img":"v/acaf882dc1/art/img/iguan.webp","f":-1,"a":null},"limul":{"img":"v/acaf882dc1/art/img/limul.webp","f":1,"a":null},"nauti":{"img":"v/acaf882dc1/art/img/nauti.webp","f":-1,"a":null},"octo":{"img":"v/acaf882dc1/art/img/octo.webp","f":1,"a":null},"physa":{"img":"v/acaf882dc1/art/img/physa.webp","f":1,"a":"still"},"ptera":{"img":"v/acaf882dc1/art/img/ptera.webp","f":-1,"a":"fly"},"repen":{"img":"v/acaf882dc1/art/img/repen.webp","f":-1,"a":null},"sinos":{"img":"v/acaf882dc1/art/img/sinos.webp","f":1,"a":null},"spino":{"img":"v/acaf882dc1/art/img/spino.webp","f":-1,"a":null},"tardi":{"img":"v/acaf882dc1/art/img/tardi.webp","f":-1,"a":null},"trice":{"img":"v/acaf882dc1/art/img/trice.webp","f":-1,"a":null},"veloc":{"img":"v/acaf882dc1/art/img/veloc.webp","f":-1,"a":null},"anom":{"img":"v/acaf882dc1/art/img/anom.webp","f":-1,"a":null},"aqtet":{"img":"v/acaf882dc1/art/img/aqtet.webp","f":1,"a":null},"arthr":{"img":"v/acaf882dc1/art/img/arthr.webp","f":1,"a":null},"haik":{"img":"v/acaf882dc1/art/img/haik.webp","f":-1,"a":null},"hall":{"img":"v/acaf882dc1/art/img/hall.webp","f":1,"a":null},"hylo":{"img":"v/acaf882dc1/art/img/hylo.webp","f":-1,"a":null},"lepid":{"img":"v/acaf882dc1/art/img/lepid.webp","f":1,"a":null},"marr":{"img":"v/acaf882dc1/art/img/marr.webp","f":1,"a":null},"megan":{"img":"v/acaf882dc1/art/img/megan.webp","f":-1,"a":"fly"},"opab":{"img":"v/acaf882dc1/art/img/opab.webp","f":-1,"a":null},"pika":{"img":"v/acaf882dc1/art/img/pika.webp","f":1,"a":null},"pulmo":{"img":"v/acaf882dc1/art/img/pulmo.webp","f":1,"a":null},"steth":{"img":"v/acaf882dc1/art/img/steth.webp","f":-1,"a":null},"trilo":{"img":"v/acaf882dc1/art/img/trilo.webp","f":1,"a":null},"wiwa":{"img":"v/acaf882dc1/art/img/wiwa.webp","f":1,"a":null},"austr":{"img":"v/acaf882dc1/art/img/austr.webp","f":-1,"a":null},"deino":{"img":"v/acaf882dc1/art/img/deino.webp","f":1,"a":null},"dimet":{"img":"v/acaf882dc1/art/img/dimet.webp","f":-1,"a":null},"diprot":{"img":"v/acaf882dc1/art/img/diprot.webp","f":-1,"a":null},"dunk":{"img":"v/acaf882dc1/art/img/dunk.webp","f":-1,"a":null},"edaph":{"img":"v/acaf882dc1/art/img/edaph.webp","f":-1,"a":null},"erect":{"img":"v/acaf882dc1/art/img/erect.webp","f":-1,"a":null},"estem":{"img":"v/acaf882dc1/art/img/estem.webp","f":-1,"a":null},"glypt":{"img":"v/acaf882dc1/art/img/glypt.webp","f":-1,"a":null},"helic":{"img":"v/acaf882dc1/art/img/helic.webp","f":-1,"a":null},"inos":{"img":"v/acaf882dc1/art/img/inos.webp","f":-1,"a":null},"mammo":{"img":"v/acaf882dc1/art/img/mammo.webp","f":-1,"a":null},"megac":{"img":"v/acaf882dc1/art/img/megac.webp","f":-1,"a":null},"megal":{"img":"v/acaf882dc1/art/img/megal.webp","f":-1,"a":null},"meso":{"img":"v/acaf882dc1/art/img/meso.webp","f":-1,"a":null},"neand":{"img":"v/acaf882dc1/art/img/neand.webp","f":1,"a":null},"rhino":{"img":"v/acaf882dc1/art/img/rhino.webp","f":-1,"a":null},"scut":{"img":"v/acaf882dc1/art/img/scut.webp","f":-1,"a":null},"smilo":{"img":"v/acaf882dc1/art/img/smilo.webp","f":-1,"a":null},"acan":{"img":"v/acaf882dc1/art/img/acan.webp","f":-1,"a":null},"beetl":{"img":"v/acaf882dc1/art/img/beetl.webp","f":1,"a":null},"camel":{"img":"v/acaf882dc1/art/img/camel.webp","f":1,"a":null},"clado":{"img":"v/acaf882dc1/art/img/clado.webp","f":-1,"a":null},"cow":{"img":"v/acaf882dc1/art/img/cow.webp","f":-1,"a":null},"cyano":{"img":"v/acaf882dc1/art/img/cyano.webp","f":1,"a":null},"dodo":{"img":"v/acaf882dc1/art/img/dodo.webp","f":-1,"a":null},"dog":{"img":"v/acaf882dc1/art/img/dog.webp","f":1,"a":null},"eusth":{"img":"v/acaf882dc1/art/img/eusth.webp","f":-1,"a":null},"fenec":{"img":"v/acaf882dc1/art/img/fenec.webp","f":-1,"a":null},"harpy":{"img":"v/acaf882dc1/art/img/harpy.webp","f":-1,"a":null},"howl":{"img":"v/acaf882dc1/art/img/howl.webp","f":1,"a":null},"jagua":{"img":"v/acaf882dc1/art/img/jagua.webp","f":-1,"a":null},"jerbo":{"img":"v/acaf882dc1/art/img/jerbo.webp","f":-1,"a":null},"sapie":{"img":"v/acaf882dc1/art/img/sapie.webp","f":-1,"a":null},"scorp":{"img":"v/acaf882dc1/art/img/scorp.webp","f":1,"a":null},"sloth":{"img":"v/acaf882dc1/art/img/sloth.webp","f":1,"a":null},"squir":{"img":"v/acaf882dc1/art/img/squir.webp","f":1,"a":null},"thyla":{"img":"v/acaf882dc1/art/img/thyla.webp","f":-1,"a":null},"tikt":{"img":"v/acaf882dc1/art/img/tikt.webp","f":-1,"a":null},"touca":{"img":"v/acaf882dc1/art/img/touca.webp","f":-1,"a":"fly"},"wheat":{"img":"v/acaf882dc1/art/img/wheat.webp","f":1,"a":null},"worm":{"img":"v/acaf882dc1/art/img/worm.webp","f":1,"a":null},"afox":{"img":"v/acaf882dc1/art/img/afox.webp","f":1,"a":null},"astra":{"img":"v/acaf882dc1/art/img/astra.webp","f":-1,"a":null},"bear":{"img":"v/acaf882dc1/art/img/bear.webp","f":-1,"a":null},"capce":{"img":"v/acaf882dc1/art/img/capce.webp","f":-1,"a":null},"charn":{"img":"v/acaf882dc1/art/img/charn.webp","f":1,"a":null},"cooks":{"img":"v/acaf882dc1/art/img/cooks.webp","f":1,"a":null},"dick":{"img":"v/acaf882dc1/art/img/dick.webp","f":1,"a":null},"eleph":{"img":"v/acaf882dc1/art/img/eleph.webp","f":1,"a":null},"euryp":{"img":"v/acaf882dc1/art/img/euryp.webp","f":-1,"a":null},"giraf":{"img":"v/acaf882dc1/art/img/giraf.webp","f":-1,"a":null},"guiyu":{"img":"v/acaf882dc1/art/img/guiyu.webp","f":-1,"a":null},"isot":{"img":"v/acaf882dc1/art/img/isot.webp","f":-1,"a":null},"kimb":{"img":"v/acaf882dc1/art/img/kimb.webp","f":1,"a":null},"lemm":{"img":"v/acaf882dc1/art/img/lemm.webp","f":1,"a":null},"lion":{"img":"v/acaf882dc1/art/img/lion.webp","f":1,"a":null},"lynx":{"img":"v/acaf882dc1/art/img/lynx.webp","f":-1,"a":null},"moose":{"img":"v/acaf882dc1/art/img/moose.webp","f":-1,"a":null},"ortho":{"img":"v/acaf882dc1/art/img/ortho.webp","f":-1,"a":null},"ptery":{"img":"v/acaf882dc1/art/img/ptery.webp","f":-1,"a":null},"reind":{"img":"v/acaf882dc1/art/img/reind.webp","f":1,"a":null},"sacab":{"img":"v/acaf882dc1/art/img/sacab.webp","f":-1,"a":null},"sowl":{"img":"v/acaf882dc1/art/img/sowl.webp","f":-1,"a":"fly"},"sprig":{"img":"v/acaf882dc1/art/img/sprig.webp","f":-1,"a":null},"zebra":{"img":"v/acaf882dc1/art/img/zebra.webp","f":1,"a":null},"ambul":{"img":"v/acaf882dc1/art/img/ambul.webp","f":-1,"a":null},"basil":{"img":"v/acaf882dc1/art/img/basil.webp","f":-1,"a":null},"gasto":{"img":"v/acaf882dc1/art/img/gasto.webp","f":-1,"a":null},"hyrac":{"img":"v/acaf882dc1/art/img/hyrac.webp","f":-1,"a":null},"pakic":{"img":"v/acaf882dc1/art/img/pakic.webp","f":-1,"a":null},"parac":{"img":"v/acaf882dc1/art/img/parac.webp","f":-1,"a":null},"purga":{"img":"v/acaf882dc1/art/img/purga.webp","f":-1,"a":"still"},"titan":{"img":"v/acaf882dc1/art/img/titan.webp","f":1,"a":"still"},"sapieR":{"img":"v/acaf882dc1/art/img/sapieR.webp","f":-1,"a":null},"albat":{"img":"v/acaf882dc1/art/img/albat.webp","f":-1,"a":"fly"},"angle":{"img":"v/acaf882dc1/art/img/angle.webp","f":-1,"a":null},"bshark":{"img":"v/acaf882dc1/art/img/bshark.webp","f":-1,"a":null},"clown":{"img":"v/acaf882dc1/art/img/clown.webp","f":-1,"a":null},"dumbo":{"img":"v/acaf882dc1/art/img/dumbo.webp","f":1,"a":null},"gsquid":{"img":"v/acaf882dc1/art/img/gsquid.webp","f":-1,"a":null},"jelly":{"img":"v/acaf882dc1/art/img/jelly.webp","f":1,"a":null},"manta":{"img":"v/acaf882dc1/art/img/manta.webp","f":1,"a":null},"parro":{"img":"v/acaf882dc1/art/img/parro.webp","f":-1,"a":null},"riftia":{"img":"v/acaf882dc1/art/img/riftia.webp","f":1,"a":null},"tuna":{"img":"v/acaf882dc1/art/img/tuna.webp","f":-1,"a":null},"turtl":{"img":"v/acaf882dc1/art/img/turtl.webp","f":-1,"a":null},"ichth":{"img":"v/acaf882dc1/art/img/ichth.webp","f":-1,"a":null}};
 
 // Положение материков (360×180, строки с юга на север, 1 — суша): нынешние очертания материков, повёрнутые
 // палеомагнитными полюсами вращения из PmagPy (frp.get_pole; Африка + палеомагнитная рамка), см. paleo/recon.py
@@ -21963,7 +22016,7 @@ const BIO_PALEO = {};
 // Объекты те же самые (дополняются на месте), поэтому код главы читает их как прежде
 let bioDataP = null, bioDataOk = false;
 function bioData(){
-  return bioDataP || (bioDataP = fetch("v/1aaee9189e/data/bio.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+  return bioDataP || (bioDataP = fetch("v/acaf882dc1/data/bio.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
     .then(d => { Object.assign(BIO_MASK, d.mask); Object.assign(BIO_PALEO, d.paleo); bioDataOk = true; })
     .catch(e => { bioDataP = null; console.warn("bio.json:", e); }));
 }
@@ -22796,7 +22849,7 @@ const BIO_MECH = (() => {
   }
   // фото места внутри рамки опыта (кэш картинок; пока не загрузилось — false)
   const PH = {};
-  function photo(g, A, k){ let im = PH[k]; if (!im){ im = PH[k] = new Image(); im.src = "v/1aaee9189e/mbg/" + k + ".webp"; }
+  function photo(g, A, k){ let im = PH[k]; if (!im){ im = PH[k] = new Image(); im.src = "v/acaf882dc1/mbg/" + k + ".webp"; }
     if (!im.complete || !im.naturalWidth) return false;
     const s = Math.max(A.w/im.naturalWidth, A.h/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s;
     g.save(); g.beginPath(); g.rect(A.x, A.y, A.w, A.h); g.clip(); g.drawImage(im, A.x + (A.w - w)/2, A.y + (A.h - h)/2, w, h); g.restore(); return true; }
@@ -23977,7 +24030,7 @@ void main(){ float x = vUv.x*7.0 - vUv.y*1.8; float s = pow(max(0.0, sin(x + sin
       const a = at(-1, -1), b = at(1, 1), rw = b.x - a.x, rh = b.y - a.y, A = C.ar || 3168/1344;
       img.scale.set(rw*1.02, rh*1.02, 1); img.position.set((a.x + b.x)/2, (a.y + b.y)/2, Z);
       let W, H, cx, cy;
-      if (port){ H = rh*(.48 + .47*fold); W = H*A; cx = (a.x + b.x)/2 + (W - rw)*.5*(pan || 0); cy = (b.y - rh*.235)*(1 - fold) + ((a.y + b.y)/2 + rh*.035)*fold; }
+      if (port){ const bo = BARE.own; H = rh*(.48 + .47*fold + .08*fold*bo);   /* v222: без текста — во весь экран */ W = H*A; cx = (a.x + b.x)/2 + (W - rw)*.5*(pan || 0); cy = (b.y - rh*.235)*(1 - fold) + ((a.y + b.y)/2 + rh*.035*(1 - bo))*fold; }
       else { // ПК: картинка крупно (чуть выше экрана), курсор водит по ней: у левого края виден левый край картины, у правого — правый
         H = rh*1.12; W = H*A; if (W < rw*1.15){ W = rw*1.15; H = W/A; } W *= 1 + (zoom || 0); H *= 1 + (zoom || 0);
         const L = a.x + rw*(left || 0)*(1 - fold), xl = L + W/2, xr = b.x - W/2, t = ((pan || 0) + 1)/2;
@@ -24853,7 +24906,7 @@ return {
     adv: sec => { let k = 0; for (let t = 0; t < sec; t += .033){ if (crk) step(.033); if (++k % 4 === 0) effects(.132, performance.now()); } } }
 };
 }
-return { init(box, base){ if (API === null) API = boot(box, base || "v/1aaee9189e/strata/") || false; return API || null; } };
+return { init(box, base){ if (API === null) API = boot(box, base || "v/acaf882dc1/strata/") || false; return API || null; } };
 })();
 
 /* ---------- “Вдохнуть здесь” (v217): смог бы человек дышать в этой эпохе ----------
@@ -25030,10 +25083,10 @@ const BEXT = (() => {
    Только видео, без надписей. Первый и последний кадр совпадают с панорамой эпохи, поэтому вход и выход — растворение.
    Пока фильм на экране, сцены сайта не рисуются (FILM.opaque), музыка сайта молчит. */
 const BIO_FILM = {
-  cretaceous: { poster: "v/1aaee9189e/film/cretaceous_poster.webp", src: [
-    ["v/1aaee9189e/film/cretaceous_1080_av1.mp4", 'video/mp4; codecs="av01.0.08M.10"', "av1"],
-    ["v/1aaee9189e/film/cretaceous_1080_h264.mp4", 'video/mp4; codecs="avc1.640032"', "hd"],
-    ["v/1aaee9189e/film/cretaceous_720_h264.mp4", 'video/mp4; codecs="avc1.64001f"', "sd"] ] }
+  cretaceous: { poster: "v/acaf882dc1/film/cretaceous_poster.webp", src: [
+    ["v/acaf882dc1/film/cretaceous_1080_av1.mp4", 'video/mp4; codecs="av01.0.08M.10"', "av1"],
+    ["v/acaf882dc1/film/cretaceous_1080_h264.mp4", 'video/mp4; codecs="avc1.640032"', "hd"],
+    ["v/acaf882dc1/film/cretaceous_720_h264.mp4", 'video/mp4; codecs="avc1.64001f"', "sd"] ] }
 };
 const FILM = (() => {
   const box = $("film"), v = $("filmV"), snd = $("filmS"), bar = $("filmBar"), prog = $("filmP");
@@ -25689,7 +25742,7 @@ void main(){
           if (under !== wetSnd){ wetSnd = under; Music.muffle(under); } } else if (wetSnd){ wetSnd = 0; Music.muffle(0); } } }
     const pon = !!PAN && (bmOn ? !!PAN.img : envA > .35) && !cmp; if (pon !== box.classList.contains("bio-pano")) box.classList.toggle("bio-pano", pon);
     const hid = fold && pon; if (hid !== box.classList.contains("bio-hide")){ box.classList.toggle("bio-hide", hid); foldBtn(); }
-    foldK += ((hid ? 1 : 0) - foldK)*Math.min(1, dt*3.2);
+    foldK += ((hid || BARE.on ? 1 : 0) - foldK)*Math.min(1, dt*3.2);
     // существа: режиссура на процессоре (несколько чисел), точки — в шейдере
     const instA = trn ? Math.max(0, 1 - trT*3.2) : 1, living = (cur >= 0 || bmOn) && !trn && !cmp;
     if (living && life > .6) direct(dt, T);
@@ -25753,7 +25806,7 @@ void main(){
   function column(){
     // v215: керн — столбик настоящих пород (миниатюры стен); цветная кайма слева — цвет эпохи на международной шкале, красная черта — массовое вымирание на границе
     colEl.innerHTML = BIO_ERAS.slice().reverse().map(E => { const i = E.n - 1, x = MASS[E.id];
-      return `<button data-e="${i}" class="${i === cur && !cmp ? "on" : ""} ${E.ready ? "rd" : ""}${x ? " mx" : ""}" style="--c:${E.col};--r:url(${"v/1aaee9189e/strata/th/"}${E.id}.webp);flex-grow:${W_ERA[i]}" aria-label="${esc(E.nm + ", " + E.t + (x ? ". At the upper boundary: a mass extinction" : ""))}" data-hover><span>${esc(E.nm)}${x ? `<em>${x}</em>` : ""}</span></button>`; }).join("");
+      return `<button data-e="${i}" class="${i === cur && !cmp ? "on" : ""} ${E.ready ? "rd" : ""}${x ? " mx" : ""}" style="--c:${E.col};--r:url(${"v/acaf882dc1/strata/th/"}${E.id}.webp);flex-grow:${W_ERA[i]}" aria-label="${esc(E.nm + ", " + E.t + (x ? ". At the upper boundary: a mass extinction" : ""))}" data-hover><span>${esc(E.nm)}${x ? `<em>${x}</em>` : ""}</span></button>`; }).join("");
     colEl.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go(+b.dataset.e));
   }
   function hint(){
@@ -25939,7 +25992,7 @@ void main(){
     if (k === mbgK) return; mbgK = k;
     const [a, b] = mbgEl.children, cur = a.classList.contains("on") ? a : b, nx = cur === a ? b : a;
     if (k && !MBG_OK.has(k)) k = "";
-    nx.style.backgroundImage = k ? `url("v/1aaee9189e/mbg/${k}.webp")` : ""; nx.classList.toggle("none", !k);
+    nx.style.backgroundImage = k ? `url("v/acaf882dc1/mbg/${k}.webp")` : ""; nx.classList.toggle("none", !k);
     nx.classList.add("on"); cur.classList.remove("on");
   }
   const MHOME = (M) => M.home;
@@ -25985,7 +26038,7 @@ void main(){
     if (!jrEl){ jrEl = document.createElement("div"); jrEl.className = "bio-jr"; box.insertBefore(jrEl, simC.nextSibling); }
     const B = MK === "basics";
     jrEl.innerHTML = `<div class="bio-jr-h"><span class="mono">Naturalist’s Journal · ${B ? "basics of biology" : "mechanisms of evolution"}</span><i>Each entry is an experiment and a place where it can be seen in nature</i></div>
-      <div class="bio-jr-g">${MSET.map((M, i) => `<article class="bio-jr-c"><button class="bio-jr-ph" data-ji="${i}" data-hover style="${M.bg && MBG_OK.has(M.bg) ? `background-image:url('v/1aaee9189e/mbg/${M.bg}.webp')` : ""}"><b>${i + 1}</b></button>
+      <div class="bio-jr-g">${MSET.map((M, i) => `<article class="bio-jr-c"><button class="bio-jr-ph" data-ji="${i}" data-hover style="${M.bg && MBG_OK.has(M.bg) ? `background-image:url('v/acaf882dc1/mbg/${M.bg}.webp')` : ""}"><b>${i + 1}</b></button>
         <h5>${esc(M.nm)}</h5><p>${esc(M.place || M.sub)}</p><div><button data-ji="${i}" data-hover>Experiment ▸</button>${M.home ? `<button data-jh="${i}" data-hover>In the field ↗</button>` : ""}</div></article>`).join("")}</div>`;
     jrEl.querySelectorAll("[data-ji]").forEach(b => b.onclick = () => { mi = +b.dataset.ji; card(); });
     jrEl.querySelectorAll("[data-jh]").forEach(b => b.onclick = () => { mOrigin = null; goHome(MSET[+b.dataset.jh].home); });
@@ -26297,7 +26350,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
         sh.rotation.x = -Math.PI/2; sh.scale.set(w*.95, w*.22, 1); sh.position.set(I.X, PS.floor + .02, I.Z); sh.renderOrder = 999 + I.Z*10; sh.visible = false; scn.add(sh); I.shd = sh; }
     }
   }
-  const ZP = -4, PANO_BASE = "v/1aaee9189e/pano/";
+  const ZP = -4, PANO_BASE = "v/acaf882dc1/pano/";
   const WLV = new THREE.Vector3(); let wetSnd = 0, asm = 0;
   const RC = new THREE.Vector4(0, 0, 1, 1);   // прямоугольник картинки панорамы на её плоскости: x0, низ, ширина, высота — общий для всех спрайтов
   function sprite(I, wet, flatShadow){
@@ -26494,7 +26547,7 @@ void main(){ vec4 c = texture2D(uTex, vUv); float a = c.a*uA; if (a < 0.01) disc
     rend.setPixelRatio(DPR3); rend.setSize(W3, H3, false); lab.width = W3*DPR3; lab.height = H3*DPR3; cam.aspect = W3/Math.max(1, H3); cam.updateProjectionMatrix(); }
   function openB(target){
     if (!built) build(); open = bioOn = true; size(); artPreload();
-    if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "v/1aaee9189e/strata/") : null;
+    if (ST === undefined){ ST = typeof STRATA !== "undefined" ? STRATA.init(box, "v/acaf882dc1/strata/") : null;
       if (ST){ ST.cb.fossil = () => { if (BDET.on) BDET.fossil(); else if (lifeT < .5) reviveStone(); }; ST.cb.opened = () => hint(); ST.cb.closed = () => { life = lifeT = 0; hint(); Music.voice("bio:rock", false); }; } }
     if (target != null && target !== -2 && bmOn) bmLeave();
     const spE = typeof target === "string" && BIO_SP[target] ? BIO_ERAS.findIndex(e => e.sp && e.sp.includes(target)) : -1, n = spE >= 0 ? spE : typeof target === "string" ? BIO_ERAS.findIndex(e => e.id === target) : target;
@@ -26551,7 +26604,7 @@ function bioOfTree(id){
 // карта maps.webp: R — глубина (Depth Anything), G — листва (качается), B — небо. Лупа натуралиста, нырок сквозь масштабы,
 // солнце (день → закат → ночь), золотая схема Древа жизни на кроне. Шейдер маленький: на D3D11 собирается мгновенно.
 const BSC = (() => {
-  const BASE = "v/1aaee9189e/bsc/", AR = 2752/1536;
+  const BASE = "v/acaf882dc1/bsc/", AR = 2752/1536;
   const HOT = [
     { id:"leaf", u:.70, v:.105, r:.075, lv:0, chain:[
       { img:"lens_leaf_1", m:"basics:photo", t:"A leaf against the light", s:"≈5 cm", tx:"The palmate leaf of the ceiba. The veins are plumbing and support: water rises here from the soil 60 m up, pulled by evaporation from the leaves ●" },
@@ -27260,7 +27313,7 @@ const NAVI = (() => {
   function init(){
     inited = true; NAVM.prebuild();
     NAVM.themes(THEMES.map(t => { const on = new Set(t.span), link = Array(12).fill(0); t.span.forEach(i => { if (on.has((i + 1) % 12) && t.span.length > 1) link[i] = 1; }); (t.dash || []).forEach(i => link[i] = .5); return { on, link, c:t.c }; }));
-    new THREE.TextureLoader().load("v/1aaee9189e/maps/nav-atlas.webp", t => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; NAVM.sheet(t); eye.ok = true; menu.classList.add("nv-pics"); if (menuOpen) shown(true); });
+    new THREE.TextureLoader().load("v/acaf882dc1/maps/nav-atlas.webp", t => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; NAVM.sheet(t); eye.ok = true; menu.classList.add("nv-pics"); if (menuOpen) shown(true); });
   }
   // ---- вкладки ----
   const dotOf = (k, hr) => `<i class="nv-d${hr ? " here" : has(k) ? " seen" : ""}" ${hr ? 'title="you are here"' : has(k) ? 'title="you have been here"' : ""}></i>`;
@@ -27311,12 +27364,13 @@ const NAVI = (() => {
       { id:"lab", nm:"Experiments: the body as a universe", sub:"five interactives", th:23, go:X.lab.go, kids:T(TY.lab) },
       { id:"iz", nm:"The Underside", sub:"the second part of the site, without words", th:42, go:() => RT.go({ t:"iz" }), kids:[] },
       { id:"rt", nm:"Tours", sub:"ready-made tours", th:9, go:() => openRouteList(), kids:T(TY.rt) },
+      { id:"calm", nm:"Contemplation", sub:"the site leads the way, without text", th:0, go:() => CALM.open(), kids:[] },
       { id:"me", nm:"Start, practice, personal", sub:"title page, compass, breathing, diary", th:47, kids:["Title page · start of the site", "Path Compass", "The Eight-Stage Path", "My Astrolabe"].map(n => A.find(d => d.type === TY.ch && d.nm === n)) },
       { id:"ref", nm:"Reference and documents", sub:"how to use it, sources, rights", th:47, kids:T(TY.ref) } ];
     const cnt = g => g.act ? 1 : (g.kids || []).reduce((s, q) => s + cnt(q), 0); (function walk(L, p){ L.forEach((g, i) => { if (g.act) return; g.key = p + "/" + (g.id || i); g.n = cnt(g); walk(g.kids || [], g.key); }); })(sec, ""); toc.all = A.length; return toc.c = sec;
   }
   // раздел открытой главы — в оглавлении он отмечен “вы здесь”
-  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chRoutes:"rt", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
+  const CH = { chTime:"time", chTree:"tree", chBio:"bio", chThought:"th", chDims:"dm", chFly:"cos", chAtl:"cos", chScl:"cos", chLab:"lab", chRoutes:"rt", chCalm:"calm", chCompass:"me", chMine:"me", chPath:"me", chRef:"ref" };
   const chHere = () => { const c = document.querySelector(".chapter.open"); return c ? CH[c.id] || "" : ""; };
   function node(g, lv){
     if (g.act){ const c = g.ctx || "", hide = [TY.lv, TY.fly, TY.sky, TY.dm, TY.tr, TY.ev, TY.ref].includes(g.type) || ["Earth biome", "mechanism of evolution", "basics of biology"].includes(c); return row(g, hide ? "" : g.type === TY.bio && c.includes(" · ") ? c.split(" · ").slice(1).join(" · ") : c); }
@@ -27765,7 +27819,7 @@ function loop(now){
     tmpV.set(tmpN.z, 0, -tmpN.x); HP.pos.addScaledVector(tmpV, Math.sin(T*.12)*1.4*dE);
     P.pos.lerp(HP.pos, dE); P.tgt.lerp(HP.tgt, dE);
   }
-  if (!reduce && !coarse){ px += (nx - px)*.04; py += (ny - py)*.04; }
+  if (!reduce && (!coarse || CALM.on || Math.abs(px) + Math.abs(py) > .002)){ px += (nx - px)*.04; py += (ny - py)*.04; }
   MF.cam(P);   // v183: полёт к Луне — камера доворачивает на неё
   camera.position.copy(P.pos); camera.up.copy(P.up); camera.lookAt(P.tgt);
   camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); camUp.crossVectors(right, fwd).normalize();
@@ -28156,7 +28210,7 @@ function loop(now){
   // пересчитывается каждый кадр, и курсор с панорамой “тянутся”. На закрытие флаг снимается сразу, и кольцо
   // снова рисуется ещё до того, как глава погаснет. Поиск полупрозрачный — под ним кольцо рисуется как обычно
   coverT = bioOn || flyOn || atlOn || sclOn || labOn || timeOn || treeOn || thoughtOn || dimsOn || compassOn || mineOn || pathOpen || refOpen || menuOpen
-    || chRoutes.classList.contains("open") ? coverT + dt : 0;
+    || chRoutes.classList.contains("open") || CALM.list ? coverT + dt : 0;
   if (NAVI.frame(dt, T)){ CALI.hide(); IKIT.hide();                                  // v210: открыто меню-прибор
     const un = NAVI.under(); if (composer){ film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.24 - bloom.strength)*NAVM.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
     else { renderer.clear(); if (un) renderer.render(scene, camera); renderer.clearDepth(); renderer.render(nscene, ncam); }
@@ -28173,13 +28227,125 @@ function loop(now){
   else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }
+/* ---------- v222: “Созерцание” ----------
+   Сайт сам медленно ведёт по выбранному пути: без текста, с тихой музыкой. Любое касание останавливает — и человек остаётся там, на что смотрел.
+   Свои сцены не рисует: только переводит камеру теми же рычагами, что и рука, — target на кольце, depthT в погружении, — но плавно и медленно.
+   Соседние сцены одного погружения и соседние станции соединены полётом; остальные — через темноту (#calmVeil).
+   Сцена: { t, i | id, d | e, s — секунды покоя, sel — планета, trip — пролёт сквозь туманность }. */
+const CALM = (() => {
+  const J = (id, d, s, o) => ({ t:"j", id, d, s, ...(o || {}) }), A = (id, s, o) => ({ t:"atl", id, s, ...(o || {}) }), E = e => ({ t:"bio", e, s:42 });
+  const SETS = [
+    { id:"ring", nm:"Ring of stations", sub:"Twelve stations around the ring: from the One into the depth of the atom and back", L:Array.from({ length:12 }, (_, i) => ({ t:"s", i, s:20 })) },
+    { id:"in", nm:"Into yourself", sub:"One continuous dive: body, neurons, cell, DNA, atom, emptiness", L:[J("human", 4, 16), ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(d => J("human", d, 14)), J("g7", 0, 16), J("g7", 1, 14), J("g8", 0, 16), J("g8", 1, 13), J("g8", 2, 13), J("g9", 0, 16), J("g10", 0, 18), J("g11", 0, 24)] },
+    { id:"out", nm:"To the stars", sub:"Outward from the Earth: the Moon, planets, the Sun, the Galaxy, the web of the Universe", L:[J("earth", 0, 22), J("moon", 0, 22), J("jup", 0, 22), J("g4", 0, 14), J("g4", 0, 20, { sel:"sat" }), J("g4", 1, 24), J("g3", 1, 24), J("bh", 0, 18), J("bh", 2, 20), A("and", 26), J("g3", 0, 24), J("g2", 0, 28)] },
+    { id:"life", nm:"The living Earth", sub:"The stone opens — and an epoch comes to life behind it: from the first seas to the present day", L:["archean", "ediacaran", "cambrian", "devonian", "carboniferous", "jurassic", "cretaceous", "paleogene", "pleistocene", "now"].map(E) },
+    { id:"deep", nm:"Nebulae and shadows", sub:"Flights through clouds of gas, black holes and distant galaxies", L:[A("ori", 42, { trip:1 }), A("bet", 24), A("crab", 42, { trip:1 }), A("eht", 26), A("m16", 42, { trip:1 }), A("q3c", 24), A("ome", 26), A("and", 30)] },
+    { id:"sleep", nm:"Before sleep", sub:"Falling asleep, dreams, deep sleep — the quietest walk", L:[J("dream", 0, 44), J("dream", 1, 44), J("dream", 2, 44), J("dream", 3, 60)] }
+  ];
+  const TIN = 2.6, TOUT = 1.7, GL = 6.5, KEY = "cosmo-calm", O = { p:0, snd:1, br:0, loop:0, fs:0 };
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) for (const k in O) if (v[k] === 0 || v[k] === 1) O[k] = v[k]; } catch(e){}
+  const box = $("calm"), veil = $("calmVeil"), bar = $("calmDots"), ring = $("calmBr"), pill = $("calmPill"), ch = $("chCalm");
+  let on = false, S = null, i = 0, ph = "", t = 0, T = 0, hold = 0, gl = null, raf = 0, last = 0, vT = 0, v = 0, act = 0, sndWe = false, fsWe = false, lock = null, tP = 0, tA = 0, went = 0, dvT = 0;
+  const pace = () => O.p ? 1.8 : 1, e5 = x => x*x*x*(x*(6*x - 15) + 10);
+  const len = s => { let a = 0; s.L.forEach((q, k) => { a += q.s*pace(); if (k) a += link(s.L[k - 1], q) ? GL : TIN + TOUT + 1.5; }); return a; };
+  // между сценами можно пролететь: 1 — по кольцу, 2 — внутри погружения, 3 — в следующее погружение сквозь последний слой
+  function link(a, b){
+    if (reduce || !a || !b || a.t !== b.t) return 0; if (a.t === "s") return b.i > a.i ? 1 : 0;
+    if (a.t !== "j" || a.sel || b.sel) return 0; if (a.id === b.id) return 2;
+    const N = JOURNEYS[a.id]; return b.d === 0 && a.d === N.levels().length - 1 && N.next() === b.id ? 3 : 0;
+  }
+  // мы на месте b и сцена успокоилась
+  const there = b => b.t === "s" ? !locked() && Math.abs(pos - target) < .01 && stopOf(mod(Math.round(pos), 14)).st === b.i
+    : b.t === "j" ? humanOpen && jId === b.id && !tr && !zm && hm > .96 && Math.abs(depth - b.d) < .03
+    : b.t === "atl" ? ATL.on && ATL.id === b.id && t > 1.4 : b.t === "bio" ? BIO.on && t > 1.6 && (chBio.classList.contains("bio-strata") || t > 9) : true;
+  function put(b){
+    went = performance.now(); NAV_SKIP = true;
+    try { if (typeof solarOn === "function" && solarOn() && SOLAR.sel >= 0) solarSelect(-1);
+      if (b.t === "s"){ closeChapters(); surface(); goTo(b.i); if (reduce || v > .9){ pos = target; } } else RT.go({ ...b, now:true }); } catch(e){ console.warn("[calm]", e); }
+    finally { NAV_SKIP = false; }
+  }
+  function to(p){ ph = p; t = 0; }
+  function show(k){ i = k; act = 0; bar.querySelectorAll("i").forEach((d, q) => { d.className = q < i ? "p" : q === i ? "c" : ""; }); }
+  // к сцене k: полётом, если она соседняя, иначе через темноту
+  function next(k){
+    const a = S.L[i], b = S.L[k], m = k === i + 1 && ph === "hold" ? link(a, b) : 0; show(k);
+    if (m){ gl = m === 1 ? { m, a:Math.round(target), b:Math.round(target) + uOfStation(b.i) - uOfStation(a.i) } : { m, a:a.d, b:m === 2 ? b.d : DMAX }; gl.T = m === 1 ? GL*(.4 + .75*(gl.b - gl.a)) : m === 3 ? GL*.8 : GL*Math.max(1, Math.abs(gl.b - gl.a)*.8); to("glide"); }
+    else { gl = null; to("out"); }
+  }
+  function tick(now){
+    raf = on ? requestAnimationFrame(tick) : 0; if (!on) return; const dt = Math.min(.1, (now - last)/1000 || 0); last = now; t += dt; T += dt;
+    const b = S.L[i]; vT = ph === "out" || ph === "load" ? 1 : 0; v = clamp(v + (vT ? dt/TOUT : -dt/TIN), 0, 1); veil.style.opacity = (v*v*(3 - 2*v)).toFixed(3);
+    // камера чуть дышит, будто её держит спокойная рука
+    if (!reduce){ nx = Math.sin(T*.11)*1.05 + Math.sin(T*.067 + 1)*.45; ny = Math.sin(T*.083 + 2)*.8; }
+    if (ph === "out"){ if (v >= 1){ put(b); to("load"); } }
+    else if (ph === "load"){ if (t > 1.2 && there(b) || t > 14) hold0(b); }
+    else if (ph === "glide"){
+      const f = e5(Math.min(1, t/gl.T)), x = gl.a + (gl.b - gl.a)*f;
+      if (gl.m === 1){ target = x; travel = false; lastInput = now; }
+      else if (gl.m === 2 || !(tr || zm) && jId !== b.id){ depthT = Math.min(x, DMAX); lastDepthInput = now; }
+      if (t >= gl.T){ if (gl.m === 1) target = Math.round(gl.b); else if (gl.m === 2) depthT = gl.b; if (there(b)) hold0(b); else if (t > gl.T + 16){ to("out"); } }
+    }
+    else if (ph === "hold"){
+      if (b.t === "bio" && !act && t > 7*Math.sqrt(pace())){ act = 1; BIO.dbg.revive(); }
+      if (b.trip && !act){ act = 1; if (!reduce) ATL.trip(); }
+      if (b.sel && !act && t > .1){ act = 1; const k = PLN.findIndex(p => p.k === b.sel); if (k >= 0) solarSelect(k); }
+      if (t >= hold){ if (i < S.L.length - 1) next(i + 1); else if (O.loop) next(0); else stop(true); }
+    }
+  }
+  function hold0(b){ hold = b.trip ? b.s : b.s*pace(); act = 0; to("hold"); if (b.t === "atl" || b.t === "bio") say(b); }
+  function say(b){ const n = b.t === "bio" ? (BIO_ERAS.find(q => q.id === b.e) || {}).nm : (ATL_OBJ.find(q => q.id === b.id) || {}).nm; if (n) BARE.say(n); }
+  async function awake(){ try { if (on && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch(e){ lock = null; } }
+  function wake(ms){ box.classList.add("aw"); clearTimeout(tA); tA = setTimeout(() => box.classList.remove("aw"), ms || 2600); }
+  function start(id, k){
+    const s = SETS.find(q => q.id === id); if (!s || on) return; S = s; on = true; T = 0; clearTimeout(tP); pill.classList.remove("on"); pill.hidden = true; RT.stop();
+    if (O.fs && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().then(() => { if (on) fsWe = true; else document.exitFullscreen().catch(() => {}); }).catch(() => {});
+    const sb = $("sound"); sndWe = false; if (O.snd && sb.getAttribute("aria-pressed") !== "true"){ sb.click(); sndWe = true; }
+    toggleMenu(false); box.hidden = false; document.body.classList.add("calm-on"); box.classList.toggle("br", !!O.br); bar.innerHTML = S.L.map(() => "<i></i>").join("");
+    veil.style.opacity = "0"; v = 0; show(k || 0); ph = ""; to("out"); BARE.set(true); wake(5200); awake(); $("calmStop").focus({ preventScroll:true });
+    last = performance.now(); if (!raf) raf = requestAnimationFrame(tick);
+  }
+  // конец или касание: темнота уходит, возвращаются надписи — человек остаётся на том, что видел
+  function stop(done){
+    if (!on) return; on = false; const k = i, s = S; document.body.classList.remove("calm-on"); box.classList.remove("aw"); clearTimeout(tA);
+    if (ph === "out" || ph === "load"){ if (ph === "out" && v < 1 && k) show(k - 1); }
+    veil.style.transition = "opacity .9s"; veil.style.opacity = "0"; setTimeout(() => { veil.style.transition = ""; if (!on) box.hidden = true; }, 950);
+    if (gl && ph === "glide" && gl.m === 1){ target = Math.round(target); lastInput = performance.now(); }
+    if (sndWe && $("sound").getAttribute("aria-pressed") === "true") $("sound").click(); sndWe = false; nx = ny = 0;
+    if (lock){ lock.release().catch(() => {}); lock = null; } if (fsWe && document.fullscreenElement) document.exitFullscreen().catch(() => {}); fsWe = false;
+    BARE.set(false); if (ATL.on) ATL.trip(true);
+    pill.innerHTML = `<span>${esc(done ? "Contemplation is over" : "Contemplation stopped")}</span><b>${esc(done ? "Once more" : "Continue")}</b>`; pill.onclick = () => { pill.classList.remove("on"); start(s.id, done ? 0 : k); };
+    pill.hidden = false; requestAnimationFrame(() => pill.classList.add("on")); clearTimeout(tP); tP = setTimeout(() => { pill.classList.remove("on"); setTimeout(() => { if (!on) pill.hidden = true; }, 600); }, 14000);
+  }
+  // касание, колесо и клавиши принимает прозрачный лист поверх сайта: до сцены они не доходят
+  let down = 0; const eat = e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
+  box.addEventListener("pointerdown", e => { eat(e); down = 1; }); box.addEventListener("click", e => { eat(e); down = 0; stop(); });
+  box.addEventListener("wheel", e => { eat(e); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) > 3) stop(); }, { passive:false }); box.addEventListener("touchmove", eat, { passive:false }); box.addEventListener("touchend", e => { if (down){ eat(e); down = 0; stop(); } }, { passive:false });
+  let mv = null; box.addEventListener("pointermove", e => { if (mv && Math.hypot(e.clientX - mv[0], e.clientY - mv[1]) > 4) wake(); mv = [e.clientX, e.clientY]; });
+  KEYS.calm = e => { if (!on || e.ctrlKey || e.metaKey || e.altKey || /^(Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key)) return; e.stopImmediatePropagation(); e.preventDefault();
+    if (e.key === "ArrowRight" && i < S.L.length - 1){ if (ph === "hold" || ph === "glide"){ ph = ""; next(i + 1); } wake(); return; } if (e.key === "ArrowLeft" && i > 0){ if (ph === "hold" || ph === "glide"){ ph = ""; next(i - 1); } wake(); return; } stop(); };
+  document.addEventListener("fullscreenchange", () => { if (on && fsWe && !document.fullscreenElement){ fsWe = false; stop(); } }); document.addEventListener("visibilitychange", () => { last = performance.now(); if (on && !document.hidden) awake(); });
+  // ---- выбор прогулки ----
+  const OPT = [["p", "Slower"], ["snd", "Music"], ["br", "Breathing circle"], ["loop", "Loop"], ["fs", "Full screen"]].filter(o => o[0] !== "fs" || document.fullscreenEnabled);
+  function cards(){
+    $("calmOpt").innerHTML = OPT.map(([k, n]) => `<button class="tm-tog" data-k="${k}" aria-pressed="${!!O[k]}" data-hover>${esc(n)}</button>`).join("");
+    $("calmOpt").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k; O[k] = O[k] ? 0 : 1; b.setAttribute("aria-pressed", String(!!O[k])); try { localStorage.setItem(KEY, JSON.stringify(O)); } catch(e){} if (k === "p") mins(); });
+    $("calmList").innerHTML = SETS.map(s => `<button class="rt-card cm-card" data-r="${s.id}" data-hover><img src="v/acaf882dc1/calm/${s.id}.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><b>${esc(s.nm)}</b><span>${esc(s.sub)}</span><i class="mono"></i></button>`).join("");
+    $("calmList").querySelectorAll("[data-r]").forEach(b => b.onclick = () => start(b.dataset.r)); mins();
+  }
+  function mins(){ $("calmList").querySelectorAll("[data-r]").forEach((b, k) => { const m = Math.max(1, Math.round(len(SETS[k])/60)); b.lastChild.textContent = `≈ ${m} min`; }); }
+  function open(){ closeChapters(); toggleMenu(false); surface(); cards(); ch.classList.add("open"); ch.setAttribute("aria-hidden", "false"); $("calmClose").focus({ preventScroll:true }); }
+  function close(){ ch.classList.remove("open"); ch.setAttribute("aria-hidden", "true"); }
+  $("calmClose").onclick = close; $("toCalm").onclick = open; $("mCalm").onclick = open; $("rtCalm").onclick = open;
+  return { open, close, start, stop, sets:SETS, get on(){ return on; }, get list(){ return ch.classList.contains("open"); }, dbg:{ get st(){ return { id:S && S.id, i, ph, t:+t.toFixed(1), hold, v:+v.toFixed(2), n:S ? S.L.length : 0 }; }, len, link, cut(){ if (ph === "hold") t = hold; } } };
+})();
+function closeCalm(){ CALM.close(); }
 // v181: адреса мест. Где мы — пишется в адрес после “#”: #/j/earth/4 (слой станции), #/j/earth/9?br=litho (ветка),
 // #/bio?bm=2 (биом), #/cal/66000000 (календарь), #/tree/<id>, #/th/<id>, #/dm/3, #/s/5 (станция на кольце), #/in/5 (текст станции).
 // Ссылкой можно поделиться; кнопка “Назад” браузера и жест “назад” на телефоне ходят по местам, а не уводят с сайта.
 // Новое место (другая глава, станция-погружение, кольцо) — новая запись истории; смена слоя или события внутри — замена записи.
 // Адрес разбирается строго: только известные виды мест, ключи и значения из списков сайта — иначе адрес игнорируется.
 const NAVH = (() => {
-  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], iz:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"] };
+  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], calm:[], iz:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"] };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ID = v => typeof v === "string" && /^[\w>.-]{1,48}$/.test(v) && !(v in Object.prototype);
   const INT = (v, a, b) => { const n = Number(v); return v !== "" && Number.isInteger(n) && n >= a && n <= b ? n : null; };
@@ -28190,6 +28356,7 @@ const NAVH = (() => {
     if (CP.on) return { t:"compass" };
     if (MINE.on) return { t:"mine" };
     if (chRoutes.classList.contains("open")) return { t:"routes" };
+    if (CALM.list) return { t:"calm" };
     if (refOpen){ const b = document.querySelector(".reftab.on"); return { t:"ref", tab: b ? b.dataset.tab : "guide" }; }
     const o = navHere();
     if (o){ const r = {}; for (const k in o) if (k !== "k" && k !== "nm" && o[k] != null) r[k] = o[k];
@@ -28231,7 +28398,7 @@ const NAVH = (() => {
     else if (t === "scl"){ if (o.m != null){ if (!["size", "radio"].includes(o.m)) return null; r.m = o.m; } }
     else if (t === "atl"){ if (o.id != null){ if (!ID(o.id) || ATL.idx(o.id) < 0) return null; r.id = o.id; } }
     else if (t === "sky"){ if (o.d != null){ if (!ID(o.d) || o.d !== "born" && FLY.idx(o.d) < 0) return null; r.d = o.d; } }
-    else if (!["path", "compass", "mine", "routes", "iz"].includes(t)) return null;
+    else if (!["path", "compass", "mine", "routes", "calm", "iz"].includes(t)) return null;
     return r;
   }
   function dec(h){
@@ -28258,7 +28425,7 @@ const NAVH = (() => {
     if (!force){ if (h !== cand){ cand = h; candN = 0; return; } if (++candN < 1) return; }   // место устоялось ≈0,7 с — без промежуточных кадров переходов
     if (h !== kept){ kept = h; AGAIN.keep(o, h); }
     if (h === lastH) return;
-    const push = !softNext && kind(h) !== kind(lastH);
+    const push = !CALM.on && !softNext && kind(h) !== kind(lastH);
     softNext = false; lastH = h; write(h, push);
   }
   function apply(o){
@@ -28277,6 +28444,7 @@ const NAVH = (() => {
       else if (o.t === "compass") openCompass();
       else if (o.t === "mine") openMine();
       else if (o.t === "routes") openRouteList();
+      else if (o.t === "calm") CALM.open();
       else if (o.t === "iz") RT.go({ t:"j", id:"bh", d:0, now:true });   // в Изнанку по ссылке не бросаем: вспышки — только по собственному шагу
       else RT.go(Object.assign({ now:true }, o));
     } catch(e){ console.warn("[nav]", e); }

@@ -4,7 +4,7 @@
 // Новое место (другая глава, станция-погружение, кольцо) — новая запись истории; смена слоя или события внутри — замена записи.
 // Адрес разбирается строго: только известные виды мест, ключи и значения из списков сайта — иначе адрес игнорируется.
 const NAVH = (() => {
-  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], iz:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"] };
+  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], calm:[], iz:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"] };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ID = v => typeof v === "string" && /^[\w>.-]{1,48}$/.test(v) && !(v in Object.prototype);
   const INT = (v, a, b) => { const n = Number(v); return v !== "" && Number.isInteger(n) && n >= a && n <= b ? n : null; };
@@ -15,6 +15,7 @@ const NAVH = (() => {
     if (CP.on) return { t:"compass" };
     if (MINE.on) return { t:"mine" };
     if (chRoutes.classList.contains("open")) return { t:"routes" };
+    if (CALM.list) return { t:"calm" };
     if (refOpen){ const b = document.querySelector(".reftab.on"); return { t:"ref", tab: b ? b.dataset.tab : "guide" }; }
     const o = navHere();
     if (o){ const r = {}; for (const k in o) if (k !== "k" && k !== "nm" && o[k] != null) r[k] = o[k];
@@ -56,7 +57,7 @@ const NAVH = (() => {
     else if (t === "scl"){ if (o.m != null){ if (!["size", "radio"].includes(o.m)) return null; r.m = o.m; } }
     else if (t === "atl"){ if (o.id != null){ if (!ID(o.id) || ATL.idx(o.id) < 0) return null; r.id = o.id; } }
     else if (t === "sky"){ if (o.d != null){ if (!ID(o.d) || o.d !== "born" && FLY.idx(o.d) < 0) return null; r.d = o.d; } }
-    else if (!["path", "compass", "mine", "routes", "iz"].includes(t)) return null;
+    else if (!["path", "compass", "mine", "routes", "calm", "iz"].includes(t)) return null;
     return r;
   }
   function dec(h){
@@ -83,7 +84,7 @@ const NAVH = (() => {
     if (!force){ if (h !== cand){ cand = h; candN = 0; return; } if (++candN < 1) return; }   // место устоялось ≈0,7 с — без промежуточных кадров переходов
     if (h !== kept){ kept = h; AGAIN.keep(o, h); }
     if (h === lastH) return;
-    const push = !softNext && kind(h) !== kind(lastH);
+    const push = !CALM.on && !softNext && kind(h) !== kind(lastH);
     softNext = false; lastH = h; write(h, push);
   }
   function apply(o){
@@ -102,6 +103,7 @@ const NAVH = (() => {
       else if (o.t === "compass") openCompass();
       else if (o.t === "mine") openMine();
       else if (o.t === "routes") openRouteList();
+      else if (o.t === "calm") CALM.open();
       else if (o.t === "iz") RT.go({ t:"j", id:"bh", d:0, now:true });   // в Изнанку по ссылке не бросаем: вспышки — только по собственному шагу
       else RT.go(Object.assign({ now:true }, o));
     } catch(e){ console.warn("[nav]", e); }

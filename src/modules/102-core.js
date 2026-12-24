@@ -83,6 +83,8 @@ const FIT_Y = .80, FIT_R = .93, FIT_L = .44;   // допустимые гран�
 const TAU = Math.PI*2, N = 12, NS_STOPS = 14;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer: coarse)").matches;
+// v222: первые в очереди на клавиши — раньше всех глав (созерцание останавливается любой клавишей, глава под ним не закрывается)
+const KEYS = {}; addEventListener("keydown", e => { for (const k in KEYS) KEYS[k](e); }, true);
 const mobile = innerWidth < 760;
 const Q = mobile ? 0.5 : 1;
 const $ = id => document.getElementById(id);

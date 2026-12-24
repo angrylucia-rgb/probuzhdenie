@@ -137,7 +137,7 @@ function loop(now){
     tmpV.set(tmpN.z, 0, -tmpN.x); HP.pos.addScaledVector(tmpV, Math.sin(T*.12)*1.4*dE);
     P.pos.lerp(HP.pos, dE); P.tgt.lerp(HP.tgt, dE);
   }
-  if (!reduce && !coarse){ px += (nx - px)*.04; py += (ny - py)*.04; }
+  if (!reduce && (!coarse || CALM.on || Math.abs(px) + Math.abs(py) > .002)){ px += (nx - px)*.04; py += (ny - py)*.04; }
   MF.cam(P);   // v183: полёт к Луне — камера доворачивает на неё
   camera.position.copy(P.pos); camera.up.copy(P.up); camera.lookAt(P.tgt);
   camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); camUp.crossVectors(right, fwd).normalize();
@@ -528,7 +528,7 @@ function loop(now){
   // пересчитывается каждый кадр, и курсор с панорамой «тянутся». На закрытие флаг снимается сразу, и кольцо
   // снова рисуется ещё до того, как глава погаснет. Поиск полупрозрачный — под ним кольцо рисуется как обычно
   coverT = bioOn || flyOn || atlOn || sclOn || labOn || timeOn || treeOn || thoughtOn || dimsOn || compassOn || mineOn || pathOpen || refOpen || menuOpen
-    || chRoutes.classList.contains("open") ? coverT + dt : 0;
+    || chRoutes.classList.contains("open") || CALM.list ? coverT + dt : 0;
   if (NAVI.frame(dt, T)){ CALI.hide(); IKIT.hide();                                  // v210: открыто меню-прибор
     const un = NAVI.under(); if (composer){ film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.24 - bloom.strength)*NAVM.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
     else { renderer.clear(); if (un) renderer.render(scene, camera); renderer.clearDepth(); renderer.render(nscene, ncam); }
