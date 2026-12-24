@@ -11,8 +11,8 @@ const TERMS = (() => {
     t.innerHTML = `<div>Пользуясь сайтом, вы принимаете <b>Пользовательское соглашение</b> и <b>отказ от ответственности</b>. Материалы — для ознакомления; практики не заменяют помощь врача. Есть вспышки света. Персональные данные не собираются. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>Принимаю</button><button type="button" class="tb-read" data-hover>Читать условия</button></div>`;
     document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on"));
     // интерфейс внизу приподнимается на высоту плашки: под ней ничего не прячется
-    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && t.classList.contains("on") ? t.offsetHeight + "px" : "0px"); for (const ms of [60, 600, 2500]) setTimeout(fit, ms); addEventListener("resize", fit);
-    t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); fit(); setTimeout(() => t.remove(), 450); done(); };
+    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && !t._off ? t.offsetHeight + "px" : "0px"); setTimeout(fit, 60); addEventListener("resize", fit);
+    t.querySelector(".tb-ok").onclick = () => { t._off = true; t.classList.remove("on"); fit(); setTimeout(() => t.remove(), 450); done(); };
     t.querySelector(".tb-read").onclick = () => openLegal("lg-terms");
   }, 2500);
   return { after, get ok(){ return ok; }, accept: done };
