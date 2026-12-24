@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-u1poBQ23USMmiVywjcKRlFihWuGOBT/N5emb2hgIZg8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-k7+fDtEyJB6Zk44fyvzqECJtEcEvtntwTa/0lauGy10='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -12850,7 +12850,7 @@ const TERMS = (() => {
     t.innerHTML = `<div>By using the site you accept the <b>Terms of Use</b> and the <b>disclaimer</b>. The material is for information only; the practices do not replace medical care. Contains flashes of light. No personal data is collected. 12+</div><div class="tb-row"><button type="button" class="tb-ok" data-hover>I accept</button><button type="button" class="tb-read" data-hover>Read the terms</button></div>`;
     document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on"));
     // интерфейс внизу приподнимается на высоту плашки: под ней ничего не прячется
-    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && t.classList.contains("on") ? t.offsetHeight + "px" : "0px"); setTimeout(fit, 60); addEventListener("resize", fit);
+    const fit = () => document.documentElement.style.setProperty("--tb", t.isConnected && t.classList.contains("on") ? t.offsetHeight + "px" : "0px"); for (const ms of [60, 600, 2500]) setTimeout(fit, ms); addEventListener("resize", fit);
     t.querySelector(".tb-ok").onclick = () => { t.classList.remove("on"); fit(); setTimeout(() => t.remove(), 450); done(); };
     t.querySelector(".tb-read").onclick = () => openLegal("lg-terms");
   }, 2500);
