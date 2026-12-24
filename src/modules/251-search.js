@@ -55,6 +55,8 @@ const SRCH = (() => {
     LAB_X.forEach(o => add(TY.lab, o.nm, o.sub, o.sci.join(" "), () => RT.go({ t:"lab", id: o.id }), "lab:" + o.id, null, 6));
     add(TY.ch, "Обсерватория", "глубокий космос · события, чужое небо, законы", "созвездие созвездия звёзды небо ночь глубина расстояние орион медведица ковш обсерватория наблюдение", () => RT.go({ t:"obs" }));
     OBS_CON.forEach(o => add(TY.obs, "Созвездие в глубину: " + o.nm, o.sub, o.sci.join(" ") + " " + OBS_FIG[o.id].map(s => s[0]).join(" "), () => RT.go({ t:"obs", m:"con", id:o.id }), "obs:con:" + o.id));
+    OBS_W.forEach(o => add(TY.obs, "Чужое небо: " + o.nm, o.sub, o.lead + " " + o.sci.join(" "), () => RT.go({ t:"obs", m:"sky", id:o.id }), "obs:sky:" + o.id));
+    [[OBS_FALL, "fall", "Падение в чёрную дыру: "], [OBS_TDE, "tde", "Разорванная звезда: "], [OBS_KN, "kn", "Рождение золота: "], [OBS_LENS, "lens", "Гравитационная линза: "], [OBS_GR, "grav", "Гравитация в руках: "], [OBS_HOR, "hor", "Горизонт расширения: "]].forEach(([L, m, t]) => L.forEach(o => add(TY.obs, t + o.nm, o.sub, o.lead + " " + o.sci.join(" "), () => RT.go({ t:"obs", m, id:o.id }), "obs:" + m + ":" + o.id)));
     OBS_GW.forEach(o => add(TY.obs, "Слияние чёрных дыр: " + o.nm, o.sub, "гравитационные волны рябь пространство чирп ligo " + o.lead + " " + o.sci.join(" "), () => RT.go({ t:"obs", m:"gw", id:o.id }), "obs:gw:" + o.id));
     add(TY.ch, "Размеры", "глубокий космос · от Луны до TON 618", "размер радиус звезда солнце юпитер бетельгейзе стивенсон сверхгигант сравнение масштаб", () => RT.go({ t:"scl", m:"size" }));
     add(TY.ch, "Наш радиопузырь", "глубокий космос · куда долетели наши сигналы", "радио сигнал послание аресибо пузырь тишина ферми инопланетяне seti", () => RT.go({ t:"scl", m:"radio" }));

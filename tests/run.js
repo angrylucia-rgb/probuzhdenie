@@ -436,12 +436,40 @@ test('obs', async () => {      // v224: «Обсерватория» — соз�
   await p.evaluate(() => document.getElementById('obS').click()); await p.waitForFunction(() => [...document.querySelectorAll('.ob-l span')].some(b => /123 св\. лет/.test(b.textContent)) && document.getElementById('obS').getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });
   await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 100; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /через 100.000 лет/.test(document.getElementById('obV').textContent), null, { timeout: 30000 });
   const bx = await p.locator('#obsCv').boundingBox(); await p.mouse.dblclick(bx.width*.7, bx.height*.4); await p.waitForFunction(() => document.getElementById('obE').getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });   // двойное нажатие — вид с Земли
-  await p.evaluate(() => document.querySelector('#obsModes [data-m=gw]').click()); s = await until(p, s => s.h === '#/obs/gw/gw250114', 20000); ok(s.h === '#/obs/gw/gw250114', 'адрес слияния: ' + s.h);
+  await p.evaluate(() => document.querySelector('#obsModes [data-h=ev]').click()); s = await until(p, s => s.h === '#/obs/gw/gw250114', 20000); ok(s.h === '#/obs/gw/gw250114', 'адрес слияния: ' + s.h);
   await p.waitForFunction(() => /До слияния 0,\d+ с/.test(document.getElementById('obH').textContent), null, { timeout: 60000 }); ok(/240.000 → 370.000/.test(await p.locator('#obsCard').innerText()), 'площадь горизонтов');
   await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 1000; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /Новая дыра/.test(document.getElementById('obH').textContent), null, { timeout: 60000 });
   await p.evaluate(() => document.getElementById('obM').click()); await sleep(1500); await p.evaluate(() => document.getElementById('obM').click());
   await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 300; r.dispatchEvent(new Event('input')); }); await sleep(3000); ok((await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length > 150000, 'дыры не нарисованы');
   await p.keyboard.press('Escape'); s = await until(p, s => !s.open.length, 15000); ok(!s.open.length, 'глава не закрылась'); clean(p); await p.done(); });
+
+test('obsky', async () => {      // v225: «Чужое небо» — девять миров
+  const p = await page(); await p.goto(B + '/#/obs/sky/enc'); await ready(p); let s = await until(p, s => s.open.includes('chObs'), 60000); ok(s.h === '#/obs/sky/enc', 'адрес мира: ' + s.h);
+  await p.waitForFunction(() => /Гейзеры под Сатурном/.test(document.getElementById('obsCard').innerText) && document.querySelectorAll('#obsList .at-c').length === 9 && /\S/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await sleep(3000);
+  ok((await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length > 60000, 'мир не нарисован');
+  for (const [i, h, re] of [[3, 'mars', /Земля — вечерняя звезда/], [0, 'moon', /полная фаза/]]){
+    await p.evaluate(i => document.querySelectorAll('#obsList .at-c')[i].click(), i); s = await until(p, s => s.h === '#/obs/sky/' + h, 20000); ok(s.h === '#/obs/sky/' + h, 'адрес: ' + s.h);
+    await p.evaluate(v => { const r = document.getElementById('obT'); r.value = v; r.dispatchEvent(new Event('input')); }, h === 'mars' ? 950 : 500); await p.waitForFunction(q => new RegExp(q).test(document.getElementById('obV').textContent), re.source, { timeout: 60000 }); }
+  await p.keyboard.press('Escape'); s = await until(p, s => !s.open.length, 15000); ok(!s.open.length, 'глава не закрылась'); clean(p); await p.done(); });
+
+test('obsev', async () => {      // v225: события — падение, разорванная звезда, килоновая
+  const p = await page(); await p.goto(B + '/#/obs/fall/hov'); await ready(p); await until(p, s => s.open.includes('chObs'), 60000);
+  await p.waitForFunction(() => /Минута здесь/.test(document.getElementById('obV').textContent) && document.getElementById('obD').textContent === 'Стрелец A*', null, { timeout: 60000 }); await p.evaluate(() => document.getElementById('obD').click()); await p.waitForFunction(() => document.getElementById('obD').textContent === 'M87*', null, { timeout: 30000 });
+  await p.evaluate(() => document.getElementById('obF').click()); let s = await until(p, s => s.h === '#/obs/fall/in', 20000); ok(s.h === '#/obs/fall/in', 'отпустить двигатель: ' + s.h); await p.waitForFunction(() => /До горизонта/.test(document.getElementById('obV').textContent), null, { timeout: 60000 });
+  await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 1000; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => !document.getElementById('obI').hidden, null, { timeout: 60000 });
+  await p.evaluate(() => document.querySelectorAll('#obsList .at-c')[0].click()); await p.waitForFunction(() => /Часы зонда/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await sleep(2500); ok((await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length > 90000, 'дыра не нарисована');
+  await p.evaluate(() => document.querySelector('#obsSubs [data-m=tde]').click()); s = await until(p, s => s.h === '#/obs/tde/full', 20000); ok(s.h === '#/obs/tde/full', 'адрес разрыва: ' + s.h); await p.waitForFunction(() => /Прилив вытягивает|стала лентой/.test(document.getElementById('obV').textContent), null, { timeout: 90000 });
+  await p.evaluate(() => document.querySelector('#obsSubs [data-m=kn]').click()); await p.waitForFunction(() => /До слияния .* Гц/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 900; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /Прошло .*сут/.test(document.getElementById('obV').textContent), null, { timeout: 60000 });
+  clean(p); await p.done(); });
+
+test('obslaw', async () => {      // v225: законы — линза, гравитация, горизонт
+  const p = await page(); await p.goto(B + '/#/obs/lens/ring'); await ready(p); await until(p, s => s.open.includes('chObs'), 60000); await p.waitForFunction(() => /радиус кольца 2/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await sleep(2500);
+  await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 1290; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => /трлн солнц · радиус кольца 5,/.test(document.getElementById('obV').textContent), null, { timeout: 30000 });
+  await p.evaluate(() => document.getElementById('obE').click()); await p.waitForFunction(() => /Без линзы/.test(document.getElementById('obV').textContent), null, { timeout: 30000 });
+  await p.evaluate(() => document.querySelector('#obsSubs [data-m=grav]').click()); let s = await until(p, s => s.h === '#/obs/grav/throw', 20000); ok(s.h === '#/obs/grav/throw', 'адрес: ' + s.h); await p.waitForFunction(() => /планет 2/.test(document.getElementById('obV').textContent), null, { timeout: 60000 });
+  const b = await p.locator('#obsCv').boundingBox(); await p.mouse.move(b.width*.82, b.height*.30); await p.mouse.down(); await p.mouse.move(b.width*.82 + 20, b.height*.30 - 12); await p.mouse.move(b.width*.82 + 60, b.height*.30 - 34); await p.waitForFunction(() => /побег/.test(document.getElementById('obV').textContent), null, { timeout: 30000 }); await p.mouse.up(); await p.waitForFunction(() => /планет 3/.test(document.getElementById('obV').textContent), null, { timeout: 30000 });
+  await p.evaluate(() => document.querySelector('#obsSubs [data-m=hor]').click()); await p.waitForFunction(() => /горизонт событий/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await p.evaluate(() => document.querySelectorAll('#obsList .at-c')[1].click()); await p.waitForFunction(() => /горизонта событий нет/.test(document.getElementById('obV').textContent), null, { timeout: 60000 });
+  clean(p); await p.done(); });
 
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
@@ -603,7 +631,7 @@ test('instruments', async () => {
 test('calm', async () => {
   const p = await page(); await p.goto(B + '/#/calm'); await ready(p); await p.waitForFunction(() => document.getElementById('chCalm').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500);
   const E = f => p.evaluate(f), cur = () => E(() => [...document.querySelectorAll('#calmDots i')].findIndex(x => x.className === 'c')), clear = () => p.waitForFunction(() => document.getElementById('calmVeil').style.opacity === '0', null, { timeout: 90000 });
-  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 6 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
+  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 8 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
   await tap(p, '#calmOpt [data-k="snd"]'); ok(await p.getAttribute('#calmOpt [data-k="snd"]', 'aria-pressed') === 'false', 'настройка музыки не переключилась');
   // кольцо: первая станция, стрелка — к следующей; истории браузера прогулка не засоряет
   const h0 = await E(() => history.length); await tap(p, '.cm-card[data-r="ring"]'); await p.waitForFunction(() => document.body.classList.contains('calm-on') && document.body.classList.contains('bare'), null, { timeout: 15000 });

@@ -24,11 +24,12 @@ const SHC = (() => {
     function hold(P){ if (pend.has(P.program)) return; const own = P.getUniforms; pend.set(P.program, { P, own, M:new Set() }); P.getUniforms = () => { if (!inJob) early(P.program); return own(); }; }
     function early(p){ const e = pend.get(p); if (!e) return; fill(p); e.M.forEach(wire); }
     // программа готова: читаем её настоящие переменные в тот же объект, который уже держит three
-    function fill(p){ const e = pend.get(p); if (!e) return; pend.delete(p); e.P.getUniforms = e.own; if (!par.call(gl, p, LS) && !gl.isContextLost()) console.error("THREE.WebGLProgram: shader error (parallel): " + log.call(gl, p) + (gl.getAttachedShaders(p) || []).map(s => X.getShaderInfoLog.call(gl, s)).join("\n")); const U = e.own(), N = new U.constructor(gl, p); U.seq = N.seq; U.map = N.map; }
+    function fill(p){ const e = pend.get(p); if (!e) return; pend.delete(p); if (e.P.program !== p) return;       // сцену закрыли раньше, чем программа собралась
+      e.P.getUniforms = e.own; if (!par.call(gl, p, LS) && !gl.isContextLost()) console.error("THREE.WebGLProgram: shader error (parallel): " + log.call(gl, p) + (gl.getAttachedShaders(p) || []).map(s => X.getShaderInfoLog.call(gl, s)).join("\n")); const U = e.own(), N = new U.constructor(gl, p); U.seq = N.seq; U.map = N.map; }
     function wire(m){ const mp = R.properties.get(m); if (mp.currentProgram && !pend.has(mp.currentProgram.program)){ const U = mp.currentProgram.getUniforms(); mp.uniformsList = U.constructor.seqWithValue(U.seq, mp.uniforms); } }
     const J = { ready:false, get k(){ return n ? (i + j)/n : 1; }, n:Q.length,
       step(ms, force){ if (J.ready) return true; const t0 = performance.now(), lim = ms || 6;
-        while (i < Q.length){ if (!force && !par.call(gl, Q[i], CS) && !gl.isContextLost()) return false; fill(Q[i++]); if (!force && performance.now() - t0 > lim) return false; }
+        while (i < Q.length){ const e = pend.get(Q[i]); if (e && e.P.program !== Q[i]){ pend.delete(Q[i++]); continue; } if (!force && !par.call(gl, Q[i], CS) && !gl.isContextLost()) return false; fill(Q[i++]); if (!force && performance.now() - t0 > lim) return false; }
         while (j < M.length){ wire(M[j++]); if (!force && performance.now() - t0 > lim) return false; }
         return J.ready = true; },
       now(){ J.step(0, true); } };
