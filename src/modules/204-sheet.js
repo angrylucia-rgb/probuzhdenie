@@ -7,7 +7,7 @@ const SHEET = (() => {
   const PEEK = 76, HEAD = 60;
   let box = null, st = 1, y = innerHeight, goal = y, drag = null, next = null, raf = 0, last = 0, tKey = 0;
   const inset = k => parseFloat(getComputedStyle(root).getPropertyValue(k)) || 0;
-  let sT = 0, sB = 0;
+  let sT = 0, sB = 0; const low = () => inset("--sab0") + inset("--tb");   // --tb — высота плашки условий
   const at = n => { const H = innerHeight; return n === 0 ? H - PEEK - sB : n === 2 ? HEAD + sT : Math.round(H*(box && box.id === "chHuman" ? .42 : .46)); };
   const on = () => mq.matches && !!box;
   const pane = b => b.id === "chHuman" ? b : b.querySelector(".time-in");
@@ -28,8 +28,8 @@ const SHEET = (() => {
   // ручка — у каждой панели своя
   document.querySelectorAll(".ch-time, #chHuman").forEach(b => {
     const p = pane(b); if (!p) return; const h = document.createElement("button"); h.type = "button"; h.className = "sh-h"; h.innerHTML = "<i></i><b></b>"; p.prepend(h);
-    const start = e => { if (!on() || e.button > 0) return; const c = e.target.closest("button, a, input, select"); if (c && c !== h) return; drag = { id:e.pointerId, y0:e.clientY, s0:y, ly:e.clientY, lt:performance.now(), v:0, moved:false }; };
-    const mv = e => { if (!drag || e.pointerId !== drag.id) return; const dy = e.clientY - drag.y0; if (!drag.moved){ if (Math.abs(dy) < 6) return; drag.moved = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} box.classList.remove("sh-peek", "sh-full"); }
+    const start = e => { if (!on() || e.button > 0) return; const c = e.target.closest("button, a, input, select"); if (c && c !== h) return; drag = { id:e.pointerId, y0:e.clientY, s0:y, ly:e.clientY, lt:performance.now(), v:0, moved:false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };   // захват сразу: быстрый взмах уходит с ручки раньше первого движения
+    const mv = e => { if (!drag || e.pointerId !== drag.id) return; const dy = e.clientY - drag.y0; if (!drag.moved){ if (Math.abs(dy) < 6) return; drag.moved = true; box.classList.remove("sh-peek", "sh-full"); }
       const n = performance.now(), dt = Math.max(8, n - drag.lt); drag.v += ((e.clientY - drag.ly)/dt - drag.v)*.5; drag.ly = e.clientY; drag.lt = n; put(clamp(drag.s0 + dy, at(2), at(0))); };
     const up = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.moved) return; d.t = performance.now(); h._drag = d.t;
       const to = y + (d.t - d.lt < 90 ? d.v : 0)*170; let b0 = 0, m = 1e9; for (const n of [0, 1, 2]){ const q = Math.abs(at(n) - to); if (q < m){ m = q; b0 = n; } } set(b0); };
@@ -39,11 +39,11 @@ const SHEET = (() => {
   function sync(){
     const b = document.querySelector(".ch-time.open") || document.querySelector("#chHuman.open");
     if (b === box) return; box = b; root.classList.toggle("sheet-on", on()); if (!b) return;
-    sT = inset("--sat"); sB = inset("--sab"); set(next == null ? 1 : next, true); next = null;
+    sT = inset("--sat"); sB = low(); set(next == null ? 1 : next, true); next = null;
   }
   { const mo = new MutationObserver(sync); document.querySelectorAll(".ch-time, #chHuman").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); }
-  addEventListener("resize", () => { root.classList.toggle("sheet-on", on()); if (on()){ sT = inset("--sat"); sB = inset("--sab"); set(st, true); } });
-  setInterval(() => { if (on() && st === 0) mark(); }, 600);      // заголовок в полоске следует за выбором в сцене
+  addEventListener("resize", () => { root.classList.toggle("sheet-on", on()); if (on()){ sT = inset("--sat"); sB = low(); set(st, true); } });
+  setInterval(() => { if (!on()) return; if (st === 0) mark(); const b = low(); if (b !== sB && !drag){ sB = b; set(st); } }, 600);      // заголовок в полоске следует за выбором в сцене
   return {
     get on(){ return on(); }, get y(){ return on() ? y : innerHeight; }, get st(){ return st; }, set, up(){ if (next != null) next = 1; else if (st === 0) set(1); },
     first(n){ next = n; },                                          // с какого положения откроется следующая глава

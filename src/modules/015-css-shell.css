@@ -1,5 +1,5 @@
 /* ---------- v219: единая верхняя строка, выдвижная карточка на телефоне, размер текста, подсказки жестов ---------- */
-:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tz:1;--sy:46vh}
+:root{--sat:env(safe-area-inset-top,0px);--sab0:env(safe-area-inset-bottom,0px);--sab:calc(var(--sab0) + var(--tb,0px));--tz:1;--sy:46vh}
 :root[data-tz="1"]{--tz:1.15}:root[data-tz="2"]{--tz:1.32}
 .mono{letter-spacing:.12em}
 
@@ -52,7 +52,8 @@ body:has(.ch-bio.bio-pano.open) .acts,body:has(.ch-bio.bio-strata.open) .acts{pa
 .ch-tree .time-in{grid-template-rows:auto auto minmax(0,1fr)}.ch-thought .time-in{grid-template-rows:auto minmax(0,1fr)}.ch-dims .time-in{grid-template-rows:auto auto auto minmax(0,1fr)}.ch-bio .time-in{grid-template-rows:auto auto minmax(0,1fr)}
 .ch-tree.tm-max .time-in,.ch-dims.tm-max .time-in,.ch-bio.tm-max .time-in{grid-template-rows:auto minmax(0,1fr)}
 
-@media (min-width:761px){.time-in{top:calc(var(--sat) + 90px)}}
+/* пока внизу плашка условий (--tb), панели стоят над ней */
+@media (min-width:761px){.time-in{top:calc(var(--sat) + 90px);bottom:calc(var(--sab) + 18px)}.ch-human,.in-panel{padding-bottom:calc(var(--sab) + 26px)}.at-toy{bottom:calc(var(--sab) + 28px)}.fl-rul{bottom:calc(var(--sab) + 40px)}}
 /* удобные цели для мыши */
 .tm-link,.tm-max-btn{min-height:32px}.tm-nav button,.tr-path button{min-width:38px;min-height:32px;text-align:center}
 .hd-nav button{min-height:36px}

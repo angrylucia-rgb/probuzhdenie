@@ -534,7 +534,7 @@ test('shell', async () => {
   const m = await page({ device: 'iPhone 13' }); await m.goto(B + '/#/lab/body'); await ready(m); await until(m, s => s.open.includes('chLab'), 60000); await sleep(4000);
   const G = () => m.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.top, b.bottom]; }; return { sheet: r('#chLab .time-in'), toy: r('#labToy'), H: innerHeight, W: document.documentElement.scrollWidth - innerWidth }; });
   let g = await G(); ok(g.W <= 0 && g.toy[1] <= g.sheet[0] && g.toy[0] > g.H*.2, 'пульт опыта: ' + JSON.stringify(g));
-  const pull = async (y0, y1) => m.evaluate(([y0, y1]) => { const h = document.querySelector('#chLab .sh-h'), e = (t, y) => h.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: 190, clientY: y, bubbles: true, button: t === 'pointermove' ? -1 : 0 })); e('pointerdown', y0); for (let i = 1; i <= 6; i++) e('pointermove', y0 + (y1 - y0)*i/6); e('pointerup', y1); }, [y0, y1]);
+  const pull = async (y0, y1) => { await m.mouse.move(190, y0); await m.mouse.down(); await m.mouse.move(190, (y0 + y1)/2); await m.mouse.move(190, y1); await m.mouse.up(); };   // взмах в два шага, как настоящая рука
   await pull(g.sheet[0] + 8, g.H - 40); await sleep(2500); g = await G(); ok(g.H - g.sheet[0] < 130, 'карточка не сложилась: ' + JSON.stringify(g)); ok(await m.evaluate(() => document.querySelector('#chLab .sh-h b').textContent) === 'Из чего вы сделаны', 'имя в полоске');
   await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); g = await G(); ok(g.sheet[0] < 80, 'карточка не раскрылась: ' + JSON.stringify(g)); clean(m); await m.done();
 });
