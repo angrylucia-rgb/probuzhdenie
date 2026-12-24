@@ -62,7 +62,8 @@ const CALI = (() => {
   function level(n){
     const g = new THREE.Group(), R = X.RINGS[n], ls = n < X.NR - 1, op = { value:1 }, ms = [], u = { ...NU, uYb:{ value:0 }, uSc:{ value:1 }, uTn:{ value:strip(n) }, uG0:{ value:ls ? R.B[R.B.length - 2] : 2 }, uEd:{ value:R.edge ? .012 : 0 }, uLife:{ value:0 } };
     const bm = o => { const m = BRASS.mat({ nv:2, ...o, u }); ms.push(m); return m; }, tn = TONE[n % 4], gold = bm({ tone:tn }), pale = bm({ tone:[1.0, .87, .64] }), steel = bm({ tone:[.74, .80, .92] }), at = (m, y) => { m.position.y = y; g.add(m); return m; };
-    at(mesh(GEO.dial, bm({ eng:4, tone:tn })), 0); at(mesh(GEO.floor, bm({ tone:[.42, .42, .54], dim:1.5 })), -1.60); if (!ls) at(mesh(BRASS.ring([[5.12, -.05], [5.06, .02], [2.6, .02]], 160), gold), YG + .12);   // последнее кольцо: дальше делить нечего — под линзой сплошной диск at(mesh(GEO.caps, pale), 0); at(mesh(GEO.rubs, bm({ tone:[1.0, .06, .20], dim:2.6 })), 0);
+    at(mesh(GEO.dial, bm({ eng:4, tone:tn })), 0); at(mesh(GEO.floor, bm({ tone:[.42, .42, .54], dim:1.5 })), -1.60); if (!ls) at(mesh(BRASS.ring([[5.12, -.05], [5.06, .02], [2.6, .02]], 160), gold), YG + .12);   /* последнее кольцо: дальше делить нечего — под линзой сплошной диск */
+    at(mesh(GEO.caps, pale), 0); at(mesh(GEO.rubs, bm({ tone:[1.0, .06, .20], dim:2.6 })), 0);
     const inn = at(mesh(GEO.inn, gold), YG), sun = at(mesh(GEO.sun, bm({ tone:[1.0, .66, .44] })), YG), sat = [bm({ tone:[1.0, .87, .64] }), steel].map(m => { const q = new THREE.InstancedMesh(GEO.sat, m, 3); q.frustumCulled = false; g.add(q); return q; });
     const h = new THREE.Group(); h.add(mesh(GEO.car, pale)); h.add(mesh(GEO.hand, bm({ tone:[.12, .26, 1.0], dim:2.6 }))); h.add(mesh(GEO.shd, shm(`void main(){ vec2 q = vec2((vP.x - 0.10)/0.20, (vP.z + 9.2)/1.35); float a = exp(-q.x*q.x*2.2)*smoothstep(1.0, 0.7, abs(q.y)); gl_FragColor = vec4(0.0, 0.0, 0.0, a*0.55*uOp); }`, { uOp:op }), 2)); g.add(h);
     // развёртка: последнее деление расходится лучами на всё следующее кольцо; v — место внутри деления, решено точно, без перебора
@@ -144,7 +145,7 @@ const CALI = (() => {
     dirty--; hot = true; root.visible = true; if (!ob) obst(); uMs.value.set(lean[0], lean[1]); uFade.value = k*k*(3 - 2*k); EY.pale.uniforms.uOpacity.value = uFade.value; lens(st.ev); pose(); model(); labels(); tock(); api.n++; return true; }
   addEventListener("pointermove", e => { if (reduce || e.pointerType === "touch") return; leanT = [e.clientX/innerWidth*2 - 1, e.clientY/innerHeight*2 - 1]; }, { passive:true });
   document.addEventListener("visibilitychange", () => { dirty = 2; });
-  const api = { n:0, hits, lv, frame, at, hide(){ if (root) root.visible = false; if (on) dirty = 2; hot = false; }, get use(){ return ok(); }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get under(){ return k < .995; }, get asm(){ return asm; },
+  const api = { n:0, GEM, hits, lv, frame, at, hide(){ if (root) root.visible = false; if (on) dirty = 2; hot = false; }, get use(){ return ok(); }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get under(){ return k < .995; }, get asm(){ return asm; },
     open(x){ X = x; on = true; asm = reduce ? 1 : 0; key = ""; lastDiv = ""; if (!root) build(); document.documentElement.classList.add("cal-on"); layout(true); dirty = 3; },
     // прогрев в простое: модель, два кольца и шейдеры готовы до первого входа
     warm(x){ if (root) return; X = x; build(); lv[0] = level(0); lv[1] = level(1); lv[0].g.visible = lv[1].g.visible = root.visible = true; W = innerWidth; Hh = innerHeight; layout(true); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; },

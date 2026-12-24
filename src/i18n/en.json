@@ -9355,5 +9355,10 @@
 "Верхняя строка": "The top bar",
 "Она одинакова на всех страницах. Слева — выход туда, откуда вы пришли. Справа — поиск, музыка, размер текста, подсказка «?» с жестами для этой сцены, показ сцены без текста и меню.": "It is the same on every page. On the left is the way out, back to where you came from. On the right: search, music, text size, a “?” hint with gestures for the current scene, a scene-only view and the menu.",
 "Карточка на телефоне": "The card on a phone",
-"Текст лежит на карточке, которую можно тянуть за полоску сверху: вниз — сцена во весь экран, вверх — чтение. Размер текста меняется внизу меню.": "The text sits on a card that you can drag by the strip at its top: down for a full-screen scene, up for reading. Text size is set at the bottom of the menu."
+"Текст лежит на карточке, которую можно тянуть за полоску сверху: вниз — сцена во весь экран, вверх — чтение. Размер текста меняется внизу меню.": "The text sits on a card that you can drag by the strip at its top: down for a full-screen scene, up for reading. Text size is set at the bottom of the menu.",
+"Ответить можно и на компасе": "You can answer on the compass too",
+"Нажмите на камень — попадёте туда": "Click a gem to go there",
+"Камни на лимбе — станции, под ними — слои погружений. Дуги — разделы из списка ниже. Обод снаружи — практики за 28 дней, сегодня наверху.": "The gems on the rim are stations; below them are the layers of each journey. The arcs are the sections listed below. The outer band is 28 days of practice, with today at the top.",
+" на пути": " on the path",
+"слой открыт": "layer opened"
 }

@@ -905,7 +905,7 @@ const ATL = (() => {
   }
   function close(){ if (!open) return; open = atlOn = false; pulsarOff(); tripEnd(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
   return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; } };
 })();
 const chAtl = $("chAtl");

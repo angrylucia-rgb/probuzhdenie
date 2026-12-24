@@ -124,33 +124,44 @@ const CP = (() => {
         <p class="cp-honest">Это не психологический тест и не оценка «уровня» — просто компас интереса на сегодня. Ответы остаются в этом браузере.</p>
         <div class="cp-nav"><button class="btn cp-go" id="cpStart" data-hover>Начать →</button></div>`;
       $("cpStart").onclick = () => { qi = 0; screen(); };
+      if (CPI.on) CPI.home();
     } else if (qi < CP_Q.length){
       const q = CP_Q[qi];
       body.innerHTML = `${dots()}<span class="mono eyebrow">Вопрос ${qi + 1} из ${CP_Q.length}</span><h2>${esc(q.q)}</h2>
         <div class="cp-ans">${q.a.map(([v, t]) => `<button data-v="${v}" class="${A[q.k] === v ? "on" : ""}" data-hover>${esc(t)}</button>`).join("")}</div>
         <div class="cp-nav"><button class="tm-link" id="cpBack" data-hover>← Назад</button><button class="tm-link" id="cpSkip" data-hover>Пропустить →</button></div>`;
-      body.querySelectorAll(".cp-ans button").forEach(b => b.onclick = () => { A[q.k] = b.dataset.v; b.classList.add("on"); setTimeout(() => { qi++; if (qi >= CP_Q.length) result(); else screen(); }, 180); });
+      body.querySelectorAll(".cp-ans button").forEach(b => b.onclick = () => choose(b.dataset.v));
+      if (CPI.on){ CPI.ask(qi, q.a, A[q.k]); body.querySelectorAll(".cp-ans button").forEach((b, i) => { b.onpointerenter = b.onfocus = () => { if (!busy) CPI.over(i); }; b.onpointerleave = b.onblur = () => { if (!busy) CPI.over(-1); }; }); }
       $("cpBack").onclick = () => { qi--; screen(); };
       $("cpSkip").onclick = () => { qi++; if (qi >= CP_Q.length) result(); else screen(); };
     }
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
     const f = body.querySelector(".cp-ans button, #cpStart"); if (f) f.focus({ preventScroll:true });
   }
+  // ответ: стрелка успевает качнуться к камню, потом — следующий вопрос
+  let busy = 0;
+  function choose(v){
+    if (busy || qi < 0 || qi >= CP_Q.length) return; const q = CP_Q[qi], i = q.a.findIndex(x => x[0] === v); if (i < 0) return; A[q.k] = v;
+    body.querySelectorAll(".cp-ans button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (CPI.on) CPI.choose(i);
+    busy = setTimeout(() => { busy = 0; if (!open) return; qi++; if (qi >= CP_Q.length) result(); else screen(); }, CPI.on && !reduce ? 850 : 180);
+  }
+  const stOf = s => s.o != null ? s.o : s.t === "in" ? s.i : 6;          // дыхание сердца живёт на станции «Человек»
   function result(){
     qi = CP_Q.length; build();
     const r = res, C = DATA.centers[r.c], P = ST[r.pi];
-    const why = [ZN[r.z], EN[r.e], r.tm <= 3 ? "3 минуты" : r.tm <= 15 ? "15 минут" : "вечер", r.tr !== "all" ? ansN("tr", r.tr).split(",")[0].toLowerCase() : ""].filter(Boolean).join(" · ");
+    const why = [ZN[r.z], EN[r.e], r.tm <= 3 ? "3 минуты" : r.tm <= 15 ? "15 минут" : "вечер", r.tr !== "all" ? ansN("tr", r.tr).split(/[:,]/)[0].toLowerCase() : ""].filter(Boolean).join(" · ");
     const nm = s => s.t === "j" ? (JOURNEYS[s.id].title || ST[JOURNEYS[s.id].st].short) : s.t === "cal" ? "Календарь" : s.t === "tree" ? "Древо жизни" : s.t === "th" ? "Нить мысли" : s.t === "path" ? "Дыхание сердца" : s.t === "in" ? "Практика" : "Изнанка";
     body.innerHTML = `<span class="mono eyebrow">Компас пути · ${r.steps.length} ${r.steps.length < 5 ? "шага" : "шагов"}</span>
       <h2>Ваш маршрут на сегодня</h2>
       <p class="cp-why mono">${esc(why)}</p>
-      <ol class="cp-steps">${r.steps.map(s => `<li><span class="mono">${esc(nm(s))}</span><b>${esc(s.h)}</b></li>`).join("")}</ol>
+      <ol class="cp-steps">${r.steps.map(s => `<li data-st="${stOf(s)}"><span class="mono">${esc(nm(s))}</span><b>${esc(s.h)}</b></li>`).join("")}</ol>
       <div class="cp-cards">
         <div class="cp-card"><span class="mono eyebrow">Центр внимания</span><h3>${esc(C.name)}</h3><p>${esc(C.theme)}</p><p class="cp-sm">${esc(C.prac)}</p><button class="tm-link" id="cpCen" data-hover>К семи центрам →</button></div>
         <div class="cp-card"><span class="mono eyebrow">Практика с таймером</span><h3>${esc(P.short)}</h3><p>${esc(P.prac)}</p><button class="tm-link" id="cpPr" data-hover>Открыть практику →</button></div>
       </div>
       <div class="cp-nav"><button class="tm-link" id="cpAgain" data-hover>↺ Пересобрать</button><button class="tm-link" id="cpRedo" data-hover>Ответить заново</button><button class="btn cp-go" id="cpGo" data-hover>Начать маршрут →</button></div>`;
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
+    if (CPI.on){ CPI.result(r.steps.map(stOf)); body.querySelectorAll(".cp-steps li").forEach(li => { li.onpointerenter = () => CPI.over(+li.dataset.st); li.onpointerleave = () => CPI.over(-1); }); }
     $("cpAgain").onclick = result;
     $("cpRedo").onclick = () => { A = {}; qi = 0; screen(); };
     $("cpCen").onclick = () => { close(); RT.go({ t:"j", id:"human", d:4 }); };
@@ -171,10 +182,14 @@ const CP = (() => {
       localStorage.setItem("astro-compass", JSON.stringify(L.slice(0, 5)));
     } catch(e){}
   }
-  function openC(){ closeChapters(); toggleMenu(false); surface(); open = compassOn = true; box.classList.add("open"); box.setAttribute("aria-hidden", "false"); A = {}; qi = -1; screen(); hideInvite(); }
-  function close(){ if (!open) return; open = compassOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  function openC(){ closeChapters(); toggleMenu(false); surface(); open = compassOn = true; box.classList.toggle("c3", CPI.use); box.classList.add("open"); box.setAttribute("aria-hidden", "false"); if (CPI.use) CPI.open(); A = {}; qi = -1; screen(); hideInvite(); }
+  function close(){ if (!open) return; open = compassOn = false; clearTimeout(busy); busy = 0; CPI.close(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   $("cpClose").onclick = close;
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
+  // ответить можно и на самом приборе: камень или подпись у лимба
+  const onDial = (e, fn) => { if (!CPI.on || busy) return; const b = e.target.closest(".cp-labs button"); if (!b && e.target !== box) return fn(-1); fn(b ? +b.dataset.i : CPI.at(e.clientX, e.clientY)); };
+  box.addEventListener("pointermove", e => { if (e.pointerType !== "touch") onDial(e, i => { if (e.target !== box && i < 0) return; CPI.over(i); box.classList.toggle("hot", i >= 0); }); });
+  box.addEventListener("click", e => onDial(e, i => { if (i < 0) return; if (qi >= 0 && qi < CP_Q.length) choose(CP_Q[qi].a[i][0]); else if (qi >= CP_Q.length) CPI.over(i); }));
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
   // ---- тихое приглашение при первом визите ----
   const inv = $("cpInvite");
   function hideInvite(){ inv.classList.remove("open"); inv.setAttribute("aria-hidden", "true"); }

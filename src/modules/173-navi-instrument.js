@@ -137,7 +137,7 @@ const NAVM = (() => {
     names(); marks([], -1);
   }
   // имена станций на лимбе: в нижней половине повёрнуты, чтобы читались не вверх ногами
-  function names(){ const q = mobile ? .5 : 1; LU.uTn.value = BRASS.atlas(1536*q, 128*q, (x, i, w, h) => { const pu = w/(9.79*30*D2R), pv = h/.47; x.save(); x.translate(w/2, h/2); if (i > 3 && i < 9) x.rotate(Math.PI); x.scale(1, pv/pu); const s = [...ST[i].short.toUpperCase()]; let p = .36, sp = .06; const F = v => { x.font = `400 ${v*pu*1.36}px Forum, Georgia, serif`; }; F(p); const wd = () => s.reduce((a, c) => a + x.measureText(c).width + sp*pu, -sp*pu); let t = wd(); const mx = 4.55*pu; if (t > mx){ p *= mx/t; sp *= mx/t; F(p); t = wd(); } let X = -t/2; for (const c of s){ const cw = x.measureText(c).width; x.fillText(c, X + cw/2, .01*pu); X += cw + sp*pu; } x.restore(); }); }
+  function names(){ if (LU.uTn.value) return LU.uTn.value; const q = mobile ? .5 : 1; return LU.uTn.value = BRASS.atlas(1536*q, 128*q, (x, i, w, h) => { const pu = w/(9.79*30*D2R), pv = h/.47; x.save(); x.translate(w/2, h/2); if (i > 3 && i < 9) x.rotate(Math.PI); x.scale(1, pv/pu); const s = [...ST[i].short.toUpperCase()]; let p = .36, sp = .06; const F = v => { x.font = `400 ${v*pu*1.36}px Forum, Georgia, serif`; }; F(p); const wd = () => s.reduce((a, c) => a + x.measureText(c).width + sp*pu, -sp*pu); let t = wd(); const mx = 4.55*pu; if (t > mx){ p *= mx/t; sp *= mx/t; F(p); t = wd(); } let X = -t/2; for (const c of s){ const cw = x.measureText(c).width; x.fillText(c, X + cw/2, .01*pu); X += cw + sp*pu; } x.restore(); }); }
   const tex1 = (a, n) => { const d = new Uint8Array(n*4); for (let i = 0; i < n; i++) d[i*4] = d[i*4 + 1] = d[i*4 + 2] = a[i] ? 255 : 0; const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
   function marks(seen, here){ if (RU.uMark.value) RU.uMark.value.dispose(); RU.uMark.value = tex1(seen, 12); RU.uHere.value = here; progT = seen.filter(Boolean).length/12; }
   // темы: [{ on:[станции], link:[промежутки], c:[r, g, b] }]
@@ -184,7 +184,7 @@ const NAVM = (() => {
     const [r, a] = at(.06); if (r < 2.3) return { t:"eye", r, a }; if (r > 8.2 && r < 10.5) return { t:"st", i:mod(Math.round(a/(30*D2R)), 12), r, a }; if (r > 7.14 && r < 8.16){ return { t:"th", i:clamp(Math.floor((r - 7.16)/.196), 0, 4), r, a }; } if (Math.hypot(Math.sin(a)*r - 4.5, Math.cos(a)*r) < 1.2) return { t:"prog", r, a }; return { t:r < 7.1 ? "in" : null, r, a }; }
   function proj(a, r, y){ q3.set(Math.sin(a)*r, y || 0, -Math.cos(a)*r).project(ncam); return [(q3.x + 1)/2*W, (1 - q3.y)/2*H]; }
   function near(i){ const t = i*30*D2R; let d = t - thT; d = Math.atan2(Math.sin(d), Math.cos(d)); return thT + d; }
-  return {
+  return { names,
     from(f){ if (k < .02) fr = f; }, get k(){ return k; }, get on(){ return kT > 0 || k > .001; }, get full(){ return k > .55 && kT > 0 && VU.uK.value > .995; }, get sel(){ return sel; }, get port(){ return port; }, get unit(){ return unit; },
     open(v){ if (v && !built) build(); kT = v ? 1 : 0; if (v){ tick = 99; } }, prebuild(){ if (!built){ build(); size(innerWidth, innerHeight, { x:0, y:0, w:innerWidth, h:innerHeight }); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; } },
     select(i, now){ sel = mod(i, 12); thT = near(sel); if (now){ th = thT; thV = 0; } }, nudge(d){ sel = mod(sel + d, 12); thT = near(sel); },

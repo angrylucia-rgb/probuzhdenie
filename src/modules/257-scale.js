@@ -246,7 +246,7 @@ const SCL = (() => {
   }
   function close(){ if (!open) return; open = sclOn = false; playing = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("scl")) closeScl(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("scl")) closeScl(); } }, true);
   return { open: openS, close, get on(){ return open; }, get m(){ return md; }, get s(){ return sv; } };
 })();
 const chScl = $("chScl");

@@ -42,6 +42,7 @@ function bhTick(dt){
 
 const HNIGHT = new THREE.Color("#091020");
 let last = performance.now(), T = 0, stepK = 0; const WAKE_SZ = new THREE.Vector2();
+let INS = null;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; U.time.value = T;
@@ -528,13 +529,16 @@ function loop(now){
   // снова рисуется ещё до того, как глава погаснет. Поиск полупрозрачный — под ним кольцо рисуется как обычно
   coverT = bioOn || flyOn || atlOn || sclOn || labOn || timeOn || treeOn || thoughtOn || dimsOn || compassOn || mineOn || pathOpen || refOpen || menuOpen
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
-  if (NAVI.frame(dt, T)){ CALI.hide();                                               // v210: открыто меню-прибор
+  if (NAVI.frame(dt, T)){ CALI.hide(); IKIT.hide();                                  // v210: открыто меню-прибор
     const un = NAVI.under(); if (composer){ film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.24 - bloom.strength)*NAVM.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
     else { renderer.clear(); if (un) renderer.render(scene, camera); renderer.clearDepth(); renderer.render(nscene, ncam); }
   }
   else if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (CALI.frame(dt, T)){                                           // v218: календарь-прибор; кадр считается, только если что-то сдвинулось
-    if (CALI.hot){ const un = CALI.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*CALI.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
+    if (CALI.hot){ IKIT.hide(); const un = CALI.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*CALI.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
+  }
+  else if ((INS = IKIT.frame(dt, T))){                                  // v220: «Компас пути» и «Моя астролябия» — так же, по надобности
+    if (INS.hot){ const un = INS.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*INS.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
   }
   else if (coverT > .9){}
   else if (composer){ if (ATOM) ATOM.pre(T); if (THEIA_S && THEIA_S.W > .004){ const b = renderer.getDrawingBufferSize(WAKE_SZ); THEIA_S.pre(camera, b.x, b.y); } film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }

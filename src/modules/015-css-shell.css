@@ -60,6 +60,25 @@ body:has(.ch-bio.bio-pano.open) .acts,body:has(.ch-bio.bio-strata.open) .acts{pa
 
 @media (min-width:761px) and (max-width:1180px){.acts #btnSearch .lbl,.acts #sound .lbl{display:none}.eq{height:15px;gap:2.5px}.eq i{width:2.5px;height:6px}.eq i:nth-child(2){height:13px}.eq i:nth-child(3){height:9px}.eq i:nth-child(4){height:4px}.close,.ch-human .back,.in-panel .back{max-width:36vw}}
 .sh-h{display:none}
+/* приборы «Компас пути» и «Моя астролябия»: панель слева, прибор справа */
+.ch-compass.c3,.ch-mine.c3{inset:0;padding:0;background:none;backdrop-filter:none;overflow:hidden;transform:none;display:block}
+.ch-compass.hot,.ch-mine.hot{cursor:pointer}
+.c3 .cp-in,.c3 .mn-in{position:absolute;left:0;top:0;bottom:0;width:min(640px,46vw);margin:0;padding:calc(var(--sat) + 96px) 34px calc(var(--sab) + 40px) var(--pad);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.35) transparent;background:linear-gradient(90deg,rgba(5,6,12,.90) 74%,rgba(5,6,12,0));display:grid;align-content:start}
+.c3 .cp-in{align-content:safe center;width:min(600px,43vw);justify-items:start;padding-top:calc(var(--sat) + 84px)}
+.mn-how{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.mn-body{display:grid;gap:14px}.c3 .mn-top{grid-template-columns:1fr;gap:10px}.c3 .mn-ringw{display:flex}.c3 .mn-ringw .mn-leg{justify-content:flex-start;margin:0}
+.c3 .cp-body h2{font-size:clamp(28px,3.1vw,42px)}.c3 .cp-ans button{padding:12px 18px;font-size:18px}@media (min-width:761px){.c3 .cp-steps li{grid-template-columns:24px 112px 1fr}}
+.c3 .cp-cards{grid-template-columns:1fr 1fr}.cp-steps li[data-st]{transition:background .25s}.cp-steps li[data-st]:hover{background:rgba(214,172,94,.08)}.mn-stats li[data-r]:hover span{color:var(--ink)}
+.cp-labs{position:absolute;inset:0;pointer-events:none}.cp-labs button{position:absolute;left:0;top:0;pointer-events:auto;padding:8px 10px;font:400 18px/1.15 var(--display);color:#cfc3a6;white-space:nowrap;text-align:center;transition:color .25s,opacity .5s;opacity:0;text-shadow:0 0 10px #05060c,0 0 4px #05060c}
+.cp-labs button.on,.cp-labs button:hover{color:#ffe2a8}.cp-labs i{display:block;font-style:normal;font-size:15px;color:var(--brass)}
+.ins-tip{position:absolute;left:0;top:0;z-index:3;display:grid;gap:2px;padding:9px 14px;border:1px solid rgba(214,172,94,.4);border-radius:8px;background:rgba(8,9,18,.94);pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;max-width:280px}.ins-tip.on{opacity:1}.ins-tip b{font:400 18px/1.15 var(--display);color:var(--ink)}.ins-tip span{font-size:13px;color:var(--muted)}
+body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;pointer-events:none!important}
+@media (max-width:760px){
+  .c3 .cp-in,.c3 .mn-in{top:var(--sy);width:auto;right:0;padding:0;background:rgba(7,8,15,.95);border-top:1px solid var(--line);border-radius:20px 20px 0 0;overflow:hidden;display:block}
+  .c3 .cp-body,.c3 .mn-body{position:absolute;inset:34px 0 0;padding:0 var(--pad) calc(var(--sab) + 24px);overflow:auto;align-content:start;width:auto}
+  .c3 .cp-cards{grid-template-columns:1fr}.c3 .cp-body{gap:12px}.c3 .cp-body h2{font-size:27px}.c3 .cp-ans{gap:8px}.c3 .cp-ans button{padding:11px 16px;font-size:17px}
+  .c3.sh-peek :is(.cp-body,.mn-body){visibility:hidden}.cp-labs button{padding:4px 7px}.cp-labs i{font-size:16px;color:#ffe2a8}
+}
 @media (max-width:760px){
   .acts{top:calc(var(--sat) + 8px);right:10px;gap:0;height:44px}
   .acts .act{flex-direction:row;min-width:44px;gap:0}.acts .act .lbl,.acts #btnText,.acts #btnBare{display:none}

@@ -360,7 +360,7 @@ const LAB = (() => {
   }
   function close(){ if (!open) return; open = labOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("lab")) closeLab(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("lab")) closeLab(); } }, true);
   return { open: openL, close, get on(){ return open; }, get id(){ return LAB_X[xI].id; }, idx: id => LAB_X.findIndex(o => o.id === id) };
 })();
 const chLab = $("chLab");

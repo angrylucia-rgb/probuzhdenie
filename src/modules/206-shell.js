@@ -32,6 +32,8 @@ const GUIDE = (() => {
     chDims: () => split("dmHint"), chBio: () => split("bioHint"), chHuman: () => split("hdHint"),
     chFly: () => FLY.m === "fly" ? [["tap", "Выберите цель и на чём лететь"], ["eye", "Затем нажмите «Лететь»"]] : [],
     chAtl: () => [["drag", "Потяните — повернётся"]].concat(touch ? [] : [["wheel", "Колесо — ближе"]]),
+    chCompass: () => CPI.on && document.querySelector(".cp-ans") ? [["tap", "Ответить можно и на компасе"]] : [],
+    chMine: () => MNI.on ? [["tap", "Нажмите на камень — попадёте туда"]] : [],
     chScl: () => [["drag", "Двигайте ползунок — камера отъедет"]]
   };
   function where(){
@@ -40,7 +42,7 @@ const GUIDE = (() => {
     return insideOpen || pos < -.5 || locked() || Math.abs(target - pos) > .05 || stopOf(mod(Math.round(pos), 14)).st == null ? "" : "ring";
   }
   function place(id){
-    const c = id === "ring" ? null : $(id), ph = innerWidth <= 760, toy = c && c.querySelector(".at-toy"), p = c && !ph ? (id === "chHuman" ? c : c.querySelector(".time-in")).getBoundingClientRect().right : 0;
+    const c = id === "ring" ? null : $(id), ph = innerWidth <= 760, toy = c && c.querySelector(".at-toy"), p = c && !ph ? (id === "chHuman" ? c : c.querySelector(".time-in, .cp-in, .mn-in")).getBoundingClientRect().right : 0;
     const R = innerWidth - (id === "chBio" && !ph ? 120 : 0), th = toy ? toy.offsetHeight + 16 : 0;
     el.style.left = (p + R)/2 + "px"; el.style.maxWidth = R - p - 24 + "px";
     el.style.bottom = (ph ? (SHEET.on ? innerHeight - SHEET.y + 12 + th : 250) : id === "chFly" ? 170 : id === "chBio" ? 118 : id === "ring" ? 44 : 34 + th) + "px";

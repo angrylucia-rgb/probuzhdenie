@@ -539,6 +539,22 @@ test('shell', async () => {
   await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); await m.evaluate(() => document.querySelector('#chLab .sh-h').click()); await sleep(2500); g = await G(); ok(g.sheet[0] < 80, 'карточка не раскрылась: ' + JSON.stringify(g)); clean(m); await m.done();
 });
 
+/* ---------- v220: «Компас пути» и «Моя астролябия» — приборы ---------- */
+test('instruments', async () => {
+  const p = await page(); await p.goto(B + '/#/compass'); await ready(p); await p.waitForFunction(() => document.getElementById('chCompass').classList.contains('open'), null, { timeout: 60000 }); await sleep(9000);
+  const E = f => p.evaluate(f), H2 = () => E(() => document.querySelector('.cp-body h2').textContent), shot = async () => (await p.screenshot({ clip: { x: 650, y: 200, width: 400, height: 420 } })).length;
+  ok(await E(() => document.getElementById('chCompass').classList.contains('c3')), 'компас без прибора'); ok(await shot() > 90000, 'прибор не нарисован');
+  await tap(p, '#cpStart'); await sleep(4000); let lab = await E(() => [...document.querySelectorAll('.cp-labs button')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + r.width/2, r.top + r.height/2, r.left, r.right]; })); ok(lab.length === 5 && lab.every(l => l[3] > 0 && l[4] < 1200), 'подписи у лимба: ' + JSON.stringify(lab));
+  const q1 = await H2(); await p.mouse.click(lab[2][1], lab[2][2]); await sleep(3500); ok(await H2() !== q1, 'ответ на приборе не сработал');
+  // меню поверх компаса: Esc закрывает меню, а не компас
+  await tap(p, '#menuBtn'); await sleep(3500); await p.keyboard.press('Escape'); await sleep(3000); ok(await E(() => document.getElementById('chCompass').classList.contains('open') && !document.getElementById('menu').classList.contains('open')), 'Esc в меню закрыл компас');
+  for (let i = 0; i < 5; i++){ await tap(p, '.cp-ans button'); await sleep(2200); } await sleep(4000); ok(await E(() => document.querySelectorAll('.cp-steps li').length > 0 && document.querySelectorAll('.cp-labs button i').length > 0), 'маршрут не показан на приборе');
+  // своя астролябия: камень станции отзывается, строка списка — тоже
+  await p.evaluate(() => { location.hash = '#/s/2'; }); await until(p, s => s.h === '#/s/2', 40000); await sleep(2000); await p.evaluate(() => { location.hash = '#/mine'; }); await p.waitForFunction(() => document.getElementById('chMine').classList.contains('open'), null, { timeout: 30000 }); await sleep(14000);
+  let tp = ''; for (let y = 90; y < 330 && !/Абсолют/.test(tp); y += 7){ await p.mouse.move(880, y); await sleep(120); tp = await E(() => { const t = document.getElementById('mnTip'); return t.classList.contains('on') ? t.textContent : ''; }); } ok(/Абсолют/.test(tp), 'камень Абсолюта не отозвался: ' + tp);
+  ok(await E(() => document.querySelectorAll('.mn-stats [data-r]').length) === 11, 'строк счётчиков не 11'); await tap(p, '#mnClose'); await sleep(2500); ok(!await E(() => document.documentElement.classList.contains('cal-on')), 'интерфейс кольца скрыт после закрытия'); clean(p); await p.done();
+});
+
 /* ---------- Биосфера: стена, сцена, детектив, каменные опыты (v214–v217) ---------- */
 const bioAt = async (p, h) => { await p.goto(B + '/#/bio' + h, { waitUntil: 'load', timeout: 120000 }); await ready(p); await p.waitForFunction(() => document.getElementById('chBio').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500); };
 test('bio-bag', async () => {

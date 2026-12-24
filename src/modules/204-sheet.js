@@ -10,8 +10,8 @@ const SHEET = (() => {
   let sT = 0, sB = 0; const low = () => inset("--sab0") + inset("--tb");   // --tb — высота плашки условий
   const at = n => { const H = innerHeight; return n === 0 ? H - PEEK - sB : n === 2 ? HEAD + sT : Math.round(H*(box && box.id === "chHuman" ? .42 : .46)); };
   const on = () => mq.matches && !!box;
-  const pane = b => b.id === "chHuman" ? b : b.querySelector(".time-in");
-  function name(){ if (!box) return ""; const h = box.id === "chHuman" ? $("hdName") : box.querySelector(".tm-card h3") || box.querySelector(".tm-head .eyebrow"); return h ? (h.dataset.t || h.textContent || "").trim() : ""; }
+  const pane = b => b.id === "chHuman" ? b : b.querySelector(".time-in, .cp-in, .mn-in");
+  function name(){ if (!box) return ""; const h = box.id === "chHuman" ? $("hdName") : box.querySelector(".tm-card h3, .cp-body h2, .mn-body h2") || box.querySelector(".tm-head .eyebrow"); return h ? (h.dataset.t || h.textContent || "").trim() : ""; }
   function put(v){ y = v; root.style.setProperty("--sy", v.toFixed(1) + "px"); }
   function mark(){
     if (!box) return; const h = box.querySelector(".sh-h");
@@ -26,7 +26,7 @@ const SHEET = (() => {
   }
   function set(n, now){ st = n; if (!on()) return; goal = at(n); mark(); if (now){ put(goal); settle(); return; } if (!raf){ last = performance.now(); raf = requestAnimationFrame(run); } }
   // ручка — у каждой панели своя
-  document.querySelectorAll(".ch-time, #chHuman").forEach(b => {
+  document.querySelectorAll(".ch-time, #chHuman, #chCompass, #chMine").forEach(b => {
     const p = pane(b); if (!p) return; const h = document.createElement("button"); h.type = "button"; h.className = "sh-h"; h.innerHTML = "<i></i><b></b>"; p.prepend(h);
     const start = e => { if (!on() || e.button > 0) return; const c = e.target.closest("button, a, input, select"); if (c && c !== h) return; drag = { id:e.pointerId, y0:e.clientY, s0:y, ly:e.clientY, lt:performance.now(), v:0, moved:false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };   // захват сразу: быстрый взмах уходит с ручки раньше первого движения
     const mv = e => { if (!drag || e.pointerId !== drag.id) return; const dy = e.clientY - drag.y0; if (!drag.moved){ if (Math.abs(dy) < 6) return; drag.moved = true; box.classList.remove("sh-peek", "sh-full"); }
@@ -37,11 +37,11 @@ const SHEET = (() => {
     h.onclick = () => { if (h._drag && performance.now() - h._drag < 350) return; set(st === 1 ? 2 : 1); };
   });
   function sync(){
-    const b = document.querySelector(".ch-time.open") || document.querySelector("#chHuman.open");
+    const b = document.querySelector(".ch-time.open, #chCompass.c3.open, #chMine.c3.open") || document.querySelector("#chHuman.open");
     if (b === box) return; box = b; root.classList.toggle("sheet-on", on()); if (!b) return;
     sT = inset("--sat"); sB = low(); set(next == null ? 1 : next, true); next = null;
   }
-  { const mo = new MutationObserver(sync); document.querySelectorAll(".ch-time, #chHuman").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); }
+  { const mo = new MutationObserver(sync); document.querySelectorAll(".ch-time, #chHuman, #chCompass, #chMine").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); }
   addEventListener("resize", () => { root.classList.toggle("sheet-on", on()); if (on()){ sT = inset("--sat"); sB = low(); set(st, true); } });
   setInterval(() => { if (!on()) return; if (st === 0) mark(); const b = low(); if (b !== sB && !drag){ sB = b; set(st); } }, 600);      // заголовок в полоске следует за выбором в сцене
   return {

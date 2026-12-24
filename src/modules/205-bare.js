@@ -19,7 +19,7 @@ const BARE = (() => {
   const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
   addEventListener("keydown", e => { wake();
     if (on && e.key === "Escape"){ e.stopImmediatePropagation(); e.preventDefault(); set(false); return; }
-    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman):not(.ch-time)")){ e.preventDefault(); set(!on); } }, true);
+    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman):not(.ch-time):not(.c3)")){ e.preventDefault(); set(!on); } }, true);
   // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
   function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
     pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }

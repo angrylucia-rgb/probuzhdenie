@@ -155,9 +155,9 @@ const MINE = (() => {
     body.innerHTML = `<span class="mono eyebrow">Моя астролябия</span><h2>Карта пройденного</h2>
       <p class="mn-priv">Хранится только в этом браузере и никуда не отправляется. Здесь нет очков и рейтингов — это карта, а не соревнование.</p>
       <div class="mn-top">
-        <div class="mn-ringw">${ring(db, st.lay)}<p class="mono mn-leg"><i class="l1"></i>станции и слои <i class="l2"></i>практики за 28 дней</p></div>
+        <div class="mn-ringw">${MNI.on || MNI.use ? "" : ring(db, st.lay)}${MNI.on || MNI.use ? `<p class="mn-how">Камни на лимбе — станции, под ними — слои погружений. Дуги — разделы из списка ниже. Обод снаружи — практики за 28 дней, сегодня наверху.</p>` : `<p class="mono mn-leg"><i class="l1"></i>станции и слои <i class="l2"></i>практики за 28 дней</p>`}</div>
         <div class="mn-side">
-          <ul class="mn-stats">${st.rows.map(([n, a, b]) => `<li><span>${esc(n)}</span><b>${a}<small> из ${b}</small></b><i style="--w:${(b ? a/b*100 : 0).toFixed(1)}%"></i></li>`).join("")}
+          <ul class="mn-stats">${st.rows.map(([n, a, b], i) => `<li data-r="${i}"><span>${esc(n)}</span><b>${a}<small> из ${b}</small></b><i style="--w:${(b ? a/b*100 : 0).toFixed(1)}%"></i></li>`).join("")}
             <li class="mn-pr"><span>Практики до конца</span><b>${st.prac}<small>${st.pracDays ? " · " + plural(st.pracDays, "день", "дня", "дней") : ""}</small></b></li></ul>
           ${skyLine(db)}
           ${nx.length ? `<h4>Ещё не были</h4><div class="mn-next">${nx.map((x, k) => `<button data-nx="${k}" data-hover><span class="mono">${esc(x.ty)}</span><b>${esc(x.nm)}</b></button>`).join("")}</div>` : `<h4>Вы прошли всё</h4><p class="mn-sm">Каждое место можно проходить снова — по-новому.</p>`}
@@ -167,6 +167,7 @@ const MINE = (() => {
       <div class="mn-feed">${feed(db)}</div>
       <div class="mn-foot"><button class="btn" id="mnDl" data-hover>Скачать мой путь</button><span class="mono mn-msg" id="mnDlMsg" aria-live="polite"></span>
         <span class="mn-clr">${confirmClear ? `Стереть всё пройденное и дневник? <button class="tm-link mn-yes" id="mnYes" data-hover>Да, стереть</button><button class="tm-link" id="mnNo" data-hover>Нет</button>` : `<button class="tm-link" id="mnClear" data-hover>Стереть всё</button>`}</span></div>`;
+    if (MNI.on){ MNI.data(dial(db, st)); body.querySelectorAll(".mn-stats [data-r]").forEach(li => { li.onpointerenter = () => MNI.row(+li.dataset.r); li.onpointerleave = () => MNI.row(-1); }); }
     body.querySelectorAll(".mn-st").forEach(g => { const go = () => { close(); RT.go({ t:"j", id: jidOf(+g.dataset.st), d:0 }); }; g.onclick = go; g.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
     body.querySelectorAll("[data-nx]").forEach(b => b.onclick = () => { const x = nx[+b.dataset.nx]; close(); x.go(); });
     const cp = $("mnCp"); if (cp) cp.onclick = () => { close(); openCompass(); };
@@ -176,10 +177,22 @@ const MINE = (() => {
     const y = $("mnYes"); if (y) y.onclick = () => { jrClear(); confirmClear = false; render(); };
     const n = $("mnNo"); if (n) n.onclick = () => { confirmClear = false; render(); };
   }
-  function openM(){ closeChapters(); toggleMenu(false); surface(); open = mineOn = true; confirmClear = false; box.classList.add("open"); box.setAttribute("aria-hidden", "false"); render(); box.scrollTop = 0; $("mnClose").focus({ preventScroll:true }); }
-  function close(){ if (!open) return; open = mineOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  // данные для прибора: сколько раз были на станциях, какие слои открыты и когда, практики по дням, доли разделов
+  function dial(db, st){
+    const S = db.seen, v = ST.map((s, i) => S["st:" + i] || null), pd = {}; db.prac.forEach(p => { const d = jrDay(p.t); pd[d] = (pd[d] || 0) + 1; }); let last = -1, lt = -1; v.forEach((e, i) => { if (e && (e.l || 0) >= lt){ lt = e.l || 0; last = i; } });
+    const n = Object.keys(db.days).length; return { st:v.map(e => e ? e.c || 1 : 0), stT:v.map(e => e && e.f || 0), lay:st.lay.map(l => { const e = S["lv:" + l.key]; return { ...l, t:e ? e.f || 0 : null }; }), days:Array.from({ length:28 }, (_, k) => { const c = pd[jrDay(Date.now() - k*864e5)] || 0; return c ? Math.min(1, .55 + .2*c) : 0; }), v:st.rows.map(([, a, b]) => b ? Math.min(1, a/b) : 0), last, n, w: plural(n, "день", "дня", "дней").replace(/^\d+ /, "") + " на пути" };
+  }
+  const tip = $("mnTip");
+  function gemTip(i, x, y){ MNI.hover(i); box.classList.toggle("hot", i >= 0); tip.classList.toggle("on", i >= 0); if (i < 0) return; const g = MNI.gem(i), db = jrLoad(); let a, b;
+    if (g.k === "st"){ const c = (db.seen["st:" + g.st] || {}).c || 0; a = ST[g.st].name; b = c ? plural(c, "посещение", "посещения", "посещений") : "ещё не были"; } else { const L = JOURNEYS[g.lay.id].levels()[g.lay.d]; a = L && (L.name || L.short) || ST[g.st].name; b = g.lay.t != null ? "слой открыт" : "ещё не были"; }
+    tip.children[0].textContent = a; tip.children[1].textContent = b; const w = tip.offsetWidth; tip.style.transform = `translate(${clamp(x - w/2, 8, innerWidth - w - 8).toFixed(0)}px,${(y - tip.offsetHeight - 18).toFixed(0)}px)`; }
+  let armed = -1;
+  box.addEventListener("pointermove", e => { if (!MNI.on || e.pointerType === "touch") return; gemTip(e.target === box ? MNI.at(e.clientX, e.clientY) : -1, e.clientX, e.clientY); });
+  box.addEventListener("click", e => { if (!MNI.on || e.target !== box) return; const i = MNI.at(e.clientX, e.clientY); if (i < 0){ gemTip(-1); armed = -1; return; } if (coarse && armed !== i){ armed = i; gemTip(i, e.clientX, e.clientY); return; } const g = MNI.gem(i); armed = -1; gemTip(-1); close(); RT.go({ t:"j", id: g.k === "st" ? jidOf(g.st) : g.lay.id, d: g.k === "st" ? 0 : g.lay.d, ...(g.lay && g.lay.bio ? { br:"bio" } : {}) }); });
+  function openM(){ closeChapters(); toggleMenu(false); surface(); open = mineOn = true; confirmClear = false; box.classList.toggle("c3", MNI.use); if (MNI.use){ const db = jrLoad(); MNI.open(dial(db, stats(db))); } box.classList.add("open"); box.setAttribute("aria-hidden", "false"); render(); box.scrollTop = box.querySelector(".mn-in").scrollTop = 0; $("mnClose").focus({ preventScroll:true }); }
+  function close(){ if (!open) return; open = mineOn = false; MNI.close(); tip.classList.remove("on"); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   $("mnClose").onclick = close;
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
   return { open: openM, close, get on(){ return open; } };
 })();
 function openMine(){ MINE.open(); }

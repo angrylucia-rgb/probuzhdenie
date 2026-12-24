@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-iXokm9X/Xt/xtC3y7XRqGyoMiusTe4BjYqToEVA9XyA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-XICtC8UsQCXd8mP9MZsPVcLrioC6TRy0VBOjpKUCWPo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Космолябия — интерактивный атлас пробуждения: путь сквозь 12 станций от Абсолюта до квантового вакуума, где духовные учения встречаются с наукой.">
 <meta name="theme-color" content="#05060C">
@@ -1493,6 +1493,25 @@ body:has(.ch-bio.bio-pano.open) .acts,body:has(.ch-bio.bio-strata.open) .acts{pa
 
 @media (min-width:761px) and (max-width:1180px){.acts #btnSearch .lbl,.acts #sound .lbl{display:none}.eq{height:15px;gap:2.5px}.eq i{width:2.5px;height:6px}.eq i:nth-child(2){height:13px}.eq i:nth-child(3){height:9px}.eq i:nth-child(4){height:4px}.close,.ch-human .back,.in-panel .back{max-width:36vw}}
 .sh-h{display:none}
+/* приборы «Компас пути» и «Моя астролябия»: панель слева, прибор справа */
+.ch-compass.c3,.ch-mine.c3{inset:0;padding:0;background:none;backdrop-filter:none;overflow:hidden;transform:none;display:block}
+.ch-compass.hot,.ch-mine.hot{cursor:pointer}
+.c3 .cp-in,.c3 .mn-in{position:absolute;left:0;top:0;bottom:0;width:min(640px,46vw);margin:0;padding:calc(var(--sat) + 96px) 34px calc(var(--sab) + 40px) var(--pad);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(214,172,94,.35) transparent;background:linear-gradient(90deg,rgba(5,6,12,.90) 74%,rgba(5,6,12,0));display:grid;align-content:start}
+.c3 .cp-in{align-content:safe center;width:min(600px,43vw);justify-items:start;padding-top:calc(var(--sat) + 84px)}
+.mn-how{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.mn-body{display:grid;gap:14px}.c3 .mn-top{grid-template-columns:1fr;gap:10px}.c3 .mn-ringw{display:flex}.c3 .mn-ringw .mn-leg{justify-content:flex-start;margin:0}
+.c3 .cp-body h2{font-size:clamp(28px,3.1vw,42px)}.c3 .cp-ans button{padding:12px 18px;font-size:18px}@media (min-width:761px){.c3 .cp-steps li{grid-template-columns:24px 112px 1fr}}
+.c3 .cp-cards{grid-template-columns:1fr 1fr}.cp-steps li[data-st]{transition:background .25s}.cp-steps li[data-st]:hover{background:rgba(214,172,94,.08)}.mn-stats li[data-r]:hover span{color:var(--ink)}
+.cp-labs{position:absolute;inset:0;pointer-events:none}.cp-labs button{position:absolute;left:0;top:0;pointer-events:auto;padding:8px 10px;font:400 18px/1.15 var(--display);color:#cfc3a6;white-space:nowrap;text-align:center;transition:color .25s,opacity .5s;opacity:0;text-shadow:0 0 10px #05060c,0 0 4px #05060c}
+.cp-labs button.on,.cp-labs button:hover{color:#ffe2a8}.cp-labs i{display:block;font-style:normal;font-size:15px;color:var(--brass)}
+.ins-tip{position:absolute;left:0;top:0;z-index:3;display:grid;gap:2px;padding:9px 14px;border:1px solid rgba(214,172,94,.4);border-radius:8px;background:rgba(8,9,18,.94);pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;max-width:280px}.ins-tip.on{opacity:1}.ins-tip b{font:400 18px/1.15 var(--display);color:var(--ink)}.ins-tip span{font-size:13px;color:var(--muted)}
+body.bare .c3:is(.ch-compass,.ch-mine)>*{opacity:0!important;visibility:hidden;pointer-events:none!important}
+@media (max-width:760px){
+  .c3 .cp-in,.c3 .mn-in{top:var(--sy);width:auto;right:0;padding:0;background:rgba(7,8,15,.95);border-top:1px solid var(--line);border-radius:20px 20px 0 0;overflow:hidden;display:block}
+  .c3 .cp-body,.c3 .mn-body{position:absolute;inset:34px 0 0;padding:0 var(--pad) calc(var(--sab) + 24px);overflow:auto;align-content:start;width:auto}
+  .c3 .cp-cards{grid-template-columns:1fr}.c3 .cp-body{gap:12px}.c3 .cp-body h2{font-size:27px}.c3 .cp-ans{gap:8px}.c3 .cp-ans button{padding:11px 16px;font-size:17px}
+  .c3.sh-peek :is(.cp-body,.mn-body){visibility:hidden}.cp-labs button{padding:4px 7px}.cp-labs i{font-size:16px;color:#ffe2a8}
+}
 @media (max-width:760px){
   .acts{top:calc(var(--sat) + 8px);right:10px;gap:0;height:44px}
   .acts .act{flex-direction:row;min-width:44px;gap:0}.acts .act .lbl,.acts #btnText,.acts #btnBare{display:none}
@@ -1849,6 +1868,7 @@ body:has(.ch-bio.bio-pano.open) .acts,body:has(.ch-bio.bio-strata.open) .acts{pa
 
 <section class="chapter ch-compass" id="chCompass" aria-hidden="true" aria-label="Компас пути">
   <button class="close mono" id="cpClose" data-hover>← На кольцо</button>
+  <div class="cp-labs" id="cpLabs" aria-hidden="true"></div>
   <div class="cp-in"><div class="cp-body" id="cpBody"></div></div>
 </section>
 
@@ -1859,7 +1879,8 @@ body:has(.ch-bio.bio-pano.open) .acts,body:has(.ch-bio.bio-strata.open) .acts{pa
 
 <section class="chapter ch-mine" id="chMine" aria-hidden="true" aria-label="Моя астролябия">
   <button class="close mono" id="mnClose" data-hover>← На кольцо</button>
-  <div class="mn-in" id="mnBody"></div>
+  <div class="ins-tip" id="mnTip" aria-hidden="true"><b></b><span></span></div>
+  <div class="mn-in"><div class="mn-body" id="mnBody"></div></div>
 </section>
 
 <section class="chapter ch-routes" id="chRoutes" aria-hidden="true" aria-label="Маршруты">
@@ -8233,7 +8254,7 @@ const NAVM = (() => {
     names(); marks([], -1);
   }
   // имена станций на лимбе: в нижней половине повёрнуты, чтобы читались не вверх ногами
-  function names(){ const q = mobile ? .5 : 1; LU.uTn.value = BRASS.atlas(1536*q, 128*q, (x, i, w, h) => { const pu = w/(9.79*30*D2R), pv = h/.47; x.save(); x.translate(w/2, h/2); if (i > 3 && i < 9) x.rotate(Math.PI); x.scale(1, pv/pu); const s = [...ST[i].short.toUpperCase()]; let p = .36, sp = .06; const F = v => { x.font = `400 ${v*pu*1.36}px Forum, Georgia, serif`; }; F(p); const wd = () => s.reduce((a, c) => a + x.measureText(c).width + sp*pu, -sp*pu); let t = wd(); const mx = 4.55*pu; if (t > mx){ p *= mx/t; sp *= mx/t; F(p); t = wd(); } let X = -t/2; for (const c of s){ const cw = x.measureText(c).width; x.fillText(c, X + cw/2, .01*pu); X += cw + sp*pu; } x.restore(); }); }
+  function names(){ if (LU.uTn.value) return LU.uTn.value; const q = mobile ? .5 : 1; return LU.uTn.value = BRASS.atlas(1536*q, 128*q, (x, i, w, h) => { const pu = w/(9.79*30*D2R), pv = h/.47; x.save(); x.translate(w/2, h/2); if (i > 3 && i < 9) x.rotate(Math.PI); x.scale(1, pv/pu); const s = [...ST[i].short.toUpperCase()]; let p = .36, sp = .06; const F = v => { x.font = `400 ${v*pu*1.36}px Forum, Georgia, serif`; }; F(p); const wd = () => s.reduce((a, c) => a + x.measureText(c).width + sp*pu, -sp*pu); let t = wd(); const mx = 4.55*pu; if (t > mx){ p *= mx/t; sp *= mx/t; F(p); t = wd(); } let X = -t/2; for (const c of s){ const cw = x.measureText(c).width; x.fillText(c, X + cw/2, .01*pu); X += cw + sp*pu; } x.restore(); }); }
   const tex1 = (a, n) => { const d = new Uint8Array(n*4); for (let i = 0; i < n; i++) d[i*4] = d[i*4 + 1] = d[i*4 + 2] = a[i] ? 255 : 0; const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
   function marks(seen, here){ if (RU.uMark.value) RU.uMark.value.dispose(); RU.uMark.value = tex1(seen, 12); RU.uHere.value = here; progT = seen.filter(Boolean).length/12; }
   // темы: [{ on:[станции], link:[промежутки], c:[r, g, b] }]
@@ -8280,7 +8301,7 @@ const NAVM = (() => {
     const [r, a] = at(.06); if (r < 2.3) return { t:"eye", r, a }; if (r > 8.2 && r < 10.5) return { t:"st", i:mod(Math.round(a/(30*D2R)), 12), r, a }; if (r > 7.14 && r < 8.16){ return { t:"th", i:clamp(Math.floor((r - 7.16)/.196), 0, 4), r, a }; } if (Math.hypot(Math.sin(a)*r - 4.5, Math.cos(a)*r) < 1.2) return { t:"prog", r, a }; return { t:r < 7.1 ? "in" : null, r, a }; }
   function proj(a, r, y){ q3.set(Math.sin(a)*r, y || 0, -Math.cos(a)*r).project(ncam); return [(q3.x + 1)/2*W, (1 - q3.y)/2*H]; }
   function near(i){ const t = i*30*D2R; let d = t - thT; d = Math.atan2(Math.sin(d), Math.cos(d)); return thT + d; }
-  return {
+  return { names,
     from(f){ if (k < .02) fr = f; }, get k(){ return k; }, get on(){ return kT > 0 || k > .001; }, get full(){ return k > .55 && kT > 0 && VU.uK.value > .995; }, get sel(){ return sel; }, get port(){ return port; }, get unit(){ return unit; },
     open(v){ if (v && !built) build(); kT = v ? 1 : 0; if (v){ tick = 99; } }, prebuild(){ if (!built){ build(); size(innerWidth, innerHeight, { x:0, y:0, w:innerWidth, h:innerHeight }); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; } },
     select(i, now){ sel = mod(i, 12); thT = near(sel); if (now){ th = thT; thV = 0; } }, nudge(d){ sel = mod(sel + d, 12); thT = near(sel); },
@@ -13285,8 +13306,8 @@ const SHEET = (() => {
   let sT = 0, sB = 0; const low = () => inset("--sab0") + inset("--tb");   // --tb — высота плашки условий
   const at = n => { const H = innerHeight; return n === 0 ? H - PEEK - sB : n === 2 ? HEAD + sT : Math.round(H*(box && box.id === "chHuman" ? .42 : .46)); };
   const on = () => mq.matches && !!box;
-  const pane = b => b.id === "chHuman" ? b : b.querySelector(".time-in");
-  function name(){ if (!box) return ""; const h = box.id === "chHuman" ? $("hdName") : box.querySelector(".tm-card h3") || box.querySelector(".tm-head .eyebrow"); return h ? (h.dataset.t || h.textContent || "").trim() : ""; }
+  const pane = b => b.id === "chHuman" ? b : b.querySelector(".time-in, .cp-in, .mn-in");
+  function name(){ if (!box) return ""; const h = box.id === "chHuman" ? $("hdName") : box.querySelector(".tm-card h3, .cp-body h2, .mn-body h2") || box.querySelector(".tm-head .eyebrow"); return h ? (h.dataset.t || h.textContent || "").trim() : ""; }
   function put(v){ y = v; root.style.setProperty("--sy", v.toFixed(1) + "px"); }
   function mark(){
     if (!box) return; const h = box.querySelector(".sh-h");
@@ -13301,7 +13322,7 @@ const SHEET = (() => {
   }
   function set(n, now){ st = n; if (!on()) return; goal = at(n); mark(); if (now){ put(goal); settle(); return; } if (!raf){ last = performance.now(); raf = requestAnimationFrame(run); } }
   // ручка — у каждой панели своя
-  document.querySelectorAll(".ch-time, #chHuman").forEach(b => {
+  document.querySelectorAll(".ch-time, #chHuman, #chCompass, #chMine").forEach(b => {
     const p = pane(b); if (!p) return; const h = document.createElement("button"); h.type = "button"; h.className = "sh-h"; h.innerHTML = "<i></i><b></b>"; p.prepend(h);
     const start = e => { if (!on() || e.button > 0) return; const c = e.target.closest("button, a, input, select"); if (c && c !== h) return; drag = { id:e.pointerId, y0:e.clientY, s0:y, ly:e.clientY, lt:performance.now(), v:0, moved:false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };   // захват сразу: быстрый взмах уходит с ручки раньше первого движения
     const mv = e => { if (!drag || e.pointerId !== drag.id) return; const dy = e.clientY - drag.y0; if (!drag.moved){ if (Math.abs(dy) < 6) return; drag.moved = true; box.classList.remove("sh-peek", "sh-full"); }
@@ -13312,11 +13333,11 @@ const SHEET = (() => {
     h.onclick = () => { if (h._drag && performance.now() - h._drag < 350) return; set(st === 1 ? 2 : 1); };
   });
   function sync(){
-    const b = document.querySelector(".ch-time.open") || document.querySelector("#chHuman.open");
+    const b = document.querySelector(".ch-time.open, #chCompass.c3.open, #chMine.c3.open") || document.querySelector("#chHuman.open");
     if (b === box) return; box = b; root.classList.toggle("sheet-on", on()); if (!b) return;
     sT = inset("--sat"); sB = low(); set(next == null ? 1 : next, true); next = null;
   }
-  { const mo = new MutationObserver(sync); document.querySelectorAll(".ch-time, #chHuman").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); }
+  { const mo = new MutationObserver(sync); document.querySelectorAll(".ch-time, #chHuman, #chCompass, #chMine").forEach(c => mo.observe(c, { attributes:true, attributeFilter:["class"] })); }
   addEventListener("resize", () => { root.classList.toggle("sheet-on", on()); if (on()){ sT = inset("--sat"); sB = low(); set(st, true); } });
   setInterval(() => { if (!on()) return; if (st === 0) mark(); const b = low(); if (b !== sB && !drag){ sB = b; set(st); } }, 600);      // заголовок в полоске следует за выбором в сцене
   return {
@@ -13351,7 +13372,7 @@ const BARE = (() => {
   const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
   addEventListener("keydown", e => { wake();
     if (on && e.key === "Escape"){ e.stopImmediatePropagation(); e.preventDefault(); set(false); return; }
-    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman):not(.ch-time)")){ e.preventDefault(); set(!on); } }, true);
+    if (e.code === "KeyT" && !typing(e) && !document.querySelector(".chapter.open:not(#chHuman):not(.ch-time):not(.c3)")){ e.preventDefault(); set(!on); } }, true);
   // имя станции или слоя: берём готовое из панели, когда буквы уже сложились
   function name(id){ if (id === key) return; key = id; clearTimeout(pend); cap.classList.remove("on"); if (!on || !id) return;
     pend = setTimeout(() => { const el = $("hdName"), s = (humanOpen ? el.dataset.t || el.textContent || "" : (DATA.ring[SHOT.i] || {}).name || "").trim(); if (!on || !s) return; cap.textContent = s; cap.classList.add("on"); clearTimeout(tCap); tCap = setTimeout(() => cap.classList.remove("on"), 3400); }, 1100); }
@@ -13392,6 +13413,8 @@ const GUIDE = (() => {
     chDims: () => split("dmHint"), chBio: () => split("bioHint"), chHuman: () => split("hdHint"),
     chFly: () => FLY.m === "fly" ? [["tap", "Выберите цель и на чём лететь"], ["eye", "Затем нажмите «Лететь»"]] : [],
     chAtl: () => [["drag", "Потяните — повернётся"]].concat(touch ? [] : [["wheel", "Колесо — ближе"]]),
+    chCompass: () => CPI.on && document.querySelector(".cp-ans") ? [["tap", "Ответить можно и на компасе"]] : [],
+    chMine: () => MNI.on ? [["tap", "Нажмите на камень — попадёте туда"]] : [],
     chScl: () => [["drag", "Двигайте ползунок — камера отъедет"]]
   };
   function where(){
@@ -13400,7 +13423,7 @@ const GUIDE = (() => {
     return insideOpen || pos < -.5 || locked() || Math.abs(target - pos) > .05 || stopOf(mod(Math.round(pos), 14)).st == null ? "" : "ring";
   }
   function place(id){
-    const c = id === "ring" ? null : $(id), ph = innerWidth <= 760, toy = c && c.querySelector(".at-toy"), p = c && !ph ? (id === "chHuman" ? c : c.querySelector(".time-in")).getBoundingClientRect().right : 0;
+    const c = id === "ring" ? null : $(id), ph = innerWidth <= 760, toy = c && c.querySelector(".at-toy"), p = c && !ph ? (id === "chHuman" ? c : c.querySelector(".time-in, .cp-in, .mn-in")).getBoundingClientRect().right : 0;
     const R = innerWidth - (id === "chBio" && !ph ? 120 : 0), th = toy ? toy.offsetHeight + 16 : 0;
     el.style.left = (p + R)/2 + "px"; el.style.maxWidth = R - p - 24 + "px";
     el.style.bottom = (ph ? (SHEET.on ? innerHeight - SHEET.y + 12 + th : 250) : id === "chFly" ? 170 : id === "chBio" ? 118 : id === "ring" ? 44 : 34 + th) + "px";
@@ -15484,7 +15507,8 @@ const CALI = (() => {
   function level(n){
     const g = new THREE.Group(), R = X.RINGS[n], ls = n < X.NR - 1, op = { value:1 }, ms = [], u = { ...NU, uYb:{ value:0 }, uSc:{ value:1 }, uTn:{ value:strip(n) }, uG0:{ value:ls ? R.B[R.B.length - 2] : 2 }, uEd:{ value:R.edge ? .012 : 0 }, uLife:{ value:0 } };
     const bm = o => { const m = BRASS.mat({ nv:2, ...o, u }); ms.push(m); return m; }, tn = TONE[n % 4], gold = bm({ tone:tn }), pale = bm({ tone:[1.0, .87, .64] }), steel = bm({ tone:[.74, .80, .92] }), at = (m, y) => { m.position.y = y; g.add(m); return m; };
-    at(mesh(GEO.dial, bm({ eng:4, tone:tn })), 0); at(mesh(GEO.floor, bm({ tone:[.42, .42, .54], dim:1.5 })), -1.60); if (!ls) at(mesh(BRASS.ring([[5.12, -.05], [5.06, .02], [2.6, .02]], 160), gold), YG + .12);   // последнее кольцо: дальше делить нечего — под линзой сплошной диск at(mesh(GEO.caps, pale), 0); at(mesh(GEO.rubs, bm({ tone:[1.0, .06, .20], dim:2.6 })), 0);
+    at(mesh(GEO.dial, bm({ eng:4, tone:tn })), 0); at(mesh(GEO.floor, bm({ tone:[.42, .42, .54], dim:1.5 })), -1.60); if (!ls) at(mesh(BRASS.ring([[5.12, -.05], [5.06, .02], [2.6, .02]], 160), gold), YG + .12);   /* последнее кольцо: дальше делить нечего — под линзой сплошной диск */
+    at(mesh(GEO.caps, pale), 0); at(mesh(GEO.rubs, bm({ tone:[1.0, .06, .20], dim:2.6 })), 0);
     const inn = at(mesh(GEO.inn, gold), YG), sun = at(mesh(GEO.sun, bm({ tone:[1.0, .66, .44] })), YG), sat = [bm({ tone:[1.0, .87, .64] }), steel].map(m => { const q = new THREE.InstancedMesh(GEO.sat, m, 3); q.frustumCulled = false; g.add(q); return q; });
     const h = new THREE.Group(); h.add(mesh(GEO.car, pale)); h.add(mesh(GEO.hand, bm({ tone:[.12, .26, 1.0], dim:2.6 }))); h.add(mesh(GEO.shd, shm(`void main(){ vec2 q = vec2((vP.x - 0.10)/0.20, (vP.z + 9.2)/1.35); float a = exp(-q.x*q.x*2.2)*smoothstep(1.0, 0.7, abs(q.y)); gl_FragColor = vec4(0.0, 0.0, 0.0, a*0.55*uOp); }`, { uOp:op }), 2)); g.add(h);
     // развёртка: последнее деление расходится лучами на всё следующее кольцо; v — место внутри деления, решено точно, без перебора
@@ -15566,13 +15590,211 @@ const CALI = (() => {
     dirty--; hot = true; root.visible = true; if (!ob) obst(); uMs.value.set(lean[0], lean[1]); uFade.value = k*k*(3 - 2*k); EY.pale.uniforms.uOpacity.value = uFade.value; lens(st.ev); pose(); model(); labels(); tock(); api.n++; return true; }
   addEventListener("pointermove", e => { if (reduce || e.pointerType === "touch") return; leanT = [e.clientX/innerWidth*2 - 1, e.clientY/innerHeight*2 - 1]; }, { passive:true });
   document.addEventListener("visibilitychange", () => { dirty = 2; });
-  const api = { n:0, hits, lv, frame, at, hide(){ if (root) root.visible = false; if (on) dirty = 2; hot = false; }, get use(){ return ok(); }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get under(){ return k < .995; }, get asm(){ return asm; },
+  const api = { n:0, GEM, hits, lv, frame, at, hide(){ if (root) root.visible = false; if (on) dirty = 2; hot = false; }, get use(){ return ok(); }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get under(){ return k < .995; }, get asm(){ return asm; },
     open(x){ X = x; on = true; asm = reduce ? 1 : 0; key = ""; lastDiv = ""; if (!root) build(); document.documentElement.classList.add("cal-on"); layout(true); dirty = 3; },
     // прогрев в простое: модель, два кольца и шейдеры готовы до первого входа
     warm(x){ if (root) return; X = x; build(); lv[0] = level(0); lv[1] = level(1); lv[0].g.visible = lv[1].g.visible = root.visible = true; W = innerWidth; Hh = innerHeight; layout(true); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; },
     close(){ if (!on) return; on = false; document.documentElement.classList.remove("cal-on"); X.cv.getContext("2d").clearRect(0, 0, X.cv.width, X.cv.height); },
     state(s){ if (s.z !== st.z || s.t !== st.t || s.ev !== st.ev || s.hov !== st.hov || s.cyc !== st.cyc || s.life !== st.life) dirty = Math.max(dirty, 2); s.moving = s.t !== st.t; st = s; } };
   return api;
+})();
+/* ---------- v220: малые приборы — «Компас пути» и «Моя астролябия» ----------
+   Оба живут в nscene, как меню и календарь: тот же рендерер, камера и «проявитель». Кадр рисуется, только пока что-то движется.
+   IKIT.make — общее для прибора: место на экране, наклон за курсором, сборка, кадр по надобности.
+   IKIT.gems — россыпь камней одной сеткой: у каждого своё место, размер, цвет и свет. */
+const IKIT = (() => {
+  const V3 = THREE.Vector3, D2R = Math.PI/180;
+  const uMs = { value:new THREE.Vector2() }, NU = { uTi:{ value:0 }, uLum:{ value:1 }, uSL:{ value:0 }, uSwK:{ value:0 }, uLp:{ value:new V3(0, 1e3, 0) }, uLk:{ value:0 }, uMs };
+  const mesh = (g, m, ro) => { const x = new THREE.Mesh(g, m); x.renderOrder = ro || 0; x.frustumCulled = false; return x; };
+  const shm = (fs, u, o) => { const m = new THREE.ShaderMaterial({ uniforms:{ uTime:U.time, uMs, ...u }, vertexShader:`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`, fragmentShader:`uniform float uTime, uOp; uniform vec2 uMs; varying vec3 vP;\n` + fs, transparent:true, depthWrite:false, side:THREE.DoubleSide, ...(o || {}) }); m.extensions = { derivatives:true }; return m; };
+  const disc = (r, h, seg) => BRASS.ring([[r, 0], [r, h - .03], [r - .03, h], [.001, h]], seg || 28);
+  // вытянутая грань стрелки: ребро посередине, два ската; p — [полуширина, радиус], dir — в какую сторону от центра
+  function blade(p, h, dir){ const P = [], N = [], I = [], d = dir || 1; for (const s of [-1, 1]) for (let i = 0; i < p.length - 1; i++){ const [w1, r1] = p[i], [w2, r2] = p[i + 1], b = P.length/3, n = new V3(s*h, .16, 0).normalize(); P.push(0, h, -r1*d, 0, h, -r2*d, s*w1, 0, -r1*d, s*w2, 0, -r2*d); for (let q = 0; q < 4; q++) N.push(n.x, n.y, n.z); I.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); } return BRASS.geo(P, N, I); }
+  // лимб с именами двенадцати станций (та же гравировка, что у прибора меню)
+  let nameT = null; const names = () => nameT || (nameT = NAVM.names());
+  const BEZEL = [[8.22,-1.25],[8.22,.02],[8.28,.10],[8.36,.10],[8.40,.02],[10.22,.02],[10.28,.10],[10.38,.10],[10.44,.0],[10.44,-.45]];
+  // ---- камни ----
+  function gems(n, op, ro){
+    const Q = new Float32Array(n*8), A = new Float32Array(n*16), C = new Float32Array(n*16), P = new Float32Array(n*12), I = []; for (let i = 0; i < n; i++){ [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((q, j) => Q.set(q, (i*4 + j)*2)); const b = i*4; I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    const g = new THREE.BufferGeometry(), at = (nm, a, s) => { const x = new THREE.BufferAttribute(a, s); x.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nm, x); return x; }; g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aQ", new THREE.BufferAttribute(Q, 2)); const aA = at("aA", A, 4), aC = at("aC", C, 4); g.setIndex(I);
+    const m = new THREE.ShaderMaterial({ uniforms:{ uOp:op }, transparent:true, depthWrite:false, side:THREE.DoubleSide, extensions:{ derivatives:true }, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
+      vertexShader:`attribute vec2 aQ; attribute vec4 aA; attribute vec4 aC; varying vec2 vQ; varying vec4 vC; void main(){ vQ = aQ*3.0; vC = aC; gl_Position = projectionMatrix*modelViewMatrix*vec4(aA.x + vQ.x*aA.w, aA.y, aA.z - vQ.y*aA.w, 1.0); }`,
+      fragmentShader:CALI.GEM + `uniform float uOp; varying vec2 vQ; varying vec4 vC; void main(){ float d = length(vQ), f = fwidth(d), l = vC.a; float body = 1.0 - smoothstep(1.0 - f, 1.0 + f, d), bz = 1.0 - smoothstep(1.28 - f, 1.28 + f, d); vec3 gb = vec3(0.95, 0.70, 0.36)*(0.30 + 0.75*pow(0.5 + 0.5*dot(normalize(vQ + 1e-4), vec2(-0.6, 0.8)), 3.0));
+        vec3 c = mix(gb, gem(vQ, vC.rgb*(0.30 + 0.90*min(l, 1.0)), 0.75*l), body); float gl = exp(-d*d*0.75)*0.62*l*smoothstep(3.0, 2.2, d); gl_FragColor = vec4((c*bz + vC.rgb*gl*(1.0 - bz))*uOp, bz*uOp); }` });
+    const S = { n, m:mesh(g, m, ro || 4), put(i, x, y, z, r, c, l){ for (let j = 0; j < 4; j++){ const k = (i*4 + j)*4; A[k] = x; A[k + 1] = y; A[k + 2] = z; A[k + 3] = r; C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; C[k + 3] = l; } }, off(i){ S.put(i, 0, 0, 0, 0, [0, 0, 0], 0); }, push(){ aA.needsUpdate = aC.needsUpdate = true; } };
+    return S; }
+  const col = s => { const c = new THREE.Color(s); return [c.r, c.g, c.b].map(v => Math.pow(v, 1.9)); };
+  // стекло над циферблатом: два мягких отблеска ходят за курсором
+  const glass = (r, op) => mesh(BRASS.ring([[r, 0], [.001, 0]], 72), shm(`void main(){ vec2 p = vec2(vP.x, -vP.z)/${r.toFixed(2)}; float l = length(p), z = sqrt(max(0.0, 1.0 - l*l*0.55)); vec3 n = normalize(vec3(p*0.62, z)); vec3 L = normalize(vec3(-0.46 + uMs.x*0.30, 0.52 - uMs.y*0.25, 0.72)); float s = max(0.0, dot(n, L)); float w = smoothstep(0.965, 0.985, s)*(0.35 + 0.65*smoothstep(0.0, 0.03, abs(p.x*0.8 + p.y*0.6 + 0.02))); vec3 c = vec3(1.0, 0.96, 0.88)*(w*0.050 + pow(s, 90.0)*0.10) + vec3(0.35, 0.46, 0.85)*pow(l, 6.0)*0.055*smoothstep(-0.4, 0.8, dot(p, vec2(0.6, -0.7))); gl_FragColor = vec4(c*uOp, 1.0); }`, { uOp:op }, { blending:THREE.AdditiveBlending }), 8);
+  const list = [];
+  function make(o){
+    let root = null, veil = null, on = false, W = 1, H = 1, unit = 30, cx = 0, cy = 0, port = false, k = 0, asm = 0, seen = false, hot = false, dirty = 0, was = false, key = "", lean = [0, 0], leanT = [0, 0];
+    const op = { value:1 }, ms = [], bm = q => { const m = BRASS.mat({ nv:2, ...q, u:{ ...NU, uYb:{ value:0 }, uSc:{ value:1 }, ...(q.u || {}) } }); ms.push(m); return m; };
+    function build(){ root = new THREE.Group(); root.visible = false; nscene.add(root);
+      veil = mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:{ uF:op, uC:{ value:new THREE.Vector2(.6, .5) }, uU:{ value:.03 }, uAs:{ value:1.6 } }, transparent:true, depthTest:false, depthWrite:false, vertexShader:`varying vec2 vU; void main(){ vU = position.xy*0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+        fragmentShader:`uniform float uU, uAs, uF; uniform vec2 uC; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); } void main(){ vec2 q = (vU - uC)*vec2(uAs, 1.0)/uU; float r = length(q); vec3 c = mix(${o.sky || "vec3(0.014, 0.014, 0.027)"}, vec3(0.0035, 0.0042, 0.010), smoothstep(6.0, 30.0, r)); c += vec3(0.05, 0.030, 0.012)*exp(-r*r/160.0); vec2 s = floor(gl_FragCoord.xy/2.0); float n = h(s); c += vec3(0.8, 0.85, 1.0)*step(0.9996, n)*(0.2 + 0.5*h(s + 3.0)); gl_FragColor = vec4(c, uF); }` }), -50); root.add(veil); o.build(api); }
+    function layout(now){ W = innerWidth; H = innerHeight; port = W <= 760; const b = BARE.k, L = (p, q) => p + (q - p)*b, q = now ? 1 : .14, R = o.R || 11; let x, y, u;
+      if (port){ x = W/2; const top = 62, bot = SHEET.on ? Math.max(SHEET.y, H*.40) : H*.44; y = L((top + bot)/2, H*.48); u = Math.min(W*.46, (bot - top)*.49, H*.36)/R; if (b > .01) u = Math.max(u, L(u, Math.min(W*.46, H*.36)/R)); }
+      else { const p = o.pane().getBoundingClientRect(), pr = p.width ? p.right : W*.42; x = L((pr + W)/2 + 4, W/2); y = H*.525; u = Math.min(H*.415, L(Math.max(120, (W - pr)/2 - (o.side || 30)), W*.4))/R; }
+      const d = Math.abs(x - cx) + Math.abs(y - cy) + Math.abs(u - unit)*10; if (d < .4) return false; cx += (x - cx)*q; cy += (y - cy)*q; unit += (u - unit)*q; if (d < 2){ cx = x; cy = y; unit = u; } return true; }
+    function pose(){ ncam.aspect = W/H; const D = H/(2*Math.tan(ncam.fov*D2R/2)*unit), tl = (port ? o.tiltP || 16 : o.tilt || 24)*D2R, az = lean[0]*2.4*D2R; ncam.position.set(Math.sin(az)*Math.sin(tl)*D, Math.cos(tl)*D, Math.cos(az)*Math.sin(tl)*D); ncam.up.set(0, 0, -1); ncam.lookAt(0, 0, 0); ncam.setViewOffset(W, H, W/2 - cx, H/2 - cy, W, H); ncam.updateProjectionMatrix(); ncam.updateMatrixWorld(); const v = veil.material.uniforms; v.uAs.value = W/H; v.uU.value = unit/H; v.uC.value.set(cx/W, 1 - cy/H); }
+    const v3 = new V3();
+    const api = { op, ms, bm, NU, lean, get root(){ return root; }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get asm(){ return asm; }, get port(){ return port; }, get unit(){ return unit; }, get use(){ return !!composer && renderer.capabilities.isWebGL2; }, get under(){ return k < .995; }, n:0,
+      wake(q){ dirty = Math.max(dirty, q || 2); },
+      proj(x, y, z, from){ v3.set(x, y, z); if (from) from.localToWorld(v3); v3.project(ncam); return [(v3.x + 1)/2*W, (1 - v3.y)/2*H]; },
+      hide(){ if (root) root.visible = false; if (on) dirty = 2; else { k = 0; was = false; } hot = false; },
+      open(){ on = true; asm = reduce ? 1 : 0; key = ""; if (!root) build(); document.documentElement.classList.add("cal-on"); layout(true); dirty = 3; },
+      // прогрев в простое: модель и шейдеры готовы до первого входа
+      warm(){ if (root || !api.use) return; build(); W = innerWidth; H = innerHeight; root.visible = true; try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; },
+      close(){ if (!on) return; on = false; document.documentElement.classList.remove("cal-on"); },
+      frame(dt, T){
+        hot = false; if (!on && k <= 0){ if (was){ was = false; if (film) film.show(3, false); if (root) root.visible = false; } return false; }
+        was = true; const k0 = k, a0 = asm; k = clamp(k + (on ? dt/(reduce ? .01 : .55) : -dt/(reduce ? .01 : .35)), 0, 1); if (on) asm = Math.min(1, asm + dt/(reduce ? .01 : seen ? 1.0 : 1.7)); if (asm >= 1) seen = true; if (k !== k0 || asm !== a0) dirty = 2; if (k <= 0) return true;
+        const rk = BARE.on + ":" + BARE.k.toFixed(2) + (SHEET.on ? SHEET.y.toFixed(0) : "") + innerWidth + "x" + innerHeight; if (rk !== key){ key = rk; dirty = 2; } if (layout(false)) dirty = 2;
+        if (Math.abs(leanT[0] - lean[0]) + Math.abs(leanT[1] - lean[1]) > .003 && on){ const q = Math.min(1, dt*3.2); lean[0] += (leanT[0] - lean[0])*q; lean[1] += (leanT[1] - lean[1])*q; dirty = Math.max(dirty, 1); }
+        if (o.step(dt, T)) dirty = Math.max(dirty, 1);
+        if (dirty <= 0) return true;
+        dirty--; hot = true; root.visible = true; uMs.value.set(lean[0], lean[1]); op.value = k*k*(3 - 2*k); for (const m of ms) m.uniforms.uOpacity.value = op.value; pose(); o.draw(1 - Math.pow(1 - asm, 3)); api.n++; return true; } };
+    addEventListener("pointermove", e => { if (!on || reduce || e.pointerType === "touch") return; leanT[0] = e.clientX/innerWidth*2 - 1; leanT[1] = e.clientY/innerHeight*2 - 1; }, { passive:true });
+    document.addEventListener("visibilitychange", () => { dirty = 2; });
+    list.push(api); return api; }
+  return { make, list, mesh, shm, disc, blade, names, BEZEL, gems, col, glass, uMs, NU,
+    frame(dt, T){ for (const i of list) if (i.frame(dt, T)) return i; return null; }, hide(){ for (const i of list) i.hide(); } };
+})();
+/* ---------- v220: «Компас пути» — прибор ----------
+   Компас в кардановом подвесе: два кольца на осях качаются за курсором, картушка остаётся ровной. Каждый ответ — камень на краю картушки;
+   стрелка качнётся и встанет на выбранный. Шесть камней у оси — шесть вопросов. В конце камни загораются у станций маршрута на лимбе,
+   между ними бежит нить, а стрелка показывает, откуда начать. Вопросы и сборка маршрута — в 252-compass.js. */
+const CPI = (() => {
+  const V3 = THREE.Vector3, RK = 6.55, SC = .90, YC = -.62, GOLD = [.95, .62, .22], FILE = [.16, .30, .62];
+  const ZC = { cos:"#8fa8ff", earth:"#7fe0a8", body:"#ff9fcf", mind:"#c9a6ff", micro:"#7fe4ff" };
+  let labs = null, G = null, gA = null, gB = null, inn = null, needle = null, shadow = null, thr = null, cardU = null, bez = null;
+  let ans = [], sel = -1, hov = -1, done = 0, mode = "q", route = [], first = 0, th = .5, om = 0, tgt = .35, swap = 1, swT = 1, prevAns = null, prog = 0, lastT = 0, warm = 0;
+  const lit = new Float32Array(5), D = new Float32Array(6), rl = new Float32Array(12), hits = [];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), aOf = (i, n) => (i/n + (n === 2 ? .75 : n === 4 ? .125 : 0))*TAU;
+  // картушка: роза ветров с гранёными лучами, рисуется один раз
+  function card(){ const n = mobile ? 768 : 1280, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), u = n/2/8.2; x.translate(n/2, n/2); x.fillStyle = "#05070f"; x.fillRect(-n/2, -n/2, n, n);
+    { const g = x.createRadialGradient(0, 0, 0, 0, 0, 8.2*u); g.addColorStop(0, "#16203a"); g.addColorStop(.55, "#0b1122"); g.addColorStop(1, "#060913"); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 8.2*u, 0, TAU); x.fill(); }
+    const ln = (r, w, s) => { x.strokeStyle = s; x.lineWidth = w*u; x.beginPath(); x.arc(0, 0, r*u, 0, TAU); x.stroke(); };
+    ln(7.95, .05, "#c9994f"); ln(7.32, .03, "#8f6c36"); ln(5.86, .03, "#8f6c36"); ln(5.70, .012, "#6f5530");
+    for (let i = 0; i < 180; i++){ const a = i/180*TAU, b = i % 15 === 0, m = i % 5 === 0; x.save(); x.rotate(a); x.fillStyle = b ? "#f0cf8a" : m ? "#c9994f" : "#7a5d33"; const w = (b ? .07 : m ? .05 : .03)*u; x.fillRect(-w/2, -7.92*u, w, (b ? .52 : m ? .36 : .22)*u); x.restore(); }
+    const ray = (a, L, w, l, d) => { x.save(); x.rotate(a); for (const s of [-1, 1]){ const g = x.createLinearGradient(0, 0, 0, -L*u); const [p, q] = s < 0 ? l : d; g.addColorStop(0, q); g.addColorStop(.9, p); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(s*w*u, -w*2.0*u); x.lineTo(0, -L*u); x.closePath(); x.fill(); } x.restore(); };
+    for (let i = 0; i < 16; i++) if (i % 2) ray(i/16*TAU, 3.7, .40, ["#8b6c3c", "#3a2c18"], ["#4a371d", "#1c150c"]);
+    for (let i = 0; i < 4; i++) ray((i + .5)/4*TAU, 4.75, .62, ["#93a6cf", "#39476b"], ["#3d4d78", "#151c30"]);
+    for (let i = 0; i < 4; i++) ray(i/4*TAU, 5.62, .80, ["#f3d592", "#a3773a"], ["#8a6430", "#3d2a12"]);
+    for (const [r, w, s] of [[2.55, .045, "#c9994f"], [1.62, .045, "#c9994f"]]){ x.fillStyle = "#070a14"; if (r > 2){ x.globalAlpha = .88; x.beginPath(); x.arc(0, 0, r*u, 0, TAU); x.fill(); x.globalAlpha = 1; } ln(r, w, s); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
+  const tcv = document.createElement("canvas"); let tTex = null;
+  // нить маршрута: чем дальше по пути, тем ярче красный канал — по нему шейдер открывает её постепенно
+  function thread(){ const n = 768; tcv.width = tcv.height = n; const x = tcv.getContext("2d"), u = n/2/8.2; x.fillStyle = "#000"; x.fillRect(0, 0, n, n); x.translate(n/2, n/2); x.lineCap = "round"; x.globalCompositeOperation = "lighter"; const S = route.map(r => r.i), M = Math.max(1, S.length - 1);
+    const P = []; for (let j = 0; j < S.length - 1; j++){ const a = S[j]/12*TAU, b = S[j + 1]/12*TAU, q = [Math.sin(a)*RK, -Math.cos(a)*RK], w = [Math.sin(b)*RK, -Math.cos(b)*RK], m = [(q[0] + w[0])*.18, (q[1] + w[1])*.18]; for (let k = 0; k < 26; k++){ const f = t => [(1 - t)*(1 - t)*q[0] + 2*(1 - t)*t*m[0] + t*t*w[0], (1 - t)*(1 - t)*q[1] + 2*(1 - t)*t*m[1] + t*t*w[1]]; if (S[j] !== S[j + 1]) P.push([f(k/26), f((k + 1)/26), (j + (k + .5)/26)/M]); } }
+    x.globalCompositeOperation = "lighten"; for (const [lw, v] of [[.30, 70], [.15, 140], [.055, 255]]) for (const [a, b, s] of P){ x.strokeStyle = `rgb(${Math.round(20 + 230*s)},${v},0)`; x.lineWidth = lw*u; x.beginPath(); x.moveTo(a[0]*u, a[1]*u); x.lineTo(b[0]*u, b[1]*u); x.stroke(); }
+    if (!tTex){ tTex = new THREE.CanvasTexture(tcv); tTex.minFilter = THREE.LinearFilter; tTex.generateMipmaps = false; thr.material.uniforms.uT.value = tTex; } tTex.needsUpdate = true; }
+  const I = IKIT.make({ R:11.3, side:122, tilt:25, tiltP:17, pane:() => document.querySelector("#chCompass .cp-in"), build, step, draw });
+  function build(A){
+    const { mesh, shm, disc, blade, gems, glass, BEZEL } = IKIT, r = A.root, tn = [1.0, .80, .48], pale = A.bm({ tone:[1.0, .87, .64] }), steel = A.bm({ tone:[.74, .80, .92] }), gold = A.bm({ tone:tn });
+    // подвес: наружное кольцо качается вокруг оси X, среднее — вокруг Z; оси — стальные цапфы
+    gA = new THREE.Group(); gB = new THREE.Group(); inn = new THREE.Group(); r.add(gA); gA.add(gB); gB.add(inn); const seg = mobile ? 140 : 240;
+    gA.add(mesh(BRASS.ring([[10.62,-.42],[10.62,.06],[10.70,.16],[11.02,.16],[11.10,.06],[11.10,-.42]], seg), gold)); gB.add(mesh(BRASS.ring([[9.72,-.36],[9.72,.04],[9.79,.13],[10.10,.13],[10.17,.04],[10.17,-.36]], seg), A.bm({ tone:[1.0, .68, .46] })));
+    const pin = (p, m, z, l, ax) => { const g = new THREE.CylinderGeometry(.13, .13, l, 18); g.rotateZ(Math.PI/2); const o = mesh(g, m), c = mesh(new THREE.CylinderGeometry(.24, .24, .12, 20).rotateZ(Math.PI/2), pale); o.position.set(z, -.10, 0); c.position.set(z + Math.sign(z)*l*.5, -.10, 0); const h = new THREE.Group(); h.add(o, c); h.rotation.y = ax ? Math.PI/2 : 0; p.add(h); };
+    for (const s of [-1, 1]){ pin(gA, steel, s*10.42, .62, 1); pin(gB, steel, s*9.52, .60, 0); }
+    // корпус и лимб с именами станций
+    const lim = new THREE.Group(); lim.scale.setScalar(SC); inn.add(lim); bez = A.bm({ eng:3, tone:tn, u:{ uTn:{ value:IKIT.names() }, uHi:{ value:-1 }, uSe:{ value:-1 } } }); lim.add(mesh(BRASS.ring(BEZEL, mobile ? 180 : 288), bez));
+    cardU = { uOp:A.op, uC:{ value:card() } }; const cd = mesh(BRASS.ring([[8.2, 0], [.001, 0]], 120), shm(`uniform sampler2D uC; void main(){ vec2 p = vec2(vP.x, -vP.z), d = normalize(p + 1e-4); float r = length(p), a = atan(p.x, p.y); vec3 c = pow(texture2D(uC, p/16.4 + 0.5).rgb, vec3(2.0)); float lum = max(c.r, max(c.g, c.b));
+      float w0 = -0.92 + uMs.x*0.55 + uMs.y*0.25, s = pow(abs(dot(d, vec2(sin(w0), cos(w0)))), 6.0);                                 // свет ложится клиньями, как на точёной эмали
+      float gu = sin(a*96.0 + sin(r*5.2)*1.4)*0.5 + 0.5, f = clamp(fwidth(a*96.0)/3.0, 0.0, 1.0); c += vec3(0.022, 0.032, 0.070)*mix(gu, 0.5, f)*(0.35 + 1.5*s)*smoothstep(0.10, 0.02, lum)*smoothstep(8.0, 7.2, r);   // гильоше под эмалью
+      c *= 0.62 + 1.15*s; c *= mix(0.42, 1.0, smoothstep(8.25, 7.3, r)); gl_FragColor = vec4(c, uOp); }`, cardU, { depthWrite:true }), 0); cd.position.y = YC; lim.add(cd);
+    thr = mesh(BRASS.ring([[7.4, 0], [.001, 0]], 72), shm(`uniform sampler2D uT; uniform float uP; void main(){ vec4 t = texture2D(uT, vec2(vP.x, -vP.z)/16.4 + 0.5); float s = (t.r*255.0 - 20.0)/230.0, on = step(0.12, t.g)*smoothstep(uP + 0.01, uP - 0.02, s), hd = exp(-pow((s - uP)*22.0, 2.0))*step(uP, 0.995); vec3 c = vec3(1.0, 0.66, 0.26)*t.g*t.g*(on*(0.55) + hd*2.2*step(0.12, t.g)); gl_FragColor = vec4(c*uOp, 1.0); }`, { uOp:A.op, uT:{ value:null }, uP:{ value:0 } }, { blending:THREE.AdditiveBlending }), 2); thr.position.y = YC + .05; thr.visible = false; lim.add(thr);
+    G = gems(5 + 6 + 12 + 5, A.op, 4); lim.add(G.m);
+    // стрелка: синее воронёное остриё и латунный противовес, втулка с рубином
+    needle = new THREE.Group(); const blue = A.bm({ tone:[.10, .26, 1.0], dim:2.7 }), N1 = [[.0, 0], [.52, .95], [.30, 3.1], [.012, 5.75]], S1 = [[.0, 0], [.52, .95], [.22, 2.9], [.30, 3.5], [.012, 4.35]];
+    needle.add(mesh(blade(N1, .17, 1), blue)); needle.add(mesh(blade(S1, .17, -1), A.bm({ tone:[1.0, .84, .56], dim:1.25 }))); needle.add(mesh(BRASS.ring([[.78, .02], [.78, .20], [.70, .30], [.46, .34], [.40, .44], [.24, .52], [.001, .54]], 40), pale)); { const ru = mesh(disc(.20, .10, 20), A.bm({ tone:[1.0, .05, .16], dim:3.0 })); ru.position.y = .52; needle.add(ru); }
+    needle.position.y = YC + .62; lim.add(needle);
+    shadow = mesh(new THREE.PlaneGeometry(2.2, 11.4).rotateX(-Math.PI/2), shm(`void main(){ float y = -vP.z, w = y > 0.0 ? mix(0.62, 0.05, clamp((y - 0.9)/4.9, 0.0, 1.0)) : mix(0.62, 0.16, clamp((-y - 0.9)/3.4, 0.0, 1.0)); w = max(w, sqrt(max(0.0, 0.85*0.85 - y*y))); float a = smoothstep(w + 0.24, w - 0.14, abs(vP.x))*smoothstep(5.9, 5.4, y)*smoothstep(-4.6, -4.2, y); gl_FragColor = vec4(0.0, 0.0, 0.0, a*0.62*uOp); }`, { uOp:A.op }), 3); shadow.position.y = YC + .04; lim.add(shadow);
+    const gl = glass(8.2, A.op); gl.position.y = .06; lim.add(gl); A.lim = lim; }
+  // ---- движение ----
+  function step(dt){
+    let mv = false; const go = (a, b, r) => { const n = Math.abs(b - a) < .004 ? b : a + (b - a)*(1 - Math.exp(-dt*r)); if (n !== a) mv = true; return n; };
+    // стрелка — затухающий маятник: качается и встаёт сама
+    if (I.asm > .55){ const e = wrap(tgt - th); if (reduce){ if (Math.abs(e) > 1e-4){ th = tgt; om = 0; mv = true; } } else if (Math.abs(e) > .0012 || Math.abs(om) > .004){ const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n; for (let i = 0; i < n; i++){ om += (15*Math.sin(clamp(wrap(tgt - th), -1.57, 1.57)) - 1.75*om)*h; th += om*h; } mv = true; } }
+    if (swT < 1){ swT = Math.min(1, swT + dt/(reduce ? .01 : .55)); mv = true; }
+    for (let i = 0; i < 5; i++) lit[i] = go(lit[i], mode === "q" && i < ans.length ? (i === sel ? 1.35 : i === hov ? .85 : .16) : 0, 7);
+    for (let i = 0; i < 6; i++) D[i] = go(D[i], i < done ? 1 : i === done && mode === "q" && ans.length ? .42 : .05, 5);
+    if (mode === "r"){ if (prog < 1){ prog = Math.min(1, prog + dt/(reduce ? .01 : 2.6)); mv = true; } } const M = Math.max(1, route.length - 1);
+    for (let i = 0; i < 12; i++){ const j = mode === "r" ? route.findIndex(r => r.i === i) : -1; rl[i] = go(rl[i], j < 0 ? 0 : prog*M + .02 >= j ? (hov === i || hov < 0 && j === 0 ? 1.4 : .85) : .1, 6); }
+    return mv; }
+  const pt = (a, r) => [Math.sin(a)*r, -Math.cos(a)*r];
+  function draw(e){
+    const q = 1 - e, A = I; gA.rotation.set(A.lean[1]*.085 + q*1.1, 0, 0); gB.rotation.set(0, 0, -A.lean[0]*.085 - q*1.3); inn.rotation.set(-A.lean[1]*.060 - q*.7, q*2.2, A.lean[0]*.060 + q*.8);
+    const s = .30 + .70*e; gA.scale.setScalar(s); needle.rotation.y = shadow.rotation.y = -th; shadow.position.x = .16; shadow.position.z = .22; thr.visible = mode === "r" && route.length > 1; thr.material.uniforms.uP.value = prog*1.02; bez.uniforms.uSe.value = mode === "r" && route.length ? (hov >= 0 ? hov : route[0].i) : -1;
+    const sw = swT*swT*(3 - 2*swT), n = ans.length; for (let i = 0; i < 5; i++){ if (i < n){ const [x, z] = pt(aOf(i, n), RK); G.put(i, x, YC + .10, z, .27*(.6 + .4*sw), ans[i].c, lit[i]*sw); } else G.off(i); }
+    for (let i = 0; i < 6; i++){ const [x, z] = pt((i + .5)/6*TAU, 2.08); G.put(5 + i, x, YC + .10, z, .145, GOLD, D[i]*.8); }
+    for (let i = 0; i < 12; i++){ if (rl[i] < .02 && mode !== "r"){ G.off(11 + i); continue; } const [x, z] = pt(i/12*TAU, RK), k = route.some(r => r.i === i); if (!k) G.off(11 + i); else G.put(11 + i, x, YC + .10, z, .27, IKIT.col(FXC[i]), rl[i]); }
+    for (let i = 0; i < 5; i++){ const p = prevAns && prevAns[i]; if (p && sw < 1){ const [x, z] = pt(aOf(i, prevAns.length), RK); G.put(23 + i, x, YC + .09, z, .27*(1 - sw), p.c, .2*(1 - sw)); } else G.off(23 + i); }
+    G.push(); place(); }
+  // подписи и попадания: вокруг прибора на компьютере, номера шагов — рядом с камнями на телефоне
+  function place(){ if (!labs) return; hits.length = 0; const ph = I.port, out = ph ? 5.15 : 12.15, el = labs.children, L = I.lim; for (let j = 0; j < el.length; j++){ const b = el[j], a = +b.dataset.a, i = +b.dataset.i, g = I.proj(...((q) => [q[0], YC, q[1]])(pt(a, RK)), L); hits.push([g[0], g[1], i]);
+      if (ph && mode === "q"){ b.style.display = "none"; continue; } const p = I.proj(...((q) => [q[0], 0, q[1]])(pt(a, out/SC)), L), s = Math.sin(a), w = b.offsetWidth, h = b.offsetHeight; let x = p[0] - w/2 + (ph ? 0 : s*(w/2 - 6)), y = p[1] - h/2; x = clamp(x, 8, innerWidth - w - 8); b.style.display = ""; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.opacity = I.asm < 1 ? 0 : 1; b.classList.toggle("on", mode === "q" ? i === sel || i === hov : i === hov || hov < 0 && i === route[0].i); } }
+  const short = s => s.split(/\s*[—:,(]/)[0];
+  function setLabs(L){ labs = $("cpLabs"); labs.innerHTML = L.map(l => `<button type="button" tabindex="-1" data-i="${l.i}" data-a="${l.a}" data-hover>${l.h}</button>`).join(""); I.wake(4); }
+  return { I, get on(){ return I.on; }, get use(){ return I.use; }, open(){ mode = "q"; ans = []; sel = hov = -1; done = 0; route = []; prevAns = null; lit.fill(0); D.fill(0); rl.fill(0); th = 2.4; om = 0; tgt = .35; swT = 1; I.open(); setLabs([]); }, close(){ I.close(); if (labs) labs.innerHTML = ""; },
+    // вопрос n: ответы [[ключ, текст]], выбранный — v
+    ask(n, a, v){ prevAns = mode === "q" && ans.length ? ans : null; mode = "q"; done = n; route = []; hov = -1; ans = a.map(([k, t]) => ({ k, c: IKIT.col(ZC[k] || "#ffcf7a") })); sel = a.findIndex(x => x[0] === v); if (sel >= 0) tgt = aOf(sel, ans.length); swT = 0; lit.fill(0); setLabs(a.map(([k, t], i) => ({ i, a:aOf(i, a.length), h:esc(short(t)) }))); I.wake(); },
+    choose(i){ sel = i; tgt = aOf(i, ans.length); done = Math.max(done, 0); if (typeof Music !== "undefined" && Music.click) Music.click(true); I.wake(); },
+    over(i){ if (i === hov) return; hov = i; if (mode === "q"){ const j = i >= 0 ? i : sel; if (j >= 0) tgt = aOf(j, ans.length); } else if (route.length) tgt = (i >= 0 ? i : route[0].i)/12*TAU; I.wake(4); },
+    // маршрут: станции шагов по порядку
+    result(st){ mode = "r"; prevAns = null; ans = []; sel = hov = -1; done = 6; route = []; st.forEach((i, n) => { const r = route.find(q => q.i === i); if (r) r.n.push(n + 1); else route.push({ i, n:[n + 1] }); }); prog = 0; rl.fill(0); thread(); tgt = route[0].i/12*TAU; om += 5; setLabs(route.map(r => ({ i:r.i, a:r.i/12*TAU, h:`<i>${I.port ? r.n[0] : r.n.join(" · ")}</i>${I.port ? "" : `<span>${esc(ST[r.i].short)}</span>`}` }))); I.wake(); },
+    home(){ mode = "q"; prevAns = ans.length ? ans : null; ans = []; sel = hov = -1; done = 0; route = []; swT = 0; tgt = .35; setLabs([]); I.wake(); },
+    at(x, y){ let b = -1, d = I.port ? 30 : 24; for (const [hx, hy, i] of hits){ const q = Math.hypot(hx - x, hy - y); if (q < d){ d = q; b = i; } } return b; }, dbg:() => ({ th, tgt, om, mode, prog, n:I.n }) };
+})();
+/* ---------- v220: «Моя астролябия» — прибор ----------
+   Лимб с двенадцатью станциями: камень станции зажигается, когда вы на ней побывали, и горит ярче с каждым разом. Под ним — по камешку на слой
+   погружения. Наружный обод — 28 дней, сегодня наверху: день с практикой светится. На пластине — одиннадцать эмалевых дуг, по одной на строку
+   счётчиков. Стрелка — на последней станции, в линзе — сколько дней вы в пути. Данные собирает 253-mine.js. */
+const MNI = (() => {
+  const RS = 8.98, RL = [7.62, 7.20, 6.80], ARC = ["#ffd88a", "#8fe4ff", "#ffb35a", "#7fe0a8", "#ffd9a0", "#e6dcff", "#d99a6a", "#6fd6c4", "#b7e07a", "#b49cff", "#ff9fcf"];
+  let G = null, days = null, arcs = null, hand = null, bez = null, med = null, S = null, hov = -1, row = -1, th = 0, om = 0, gl = 0, ticks = 0; const at = [], cur = [];
+  const pt = (a, r) => [Math.sin(a)*r, -Math.cos(a)*r], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const I = IKIT.make({ R:11.35, side:44, tilt:25, tiltP:17, pane:() => document.querySelector("#chMine .mn-in"), build, step, draw });
+  function build(A){
+    const { mesh, shm, disc, blade, gems, glass, BEZEL } = IKIT, r = A.root, tn = [1.0, .80, .48], pale = A.bm({ tone:[1.0, .87, .64] }), seg = mobile ? 150 : 260;
+    bez = A.bm({ eng:3, tone:tn, u:{ uTn:{ value:IKIT.names() }, uHi:{ value:-1 }, uSe:{ value:-1 } } }); r.add(mesh(BRASS.ring(BEZEL, mobile ? 180 : 288), bez));
+    r.add(mesh(BRASS.ring([[10.50,-.40],[10.50,-.06],[10.56,.02],[10.66,.02],[10.70,-.08],[11.06,-.08],[11.10,.02],[11.20,.02],[11.26,-.06],[11.26,-.40]], seg), A.bm({ tone:[1.0, .68, .46] })));
+    // 28 дней: эмаль в канавке обода
+    const dv = new Float32Array(28); days = shm(`uniform float uV[28]; void main(){ float a = atan(vP.x, -vP.z)/6.2831853; float s = fract(-a + 1.0 + 0.5/28.0)*28.0, i = floor(s), f = abs(fract(s) - 0.5), v = 0.0; for (int k = 0; k < 28; k++) if (abs(float(k) - i) < 0.5) v = uV[k];
+      float w = fwidth(s), in1 = 1.0 - smoothstep(0.43 - w, 0.43 + w, f), r = length(vP.xz), h = exp(-pow((r - 10.90)*8.0, 2.0)); vec3 c = mix(vec3(0.022, 0.024, 0.045), vec3(1.0, 0.70, 0.28)*(0.30 + 1.1*h), v); c += vec3(0.95, 0.75, 0.42)*0.10*step(i, 0.5)*(1.0 - v)*h; gl_FragColor = vec4(c*(0.25 + 0.75*in1), uOp); }`, { uOp:A.op, uV:{ value:dv } }, { depthWrite:true }); const dm = mesh(BRASS.ring([[11.06, 0], [10.70, 0]], seg), days, 1); dm.position.y = -.05; r.add(dm);
+    // пластина с дугами: дорожка, заполнение, тонкие золотые границы
+    arcs = shm(`uniform float uV[11], uH; uniform vec3 uK[11]; void main(){ float r = length(vP.xz), a = atan(vP.x, -vP.z)/6.2831853; a = a < 0.0 ? a + 1.0 : a; vec2 d = normalize(vP.xz + 1e-4); float w0 = -0.92 + uMs.x*0.55 + uMs.y*0.25, sh = pow(abs(dot(d, vec2(sin(w0), -cos(w0)))), 6.0);
+      vec3 c = vec3(0.010, 0.013, 0.028)*(1.0 + 2.2*sh); float gu = sin(a*6.2831853*120.0)*0.5 + 0.5, fg = clamp(fwidth(a*754.0)/3.0, 0.0, 1.0); c += vec3(0.020, 0.028, 0.060)*mix(gu, 0.5, fg)*(0.3 + 1.4*sh);
+      float t = (6.34 - r)/0.300, i = floor(t), u = abs(fract(t) - 0.5), f = fwidth(t); if (t > 0.0 && t < 11.0){ float v = 0.0; vec3 k = vec3(0.0); for (int j = 0; j < 11; j++) if (abs(float(j) - i) < 0.5){ v = uV[j]; k = uK[j]; } float b = 1.0 - smoothstep(0.30 - f, 0.30 + f, u), fa = max(fwidth(a), 1e-5); fa = min(fa, 0.004); float on = 1.0 - smoothstep(v - fa, v + fa, a), hi = uH < -0.5 ? 1.0 : abs(uH - i) < 0.5 ? 1.7 : 0.30;
+        c = mix(c, vec3(0.020, 0.023, 0.044), b); c = mix(c, k*(0.22 + 0.80*pow(1.0 - u/0.5, 2.0))*hi, b*on*step(0.0005, v)); float cap = exp(-pow((a - v)*6.2831853*r*9.0, 2.0))*step(0.0005, v); c += (k + 0.25)*cap*b*0.9*hi; c += vec3(0.80, 0.58, 0.30)*0.16*(1.0 - smoothstep(0.01, 0.01 + f, abs(u - 0.42))); }
+      c += vec3(0.9, 0.68, 0.36)*0.55*(1.0 - smoothstep(0.012, 0.012 + fwidth(r), min(abs(r - 6.42), abs(r - 8.05)))); c *= mix(0.40, 1.0, smoothstep(8.25, 7.5, r)); gl_FragColor = vec4(c, uOp); }`, { uOp:A.op, uH:{ value:-1 }, uV:{ value:new Float32Array(11) }, uK:{ value:ARC.map(s => new THREE.Vector3(...IKIT.col(s))) } }, { depthWrite:true }); const am = mesh(BRASS.ring([[8.22, 0], [2.6, 0]], 160), arcs, 0); am.position.y = -.55; r.add(am);
+    // стрелка на последней станции
+    hand = new THREE.Group(); hand.add(mesh(BRASS.ring([[6.44, 0], [6.44, .07], [6.48, .11], [6.62, .11], [6.66, .07], [6.66, 0]], 160), pale)); hand.add(mesh(blade([[.0, 6.62], [.17, 6.78], [.10, 8.0], [.01, 8.58]], .08, 1), A.bm({ tone:[.12, .28, 1.0], dim:2.7 }))); hand.position.y = -.44; r.add(hand);
+    // линза: число дней
+    r.add(mesh(BRASS.ring([[3.00, -.7], [3.00, -.10], [2.94, .02], [2.78, .08], [2.60, .02], [2.54, -.10], [2.54, -.3]], 110), pale)); const c = document.createElement("canvas"); c.width = c.height = 384; const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    med = { c, t }; const lm = mesh(BRASS.ring([[2.55, 0], [.001, 0]], 72), shm(`uniform sampler2D uT; void main(){ vec2 p = vec2(vP.x, -vP.z)/2.54; float r = length(p), z = sqrt(max(0.0, 1.0 - r*r)); vec2 v = clamp((p*(0.86 + 0.14*r*r) + vec2(uMs.x, -uMs.y)*0.03*z)*0.5 + 0.5, 0.004, 0.996); vec3 c = pow(texture2D(uT, v).rgb, vec3(1.9))*1.15; c *= 1.0 - 0.72*smoothstep(0.7, 1.0, r); vec3 n = normalize(vec3(p, z)); c += vec3(1.0, 0.97, 0.9)*pow(max(0.0, dot(n, normalize(vec3(-0.50 + uMs.x*0.2, 0.62, 0.60)))), 60.0)*0.5 + vec3(0.30, 0.38, 0.65)*pow(1.0 - z, 3.0)*0.28; gl_FragColor = vec4(c, uOp); }`, { uOp:A.op, uT:{ value:t } }, { depthWrite:true }), 4); lm.position.y = -.12; r.add(lm);
+    G = gems(12 + 110, A.op, 4); r.add(G.m); const g2 = glass(8.2, A.op); g2.position.y = .05; r.add(g2); }
+  function medal(n, w){ const x = med.c.getContext("2d"), g = x.createRadialGradient(192, 160, 10, 192, 192, 200); g.addColorStop(0, "#3a2c17"); g.addColorStop(.6, "#1a1422"); g.addColorStop(1, "#0a0b16"); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = g; x.fillRect(0, 0, 384, 384); x.strokeStyle = "rgba(214,172,94,.55)"; x.lineWidth = 2; for (const r of [150, 158]){ x.beginPath(); x.arc(192, 192, r, 0, TAU); x.stroke(); } for (let i = 0; i < 60; i++){ const a = i/60*TAU, l = i % 5 ? 6 : 13; x.beginPath(); x.moveTo(192 + Math.cos(a)*150, 192 + Math.sin(a)*150); x.lineTo(192 + Math.cos(a)*(150 - l), 192 + Math.sin(a)*(150 - l)); x.stroke(); }
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff0cf"; x.font = `400 ${n > 999 ? 92 : 124}px Forum, Georgia, serif`; x.fillText(String(n), 192, 166); x.fillStyle = "#cdb98f"; x.font = "400 31px Forum, Georgia, serif"; { const q = x.measureText(w).width; if (q > 190) x.font = `400 ${31*190/q}px Forum, Georgia, serif`; } x.fillText(w, 192, 240); med.t.needsUpdate = true; }
+  function step(dt){
+    if (!S) return false; let mv = false; const e0 = I.asm, tg = S.last < 0 ? 0 : S.last/12*TAU;
+    { const e = wrap(tg - th); if (reduce){ if (Math.abs(e) > 1e-4){ th = tg; mv = true; } } else if (e0 > .5 && (Math.abs(e) > .0015 || Math.abs(om) > .005)){ om += (13*Math.sin(clamp(e, -1.5, 1.5)) - 3.4*om)*dt; th += om*dt; mv = true; } }
+    // камни загораются по очереди — в том порядке, в каком вы их открывали
+    if (e0 > .45 && gl < 1){ gl = Math.min(1, gl + dt/(reduce ? .01 : 1.9)); mv = true; const n = Math.floor(gl*S.lit); if (n > ticks){ ticks = n; if (n < 14 && typeof Music !== "undefined" && Music.click) Music.click(false); } }
+    for (let i = 0; i < S.g.length; i++){ const g = S.g[i], on = gl >= 1 ? 1 : clamp(gl*(S.lit + 3) - g.ord, 0, 1), v = (g.l ? g.l*on : 0) + (i === hov ? .7 : 0) || 0, c = cur[i] || 0, n = Math.abs(v - c) < .004 ? v : c + (v - c)*(1 - Math.exp(-dt*9)); if (n !== c){ cur[i] = n; mv = true; } }
+    const V = arcs.uniforms.uV.value, U = days.uniforms.uV.value; for (let i = 0; i < 11; i++){ const v = S.v[i]*gl*(2 - gl); if (v !== V[i]){ V[i] = v; mv = true; } } for (let i = 0; i < 28; i++){ const v = S.d[i]*clamp(gl*1.6 - i/28*.6, 0, 1); if (v !== U[i]){ U[i] = v; mv = true; } }
+    return mv; }
+  function draw(e){ const q = 1 - e, s = .30 + .70*e, r = I.root; r.children.forEach((c, i) => { if (!i) return; c.scale.setScalar(s); c.rotation.y = c === hand ? -th - q*2 : q*(i % 2 ? 1.4 : -1.4); }); r.rotation.set(I.lean[1]*.03, 0, -I.lean[0]*.03);
+    arcs.uniforms.uH.value = row; bez.uniforms.uHi.value = hov >= 0 ? S.g[hov].st : -1; bez.uniforms.uSe.value = S.last; S.g.forEach((g, i) => G.put(i, g.x, g.y, g.z, g.r*(i === hov ? 1.22 : 1), g.c, cur[i] || 0)); for (let i = S.g.length; i < G.n; i++) G.off(i); G.push();
+    at.length = 0; if (I.asm >= 1) S.g.forEach((g, i) => at.push([...I.proj(g.x, g.y, g.z, G.m), i, g.r])); }
+  return { I, get on(){ return I.on; }, get use(){ return I.use; },
+    // s: { st:[посещений…12], lay:[{st, seen, …}], first:{ключ: время}, days:[28], v:[11 долей], last, n, w }
+    open(s){ this.data(s); hov = row = -1; gl = reduce ? 1 : 0; ticks = 0; cur.length = 0; th = S.last < 0 ? 0 : S.last/12*TAU - 1.6; om = 0; I.open(); medal(s.n, s.w); }, close(){ I.close(); },
+    data(s){ const g = []; s.st.forEach((c, i) => { const [x, z] = pt(i/12*TAU, RS); g.push({ x, y:.10, z, r:.30, c:IKIT.col(FXC[i]), l:c ? Math.min(1.35, .80 + .09*c) : 0, st:i, k:"st", t:s.stT[i] }); });
+      for (let i = 0; i < 12; i++){ const L = s.lay.filter(l => l.st === i); L.forEach((l, j) => { const ro = Math.floor(j/8), m = Math.min(8, L.length - ro*8), [x, z] = pt((i*30 + (j % 8 - (m - 1)/2)*3.15)*Math.PI/180, RL[Math.min(2, ro)]); g.push({ x, y:-.42, z, r:.115, c:IKIT.col(FXC[i]), l:l.t != null ? .85 : 0, st:i, k:"lv", lay:l, t:l.t }); }); }
+      const o = g.filter(q => q.l).sort((a, b) => (a.t || 0) - (b.t || 0)); o.forEach((q, i) => { q.ord = i; }); S = { g:g.slice(0, 122), lit:o.length, v:s.v, d:s.days, last:s.last }; if (med && I.on){ medal(s.n, s.w); I.wake(); } },
+    row(i){ if (row !== i){ row = i; I.wake(); } }, hover(i){ if (hov !== i){ hov = i; I.wake(4); } }, gem:i => S.g[i], at(x, y){ let b = -1, d = 1e9; for (const [gx, gy, i, r] of at){ const q = Math.hypot(gx - x, gy - y) - r*I.unit*1.5; if (q < d){ d = q; b = i; } } return d < (I.port ? 14 : 7) ? b : -1; }, dbg:() => ({ gl, lit:S && S.lit, n:I.n, th, hov }) };
 })();
 /* ---------- v208: материалы для глав со своим холстом ----------
    KIT.rods — светящиеся стеклянные стержни: один прямоугольник на стержень, цилиндр «дорисовывает» шейдер (нормаль, блик,
@@ -18006,33 +18228,44 @@ const CP = (() => {
         <p class="cp-honest">Это не психологический тест и не оценка «уровня» — просто компас интереса на сегодня. Ответы остаются в этом браузере.</p>
         <div class="cp-nav"><button class="btn cp-go" id="cpStart" data-hover>Начать →</button></div>`;
       $("cpStart").onclick = () => { qi = 0; screen(); };
+      if (CPI.on) CPI.home();
     } else if (qi < CP_Q.length){
       const q = CP_Q[qi];
       body.innerHTML = `${dots()}<span class="mono eyebrow">Вопрос ${qi + 1} из ${CP_Q.length}</span><h2>${esc(q.q)}</h2>
         <div class="cp-ans">${q.a.map(([v, t]) => `<button data-v="${v}" class="${A[q.k] === v ? "on" : ""}" data-hover>${esc(t)}</button>`).join("")}</div>
         <div class="cp-nav"><button class="tm-link" id="cpBack" data-hover>← Назад</button><button class="tm-link" id="cpSkip" data-hover>Пропустить →</button></div>`;
-      body.querySelectorAll(".cp-ans button").forEach(b => b.onclick = () => { A[q.k] = b.dataset.v; b.classList.add("on"); setTimeout(() => { qi++; if (qi >= CP_Q.length) result(); else screen(); }, 180); });
+      body.querySelectorAll(".cp-ans button").forEach(b => b.onclick = () => choose(b.dataset.v));
+      if (CPI.on){ CPI.ask(qi, q.a, A[q.k]); body.querySelectorAll(".cp-ans button").forEach((b, i) => { b.onpointerenter = b.onfocus = () => { if (!busy) CPI.over(i); }; b.onpointerleave = b.onblur = () => { if (!busy) CPI.over(-1); }; }); }
       $("cpBack").onclick = () => { qi--; screen(); };
       $("cpSkip").onclick = () => { qi++; if (qi >= CP_Q.length) result(); else screen(); };
     }
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
     const f = body.querySelector(".cp-ans button, #cpStart"); if (f) f.focus({ preventScroll:true });
   }
+  // ответ: стрелка успевает качнуться к камню, потом — следующий вопрос
+  let busy = 0;
+  function choose(v){
+    if (busy || qi < 0 || qi >= CP_Q.length) return; const q = CP_Q[qi], i = q.a.findIndex(x => x[0] === v); if (i < 0) return; A[q.k] = v;
+    body.querySelectorAll(".cp-ans button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (CPI.on) CPI.choose(i);
+    busy = setTimeout(() => { busy = 0; if (!open) return; qi++; if (qi >= CP_Q.length) result(); else screen(); }, CPI.on && !reduce ? 850 : 180);
+  }
+  const stOf = s => s.o != null ? s.o : s.t === "in" ? s.i : 6;          // дыхание сердца живёт на станции «Человек»
   function result(){
     qi = CP_Q.length; build();
     const r = res, C = DATA.centers[r.c], P = ST[r.pi];
-    const why = [ZN[r.z], EN[r.e], r.tm <= 3 ? "3 минуты" : r.tm <= 15 ? "15 минут" : "вечер", r.tr !== "all" ? ansN("tr", r.tr).split(",")[0].toLowerCase() : ""].filter(Boolean).join(" · ");
+    const why = [ZN[r.z], EN[r.e], r.tm <= 3 ? "3 минуты" : r.tm <= 15 ? "15 минут" : "вечер", r.tr !== "all" ? ansN("tr", r.tr).split(/[:,]/)[0].toLowerCase() : ""].filter(Boolean).join(" · ");
     const nm = s => s.t === "j" ? (JOURNEYS[s.id].title || ST[JOURNEYS[s.id].st].short) : s.t === "cal" ? "Календарь" : s.t === "tree" ? "Древо жизни" : s.t === "th" ? "Нить мысли" : s.t === "path" ? "Дыхание сердца" : s.t === "in" ? "Практика" : "Изнанка";
     body.innerHTML = `<span class="mono eyebrow">Компас пути · ${r.steps.length} ${r.steps.length < 5 ? "шага" : "шагов"}</span>
       <h2>Ваш маршрут на сегодня</h2>
       <p class="cp-why mono">${esc(why)}</p>
-      <ol class="cp-steps">${r.steps.map(s => `<li><span class="mono">${esc(nm(s))}</span><b>${esc(s.h)}</b></li>`).join("")}</ol>
+      <ol class="cp-steps">${r.steps.map(s => `<li data-st="${stOf(s)}"><span class="mono">${esc(nm(s))}</span><b>${esc(s.h)}</b></li>`).join("")}</ol>
       <div class="cp-cards">
         <div class="cp-card"><span class="mono eyebrow">Центр внимания</span><h3>${esc(C.name)}</h3><p>${esc(C.theme)}</p><p class="cp-sm">${esc(C.prac)}</p><button class="tm-link" id="cpCen" data-hover>К семи центрам →</button></div>
         <div class="cp-card"><span class="mono eyebrow">Практика с таймером</span><h3>${esc(P.short)}</h3><p>${esc(P.prac)}</p><button class="tm-link" id="cpPr" data-hover>Открыть практику →</button></div>
       </div>
       <div class="cp-nav"><button class="tm-link" id="cpAgain" data-hover>↺ Пересобрать</button><button class="tm-link" id="cpRedo" data-hover>Ответить заново</button><button class="btn cp-go" id="cpGo" data-hover>Начать маршрут →</button></div>`;
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
+    if (CPI.on){ CPI.result(r.steps.map(stOf)); body.querySelectorAll(".cp-steps li").forEach(li => { li.onpointerenter = () => CPI.over(+li.dataset.st); li.onpointerleave = () => CPI.over(-1); }); }
     $("cpAgain").onclick = result;
     $("cpRedo").onclick = () => { A = {}; qi = 0; screen(); };
     $("cpCen").onclick = () => { close(); RT.go({ t:"j", id:"human", d:4 }); };
@@ -18053,10 +18286,14 @@ const CP = (() => {
       localStorage.setItem("astro-compass", JSON.stringify(L.slice(0, 5)));
     } catch(e){}
   }
-  function openC(){ closeChapters(); toggleMenu(false); surface(); open = compassOn = true; box.classList.add("open"); box.setAttribute("aria-hidden", "false"); A = {}; qi = -1; screen(); hideInvite(); }
-  function close(){ if (!open) return; open = compassOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  function openC(){ closeChapters(); toggleMenu(false); surface(); open = compassOn = true; box.classList.toggle("c3", CPI.use); box.classList.add("open"); box.setAttribute("aria-hidden", "false"); if (CPI.use) CPI.open(); A = {}; qi = -1; screen(); hideInvite(); }
+  function close(){ if (!open) return; open = compassOn = false; clearTimeout(busy); busy = 0; CPI.close(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   $("cpClose").onclick = close;
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
+  // ответить можно и на самом приборе: камень или подпись у лимба
+  const onDial = (e, fn) => { if (!CPI.on || busy) return; const b = e.target.closest(".cp-labs button"); if (!b && e.target !== box) return fn(-1); fn(b ? +b.dataset.i : CPI.at(e.clientX, e.clientY)); };
+  box.addEventListener("pointermove", e => { if (e.pointerType !== "touch") onDial(e, i => { if (e.target !== box && i < 0) return; CPI.over(i); box.classList.toggle("hot", i >= 0); }); });
+  box.addEventListener("click", e => onDial(e, i => { if (i < 0) return; if (qi >= 0 && qi < CP_Q.length) choose(CP_Q[qi].a[i][0]); else if (qi >= CP_Q.length) CPI.over(i); }));
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
   // ---- тихое приглашение при первом визите ----
   const inv = $("cpInvite");
   function hideInvite(){ inv.classList.remove("open"); inv.setAttribute("aria-hidden", "true"); }
@@ -18236,9 +18473,9 @@ const MINE = (() => {
     body.innerHTML = `<span class="mono eyebrow">Моя астролябия</span><h2>Карта пройденного</h2>
       <p class="mn-priv">Хранится только в этом браузере и никуда не отправляется. Здесь нет очков и рейтингов — это карта, а не соревнование.</p>
       <div class="mn-top">
-        <div class="mn-ringw">${ring(db, st.lay)}<p class="mono mn-leg"><i class="l1"></i>станции и слои <i class="l2"></i>практики за 28 дней</p></div>
+        <div class="mn-ringw">${MNI.on || MNI.use ? "" : ring(db, st.lay)}${MNI.on || MNI.use ? `<p class="mn-how">Камни на лимбе — станции, под ними — слои погружений. Дуги — разделы из списка ниже. Обод снаружи — практики за 28 дней, сегодня наверху.</p>` : `<p class="mono mn-leg"><i class="l1"></i>станции и слои <i class="l2"></i>практики за 28 дней</p>`}</div>
         <div class="mn-side">
-          <ul class="mn-stats">${st.rows.map(([n, a, b]) => `<li><span>${esc(n)}</span><b>${a}<small> из ${b}</small></b><i style="--w:${(b ? a/b*100 : 0).toFixed(1)}%"></i></li>`).join("")}
+          <ul class="mn-stats">${st.rows.map(([n, a, b], i) => `<li data-r="${i}"><span>${esc(n)}</span><b>${a}<small> из ${b}</small></b><i style="--w:${(b ? a/b*100 : 0).toFixed(1)}%"></i></li>`).join("")}
             <li class="mn-pr"><span>Практики до конца</span><b>${st.prac}<small>${st.pracDays ? " · " + plural(st.pracDays, "день", "дня", "дней") : ""}</small></b></li></ul>
           ${skyLine(db)}
           ${nx.length ? `<h4>Ещё не были</h4><div class="mn-next">${nx.map((x, k) => `<button data-nx="${k}" data-hover><span class="mono">${esc(x.ty)}</span><b>${esc(x.nm)}</b></button>`).join("")}</div>` : `<h4>Вы прошли всё</h4><p class="mn-sm">Каждое место можно проходить снова — по-новому.</p>`}
@@ -18248,6 +18485,7 @@ const MINE = (() => {
       <div class="mn-feed">${feed(db)}</div>
       <div class="mn-foot"><button class="btn" id="mnDl" data-hover>Скачать мой путь</button><span class="mono mn-msg" id="mnDlMsg" aria-live="polite"></span>
         <span class="mn-clr">${confirmClear ? `Стереть всё пройденное и дневник? <button class="tm-link mn-yes" id="mnYes" data-hover>Да, стереть</button><button class="tm-link" id="mnNo" data-hover>Нет</button>` : `<button class="tm-link" id="mnClear" data-hover>Стереть всё</button>`}</span></div>`;
+    if (MNI.on){ MNI.data(dial(db, st)); body.querySelectorAll(".mn-stats [data-r]").forEach(li => { li.onpointerenter = () => MNI.row(+li.dataset.r); li.onpointerleave = () => MNI.row(-1); }); }
     body.querySelectorAll(".mn-st").forEach(g => { const go = () => { close(); RT.go({ t:"j", id: jidOf(+g.dataset.st), d:0 }); }; g.onclick = go; g.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
     body.querySelectorAll("[data-nx]").forEach(b => b.onclick = () => { const x = nx[+b.dataset.nx]; close(); x.go(); });
     const cp = $("mnCp"); if (cp) cp.onclick = () => { close(); openCompass(); };
@@ -18257,10 +18495,22 @@ const MINE = (() => {
     const y = $("mnYes"); if (y) y.onclick = () => { jrClear(); confirmClear = false; render(); };
     const n = $("mnNo"); if (n) n.onclick = () => { confirmClear = false; render(); };
   }
-  function openM(){ closeChapters(); toggleMenu(false); surface(); open = mineOn = true; confirmClear = false; box.classList.add("open"); box.setAttribute("aria-hidden", "false"); render(); box.scrollTop = 0; $("mnClose").focus({ preventScroll:true }); }
-  function close(){ if (!open) return; open = mineOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  // данные для прибора: сколько раз были на станциях, какие слои открыты и когда, практики по дням, доли разделов
+  function dial(db, st){
+    const S = db.seen, v = ST.map((s, i) => S["st:" + i] || null), pd = {}; db.prac.forEach(p => { const d = jrDay(p.t); pd[d] = (pd[d] || 0) + 1; }); let last = -1, lt = -1; v.forEach((e, i) => { if (e && (e.l || 0) >= lt){ lt = e.l || 0; last = i; } });
+    const n = Object.keys(db.days).length; return { st:v.map(e => e ? e.c || 1 : 0), stT:v.map(e => e && e.f || 0), lay:st.lay.map(l => { const e = S["lv:" + l.key]; return { ...l, t:e ? e.f || 0 : null }; }), days:Array.from({ length:28 }, (_, k) => { const c = pd[jrDay(Date.now() - k*864e5)] || 0; return c ? Math.min(1, .55 + .2*c) : 0; }), v:st.rows.map(([, a, b]) => b ? Math.min(1, a/b) : 0), last, n, w: plural(n, "день", "дня", "дней").replace(/^\d+ /, "") + " на пути" };
+  }
+  const tip = $("mnTip");
+  function gemTip(i, x, y){ MNI.hover(i); box.classList.toggle("hot", i >= 0); tip.classList.toggle("on", i >= 0); if (i < 0) return; const g = MNI.gem(i), db = jrLoad(); let a, b;
+    if (g.k === "st"){ const c = (db.seen["st:" + g.st] || {}).c || 0; a = ST[g.st].name; b = c ? plural(c, "посещение", "посещения", "посещений") : "ещё не были"; } else { const L = JOURNEYS[g.lay.id].levels()[g.lay.d]; a = L && (L.name || L.short) || ST[g.st].name; b = g.lay.t != null ? "слой открыт" : "ещё не были"; }
+    tip.children[0].textContent = a; tip.children[1].textContent = b; const w = tip.offsetWidth; tip.style.transform = `translate(${clamp(x - w/2, 8, innerWidth - w - 8).toFixed(0)}px,${(y - tip.offsetHeight - 18).toFixed(0)}px)`; }
+  let armed = -1;
+  box.addEventListener("pointermove", e => { if (!MNI.on || e.pointerType === "touch") return; gemTip(e.target === box ? MNI.at(e.clientX, e.clientY) : -1, e.clientX, e.clientY); });
+  box.addEventListener("click", e => { if (!MNI.on || e.target !== box) return; const i = MNI.at(e.clientX, e.clientY); if (i < 0){ gemTip(-1); armed = -1; return; } if (coarse && armed !== i){ armed = i; gemTip(i, e.clientX, e.clientY); return; } const g = MNI.gem(i); armed = -1; gemTip(-1); close(); RT.go({ t:"j", id: g.k === "st" ? jidOf(g.st) : g.lay.id, d: g.k === "st" ? 0 : g.lay.d, ...(g.lay && g.lay.bio ? { br:"bio" } : {}) }); });
+  function openM(){ closeChapters(); toggleMenu(false); surface(); open = mineOn = true; confirmClear = false; box.classList.toggle("c3", MNI.use); if (MNI.use){ const db = jrLoad(); MNI.open(dial(db, stats(db))); } box.classList.add("open"); box.setAttribute("aria-hidden", "false"); render(); box.scrollTop = box.querySelector(".mn-in").scrollTop = 0; $("mnClose").focus({ preventScroll:true }); }
+  function close(){ if (!open) return; open = mineOn = false; MNI.close(); tip.classList.remove("on"); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
   $("mnClose").onclick = close;
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); close(); } }, true);
   return { open: openM, close, get on(){ return open; } };
 })();
 function openMine(){ MINE.open(); }
@@ -19018,7 +19268,7 @@ const FLY = (() => {
   }
   function close(){ if (!open) return; open = flyOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("fly")) closeFly(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("fly")) closeFly(); } }, true);
   return { open: openF, close, get on(){ return open; }, get u(){ return u; }, get m(){ return md; }, get d(){ return FLY_DEST[dI].id; }, get v(){ return FLY_VEH[vI].id; }, fmt: { fmtT, fmtD, agoT, bp, big },
            idx: id => FLY_DEST.findIndex(x => x.id === id), vdx: id => FLY_VEH.findIndex(x => x.id === id), go };
 })();
@@ -19934,7 +20184,7 @@ const ATL = (() => {
   }
   function close(){ if (!open) return; open = atlOn = false; pulsarOff(); tripEnd(); box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (trip) return tripEnd(); if (!chBack("atl")) closeAtl(); } }, true);
   return { open: openA, close, get on(){ return open; }, get id(){ return ATL_OBJ[oI].id; }, idx: id => ATL_OBJ.findIndex(o => o.id === id), get v(){ return toyV; } };
 })();
 const chAtl = $("chAtl");
@@ -20190,7 +20440,7 @@ const SCL = (() => {
   }
   function close(){ if (!open) return; open = sclOn = false; playing = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("scl")) closeScl(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("scl")) closeScl(); } }, true);
   return { open: openS, close, get on(){ return open; }, get m(){ return md; }, get s(){ return sv; } };
 })();
 const chScl = $("chScl");
@@ -20560,7 +20810,7 @@ const LAB = (() => {
   }
   function close(){ if (!open) return; open = labOn = false; box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); setTimeout(() => { if (!open) teardown(); }, 900); }
   addEventListener("resize", () => { if (open) size(); });
-  addEventListener("keydown", e => { if (open && e.key === "Escape"){ e.stopPropagation(); if (!chBack("lab")) closeLab(); } }, true);
+  addEventListener("keydown", e => { if (open && !menuOpen && e.key === "Escape"){ e.stopPropagation(); if (!chBack("lab")) closeLab(); } }, true);
   return { open: openL, close, get on(){ return open; }, get id(){ return LAB_X[xI].id; }, idx: id => LAB_X.findIndex(o => o.id === id) };
 })();
 const chLab = $("chLab");
@@ -27268,6 +27518,7 @@ function bhTick(dt){
 
 const HNIGHT = new THREE.Color("#091020");
 let last = performance.now(), T = 0, stepK = 0; const WAKE_SZ = new THREE.Vector2();
+let INS = null;
 function loop(now){
   if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; U.time.value = T;
@@ -27754,13 +28005,16 @@ function loop(now){
   // снова рисуется ещё до того, как глава погаснет. Поиск полупрозрачный — под ним кольцо рисуется как обычно
   coverT = bioOn || flyOn || atlOn || sclOn || labOn || timeOn || treeOn || thoughtOn || dimsOn || compassOn || mineOn || pathOpen || refOpen || menuOpen
     || chRoutes.classList.contains("open") ? coverT + dt : 0;
-  if (NAVI.frame(dt, T)){ CALI.hide();                                               // v210: открыто меню-прибор
+  if (NAVI.frame(dt, T)){ CALI.hide(); IKIT.hide();                                  // v210: открыто меню-прибор
     const un = NAVI.under(); if (composer){ film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.24 - bloom.strength)*NAVM.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
     else { renderer.clear(); if (un) renderer.render(scene, camera); renderer.clearDepth(); renderer.render(nscene, ncam); }
   }
   else if (typeof BSC !== "undefined" && BSC.covers()){}
   else if (CALI.frame(dt, T)){                                           // v218: календарь-прибор; кадр считается, только если что-то сдвинулось
-    if (CALI.hot){ const un = CALI.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*CALI.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
+    if (CALI.hot){ IKIT.hide(); const un = CALI.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*CALI.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
+  }
+  else if ((INS = IKIT.frame(dt, T))){                                  // v220: «Компас пути» и «Моя астролябия» — так же, по надобности
+    if (INS.hot){ const un = INS.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*INS.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
   }
   else if (coverT > .9){}
   else if (composer){ if (ATOM) ATOM.pre(T); if (THEIA_S && THEIA_S.W > .004){ const b = renderer.getDrawingBufferSize(WAKE_SZ); THEIA_S.pre(camera, b.x, b.y); } film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }
@@ -27906,6 +28160,7 @@ requestAnimationFrame(t => { last = t; loop(t); });
 setTimeout(() => $("loader").classList.add("done"), 250);
 setTimeout(() => (window.requestIdleCallback || (f => f()))(() => NAVI.warm()), 5000);
 if (!mobile) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => CHR.warm()), 9000);
+if (!mobile) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { if (!locked()) CPI.I.warm(); }), 13000);
 })();
 </script>
 
