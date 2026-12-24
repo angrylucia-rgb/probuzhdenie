@@ -51,7 +51,7 @@ const CPI = (() => {
     const gl = glass(8.2, A.op); gl.position.y = .06; lim.add(gl); A.lim = lim; }
   // ---- движение ----
   function step(dt){
-    let mv = false; const go = (a, b, r) => { const n = Math.abs(b - a) < .004 ? b : a + (b - a)*(1 - Math.exp(-dt*r)); if (n !== a) mv = true; return n; };
+    let mv = false; const go = (a, b, r) => { const n = Math.abs(b - a) < .004 ? b : a + (b - a)*(1 - Math.exp(-dt*r)); if (Math.abs(n - a) > 1e-5) mv = true; return n; };   // допуск: во Float32Array .16 хранится неточно, строгое сравнение не дало бы прибору уснуть
     // стрелка — затухающий маятник: качается и встаёт сама
     if (I.asm > .55){ const e = wrap(tgt - th); if (reduce){ if (Math.abs(e) > 1e-4){ th = tgt; om = 0; mv = true; } } else if (Math.abs(e) > .0012 || Math.abs(om) > .004){ const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n; for (let i = 0; i < n; i++){ om += (15*Math.sin(clamp(wrap(tgt - th), -1.57, 1.57)) - 1.75*om)*h; th += om*h; } mv = true; } }
     if (swT < 1){ swT = Math.min(1, swT + dt/(reduce ? .01 : .55)); mv = true; }

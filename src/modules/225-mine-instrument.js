@@ -34,7 +34,7 @@ const MNI = (() => {
     // камни загораются по очереди — в том порядке, в каком вы их открывали
     if (e0 > .45 && gl < 1){ gl = Math.min(1, gl + dt/(reduce ? .01 : 1.9)); mv = true; const n = Math.floor(gl*S.lit); if (n > ticks){ ticks = n; if (n < 14 && typeof Music !== "undefined" && Music.click) Music.click(false); } }
     for (let i = 0; i < S.g.length; i++){ const g = S.g[i], on = gl >= 1 ? 1 : clamp(gl*(S.lit + 3) - g.ord, 0, 1), v = (g.l ? g.l*on : 0) + (i === hov ? .7 : 0) || 0, c = cur[i] || 0, n = Math.abs(v - c) < .004 ? v : c + (v - c)*(1 - Math.exp(-dt*9)); if (n !== c){ cur[i] = n; mv = true; } }
-    const V = arcs.uniforms.uV.value, U = days.uniforms.uV.value; for (let i = 0; i < 11; i++){ const v = S.v[i]*gl*(2 - gl); if (v !== V[i]){ V[i] = v; mv = true; } } for (let i = 0; i < 28; i++){ const v = S.d[i]*clamp(gl*1.6 - i/28*.6, 0, 1); if (v !== U[i]){ U[i] = v; mv = true; } }
+    const V = arcs.uniforms.uV.value, U = days.uniforms.uV.value; for (let i = 0; i < 11; i++){ const v = S.v[i]*gl*(2 - gl); if (Math.abs(v - V[i]) > 1e-5){ V[i] = v; mv = true; } } for (let i = 0; i < 28; i++){ const v = S.d[i]*clamp(gl*1.6 - i/28*.6, 0, 1); if (Math.abs(v - U[i]) > 1e-5){ U[i] = v; mv = true; } }
     return mv; }
   function draw(e){ const q = 1 - e, s = .30 + .70*e, r = I.root; r.children.forEach((c, i) => { if (!i) return; c.scale.setScalar(s); c.rotation.y = c === hand ? -th - q*2 : q*(i % 2 ? 1.4 : -1.4); }); r.rotation.set(I.lean[1]*.03, 0, -I.lean[0]*.03);
     arcs.uniforms.uH.value = row; bez.uniforms.uHi.value = hov >= 0 ? S.g[hov].st : -1; bez.uniforms.uSe.value = S.last; S.g.forEach((g, i) => G.put(i, g.x, g.y, g.z, g.r*(i === hov ? 1.22 : 1), g.c, cur[i] || 0)); for (let i = S.g.length; i < G.n; i++) G.off(i); G.push();

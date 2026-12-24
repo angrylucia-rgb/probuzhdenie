@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-XdyHJT9W7gt9bIPkMdfTRb7NJgLUXLO1iFdsiwdxCSo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-TfxKL9bJ6JmQ2h8TssNg4+8+eJ6nu8Wv1OtyN3MTzdg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -15715,7 +15715,7 @@ const CPI = (() => {
     const gl = glass(8.2, A.op); gl.position.y = .06; lim.add(gl); A.lim = lim; }
   // ---- движение ----
   function step(dt){
-    let mv = false; const go = (a, b, r) => { const n = Math.abs(b - a) < .004 ? b : a + (b - a)*(1 - Math.exp(-dt*r)); if (n !== a) mv = true; return n; };
+    let mv = false; const go = (a, b, r) => { const n = Math.abs(b - a) < .004 ? b : a + (b - a)*(1 - Math.exp(-dt*r)); if (Math.abs(n - a) > 1e-5) mv = true; return n; };   // допуск: во Float32Array .16 хранится неточно, строгое сравнение не дало бы прибору уснуть
     // стрелка — затухающий маятник: качается и встаёт сама
     if (I.asm > .55){ const e = wrap(tgt - th); if (reduce){ if (Math.abs(e) > 1e-4){ th = tgt; om = 0; mv = true; } } else if (Math.abs(e) > .0012 || Math.abs(om) > .004){ const n = Math.max(1, Math.ceil(dt/.008)), h = dt/n; for (let i = 0; i < n; i++){ om += (15*Math.sin(clamp(wrap(tgt - th), -1.57, 1.57)) - 1.75*om)*h; th += om*h; } mv = true; } }
     if (swT < 1){ swT = Math.min(1, swT + dt/(reduce ? .01 : .55)); mv = true; }
@@ -15784,7 +15784,7 @@ const MNI = (() => {
     // камни загораются по очереди — в том порядке, в каком вы их открывали
     if (e0 > .45 && gl < 1){ gl = Math.min(1, gl + dt/(reduce ? .01 : 1.9)); mv = true; const n = Math.floor(gl*S.lit); if (n > ticks){ ticks = n; if (n < 14 && typeof Music !== "undefined" && Music.click) Music.click(false); } }
     for (let i = 0; i < S.g.length; i++){ const g = S.g[i], on = gl >= 1 ? 1 : clamp(gl*(S.lit + 3) - g.ord, 0, 1), v = (g.l ? g.l*on : 0) + (i === hov ? .7 : 0) || 0, c = cur[i] || 0, n = Math.abs(v - c) < .004 ? v : c + (v - c)*(1 - Math.exp(-dt*9)); if (n !== c){ cur[i] = n; mv = true; } }
-    const V = arcs.uniforms.uV.value, U = days.uniforms.uV.value; for (let i = 0; i < 11; i++){ const v = S.v[i]*gl*(2 - gl); if (v !== V[i]){ V[i] = v; mv = true; } } for (let i = 0; i < 28; i++){ const v = S.d[i]*clamp(gl*1.6 - i/28*.6, 0, 1); if (v !== U[i]){ U[i] = v; mv = true; } }
+    const V = arcs.uniforms.uV.value, U = days.uniforms.uV.value; for (let i = 0; i < 11; i++){ const v = S.v[i]*gl*(2 - gl); if (Math.abs(v - V[i]) > 1e-5){ V[i] = v; mv = true; } } for (let i = 0; i < 28; i++){ const v = S.d[i]*clamp(gl*1.6 - i/28*.6, 0, 1); if (Math.abs(v - U[i]) > 1e-5){ U[i] = v; mv = true; } }
     return mv; }
   function draw(e){ const q = 1 - e, s = .30 + .70*e, r = I.root; r.children.forEach((c, i) => { if (!i) return; c.scale.setScalar(s); c.rotation.y = c === hand ? -th - q*2 : q*(i % 2 ? 1.4 : -1.4); }); r.rotation.set(I.lean[1]*.03, 0, -I.lean[0]*.03);
     arcs.uniforms.uH.value = row; bez.uniforms.uHi.value = hov >= 0 ? S.g[hov].st : -1; bez.uniforms.uSe.value = S.last; S.g.forEach((g, i) => G.put(i, g.x, g.y, g.z, g.r*(i === hov ? 1.22 : 1), g.c, cur[i] || 0)); for (let i = S.g.length; i < G.n; i++) G.off(i); G.push();
