@@ -186,7 +186,7 @@ const NAVM = (() => {
   function near(i){ const t = i*30*D2R; let d = t - thT; d = Math.atan2(Math.sin(d), Math.cos(d)); return thT + d; }
   return { names,
     from(f){ if (k < .02) fr = f; }, get k(){ return k; }, get on(){ return kT > 0 || k > .001; }, get full(){ return k > .55 && kT > 0 && VU.uK.value > .995; }, get sel(){ return sel; }, get port(){ return port; }, get unit(){ return unit; },
-    open(v){ if (v && !built) build(); kT = v ? 1 : 0; if (v){ tick = 99; } }, prebuild(){ if (!built){ build(); size(innerWidth, innerHeight, { x:0, y:0, w:innerWidth, h:innerHeight }); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; } },
+    open(v){ if (v && !built) build(); kT = v ? 1 : 0; if (v){ tick = 99; } }, prebuild(){ if (!built){ build(); size(innerWidth, innerHeight, { x:0, y:0, w:innerWidth, h:innerHeight }); pose(); SHC.bg(renderer, nscene, ncam); root.visible = false; } },
     select(i, now){ sel = mod(i, 12); thT = near(sel); if (now){ th = thT; thV = 0; } }, nudge(d){ sel = mod(sel + d, 12); thT = near(sel); },
     grab(a){ drag = true; thV = 0; }, turn(d){ th += d; thT = th; sel = mod(Math.round(th/(30*D2R)), 12); }, drop(){ drag = false; thT = Math.round(th/(30*D2R))*30*D2R; sel = mod(Math.round(thT/(30*D2R)), 12); return sel; }, get dragging(){ return drag; },
     hover(h){ RU.uHov.value = LU.uHi.value = h && h.t === "st" ? h.i : -1; TU.uHv.value = h && h.t === "th" ? h.i : -1; EU.uHv.value = h && h.t === "eye" ? 1 : 0; fans.forEach((f, j) => { f.u.uHov.value = h && h.t === "lv" && h.g === j ? h.i : -1; }); },

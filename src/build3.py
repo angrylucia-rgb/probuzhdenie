@@ -45,6 +45,20 @@ def _re_assets(page, v):
     out = re.sub(r'(["\'])(' + '|'.join(re.escape(d) for d in ASSET_DIRS) + r')/', sub, page)
     assert n[0] > 140, n[0]
     return out
+# v223: основной скрипт — файлом /app/<язык>.js: браузер хранит его год (меняется ?v=), разбирает один раз и грузит вместе с библиотекой.
+# Файл уже сжат brotli (заголовок Content-Encoding — в vercel.json и в tests/server.py). Имя постоянное: новая сборка заменяет прежнюю.
+def _ext_app(page, root, lang):
+    import re, hashlib, subprocess, tempfile
+    m = [x for x in re.finditer(r'<script>(.*?)</script>', page, re.S)][-1]; js = m.group(1); os.makedirs(root + '/app', exist_ok=True); out = f'{root}/app/{lang}.js'
+    v = hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]; tag = f'i18n/_app_{lang}'
+    if not (os.path.exists(tag) and os.path.exists(out) and open(tag).read() == v):
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f: f.write(js)
+        subprocess.run(['node', 'pack.js', f.name, out], check=True, stdout=subprocess.DEVNULL); os.unlink(f.name); open(tag, 'w').write(v)
+    url = f'/app/{lang}.js?v={v}'
+    load = ('<script>(function go(n){ var s = document.createElement("script"); s.async = true; s.src = "' + url + '" + (n ? "&r=" + n : "");'
+            ' s.onerror = function(){ if (n < 4) setTimeout(function(){ go(n + 1); }, 600*(n + 1)); }; document.head.appendChild(s); })(0);</script>')
+    page = page[:m.start()] + load + page[m.end():]
+    return page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<link rel="preload" as="script" href="' + url + '">', 1)
 def _ext_refimg(page, root):
     import re, base64
     m = re.search(r'const REFIMG = (\{.*?\});\n', page)
@@ -77,7 +91,7 @@ def build(base, art, prevf, lang):
     prev=prev.replace('window.__int = ','window.__goTo = i => goTo(i); window.__at = () => ATOM; window.__sm = () => SM_STATE; window.__bsc = () => BSC; window.__BIO = () => BIO; window.__openBio = t => openBio(t); window.__rt = s => RT.go(s); window.__br = b => setBranch(b); window.__dep = d => { depth = depthT = d; lastDepthInput = performance.now(); }; window.__int = ',1)
     prev=prev.replace('get active() { return running; },','get active() { return running; }, debugGen(){ journey.arrive("light"); return director.begin(journey.next(director.state.from), { auto: true }); }, debugState(){ return { phase: director.state.phase, from: director.state.from, to: director.state.to, completed: journey.completed }; }, debugGoto(id){ return director.begin(id, { auto: true }); }, debugFast(id){ if (!director.begin(id, { auto: true })) return false; for (let i = 0; i < 300; i++) director.update(1, true); applyWorld(id); return true; },debugFamily(fam){ let id=null,g=null; for (let s=1;s<2000;s++){ g=generateWorld(s); if (g.family===fam){ id=\'dbgfam\'+fam+\'_\'+s; WORLDS[id]=g; break; } } if (!id) return false; return director.begin(id, { auto: true }); },')
     prev=prev.replace('window.__izState = () => IZ.debugState();','window.__izState = () => IZ.debugState(); window.__izGoto = id => IZ.debugGoto(id); window.__izFast = id => IZ.debugFast(id); window.__izFamily = f => IZ.debugFamily(f);')
-    prev=prev.replace('NAVH.start();','NAVH.start(); window.__mf = () => ({ tr: tr && { t:+tr.t.toFixed(2), mf:tr.mf, j:tr.jumped, dir:tr.dir }, depth:+depth.toFixed(2), hm:+hm.toFixed(2), jId, zAstro:+zAstro.toFixed(2), btn: document.getElementById("moonBtn").className, fly: document.querySelector(".moonfly").style.opacity }); window.__mfReal = () => MF.dbg.real(); window.__mfS = () => MF.dbg.S; window.__bmap = BMAP; window.__solar = () => SOLAR; window.__fly = FLY; window.__atl = ATL; window.__calm = CALM; window.__scl = SCL; window.__lab = LAB; window.__intro = INTRO; window.__brass = BRASS; window.__film = () => ({ film, filmQ });', 1)
+    prev=prev.replace('NAVH.start();','NAVH.start(); window.__mf = () => ({ tr: tr && { t:+tr.t.toFixed(2), mf:tr.mf, j:tr.jumped, dir:tr.dir }, depth:+depth.toFixed(2), hm:+hm.toFixed(2), jId, zAstro:+zAstro.toFixed(2), btn: document.getElementById("moonBtn").className, fly: document.querySelector(".moonfly").style.opacity }); window.__mfReal = () => MF.dbg.real(); window.__mfS = () => MF.dbg.S; window.__bmap = BMAP; window.__solar = () => SOLAR; window.__fly = FLY; window.__atl = ATL; window.__calm = CALM; window.__lazy = LAZY; window.__scl = SCL; window.__lab = LAB; window.__intro = INTRO; window.__brass = BRASS; window.__film = () => ({ film, filmQ });', 1)
     open(prevf,'w').write('<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>'+prev+'</body></html>')
     DIST=os.environ.get('DIST')
     if not DIST: return
@@ -99,6 +113,7 @@ def build(base, art, prevf, lang):
     # страница легче на четверть, скрипт разбирается быстрее, картинки кэшируются на год. В артефакте остаются встроенными.
     page = _ext_refimg(page, os.path.dirname(DIST) if lang == 'en' else DIST)
     page = _re_assets(page, asset_version(os.path.dirname(DIST) if lang == 'en' else DIST))
+    page = _ext_app(page, os.path.dirname(DIST) if lang == 'en' else DIST, lang)
     # v166: политика безопасности (CSP). Разрешён только наш встроенный скрипт (по его хешу) и файлы с нашего сервера:
     # чужой код, внедрённый в страницу, браузер не выполнит. Хеш считается при каждой сборке — рассинхрона нет.
     import hashlib, base64, re as _re

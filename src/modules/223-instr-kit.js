@@ -45,7 +45,7 @@ const IKIT = (() => {
       hide(){ if (root) root.visible = false; if (on) dirty = 2; else { k = 0; was = false; } hot = false; },
       open(){ on = true; asm = reduce ? 1 : 0; key = ""; if (!root) build(); document.documentElement.classList.add("cal-on"); layout(true); dirty = 3; },
       // прогрев в простое: модель и шейдеры готовы до первого входа
-      warm(){ if (root || !api.use) return; build(); W = innerWidth; H = innerHeight; root.visible = true; try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; },
+      warm(){ if (root || !api.use) return; build(); W = innerWidth; H = innerHeight; root.visible = true; SHC.bg(renderer, nscene, ncam); root.visible = false; },
       close(){ if (!on) return; on = false; document.documentElement.classList.remove("cal-on"); },
       frame(dt, T){
         hot = false; if (!on && k <= 0){ if (was){ was = false; if (film) film.show(3, false); if (root) root.visible = false; } return false; }

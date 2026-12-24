@@ -133,7 +133,7 @@ const KADR = (() => {
     const size = (w, h, pr) => { mark(true); C._pixelRatio = 1; C.setSize(Math.max(2, Math.round(w*pr)), Math.max(2, Math.round(h*pr))); setup(); };
     const samples = m => { if (!hdr) return; for (const t of [C.renderTarget1, C.renderTarget2]) if (t.samples !== m){ mark(true); t.samples = m; t.dispose(); } };
     const free = () => { B.dispose(); C.renderTarget1.dispose(); C.renderTarget2.dispose(); };
-    return { C, B, D, hdr, samples, free, show, size };
+    return { C, B, D, hdr, samples, free, show, size, mats:[D.material, B.materialHighPassFilter, B.compositeMaterial, ...B.separableBlurMaterials] };
   }
 
   // для глав со своим холстом (Полёт, Атлас, Масштабы, Опыты): та же обработка и своя лестница качества.
@@ -141,9 +141,11 @@ const KADR = (() => {
   function chapter(R, scn, cam, o, setPR){
     const P = make(R, [[scn, cam]], { str:.34, rad:.5, thr:.55, wid:.8, ...o }); let w = 4, h = 4, pr = 1, k = 1, L = null;
     if (!P) return { size(a, b){ setPR && setPR(R.getPixelRatio()); }, render(pre){ if (pre) pre(R.getPixelRatio()); R.render(scn, cam); }, free(){}, bloom:null };
+    // v223: пока шейдеры новой сцены собираются, кадр не рисуется (на холсте остаётся прежний) — глава открывается без замирания
+    let J = null; const prep = () => { J = SHC.job(R, [[scn, cam]], P.mats); };
     const fit = () => { P.size(w, h, pr*k); setPR && setPR(pr*k); };
     L = ladder(R, v => { k = v.s; P.samples(v.m); fit(); });
-    return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, render(pre){ L.begin(); if (pre) pre(pr*k); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
+    return { size(a, b){ w = a; h = b; pr = Math.min(1.5, R.getPixelRatio()); fit(); }, prep, render(pre){ if (!J) prep(); if (!J.step(8)) return; L.begin(); if (pre) pre(pr*k); P.C.render(); L.end(); }, free: P.free, bloom: P.B, hdr: P.hdr, get level(){ return L.level; }, get ms(){ return L.ms; }, set: j => L.set(j) };
   }
   return { LV, make, ladder, chapter, timer, forced };
 })();

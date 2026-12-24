@@ -137,6 +137,7 @@ NAVH.start(); AGAIN.show();
 INTRO.start();
 requestAnimationFrame(t => { last = t; loop(t); });
 setTimeout(() => $("loader").classList.add("done"), 250);
+setTimeout(() => LAZY.start(), 1200);      // v223: микромир и слои Земли — в паузах, когда титул уже живёт
 setTimeout(() => (window.requestIdleCallback || (f => f()))(() => NAVI.warm()), 5000);
 if (!mobile) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => CHR.warm()), 9000);
 if (!mobile) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { if (!locked()) CPI.I.warm(); }), 13000);

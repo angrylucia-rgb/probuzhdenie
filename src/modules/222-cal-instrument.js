@@ -148,7 +148,7 @@ const CALI = (() => {
   const api = { n:0, GEM, hits, lv, frame, at, hide(){ if (root) root.visible = false; if (on) dirty = 2; hot = false; }, get use(){ return ok(); }, get on(){ return on; }, get hot(){ return hot; }, get k(){ return k; }, get under(){ return k < .995; }, get asm(){ return asm; },
     open(x){ X = x; on = true; asm = reduce ? 1 : 0; key = ""; lastDiv = ""; if (!root) build(); document.documentElement.classList.add("cal-on"); layout(true); dirty = 3; },
     // прогрев в простое: модель, два кольца и шейдеры готовы до первого входа
-    warm(x){ if (root) return; X = x; build(); lv[0] = level(0); lv[1] = level(1); lv[0].g.visible = lv[1].g.visible = root.visible = true; W = innerWidth; Hh = innerHeight; layout(true); pose(); try { renderer.compile(nscene, ncam); } catch(e){} root.visible = false; },
+    warm(x){ if (root) return; X = x; build(); lv[0] = level(0); lv[1] = level(1); lv[0].g.visible = lv[1].g.visible = root.visible = true; W = innerWidth; Hh = innerHeight; layout(true); pose(); SHC.bg(renderer, nscene, ncam); root.visible = false; },
     close(){ if (!on) return; on = false; document.documentElement.classList.remove("cal-on"); X.cv.getContext("2d").clearRect(0, 0, X.cv.width, X.cv.height); },
     state(s){ if (s.z !== st.z || s.t !== st.t || s.ev !== st.ev || s.hov !== st.hov || s.cyc !== st.cyc || s.life !== st.life) dirty = Math.max(dirty, 2); s.moving = s.t !== st.t; st = s; } };
   return api;

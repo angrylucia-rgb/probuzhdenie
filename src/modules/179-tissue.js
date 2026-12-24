@@ -7,23 +7,23 @@
    Размеры частей относительно друг друга условны ○. */
 const TIS_OS = [[-1.55, .35, .92, .25, .34], [-3.25, .95, .78, .17, 0], [-2.75, -1.05, .80, .18, .22], [-1.05, -1.55, .74, .16, 0], [-.05, -.55, .64, .15, .13], [-.22, 1.35, .62, .15, 0], [-1.75, 2.13, .66, -.15, 0],
   [-4.35, -.35, .62, .14, .10], [-4.1, -1.95, .66, .15, 0], [-2.3, -2.65, .64, .14, .10], [-.55, -2.9, .62, .14, 0], [-3.1, 1.98, .55, -.13, 0], [-4.5, 1.6, .5, .12, 0]];
-function makeTissue(){
+function* makeTissue(){
   const S = SOLID, V3 = (x, y, z) => new THREE.Vector3(x, y, z), add = (a, b, k) => S.mad(a, b, k === undefined ? 1 : k), g = new THREE.Group(), BOT = -3.5, FOG = { fog:[.050, .024, .020, 1], fogZ:[-16.5, -10.5] };
   const uOs = { value:TIS_OS.map(o => new THREE.Vector4(o[0], o[1], o[2], o[3])) }, NO = TIS_OS.length;
   // ---- кость ----
   const mB = S.mb(), CB = [.84, .74, .57], hf = (x, z) => .5 + .25*Math.sin(x*3.1 + z*2.3) + .25*Math.sin(x*5.7 - z*4.1);
   // контур блока: передний срез проходит через остеон — видно канал вдоль
-  const out = []; { const zf = x => 2.10 + .20*Math.sin(1.7*x + .5) + .07*Math.sin(5*x), N = 90; for (let i = 0; i <= N; i++){ const x = -5.0 + 5.62*i/N; out.push([x, zf(x)]); } for (let i = 1; i <= 40; i++){ const t = i/40; out.push([.62 + .03*Math.sin(t*9), zf(.62) + (-3.6 - zf(.62))*t]); } for (let i = 1; i < 40; i++) out.push([.62 - 5.62*i/40, -3.6]); for (let i = 0; i <= 40; i++){ const t = i/40; out.push([-5.0 - .14*Math.sin(t*7), -3.6 + (zf(-5) + 3.6)*t]); } }
-  const inside = (x, z) => { let c = false; for (let i = 0, j = out.length - 1; i < out.length; j = i++){ const a = out[i], b = out[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0])*(z - a[1])/(b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const out = []; { const zf = x => 2.10 + .20*Math.sin(1.7*x + .5) + .07*Math.sin(5*x), N = 90; for (let i = 0; i <= N; i++){ if (LAZY.due()) yield; const x = -5.0 + 5.62*i/N; out.push([x, zf(x)]); } for (let i = 1; i <= 40; i++){ if (LAZY.due()) yield; const t = i/40; out.push([.62 + .03*Math.sin(t*9), zf(.62) + (-3.6 - zf(.62))*t]); } for (let i = 1; i < 40; i++) out.push([.62 - 5.62*i/40, -3.6]); for (let i = 0; i <= 40; i++){ if (LAZY.due()) yield; const t = i/40; out.push([-5.0 - .14*Math.sin(t*7), -3.6 + (zf(-5) + 3.6)*t]); } }
+  yield; const inside = (x, z) => { let c = false; for (let i = 0, j = out.length - 1; i < out.length; j = i++){ const a = out[i], b = out[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0])*(z - a[1])/(b[1] - a[1]) + a[0]) c = !c; } return c; };
   // верх: веер от середины к контуру — край совпадает со стенкой
   { const c0 = [-2.2, -.7], n = out.length; mB.grid(n - 1, 26, (u, v) => { const o = out[Math.round(u*(n - 1))], x = c0[0] + (o[0] - c0[0])*v, z = c0[1] + (o[1] - c0[1])*v, y = 1 - .05*Math.pow(v, 14); return [[x, y, z], [0, 1, 0], CB, [x, y, z, 0]]; });
     const nW = out.map((o, i) => { const a = out[(i + n - 1) % n], b = out[(i + 1) % n]; return S.nz([-(b[1] - a[1]), 0, b[0] - a[0]]); });
     mB.grid(n - 1, 30, (u, v) => { const i = Math.round(u*(n - 1)), o = out[i], y = .95 + (BOT - .95)*v, m = nW[i], k = .035*Math.sin(y*4.0 + o[0]*3) + .02*Math.sin(y*11 + o[1]*7); return [[o[0] + m[0]*k*v, y, o[1] + m[2]*k*v], m, CB, [o[0], y, o[1], 1]]; }); }
-  TIS_OS.forEach((o, i) => { const [cx, cz, R, rc, h] = o; if (rc < 0) return; const P = (r, a, y) => [cx + Math.cos(a)*r, y, cz + Math.sin(a)*r];
+  yield; for (const [i, o] of [...TIS_OS].entries()){ if (LAZY.due()) yield; const [cx, cz, R, rc, h] = o; if (rc < 0) continue; const P = (r, a, y) => [cx + Math.cos(a)*r, y, cz + Math.sin(a)*r];
     if (h){ mB.grid(56, 10, (u, v) => { const a = u*TAU, r = rc + (R - .012 - rc)*v, p = P(r, a, 1 + h - .05*Math.pow(v, 10) - .03*Math.pow(1 - v, 8)); return [p, [0, 1, 0], CB, [...p, 0]]; });
       mB.grid(56, 6, (u, v) => { const a = u*TAU, p = P(R - .012, a, .96 + (h - .01)*v + .01); return [p, [Math.cos(a), .05, Math.sin(a)], CB, [...p, 1]]; }); }
-    if (inside(cx, cz)) mB.grid(40, 26, (u, v) => { const a = u*TAU, y = 1 + h - .02 + (BOT + .5 - 1 - h)*v, p = P(rc*(1 + .05*Math.sin(a*3 + y*2)), a, y); return [p, [-Math.cos(a), 0, -Math.sin(a)], CB, [p[0], y, p[2], 2]]; }); });
-  const BFS = `
+    if (inside(cx, cz)) mB.grid(40, 26, (u, v) => { const a = u*TAU, y = 1 + h - .02 + (BOT + .5 - 1 - h)*v, p = P(rc*(1 + .05*Math.sin(a*3 + y*2)), a, y); return [p, [-Math.cos(a), 0, -Math.sin(a)], CB, [p[0], y, p[2], 2]]; }); }
+  yield; const BFS = `
     float bd = 9.0, dd = 0.0, R = 1.0, rc = 0.1, id = 0.0, cut = 0.0; vec2 dc = vec2(0.0); for (int i = 0; i < ${NO}; i++){ vec2 e = x.xz - uOs[i].xy; float q = length(e), k = q - uOs[i].z; if (k < bd){ bd = k; dd = q; R = uOs[i].z; rc = abs(uOs[i].w); cut = step(uOs[i].w, 0.0); dc = e; id = float(i); } }
     float kd = x.w; bool hole = kd < 0.5 && dd < rc && cut < 0.5;
     float ln = 0.0, lac = 0.0, isl = step(bd, 0.0); vec3 lt = vec3(0.78, 0.69, 0.55), dk = vec3(0.62, 0.51, 0.38);
@@ -50,24 +50,24 @@ function makeTissue(){
       c *= mix(0.60, 1.0, smoothstep(-3.5, -9.5, vP.z)); em *= mix(0.7, 1.0, smoothstep(-3.5, -9.5, vP.z));
     }
     if (hole) discard;`;
-  g.add(S.mesh(mB.geo(), S.mat({ side:THREE.DoubleSide, ...FOG, u:{ uOs }, decl:`uniform vec4 uOs[${NO}]; float h21t(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }`, fs:BFS }), -1.4));
+  yield; g.add(S.mesh(mB.geo(), S.mat({ side:THREE.DoubleSide, ...FOG, u:{ uOs }, decl:`uniform vec4 uOs[${NO}]; float h21t(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }`, fs:BFS }), -1.4));
   // ---- сосуды и нервы каналов ----
   const mV = S.mb(), GO = [1, .72, .30], RE = [.74, .12, .11], BL = [.25, .29, .58], ZF = x => 2.10 + .20*Math.sin(1.7*x + .5) + .07*Math.sin(5*x);
-  TIS_OS.forEach((o, i) => { const [cx, cz, , rc, h] = o; if (rc < 0 || !inside(cx, cz)) return; const top = 1 + h, big = i === 0, run = (off, r, col, y1, ty) => { const p = [], w = big ? .70 : .46; for (let j = 0; j <= 44; j++){ const t = j/44, y = BOT + .5 + (y1 - BOT - .5)*t, a = off + (y - y1)*.8; p.push([cx + Math.cos(a)*rc*w, y, cz + Math.sin(a)*rc*w]); } const q = p[44], R = rc*r;
+  yield; for (const [i, o] of [...TIS_OS].entries()){ if (LAZY.due()) yield; const [cx, cz, , rc, h] = o; if (rc < 0 || !inside(cx, cz)) continue; const top = 1 + h, big = i === 0, run = (off, r, col, y1, ty) => { const p = [], w = big ? .70 : .46; for (let j = 0; j <= 44; j++){ const t = j/44, y = BOT + .5 + (y1 - BOT - .5)*t, a = off + (y - y1)*.8; p.push([cx + Math.cos(a)*rc*w, y, cz + Math.sin(a)*rc*w]); } const q = p[44], R = rc*r;
       mV.tube(p, R, col, t => [t*7 + i, ty, i, 0], { sides:big ? 20 : 9, cap:!big });
       // ровный срез: у сосуда — стенка и просвет, у нерва — пучки волокон
       if (big) mV.grid(28, 8, (u, v) => { const a = u*TAU, d = ty === 2 ? .78 + .34*Math.pow(.5 + .5*Math.cos(a*5)*Math.sin(v*9), 2) : v > .74 ? .85 : .16; return [[q[0] + Math.cos(a)*R*v, q[1] + (ty === 2 ? .02 : v > .74 ? .008 : -.05)*(1 - v*v), q[2] + Math.sin(a)*R*v], [0, 1, 0], col.map(c => c*d), [7 + i, ty, i, 1]]; }); };
-    run(0, big ? .19 : .30, RE, top - (big ? .10 : .30), 0); run(2.1, big ? .22 : .34, BL, top - (big ? .13 : .32), 1); run(4.2, big ? .17 : .22, GO, top + (big ? -.05 : h ? .20 : .08), 2); });
+    run(0, big ? .19 : .30, RE, top - (big ? .10 : .30), 0); run(2.1, big ? .22 : .34, BL, top - (big ? .13 : .32), 1); run(4.2, big ? .17 : .22, GO, top + (big ? -.05 : h ? .20 : .08), 2); }
   // передний срез: каналы остеонов с перемычками и двигательный нерв на мышце — готовая цельная кожа (229-skin.js, tools/skin/tissue_layout.py): ветви сливаются без стыков
   const mSk = () => S.mat({ ...FOG, fs:VFS }), VFS = `float pu = pow(0.5 + 0.5*sin(x.x*2.2 - uTime*(x.y > 1.5 ? 2.6 : 1.7) + x.z), 14.0); wet = 0.75; sss = 1.0; if (x.y > 1.5){ c *= 0.86 + 0.22*vn(vec3(vO.x*30.0, vO.y*5.0, vO.z*30.0)); em = vec3(1.0, 0.74, 0.34)*(0.13 + 0.85*pu); } else em = c*(0.03 + 0.10*pu); if (x.w > 0.5){ em *= 0.2; sss = 0.35; wet = 0.35; H = vn(vO*60.0)*0.004; n = bumpN(n, H, 1.0); }`;
-  SKIN.load("maps/tissue-skin.webp", true).then(({ geo }) => { g.add(S.mesh(SKIN.solid(geo, (id, a, b, l) => [[RE, BL, GO][id], [l*2.4, id, 20, 0]]), mSk(), -1.45)); if (g.userData.onGrown) g.userData.onGrown(); }).catch(e => console.warn("ткани: сетка не загрузилась", e));
+  yield; SKIN.load("maps/tissue-skin.webp", true).then(({ geo }) => { g.add(S.mesh(SKIN.solid(geo, (id, a, b, l) => [[RE, BL, GO][id], [l*2.4, id, 20, 0]]), mSk(), -1.45)); if (g.userData.onGrown) g.userData.onGrown(); }).catch(e => console.warn("ткани: сетка не загрузилась", e));
   // ---- мышца: пучок волокон, срезанный ступенями ----
   const mM = S.mb(), FB = [], RF = .445; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) FB.push([1.42 + c*.90 + (r % 2 ? .45 : 0), .62 - r*.79, [.7, 1.35, 1.95, 2.45, 2.85][r] + .22*Math.sin(c*2.1 + r), r*5 + c]);
   const fp = (f, z) => [f[0] + .10*Math.sin(z*.55 + f[0]), f[1] + .10*Math.sin(z*.7 + 1) - .030*Math.max(0, z + 1)*Math.max(0, z + 1), z];
-  FB.forEach(f => { const [x0, y0, ze, id] = f, z0 = -4.6, SG = 22, nz = 70, sh = (a, k) => 1 + .035*Math.sin(a*3 + id) + .025*Math.sin(a*5 + id*2 + k*.6);
+  for (const f of FB){ if (LAZY.due()) yield; const [x0, y0, ze, id] = f, z0 = -4.6, SG = 22, nz = 70, sh = (a, k) => 1 + .035*Math.sin(a*3 + id) + .025*Math.sin(a*5 + id*2 + k*.6);
     mM.grid(SG, nz, (u, v) => { const a = u*TAU, z = z0 + (ze - z0)*v, p = fp(f, z), r = RF*sh(a, z)*(1 - .035*Math.pow(v, 30)); return [[p[0] + Math.cos(a)*r, p[1] + Math.sin(a)*r, p[2]], [Math.cos(a), Math.sin(a), 0], [.80, .26, .24], [z*2.35 + id*.37, a, id, 0]]; });
-    mM.grid(SG, 7, (u, v) => { const a = u*TAU, p = fp(f, ze), r = RF*sh(a, ze)*.965*v; return [[p[0] + Math.cos(a)*r, p[1] + Math.sin(a)*r, p[2] + .035*(1 - v*v)], [Math.cos(a)*.25*v, Math.sin(a)*.25*v - .05, 1], [.70, .17, .16], [Math.cos(a)*r, Math.sin(a)*r, id, 1 + v]]; }); });
-  g.add(S.mesh(mM.geo(), S.mat({ side:THREE.DoubleSide, ...FOG, decl:`float h21t(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+    mM.grid(SG, 7, (u, v) => { const a = u*TAU, p = fp(f, ze), r = RF*sh(a, ze)*.965*v; return [[p[0] + Math.cos(a)*r, p[1] + Math.sin(a)*r, p[2] + .035*(1 - v*v)], [Math.cos(a)*.25*v, Math.sin(a)*.25*v - .05, 1], [.70, .17, .16], [Math.cos(a)*r, Math.sin(a)*r, id, 1 + v]]; }); }
+  yield; g.add(S.mesh(mM.geo(), S.mat({ side:THREE.DoubleSide, ...FOG, decl:`float h21t(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
       vec3 vor(vec2 q){ vec2 i = floor(q), f = fract(q); float d1 = 9.0, d2 = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 k = vec2(float(x), float(y)); vec2 r = k + vec2(h21t(i + k), h21t(i + k + 7.7))*0.75 + 0.12 - f; float d = dot(r, r); if (d < d1){ d2 = d1; d1 = d; id = h21t(i + k + 3.3); } else if (d < d2) d2 = d; } return vec3(sqrt(d2) - sqrt(d1), sqrt(d1), id); }`,
     // волна сокращения: саркомеры сближаются, волокно чуть толще
     vs:`float wv = 0.5 + 0.5*sin(uTime*0.75 - position.z*0.9 + x.z*1.7); if (x.w < 0.5) p += n*0.018*wv;`,
@@ -77,12 +77,12 @@ function makeTissue(){
         vec2 q = vec2(x.x*0.42 + x.z*0.7, x.y*0.95 + x.z), k = floor(q), g2 = fract(q) - 0.5; float h1 = h21t(k + x.z), nu = (1.0 - smoothstep(0.7, 1.05, dot(g2*vec2(3.3, 8.0), g2*vec2(3.3, 8.0))))*step(0.62, h1); c = mix(c, vec3(0.40, 0.24, 0.50), nu*0.72);
         H = fib*0.016 + (A - 0.5)*0.008*sh + nu*0.012; n = bumpN(n, H, 1.0); wet = 0.62; sss = 1.0; }
       else { float e = x.w - 1.0; vec3 v = vor(x.xy*17.0 + x.z*3.0); float fq = fwidth(x.x)*17.0, bd = mix(1.0 - smoothstep(0.03, 0.15 + fq*0.3, v.x), 0.4, smoothstep(0.25, 0.9, fq)); c = mix(vec3(0.70, 0.17, 0.155)*(0.80 + 0.40*v.z), vec3(0.95, 0.60, 0.52), bd*0.62); float ed = smoothstep(0.90, 0.97, e); c = mix(c, vec3(0.97, 0.76, 0.66), ed); H = (1.0 - bd)*0.014; n = bumpN(n, H, 1.0); wet = 0.55; sss = 0.8; }` }), -1.4));
-  g.add(S.mesh(mV.geo(), mSk(), -1.45));
+  yield; g.add(S.mesh(mV.geo(), mSk(), -1.45));
   // ---- надкостница: плотный лист между костью и мышцей ----
   const mP = S.mb(); for (let l = 0; l < 3; l++) mP.grid(60, 26, (u, v) => { const z = -3.6 + 5.95*u, s = v*2 - 1, y = 1.02 - .10*l + .05*Math.sin(z*1.7 + l) - (v < .5 ? (.5 - v)*2 : (v - .5)*2)*4.4, x = .735 + l*.052 + .022*Math.sin(z*2.6 + y*1.3 + l*2) + .020*Math.sign(s)*Math.min(1, Math.abs(s)*14); return [[x, y, z], [s < 0 ? -1 : 1, .35*(1 - Math.min(1, Math.abs(s)*8)), .05], [[.93, .70, .60], [.86, .56, .50], [.94, .77, .66]][l], [z, y, l, 0]]; });
-  g.add(S.mesh(mP.geo(true), S.mat({ side:THREE.DoubleSide, ...FOG, fs:`float f = vn(vec3(x.x*3.0, x.y*34.0, x.z*9.0)); c *= 0.74 + 0.42*f; H = f*0.010; n = bumpN(n, H, 1.0); wet = 0.5; sss = 1.1;` }), -1.4));
+  yield; g.add(S.mesh(mP.geo(true), S.mat({ side:THREE.DoubleSide, ...FOG, fs:`float f = vn(vec3(x.x*3.0, x.y*34.0, x.z*9.0)); c *= 0.74 + 0.42*f; H = f*0.010; n = bumpN(n, H, 1.0); wet = 0.5; sss = 1.1;` }), -1.4));
   // пылинки в свете среза
-  g.add(pts(500*Math.min(1, Q), (i, o) => { o.p = [rn()*6, 1.2 + Math.random()*2.6, rn()*4]; o.c = [1, .86, .64]; o.s = .5; }, `p += vec3(sin(uTime*0.2 + aSeed*30.0), sin(uTime*0.15 + aSeed*11.0), cos(uTime*0.17 + aSeed*20.0))*0.25; a = 0.22;`));
+  yield; g.add(pts(500*Math.min(1, Q), (i, o) => { o.p = [rn()*6, 1.2 + Math.random()*2.6, rn()*4]; o.c = [1, .86, .64]; o.s = .5; }, `p += vec3(sin(uTime*0.2 + aSeed*30.0), sin(uTime*0.15 + aSeed*11.0), cos(uTime*0.17 + aSeed*20.0))*0.25; a = 0.22;`));
   const O0 = TIS_OS[0], fy = 1 + O0[4] - .55, base = new THREE.Euler(.66, -.40, -.02);
   // ось канала (местная y) становится взглядом: внутри канала мы летим вдоль него
   const fq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(1, 0, 0), V3(0, 0, -1), V3(0, 1, 0)));

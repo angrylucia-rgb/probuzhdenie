@@ -38,17 +38,31 @@ async function until(p, f, ms = 30000){ const t0 = Date.now(); let s; while (Dat
 test('assets', async () => {
   for (const f of ['index.html', 'en/index.html', 'legal/index.html', 'en/legal/index.html', 'robots.txt', 'sitemap.xml', 'vercel.json', 'data/bio.json']) ok(fs.existsSync(path.join(DIST, f)), 'нет файла ' + f);
   for (const f of ['index.html', 'en/index.html']){
-    const s = fs.readFileSync(path.join(DIST, f), 'utf8'); let n = 0; const miss = [];
+    const html = fs.readFileSync(path.join(DIST, f), 'utf8'), app = html.match(/"\/app\/(ru|en)\.js\?v=[0-9a-f]{10}"/); ok(app, f + ': нет скрипта сайта');
+    // v223: основной скрипт — файлом, уже сжатым brotli
+    const s = html + require('zlib').brotliDecompressSync(fs.readFileSync(path.join(DIST, 'app', app[1] + '.js'))).toString('utf8'); let n = 0; const miss = [];
+    ok(!/<script>\(async function/.test(html) && fs.statSync(path.join(DIST, 'app', app[1] + '.js')).size < 1.1e6, f + ': скрипт сайта не вынесен или не сжат');
     for (const m of s.matchAll(/(["'])v\/[0-9a-f]{10}\/([^"'?#\s]+)\1/g)){ if (/\$\{|\+/.test(m[2])) continue; n++; if (!fs.existsSync(path.join(DIST, m[2]))) miss.push(m[2]); }
     ok(n > 100, f + ': мало адресов ресурсов (' + n + ')'); ok(!miss.length, f + ': нет файлов ' + miss.slice(0, 5).join(', '));
     // хеш встроенного скрипта в CSP совпадает со скриптом — иначе браузер его не запустит
-    const scs = [...s.matchAll(/<script(?: data-w)?>([\s\S]*?)<\/script>/g)], sc = scs[0], csp = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+    const scs = [...html.matchAll(/<script(?: data-w)?>([\s\S]*?)<\/script>/g)], sc = scs[0], csp = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
     ok(sc && csp, f + ': нет скрипта или CSP');
     ok(scs.length === 3, f + ': встроенных скриптов ' + scs.length);
     for (const m of scs) ok(csp[1].includes("'sha256-" + crypto.createHash('sha256').update(m[1], 'utf8').digest('base64') + "'"), f + ': хеш скрипта не совпадает с CSP');
     const lib = s.match(/\/vendor\/(lib\.[0-9a-f]{8}\.js)/); ok(lib && fs.existsSync(path.join(DIST, 'vendor', lib[1])), f + ': нет файла библиотеки');
   }
   const L = fs.readFileSync(path.join(DIST, 'legal/index.html'), 'utf8'); ok(!/<script/i.test(L), 'на /legal/ есть скрипт');
+});
+
+/* ---------- v223: быстрый старт — шейдеры собираются вместе, микромир и слои Земли достраиваются после титула ---------- */
+test('start', async () => {
+  const p = await page(); await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, l = P.linkProgram, g = P.getProgramParameter; window.__g = { n:0, wait:0 }; const at = new WeakMap(); P.linkProgram = function(q){ __g.n++; at.set(q, performance.now()); return l.call(this, q); };
+    P.getProgramParameter = function(q, w){ if (w === 0x8B82 && at.has(q)){ if (performance.now() - at.get(q) < .5) __g.wait++; at.delete(q); } return g.call(this, q, w); }; });
+  await p.goto(B + '/'); await ready(p); const a = await p.evaluate(() => ({ ...__g }));
+  ok(a.n > 60 && a.n < 260, 'программ к титулу: ' + a.n); ok(a.wait < a.n*.25, 'шейдеры снова собираются по одной: ' + JSON.stringify(a));
+  await p.waitForFunction(n => __g.n > n + 40, a.n, { timeout: 120000 });      // без действий человека строится остальное
+  await p.evaluate(() => { location.hash = '#/j/human/12'; }); await until(p, s => s.h === '#/j/human/12' && s.open.includes('chHuman'), 40000); await sleep(5000);
+  ok((await p.screenshot({ clip: { x: 640, y: 150, width: 460, height: 460 } })).length > 150000, 'клетка не нарисована'); clean(p); await p.done(); return a.n + ' программ до титула';
 });
 
 /* ---------- загрузка: RU и EN ---------- */
@@ -382,7 +396,7 @@ test('fly', async () => {
   await p.waitForFunction(() => /^v = 90,5% c|^v = 0,905 c · γ = 2,35/.test(document.querySelector('#flyHud .fl-t4').textContent), null, { timeout: 30000 });
   await p.click('.fl-dl[data-k="back"]'); ok(await p.getAttribute('.fl-dl[data-k="back"]', 'aria-pressed') === 'true', 'взгляд назад не включился');
   await p.evaluate(() => document.getElementById('flyGo').click()); ok(await p.getAttribute('.fl-dl[data-k="back"]', 'aria-pressed') === 'false', 'старт не вернул взгляд вперёд');
-  await p.waitForFunction(() => /^Пройдено: 4,25/.test(document.querySelector('#flyHud .fl-t3').textContent), null, { timeout: 150000 });
+  await p.waitForFunction(() => /^Пройдено: 4,25/.test(document.querySelector('#flyHud .fl-t3').textContent) && document.getElementById('flyGo').textContent.includes('Ещё раз') && document.querySelector('#flyHud .fl-t1').textContent === 'Время в пути: 5,87 года', null, { timeout: 150000 });
   ok(await p.evaluate(() => document.querySelector('#flyHud .fl-t1').textContent) === 'Время в пути: 5,87 года', 'время в пути по прилёту');
   const t3 = await p.evaluate(() => document.querySelector('#flyHud .fl-t3').textContent); ok(/^Пройдено: 4,25 светового года из 4,25/.test(t3), 'итог полёта: ' + t3);
   await p.evaluate(() => [...document.querySelectorAll('#flyDest .fl-d')].find(b => /Андромеды/.test(b.textContent)).click());

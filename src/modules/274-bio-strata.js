@@ -383,7 +383,8 @@ const lumMed = id => pix(id).med;
 const pAt = (id, u, v) => { const P = pix(id), x = Math.max(0, Math.min(255, u*256 | 0)), y = Math.max(0, Math.min(142, v*143 | 0)); return y*256 + x; };
 function lum(id, cu, cv){ const P = pix(id); let s = 0, n = 0; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++){ s += P.Lm[pAt(id, cu + i*.008, cv + j*.01)]; n++; } return s/n; }
 function avgRgb(id, cu, cv){ const P = pix(id), k = pAt(id, cu, cv)*4; return [P.d[k], P.d[k + 1], P.d[k + 2]]; }
-function bedding(id){
+const BED = {};
+function bedding(id){ if (BED[id]) return BED[id];
   // где в картинке границы слоёв: строки с самым сильным перепадом рельефа
   const im = IMG[id + "_h"], c = document.createElement("canvas"); c.width = 320; c.height = 179;
   const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 320, 179); const d = x.getImageData(0, 0, 320, 179).data;
@@ -393,7 +394,14 @@ function bedding(id){
   const sorted = [...sm].sort((a, b) => a - b), thr = sorted[(sorted.length*.62) | 0], peaks = [];
   for (let y = 3; y < 176; y++) if (sm[y] > thr && sm[y] >= sm[y - 1] && sm[y] >= sm[y + 1] && sm[y] >= sm[y - 2] && sm[y] >= sm[y + 2]){
     if (!peaks.length || y - peaks[peaks.length - 1] > 7) peaks.push(y); }
-  return peaks.map(y => y/179);
+  return BED[id] = peaks.map(y => y/179);
+}
+// v223: чтение картинок с видеокарты — заранее, пока стена спокойна: раньше оно приходилось на миг раскола, и кадр замирал
+let prepT = 0;
+function prep(now){
+  if (crk || sT < 1 || now < prepT || cur < 0) return; prepT = now + 260;
+  const go = () => { if (crk || !active) return; for (const j of [cur, cur + 1, cur - 1]) if (L[j] && IMG[L[j].id] && !PIX[L[j].id]){ pix(L[j].id); return; } const id = L[cur].id; if (IMG[id + "_h"] && !BED[id]){ bedding(id); return; } prepT = now + 1500; };
+  window.requestIdleCallback ? requestIdleCallback(go, { timeout:500 }) : go();
 }
 function buildSlabs(){
   const E = L[cur], F0 = E.fos || { u:.62, v:.5 }, O = [F0.u, (cur + F0.v)*AR];
@@ -732,7 +740,7 @@ function frame(now){
   render();
   if (thK > .01) loupe();
   effects(dt*(crk && !crk.back ? Math.max(crk.sp || 1, 1) : 1), now); acidDraw(dt, now);
-  drawPins();
+  drawPins(); prep(now);
   raf = requestAnimationFrame(frame);
 }
 function step(dt){

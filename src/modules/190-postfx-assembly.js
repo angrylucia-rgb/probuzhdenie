@@ -31,6 +31,7 @@ for (let i = 0; i < N; i++){
   progress(.1 + .8*(i+1)/N);
   await frame();
 }
-try { renderer.compile(scene, camera); renderer.compile(tscene, tcam); renderer.compile(mscene, mcam); } catch(e){}
+// v223: все шейдеры — разом; кружок загрузки живёт, пока драйвер их собирает
+{ const J = SHC.job(renderer, [[scene, camera], [tscene, tcam], [mscene, mcam]], film && film.mats); while (!J.step(12)){ progress(.9 + .1*J.k); await frame(); } }
 progress(1);
 

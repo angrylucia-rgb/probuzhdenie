@@ -9,7 +9,7 @@ const PREWARM = (() => {
       if (Q0 && i >= Q0.length) return;
       const calm = humanOpen && jKind === "h" && !tr && !zm && Math.abs(depthT - depth) < .01;
       still = calm ? still + dt : 0; if (still < .7 || now < next) return;
-      if (!Q0){ if (HMAP.busy) return; Q0 = build(); rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); }
+      if (!Q0){ if (HMAP.busy || !MICRO.ready) return; Q0 = build(); rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); }
       const t0 = performance.now(), ac = renderer.autoClear, p = renderer.getRenderTarget();
       renderer.autoClear = false; renderer.setRenderTarget(rt);
       while (i < Q0.length && performance.now() - t0 < 5){ const [o, cam] = Q0[i++], v = o.visible, f = o.frustumCulled, ch = o.children; o.visible = true; o.frustumCulled = false; o.children = []; try { renderer.render(o, cam); } catch(e){} o.visible = v; o.frustumCulled = f; o.children = ch; }
