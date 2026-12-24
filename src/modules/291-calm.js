@@ -16,7 +16,7 @@ const CALM = (() => {
   const TIN = 2.6, TOUT = 1.7, GL = 6.5, KEY = "cosmo-calm", O = { p:0, snd:1, br:0, loop:0, fs:0 };
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) for (const k in O) if (v[k] === 0 || v[k] === 1) O[k] = v[k]; } catch(e){}
   const box = $("calm"), veil = $("calmVeil"), bar = $("calmDots"), ring = $("calmBr"), pill = $("calmPill"), ch = $("chCalm");
-  let on = false, S = null, i = 0, ph = "", t = 0, T = 0, hold = 0, gl = null, raf = 0, last = 0, vT = 0, v = 0, act = 0, sndWe = false, fsWe = false, lock = null, tP = 0, tA = 0, went = 0, dvT = 0;
+  let on = false, S = null, i = 0, ph = "", t = 0, T = 0, hold = 0, gl = null, raf = 0, last = 0, vT = 0, v = 0, act = 0, sndWe = false, fsWe = false, lock = null, tP = 0, tA = 0, tryT = 0;
   const pace = () => O.p ? 1.8 : 1, e5 = x => x*x*x*(x*(6*x - 15) + 10);
   const len = s => { let a = 0; s.L.forEach((q, k) => { a += q.s*pace(); if (k) a += link(s.L[k - 1], q) ? GL : TIN + TOUT + 1.5; }); return a; };
   // между сценами можно пролететь: 1 — по кольцу, 2 — внутри погружения, 3 — в следующее погружение сквозь последний слой
@@ -28,9 +28,9 @@ const CALM = (() => {
   // мы на месте b и сцена успокоилась
   const there = b => b.t === "s" ? !locked() && Math.abs(pos - target) < .01 && stopOf(mod(Math.round(pos), 14)).st === b.i
     : b.t === "j" ? humanOpen && jId === b.id && !tr && !zm && hm > .96 && Math.abs(depth - b.d) < .03
-    : b.t === "atl" ? ATL.on && ATL.id === b.id && t > 1.4 : b.t === "bio" ? BIO.on && t > 1.6 && (chBio.classList.contains("bio-strata") || t > 9) : true;
+    : b.t === "atl" ? ATL.on && ATL.id === b.id && t > 1.4 : b.t === "bio" ? BIO.on && t > 1.6 && (chBio.classList.contains("bio-strata") && (st => !st || st.ready)(BIO.dbg.strata()) || t > 12) : true;
   function put(b){
-    went = performance.now(); NAV_SKIP = true;
+    NAV_SKIP = true;
     try { if (typeof solarOn === "function" && solarOn() && SOLAR.sel >= 0) solarSelect(-1);
       if (b.t === "s"){ closeChapters(); surface(); goTo(b.i); if (reduce || v > .9){ pos = target; } } else RT.go({ ...b, now:true }); } catch(e){ console.warn("[calm]", e); }
     finally { NAV_SKIP = false; }
@@ -57,13 +57,14 @@ const CALM = (() => {
       if (t >= gl.T){ if (gl.m === 1) target = Math.round(gl.b); else if (gl.m === 2) depthT = gl.b; if (there(b)) hold0(b); else if (t > gl.T + 16){ to("out"); } }
     }
     else if (ph === "hold"){
-      if (b.t === "bio" && !act && t > 7*Math.sqrt(pace())){ act = 1; BIO.dbg.revive(); }
+      // камень раскрывается, когда загружены и он сам, и панорама за ним; отсчёт покоя идёт от раскрытия
+      if (b.t === "bio" && !act && t > 7*Math.sqrt(pace()) && t - tryT > .7){ tryT = t; if (BIO.dbg.panoOk() || t > 20) BIO.dbg.revive(); if (BIO.dbg.life() > .5){ act = 1; hold = t + (b.s - 7)*pace(); const n = S.L[i + 1]; if (n && n.t === "bio"){ const st = BIO.dbg.strata(); if (st) st.want(n.e); new Image().src = "pano/" + n.e + ".webp"; } } else if (t < 40) hold = t + 10; }
       if (b.trip && !act){ act = 1; if (!reduce) ATL.trip(); }
       if (b.sel && !act && t > .1){ act = 1; const k = PLN.findIndex(p => p.k === b.sel); if (k >= 0) solarSelect(k); }
       if (t >= hold){ if (i < S.L.length - 1) next(i + 1); else if (O.loop) next(0); else stop(true); }
     }
   }
-  function hold0(b){ hold = b.trip ? b.s : b.s*pace(); act = 0; to("hold"); if (b.t === "atl" || b.t === "bio") say(b); }
+  function hold0(b){ hold = b.trip ? b.s : b.s*pace(); act = 0; tryT = 0; to("hold"); if (b.t === "atl" || b.t === "bio") say(b); }
   function say(b){ const n = b.t === "bio" ? (BIO_ERAS.find(q => q.id === b.e) || {}).nm : (ATL_OBJ.find(q => q.id === b.id) || {}).nm; if (n) BARE.say(n); }
   async function awake(){ try { if (on && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch(e){ lock = null; } }
   function wake(ms){ box.classList.add("aw"); clearTimeout(tA); tA = setTimeout(() => box.classList.remove("aw"), ms || 2600); }

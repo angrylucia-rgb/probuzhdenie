@@ -827,6 +827,8 @@ return {
   aim(drop){ const r = fosScreen(); if (!r) return; ptr.tx = r.x; ptr.ty = r.y; ptr.seen = true; ptr.lastMove = performance.now(); if (drop && !crk) acidDrop(r.x + r.w*.2, r.y + r.h*.62); },
   tool(k){ if (k !== undefined){ tool = k || "lamp"; box.classList.toggle("bio-t-loupe", tool === "loupe"); if (tool !== "lamp") hov.style.opacity = 0; } return tool; }, layer: () => cur >= 0 ? L[cur].id : null,
   get active(){ return active; },
+  // v222: текущий пласт загружен целиком (до того стена — мутная миниатюра, и расколоть её нельзя); want — загрузить пласт заранее
+  get ready(){ return cur >= 0 && !!TX[L[cur].id] && !!TX[L[cur].id + "_h"]; }, want(id){ const E = L.find(q => q.id === id); if (E) load(E); },
   get busy(){ return !!crk && (!panoOn || crk.back > 0); },
   get left(){ if (!crk || crk.back || panoOn || crk.lastT == null) return 0; return Math.max(0, (crk.lastT + .6 - crk.t)/Math.max(crk.sp || 1, reduce ? 2.5 : 1)); },   // v147: сколько секунд осталось до конца раскола   // раскол идёт или камень возвращается
   get open(){ return panoOn; },
