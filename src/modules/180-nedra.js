@@ -10,7 +10,7 @@ const NEDRA = (() => {
   // hi/lo — цвет перехода у нижней и верхней границы слоя (общий с соседом); без цвета слой растворяется
   const SC = {
     7:{ id:"nd-ocean", kind:"water", f:{ a:"a", b:"b", i:"f", w:"w" }, set:{ w:PIC, p:PIC }, ...ONE, glow:[.33, .30], lo:null, hi:[.0010, .0030, .0070], tm:1 },
-    8:{ id:"nd-dno", kind:"dno", t:["c", "m"], near:.4, far:90, set:{ w:PIC, p:PIC }, ...ONE, s0:-1, s1:1, k:[2, 2], glow:[.38, .05], lo:[.0010, .0030, .0070], hi:[.0030, .0018, .0010], tm:1, off:s => [s*.12, s < 0 ? -s*1.05 : -s*.42, s < 0 ? -s*1.5 : -s*1.15] },
+    8:{ id:"nd-dno", kind:"dno", solo:true, t:["c", "m"], near:.4, far:90, set:{ w:PIC, p:PIC }, ...ONE, s0:-1, s1:1, k:[2, 2], glow:[.38, .05], lo:[.0010, .0030, .0070], hi:[.0030, .0018, .0010], tm:1, off:s => [s*.12, s < 0 ? -s*1.05 : -s*.42, s < 0 ? -s*1.5 : -s*1.15] },
     9:{ id:"nd-crust", kind:"crust", t:["l", "u", "h"], near:.4, far:90, set:{ w:MW, p:MP([.03, -.22]) }, keys:M.crust.keys, pose:M.crust.pose, s0:-2, s1:3, k:[4.4, 4.7], glow:[.05, -.20], lo:[.0030, .0018, .0010], hi:[.34, .062, .009], heat:1, lamp:.72, dust:[.16, .15, .13] },
     10:{ id:"nd-mantle", kind:"mantle", t:["h", "l"], near:.4, far:90, set:{ w:MW, p:MP([.03, -.40]) }, keys:M.mantle.keys, pose:M.mantle.pose, s0:-2, s1:3, k:[4.4, 4.7], glow:[0, -.137], lo:[.34, .062, .009], hi:null, heat:.76, lamp:1, film:"nd-mantle", dust:[.10, .11, .10] },
     13:{ id:"nd-core", kind:"core", t:["h"], near:.4, far:400, set:{ w:{ ...MW, cy:.04 }, p:MP([.10, -.38]) }, keys:M.core.keys, pose:M.core.pose, s0:-2, s1:2, k:[4.2, 4.2], glow:[.06, -.01], lo:null, hi:null, heat:.82, lamp:0, dust:[.05, .02, .01] } };
@@ -82,14 +82,23 @@ const NEDRA = (() => {
 
   /* ---- картинки: сперва место остановки, потом — путь ---- */
   const q = { run:0, l:[] }, TEX = {}, up_ = [];                       // up_ — готовые картинки ждут своей очереди в видеопамять: по одной за кадр
-  function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; const end = ok => { q.run--; if (!ok && ++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.onload = () => { const flat = () => (im.decode ? im.decode() : Promise.resolve()).then(() => { up_.push(() => j.f(im)); end(2); }, () => { up_.push(() => j.f(im)); end(2); });
-      // разжать и перевернуть картинку в фоне: тогда в видеопамять она уходит без заминки
-      if (!window.createImageBitmap) return flat(); createImageBitmap(im, { imageOrientation:"flipY", premultiplyAlpha:"none", colorSpaceConversion:"none" }).then(b => { up_.push(() => j.f(b)); end(2); }, flat); }; im.onerror = () => end(0); im.src = j.u; } }
+  // вырезать i-ю полосу из n, разжать и перевернуть в фоне: тогда в видеопамять картинка уходит без заминки
+  const BO = { imageOrientation:"flipY", premultiplyAlpha:"none", colorSpaceConversion:"none" };
+  function cut(im, i, n){ const w = im.naturalWidth, h = im.naturalHeight/n, slow = () => { if (n < 2) return im; const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, -i*h); return c; };
+    return window.createImageBitmap ? createImageBitmap(im, 0, i*h, w, h, BO).catch(slow) : Promise.resolve(slow()); }
+  function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; im.onload = () => { q.run--; j.f(im); pump(); }; im.onerror = () => { q.run--; if (++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.src = j.u; } }
+  const put = (im, i, n, f) => cut(im, i, n).then(b => up_.push(() => f(b)));
   const tex = (im, near, wrap) => { const t = new THREE.Texture(im); t.premultiplyAlpha = false; if (window.ImageBitmap && im instanceof ImageBitmap) t.flipY = false; if (near){ t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } else { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } if (wrap) t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; renderer.initTexture(t); if (im.close) setTimeout(() => im.close(), 0); return t; };
-  function loadOne(nm, f){ q.l.push({ u:"maps/" + nm + ".webp", n:0, f:im => f(tex(im, false, true)) }); pump(); }
-  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false, F }, base = "maps/" + F.id + V, L = F.f ? Object.entries(F.f).map(([a, c]) => [c, a, ""]) : [["d", "tD", k], ...F.t.map((c, i) => [c, "t" + i, k]).filter(x => x[0] !== "u" || !k)];
-    for (const [c, nm, kk] of L) q.l.push({ u:base + "-" + c + kk + ".webp", n:0, f:im => { if (o.gone){ if (im.close) im.close(); return; } o[nm] = tex(im, nm === "tD"); if (++o.n === L.length) o.ok = true; } });
-    pump(); return o; }
+  const get = (nm, f) => { q.l.push({ u:"maps/" + nm + ".webp", n:0, f }); pump(); };
+  function loadOne(nm, f){ get(nm, im => put(im, 0, 1, b => f(tex(b, false, true)))); }
+  // глубины всех кадров сцены лежат одной стопкой: грузим раз, дальше режем
+  const DP = {}; function deep(b, f){ const d = DP[b] || (DP[b] = { w:[] }); if (d.im) return f(d.im); d.w.push(f); if (d.w.length === 1) get(b + "-d", im => { d.im = im; d.w.splice(0).forEach(g => g(im)); }); }
+  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false, F }, b = F.id + V; let need = 0;
+    const slot = nm => { need++; return im => { if (o.gone){ if (im.close) im.close(); return; } o[nm] = tex(im, nm === "tD"); if (++o.n === need) o.ok = true; }; };
+    if (F.f) for (const [nm, c] of Object.entries(F.f)){ const f = slot(nm); get(b + "-" + c, im => put(im, 0, 1, f)); }
+    else if (F.solo) for (const [c, nm] of [["d", "tD"], ...F.t.map((c, i) => [c, "t" + i])]){ const f = slot(nm); get(b + "-" + c + k, im => put(im, 0, 1, f)); }
+    else { const L = F.t.filter(c => c !== "u"), fd = slot("tD"), fs = L.map(c => slot("t" + F.t.indexOf(c))); deep(b, im => put(im, F.keys.indexOf(k), F.keys.length, fd)); get(b + "-s" + k, im => L.forEach((c, i) => put(im, i, L.length, fs[i]))); if (!k && L.length < F.t.length){ const f = slot("t" + F.t.indexOf("u")); get(b + "-u" + k, im => put(im, 0, 1, f)); } }
+    return o; }
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), up = new THREE.Vector3(), rt_ = new THREE.Vector3(), fw = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const mat = (p, m) => m.set(p[4], p[5], p[6], 0, p[7], p[8], p[9], 0, p[10], p[11], p[12], 0, 0, 0, 0, 1);
   const bind = (X, F, i, C, o) => { const p = F.pose[i], w = X.own; w.t0.value = o.t0; w.t1.value = o.t1 || o.t0; w.t2.value = o.t2 || o.t0; w.tD.value = o.tD; w.uC.value.set(p[1], p[2], p[3]); w.uR.value.set(p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12]); w.uF.value.set(C.tx, C.ty, C.cx, C.cy); w.uZ.value.set(Math.log(F.near), Math.log(F.far)); };
