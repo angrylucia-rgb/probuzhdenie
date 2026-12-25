@@ -81,12 +81,14 @@ const NEDRA = (() => {
     const list = []; if (g.W) list.push([g.W.scene, st.cam]); else { list.push([g.s1, st.cam], [g.s0, st.cam], [g.s2, st.cam]); if (g.sea) list.push(...g.sea.scenes.map(s => [s, st.cam])); } g.J = SHC.job(renderer, list); return g; }
 
   /* ---- картинки: сперва место остановки, потом — путь ---- */
-  const q = { run:0, l:[] }, TEX = {};
-  function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; const end = ok => { q.run--; if (ok) j.f(im); else if (++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => end(1), () => end(1)); im.onerror = () => end(0); im.src = j.u; } }
-  const tex = (im, near) => { const t = new THREE.Texture(im); t.premultiplyAlpha = false; if (near){ t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } else { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } t.needsUpdate = true; return t; };
-  function loadOne(nm, f){ q.l.push({ u:"maps/" + nm + ".webp", n:0, f:im => f(tex(im)) }); pump(); }
-  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false }, base = "maps/" + F.id + V, L = F.f ? Object.entries(F.f).map(([a, c]) => [c, a, ""]) : [["d", "tD", k], ...F.t.map((c, i) => [c, "t" + i, k]).filter(x => x[0] !== "u" || !k)];
-    for (const [c, nm, kk] of L) q.l.push({ u:base + "-" + c + kk + ".webp", n:0, f:im => { const t = o[nm] = tex(im, nm === "tD"); if (nm === "i" || nm === "w") t.needsUpdate = true; if (++o.n === L.length){ L.forEach(x => renderer.initTexture(o[x[1]])); o.ok = true; } } });
+  const q = { run:0, l:[] }, TEX = {}, up_ = [];                       // up_ — готовые картинки ждут своей очереди в видеопамять: по одной за кадр
+  function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; const end = ok => { q.run--; if (!ok && ++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.onload = () => { const flat = () => (im.decode ? im.decode() : Promise.resolve()).then(() => { up_.push(() => j.f(im)); end(2); }, () => { up_.push(() => j.f(im)); end(2); });
+      // разжать и перевернуть картинку в фоне: тогда в видеопамять она уходит без заминки
+      if (!window.createImageBitmap) return flat(); createImageBitmap(im, { imageOrientation:"flipY", premultiplyAlpha:"none", colorSpaceConversion:"none" }).then(b => { up_.push(() => j.f(b)); end(2); }, flat); }; im.onerror = () => end(0); im.src = j.u; } }
+  const tex = (im, near, wrap) => { const t = new THREE.Texture(im); t.premultiplyAlpha = false; if (window.ImageBitmap && im instanceof ImageBitmap) t.flipY = false; if (near){ t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } else { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } if (wrap) t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; renderer.initTexture(t); if (im.close) setTimeout(() => im.close(), 0); return t; };
+  function loadOne(nm, f){ q.l.push({ u:"maps/" + nm + ".webp", n:0, f:im => f(tex(im, false, true)) }); pump(); }
+  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false, F }, base = "maps/" + F.id + V, L = F.f ? Object.entries(F.f).map(([a, c]) => [c, a, ""]) : [["d", "tD", k], ...F.t.map((c, i) => [c, "t" + i, k]).filter(x => x[0] !== "u" || !k)];
+    for (const [c, nm, kk] of L) q.l.push({ u:base + "-" + c + kk + ".webp", n:0, f:im => { if (o.gone){ if (im.close) im.close(); return; } o[nm] = tex(im, nm === "tD"); if (++o.n === L.length) o.ok = true; } });
     pump(); return o; }
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), up = new THREE.Vector3(), rt_ = new THREE.Vector3(), fw = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const mat = (p, m) => m.set(p[4], p[5], p[6], 0, p[7], p[8], p[9], 0, p[10], p[11], p[12], 0, 0, 0, 0, 1);
@@ -104,7 +106,10 @@ const NEDRA = (() => {
 
   const pick = D => { let b = 0, bd = .62; for (const k in SC){ const d = Math.abs(D - k); if (d < bd){ bd = d; b = +k; } } return b; };
   // картинки остановки — заранее, ещё на подходе и до того, как построен мир Земли
-  const near = D => { for (const k in SC) if (D - k > -2.6 && D - k < 1.2) want(SC[k], SC[k].f ? "" : 0, SC[k].set[W/H < .8 ? "p" : "w"].p); };
+  const drop = far => { for (const id in TEX){ const o = TEX[id]; if (!far(o.F)) continue; o.gone = true; for (const k in o) if (o[k] && o[k].isTexture) o[k].dispose(); delete TEX[id]; } };
+  const LV = F => { for (const k in SC) if (SC[k] === F) return +k; };
+  const near = D => { if (up_.length) up_.shift()(); if (Math.random() < .02) drop(F => Math.abs(LV(F) - D) > 3.1);      // дальние сцены не держат видеопамять: из кэша вернутся быстро
+     for (const k in SC) if (D - k > -2.6 && D - k < 1.2) want(SC[k], SC[k].f ? "" : 0, SC[k].set[W/H < .8 ? "p" : "w"].p); };
   const hide = () => { if (st) st.quad.visible = false; S.a = 0; S.on = false; if (S.film) film(0); return 0; };
   return { S, SC, G, near, get quad(){ if (!st) st = make(); return st.quad; }, film, get el(){ return V; },
     lamp(on){ S.lamp = on ? 1 : 0; },

@@ -31,7 +31,7 @@ const NDSEA = (st, DEC, load) => {
         p += uCh*1.7*sin(t*3.14159)*vec3(sin(t*17.0 + an*3.0 + uT*0.9), cos(t*13.0 + an*5.0 - uT*0.7), 0.7*sin(t*21.0 + an + uT*1.1)); return p; }
       void main(){ float t = position.x; vec3 p = at(t), q = at(min(1.0, t + 0.01)) - at(max(0.0, t - 0.01)); vec3 e = normalize(uEye - p), s = normalize(cross(q, e)); float d = length(uEye - p), w = max(0.030 + 0.028*aB.z, 1.6*d/uPx); p += s*position.y*w; vT = t; vX = position.y; vD = d; vS = aB.yz; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0); }`,
     fragmentShader:`uniform float uT, uSp; varying float vT, vX, vD; varying vec2 vS; void main(){ float a = exp(-vX*vX*4.5) - 0.011, pl = pow(0.5 + 0.5*sin((vT*2.0 - uT*0.085)*6.2832 + vS.x*40.0), 9.0), en = smoothstep(0.0, 0.05, vT)*smoothstep(1.0, 0.95, vT); vec3 c = mix(vec3(0.16, 0.52, 1.25), vec3(0.62, 1.15, 1.45), pl); float k = smoothstep(vS.y*0.55, vS.y*0.55 + 0.45, uSp); a *= 0.85; gl_FragColor = vec4(c*max(0.0, a)*(0.55 + 2.3*pl)*en*k*exp(-vD*0.018)*1.25, 1.0); }` })); ln.frustumCulled = false; s2.add(ln);
-  load(t => { t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; u.tE.value = t; });
+  const env = () => load(t => { u.tE.value = t; }); env();
   return { scenes:[ns, s1, s2], ready:() => !!u.tE.value, step(dt, S){ u.uSp.value = S.spin; u.uCh.value = 1 - S.spin; ln.visible = S.spin > .01; },
     pre(){ if (baked) return; baked = true; renderer.setRenderTarget(nt); renderer.render(ns, nc); u.tN.value = nt.texture; }, draw(cam, h){ u.uPx.value = h; renderer.render(s1, cam); renderer.render(s2, cam); } };
 };
