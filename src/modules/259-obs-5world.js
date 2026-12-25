@@ -62,7 +62,13 @@ const OBWORLD = (() => {
     void main(){ vec2 u = vUv, w = vec2(fb(u, 3.0, 61.0), fb(u, 3.0, 71.0)) - 0.5; gl_FragColor = vec4(fb(u + w*0.22, 4.0, 1.0), cr(u, 3.0)*0.5 + 0.5, rid(u + w*0.16, 3.0, 21.0), clamp(vor(u + w*0.10, 7.0, 31.0), 0.0, 1.0)); }`;
   const HEAD = `precision highp float; uniform mat4 uIP, uCW; uniform sampler2D tM, tN, tL; uniform mat3 uM; uniform vec3 uSun, uSC, uAm, uE, uAx; uniform float uT, uPx, uK, uEx, uSt, uSr; uniform vec4 uB[8], uBl[8]; uniform vec3 uBc[8]; uniform int uNb; varying vec2 vUv; ${OSKY.MAPV} ${OSKY.GRAIN}
     float gF, gV = 0.0; vec3 gO; float mS(vec3 n){ float x = dot(n, uSun), w = 0.9*gV; return 0.5*(x + sqrt(x*x + w*w)); }
+    #ifdef BIC
+    // вблизи карта шума крупнее пикселя: кубическое сглаживание, иначе на склонах проступает её сетка
+    vec4 N(vec2 p, float s){ float l = log2(gF*1024.0/s + 1.0e-6) + 0.3; if (l > 1.0) return textureLod(tN, p/s, min(l, 9.0)); vec2 x = p/s*1024.0 - 0.5, i = floor(x), f = x - i, f2 = f*f, f3 = f2*f, w0 = (1.0 - f)*(1.0 - f)*(1.0 - f)/6.0, w1 = (4.0 - 6.0*f2 + 3.0*f3)/6.0, w3 = f3/6.0, w2 = 1.0 - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - 0.5 + w1/g0)/1024.0, b = (i + 1.5 + w3/g1)/1024.0;
+      vec4 c = g0.y*(g0.x*textureLod(tN, a, 0.0) + g1.x*textureLod(tN, vec2(b.x, a.y), 0.0)) + g1.y*(g0.x*textureLod(tN, vec2(a.x, b.y), 0.0) + g1.x*textureLod(tN, b, 0.0)); return l > 0.0 ? mix(c, textureLod(tN, p/s, l), l) : c; }
+    #else
     vec4 N(vec2 p, float s){ return textureLod(tN, p/s, clamp(log2(gF*1024.0/s + 1.0e-6) + 0.3, 0.0, 9.0)); }
+    #endif
     float n2(vec2 p){ vec2 i = floor(p), f = p - i; f = f*f*(3.0 - 2.0*f); return mix(mix(hs(vec3(i, 1.0)), hs(vec3(i + vec2(1, 0), 1.0)), f.x), mix(hs(vec3(i + vec2(0, 1), 1.0)), hs(vec3(i + vec2(1, 1), 1.0)), f.x), f.y); }
     float f2(vec2 p){ return 0.5*n2(p) + 0.27*n2(p*2.1 + 3.0) + 0.15*n2(p*4.3 + 9.0) + 0.08*n2(p*8.7 + 17.0); }
     // камни: по одному на клетку, только вблизи
@@ -272,7 +278,7 @@ const OBWORLD = (() => {
   OBS_W.forEach(w => { [w.top, w.as, w.a0] = TOP[w.id]; });
   function make(X){
     let F = null, fi = 0, k = 0, kT = 0, play = 1, held = 0, st = 0, mat = null, ex = 1, age = 0, az = 0, el = .1, zo = 1, azT = 0, elT = .1, zoT = 1; const P = {};
-    const R = X.rend, nt = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer:false, stencilBuffer:false, type:X.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter:THREE.LinearMipmapLinearFilter, magFilter:THREE.LinearFilter, wrapS:THREE.RepeatWrapping, wrapT:THREE.RepeatWrapping, generateMipmaps:true }); { const m = V3D.mat(BAKE, {}); V3D.pass(R, m, nt); m.dispose(); }
+    const R = X.rend, nt = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer:false, stencilBuffer:false, type:X.hdr ? (R.getContext().getExtension("OES_texture_float_linear") && R.getContext().getExtension("EXT_color_buffer_float") ? THREE.FloatType : THREE.HalfFloatType) : THREE.UnsignedByteType, minFilter:THREE.LinearMipmapLinearFilter, magFilter:THREE.LinearFilter, wrapS:THREE.RepeatWrapping, wrapT:THREE.RepeatWrapping, generateMipmaps:true }); { const m = V3D.mat(BAKE, {}); V3D.pass(R, m, nt); m.dispose(); }
     const rt = new THREE.WebGLRenderTarget(8, 8, { depthBuffer:false, stencilBuffer:false, type:X.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter });
     const v3 = () => ({ value:V(0, 1, 0) }), v4s = () => ({ value:Array.from({ length:8 }, () => new THREE.Vector4()) });
     const u = { uIP:{ value:new THREE.Matrix4() }, uCW:{ value:new THREE.Matrix4() }, tM:{ value:X.map.texture }, tN:{ value:nt.texture }, tL:{ value:null }, uM:{ value:new THREE.Matrix3() }, uSun:v3(), uSC:v3(), uAm:v3(), uE:v3(), uAx:v3(), uT:{ value:0 }, uPx:{ value:.001 }, uK:{ value:0 }, uEx:{ value:1 }, uSt:{ value:120 }, uSr:{ value:.005 }, uB:v4s(), uBl:v4s(), uBc:{ value:Array.from({ length:8 }, () => V(1, 1, 1)) }, uNb:{ value:0 } };
@@ -290,7 +296,7 @@ const OBWORLD = (() => {
     const bu = { ...u, uTl:{ value:new THREE.Vector4() }, uJt:{ value:new THREE.Vector2() }, uSl:{ value:new THREE.Vector2() }, uAz:{ value:0 }, tT:{ value:null }, tT1:{ value:null }, tB1:{ value:null }, uL1:{ value:new THREE.Vector4() }, uPx:{ value:.001 }, uSt:{ value:240 } };
     const cu = { ...u, tT0:{ value:null }, tN0:{ value:null }, tS0:{ value:null }, tB0:{ value:null }, tT1:{ value:null }, tN1:{ value:null }, tS1:{ value:null }, tB1:{ value:null }, uL0:{ value:new THREE.Vector4() }, uL1:{ value:new THREE.Vector4() }, uSa:{ value:new THREE.Vector4() }, uTl:{ value:new THREE.Vector4() }, uJt:{ value:new THREE.Vector2() }, uAz:{ value:0 } };
     function program(id){ if (P[id]) return P[id]; const a = HEAD + G[id]; if (old){ const m = V3D.mat(a + TAIL, u); return P[id] = { m, J:SHC.job(R, [], [m]) }; }
-      const m = V3D.mat(a + TAILH + FC, cu), T = V3D.mat(a + TAILH + FT, bu), N = V3D.mat(a + TAILH + FN, bu), S = V3D.mat(a + TAILH + FS, bu); N.transparent = true; N.blending = THREE.CustomBlending; N.blendEquation = THREE.AddEquation; N.blendSrc = N.blendSrcAlpha = THREE.OneFactor; N.blendDst = N.blendDstAlpha = THREE.OneFactor; return P[id] = { m, T, N, S, J:SHC.job(R, [], [m, T, N, S]) }; }
+      const m = V3D.mat(a + TAILH + FC, cu), T = V3D.mat("#define BIC\n" + a + TAILH + FT, bu), N = V3D.mat("#define BIC\n" + a + TAILH + FN, bu), S = V3D.mat("#define BIC\n" + a + TAILH + FS, bu); N.transparent = true; N.blending = THREE.CustomBlending; N.blendEquation = THREE.AddEquation; N.blendSrc = N.blendSrcAlpha = THREE.OneFactor; N.blendDst = N.blendDstAlpha = THREE.OneFactor; return P[id] = { m, T, N, S, J:SHC.job(R, [], [m, T, N, S]) }; }
     // один шаг: часть плитки (строки), чтобы и слабая видеокарта не замирала
     function draw(L, c, kind, part, div, g){ const x = c.i % L.cols, y = c.i / L.cols | 0, rt = kind === "S" ? L.S : kind === "T" ? L.T : L.N, z = kind === "S" ? TS/2 : TS, sl = kind === "S" ? ((g % 3) + 3) % 3 : 0, m = mat[kind], y0 = y*z + sl*L.rows*z;
       rt.viewport.set(x*z, y0, z, z); rt.scissor.set(x*z, y0 + z*part/div, z, z/div); bu.uTl.value.set(c.tx, c.ty, L.dn, 0); bu.uPx.value = 1/L.dn; bu.uSl.value.set(x, y); bu.tT.value = kind === "T" ? null : L.T.texture; bu.uAz.value = kind === "S" ? g*F.as + F.a0 : 0;
