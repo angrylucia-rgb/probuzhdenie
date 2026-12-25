@@ -474,9 +474,16 @@ test('nedra', async () => {      // v228: «Погружение к ядру» �
   const p = await page(); await p.goto(B + '/#/j/earth/10?br=litho'); await ready(p); await p.waitForFunction(() => document.getElementById('ndg').classList.contains('on') && document.getElementById('ndAct').classList.contains('on'), null, { timeout: 90000 });
   ok(/200/.test(await p.locator('#ndKm').textContent()) && /ГПа/.test(await p.locator('#ndPr').textContent()) && /жар камня/.test(await p.locator('#ndL').textContent()), 'глубиномер'); await sleep(2500);
   const c = { x: 640, y: 90, width: 420, height: 380 }, a = (await p.screenshot({ clip: c })).length; ok(a > 110000, 'мантия не нарисована: ' + a);
-  await p.evaluate(() => document.getElementById('ndLamp').click()); ok(/Зажечь/.test(await p.locator('#ndLamp').textContent()), 'фонарь не гаснет'); await sleep(1500);
-  await p.evaluate(() => document.getElementById('ndTime').click()); await p.waitForFunction(() => document.getElementById('ndTime').textContent === 'Вернуть' && /млн лет/.test(document.querySelector('.nd-cap b').textContent), null, { timeout: 60000 }); await p.evaluate(() => document.getElementById('ndTime').click());
+  const act = k => p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').click(), k), txt = k => p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').textContent, k); await act('lamp'); await p.waitForFunction(() => /Зажечь/.test(document.querySelector('.nd-act [data-k=lamp]').textContent), null, { timeout: 30000 });
+  await act('film'); await p.waitForFunction(() => document.querySelector('.nd-act [data-k=film]').textContent === 'Вернуть' && /млн лет/.test(document.querySelector('.nd-cap b').textContent), null, { timeout: 60000 }); await act('film');
   await p.goto(B + '/#/j/earth/3'); await p.waitForFunction(() => !document.getElementById('ndg').classList.contains('on'), null, { timeout: 60000 }); clean(p); await p.done(); });
+
+test('nedra-all', async () => {      // v229: океан, дно, кора, ядро — сцена нарисована, жест работает
+  const p = await page(); for (const [d, k, re, min] of [[7, 'dive', /≈ 600 м/, 90000], [8, 'lamp', /тепловое свечение/, 90000], [9, 'uv', /свет, которого не видно/, 110000], [13, 'stop', /поле гаснет/, 90000]]){
+    await p.goto(B + '/#/j/earth/' + d + '?br=litho'); if (d > 7) await p.reload(); await ready(p); await p.waitForFunction(k => { const a = document.getElementById('ndAct'); return a.classList.contains('on') && a.querySelector('[data-k=' + k + ']'); }, k, { timeout: 120000 }); await sleep(2500);
+    const z = (await p.screenshot({ clip: { x: 640, y: 90, width: 420, height: 380 } })).length; ok(z > min, 'слой ' + d + ' не нарисован: ' + z);
+    await p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').click(), k); await p.waitForFunction(r => new RegExp(r, 'i').test(document.querySelector('.nd-cap.on')?.textContent || ''), re.source, { timeout: 90000 }); }
+  clean(p); await p.done(); });
 
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);

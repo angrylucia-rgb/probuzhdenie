@@ -9,7 +9,10 @@ def agx(x,sat=1.25,pw=1.25):
     v=15.5*b*a-40.14*b*v+31.96*b-6.868*a*v+.4298*a+.1191*v-.00232
     v=np.maximum(v,0)**pw; l=(v@np.array([.2126,.7152,.0722]))[...,None]; v=l+(v-l)*sat; return np.clip(v@I,0,1)
 if __name__=='__main__':
-    out,hk,lk=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]); r=[]
-    for p in sys.argv[4:]:
-        h,l=p.split(','); x=hk*dec(h)+(lk*dec(l) if l else 0); r.append(agx(x))
-    Image.fromarray((np.concatenate(r,0)*255).astype(np.uint8)).save(out)
+    # look.py out "файл:вес,файл:вес" ...
+    r=[]
+    for p in sys.argv[2:]:
+        x=0
+        for q in p.split(','): f,k=q.rsplit(':',1); x=x+float(k)*dec(f)
+        r.append(agx(x))
+    Image.fromarray((np.concatenate(r,0)*255).astype(np.uint8)).save(sys.argv[1])
