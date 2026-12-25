@@ -479,7 +479,7 @@ test('nedra', async () => {      // v228: «Погружение к ядру» �
   await p.goto(B + '/#/j/earth/3'); await p.waitForFunction(() => !document.getElementById('ndg').classList.contains('on'), null, { timeout: 60000 }); clean(p); await p.done(); });
 
 test('nedra-all', async () => {      // v229–230: океан, дно, кора, переходная зона, нижняя мантия, ядро — сцена нарисована, жест работает
-  const p = await page(); for (const [d, k, re, min] of [[7, 'dive', /≈ 600 м/, 90000], [8, 'lamp', /тепловое свечение/, 90000], [9, 'uv', /свет, которого не видно/, 110000], [11, 'uv', /вода без капель/, 110000], [12, 'film', /млн лет/, 70000], [13, 'stop', /поле гаснет/, 90000], [14, 'dive', /центр Земли/, 100000]]){
+  const p = await page(); for (const [d, k, re, min] of [[7, 'dive', /≈ 600 м/, 90000], [8, 'lamp', /тепловое свечение/, 90000], [9, 'uv', /свет, которого не видно/, 110000], [11, 'uv', /вода без капель/, 110000], [12, 'film', /млн лет/, 70000], [13, 'stop', /поле гаснет/, 90000], [15, 'free', /железо гвоздя/, 100000], [14, 'dive', /центр Земли/, 100000]]){
     await p.goto(B + '/#/j/earth/' + d + '?br=litho'); if (d > 7) await p.reload(); await ready(p); await p.waitForFunction(k => { const a = document.getElementById('ndAct'); return a.classList.contains('on') && a.querySelector('[data-k=' + k + ']'); }, k, { timeout: 120000 }); await sleep(2500);
     const z = (await p.screenshot({ clip: { x: 640, y: 90, width: 420, height: 380 } })).length; ok(z > min, 'слой ' + d + ' не нарисован: ' + z);
     await p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').click(), k); await p.waitForFunction(r => new RegExp(r, 'i').test(document.querySelector('.nd-cap.on')?.textContent || ''), re.source, { timeout: 90000 }); }

@@ -305,28 +305,12 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
      float cst = pow(max(0.0, sin(position.x*0.9 + position.y*0.4 + uTime*1.5)*sin(position.y*0.8 - uTime)), 3.0);
      a = 0.22 + 0.9*cst; col = mix(col, vec3(0.95,1.0,1.0), cst);`, 12000);
 
-  // 7–14 — от океана до внутреннего ядра: сцены в 180-nedra.js
+  // 7–15 — от океана до кристалла железа: сцены в 180-nedra.js
   root.add(NEDRA.quad);
-  // 14→15 · решётка железа
-  yield; { const hx = [];
-    for (let i = -22; i <= 22; i++) for (let j = -16; j <= 16; j++){ const x = (i + j*.5)*2.4, y = j*2.08; if (Math.hypot(x, y*1.2) < 46) for (let q = 0; q < 5; q++) hx.push([x + rn()*.12, y + rn()*.12, 30 + rn()*.1]); }
-    add(LAY[15], A(hx, o => { o.c = mixc(C(0xffc070), C(0xfff0d0), Math.random()); o.s = 1; },
-      `a = 0.35*(0.45 + 1.8*nearK(p)); a *= fogK(p, 0.6, 80.0);`), D => smooth(13.95, 14.25, D)*(1 - smooth(14.5, 14.62, D)));
-  }
   // 15 · кристалл → атом → гем
   const L15 = {}; let softK = 0; let FLY = null;
-  yield; { const g = LAY[15], sh = SHOW(15), latG = new THREE.Group(), atomG = new THREE.Group(), hemeG = new THREE.Group(), rbcG = new THREE.Group();
-    sh.add(latG); sh.add(atomG);
-    const at = [], a0 = 2.4, cz = 1.96;
-    for (let k = -1; k <= 1; k++) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++){
-      if (!k && !i && !j) continue;
-      const B = k & 1 ? [a0/2, a0/(2*Math.sqrt(3))] : [0, 0], x = i*a0 + j*a0/2 + B[0], y = j*a0*Math.sqrt(3)/2 + B[1];
-      if (Math.hypot(x, y) > 9) continue;
-      at.push([x, y, k*cz, 1]); for (let q = 0; q < 34; q++){ const g3 = [gauss(), gauss(), gauss()]; at.push([x + g3[0]*.22, y + g3[1]*.22, k*cz + g3[2]*.22, 0]); } }
-    const latP = A(at, (o, v) => { o.rnd = [v[3], 0, 0]; o.c = v[3] ? C(0xffffff) : mixc(C(0xffa040), C(0xffd890), Math.random()); o.s = v[3] ? 1.6 : .8; },
-      `a = aRnd.x > 0.5 ? 0.9 : 0.35 + 0.15*sin(uTime*2.0 + aSeed*20.0); ${FOG}`);
-    latG.add(latP); latG.rotation.set(.55, .35, 0);
-    add(latG, latP, D => sf(15)(D)*(1 - .7*smooth(14.82, 15.02, D)) + .3*smooth(14.9, 15.1, D), { sz:() => L15.s || 1 });
+  yield; { const g = LAY[15], sh = SHOW(15), atomG = new THREE.Group(), hemeG = new THREE.Group(), rbcG = new THREE.Group();
+    sh.add(atomG);
     const ap = [];
     for (let q = 0; q < 56; q++){ if (LAZY.due()) yield; const d = dir(); ap.push([...sc3(d, .14*Math.cbrt(Math.random())), 0, q < 26 ? 1 : 0, 0]); }
     for (const [si, [r, ne]] of [...[[.3, 2], [.55, 8], [.85, 14], [1.15, 2]]].entries()){ if (LAZY.due()) yield;
@@ -350,7 +334,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
        } else if (aSeed > 2.95){ a = 0.10 + 0.40*uK; s *= 1.0 + 0.5*uK; col = mix(col, vec3(0.37, 0.94, 0.75), uK*0.55); } else { p += 0.01*vec3(sin(uTime*9.0 + aSeed*50.0)); a = 0.95; }
        ${FOG}`);
     atomG.add(atP);
-    add(atomG, atP, D => sf(15)(D) + smooth(14.8, 15.2, D), { sz:() => L15.as || 1, k: D => .45 + .55*smooth(15.1, 15.95, D) });
+    add(atomG, atP, D => smooth(.35, .9, softK)*smooth(14.8, 15, D), {      // виден только в полёте внутрь атома: сам кристалл рисует 179-nedra-iron.js
+      sz:() => L15.as || 1, k: D => .45 + .55*smooth(15.1, 15.95, D) });
     // гем: порфириновое кольцо, Fe в центре, O₂
     const hm = [], atoms = [];
     const atomAt = (p, kind) => { atoms.push([p, kind]); };
@@ -386,7 +371,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
     const rbP = A(rb, (o, v) => { o.rnd = [v[3], 0, 0]; o.c = mixc(C(0xff2a3a), C(0xff7a70), Math.random()*.5); o.s = 1; },
       `p.xy = rot(uTime*0.06)*p.xy; a = 0.42; ${FOG}`);
     rbcG.add(rbP);
-    L15.sh = sh; L15.lat = latG; L15.atom = atomG; L15.heme = hemeG; L15.hmP = hmP; L15.atoms = atoms; L15.rbc = rbcG; L15.rbP = rbP;
+    L15.sh = sh; L15.atom = atomG; L15.heme = hemeG; L15.hmP = hmP; L15.atoms = atoms; L15.rbc = rbcG; L15.rbP = rbP;
   }
 
   /* ===== ветка «Биосфера»: слой 7b — древо жизни, корни, грибница, хлорофилл и гем ===== */
@@ -519,7 +504,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       const nk = NEDRA.update(bio ? -9 : D, warp(D), M, px, py, portrait, dt);   // v228: сцены недр рисуются под точками
       // уровень 15 — бесконечное приближение
       const x15 = smooth(14.55, 15, D);
-      L15.s = 1 + 4*x15; L15.lat.scale.setScalar(L15.s);
+      NEDRA.S.soft = softK;
       L15.as = (.38 + .62*x15 + .15*smooth(15.2, 15.9, D))*(1 + softK*3.4); L15.atom.scale.setScalar(L15.as);
       desc.traverse(o => { if (o.userData.spin) o.rotation.y += dt*o.userData.spin; if (o.userData.osc){ o.userData.dg.rotation.y = .35*Math.sin(T*.14); o.userData.cg.rotation.y = -.5*Math.sin(T*.14 + .8); } });
       for (const it of ITEMS){

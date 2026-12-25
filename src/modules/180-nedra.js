@@ -16,8 +16,9 @@ const NEDRA = (() => {
     11:{ id:"nd-zone", kind:"zone", t:["h", "l", "u"], near:.4, far:90, set:{ w:MW, p:MP([.05, -.30]) }, keys:M.zone.keys, pose:M.zone.pose, s0:-2, s1:3, k:[4.4, 4.7], glow:[.02, -.10], lo:[.44, .17, .035], hi:[.050, .018, .012], heat:1.5, lamp:.62, film:"nd-zone", dust:[.08, .11, .18] },
     12:{ id:"nd-lower", kind:"lower", t:["h"], near:.4, far:90, set:{ w:MW, p:MP([.27, -.30]) }, keys:M.lower.keys, pose:M.lower.pose, s0:-2, s1:3, k:[4.4, 4.7], glow:[.30, .10], lo:[.050, .018, .012], hi:[.40, .085, .012], heat:.92, lamp:0, film:"nd-lower", dust:[.03, .02, .02] },
     13:{ id:"nd-core", kind:"core", t:["h"], near:.4, far:400, set:{ w:{ ...MW, cy:.04 }, p:MP([.10, -.38]) }, keys:M.core.keys, pose:M.core.pose, s0:-2, s1:2, k:[4.2, 4.2], glow:[.06, -.01], lo:[.40, .085, .012], hi:[.80, .60, .38], heat:.82, lamp:0, dust:[.05, .02, .01] },
-    14:{ id:"nd-icore", kind:"icore", t:["h"], near:.4, far:200, set:{ w:{ ...MW, cy:.06 }, p:MP([.08, -.30]) }, keys:M.icore.keys, pose:M.icore.pose, s0:-2, s1:3, k:[4.2, 4.6], glow:[.06, .06], lo:[.80, .60, .38], hi:null, heat:.80, lamp:0, off:(s, S) => [0, 0, S.dv*.75] } };
-  const S = { a:0, lamp:1, film:0, filmT:0, uv:0, dive:0, dv:0, stop:0, spin:1, qp:-1, qs:-1, on:false, L:0 }; let st = null; const G = {};
+    14:{ id:"nd-icore", kind:"icore", t:["h"], near:.4, far:200, set:{ w:{ ...MW, cy:.06 }, p:MP([.08, -.30]) }, keys:M.icore.keys, pose:M.icore.pose, s0:-2, s1:3, k:[4.2, 4.6], glow:[.06, .06], lo:[.80, .60, .38], hi:[1.05, .86, .62], heat:.80, lamp:0, off:(s, S) => [0, 0, S.dv*.75] },
+    15:{ id:"nd-iron", kind:"iron", live:true, set:{ w:{ p:"", tx:1.9, ty:.62, cx:-.55, cy:0 }, p:MP([0, -.30]) }, ...ONE, glow:[0, 0], lo:[1.05, .86, .62], hi:null, heat:0, lamp:0 } };
+  const S = { a:0, lamp:1, film:0, filmT:0, uv:0, dive:0, dv:0, stop:0, spin:1, qp:-1, qs:-1, free:0, cold:0, soft:0, on:false, L:0 }; let st = null; const G = {};
   const DEC = `vec3 dc(vec3 e){ vec3 q = min(e*e, vec3(0.9985)); return q/(1.0 - q); } float h11(float n){ return fract(sin(n*91.345)*47453.5453); } float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     float vn2(vec2 p){ vec2 i = floor(p), f = p - i; f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }`;
   const VS = `attribute vec2 aU; uniform sampler2D tD; uniform mat3 uR; uniform vec3 uC; uniform vec4 uF; uniform vec2 uZ; varying vec2 vU; varying float vL; varying vec3 vP;
@@ -56,13 +57,16 @@ const NEDRA = (() => {
       vec4 m = viewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*m; float d = max(0.3, -m.z); gl_PointSize = clamp(uPx*(0.010 + 0.016*aS.w*aS.w)/d, 1.0, uPx*0.012); vA = smoothstep(0.7, 2.2, d)*smoothstep(44.0, 26.0, d)*(0.35 + 0.65*pow(0.5 + 0.5*sin(uT*(0.6 + aS.w) + aS.x*60.0), 2.0)); vK = smoothstep(2.0, 26.0, d); }`;
   const PF = `uniform float uHk, uLk, uHot; uniform vec3 uDs; varying float vA, vK; void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard; vec3 c = uDs*uLk + mix(vec3(0.30, 0.09, 0.02), vec3(3.2, 1.15, 0.28), vK)*uHk*uHot; gl_FragColor = vec4(c*vA*(1.0 - r)*(1.0 - r), 1.0); }`;
   // проявка: AgX для рассчитанных сцен, мягкое плечо для фотографий; марево у жара, виньетка; поверх — запись «ускоренного времени»
-  const SF = `uniform sampler2D tS, tV; uniform float uA, uT, uV, uAs, uBl, uTm, uSh, uEg, uTp; uniform vec3 uEc; uniform vec2 uG; uniform vec4 uVm; varying vec2 vUv; float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+  const SF = `uniform sampler2D tS, tV; uniform float uA, uT, uV, uAs, uBl, uTm, uSh, uEg, uTp; uniform vec3 uEc; uniform vec2 uG, uFx; uniform vec4 uVm; varying vec2 vUv; float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     vec3 agx(vec3 v){ v = mat3(0.842479062253094, 0.0423282422610123, 0.0423756549057051, 0.0784335999999992, 0.878468636469772, 0.0784336, 0.0792237451477643, 0.0791661274605434, 0.879142973793104)*v; v = clamp((log2(max(v, vec3(1.0e-10))) + 12.47393)/16.5, 0.0, 1.0); vec3 a = v*v, b = a*a;
       v = 15.5*b*a - 40.14*b*v + 31.96*b - 6.868*a*v + 0.4298*a + 0.1191*v - 0.00232; v = pow(max(v, vec3(0.0)), vec3(1.25)); float l = dot(v, vec3(0.2126, 0.7152, 0.0722)); v = l + (v - l)*1.25;
       return clamp(mat3(1.19687900512017, -0.0528968517574562, -0.0529716355144438, -0.0980208811401368, 1.15190312990417, -0.0980434501171241, -0.0990297440797205, -0.0989611768448433, 1.15107367264116)*v, 0.0, 1.0); }
     vec3 soft(vec3 c){ vec3 k = max(c - 0.6, vec3(0.0)); c = min(c, vec3(0.6)) + 0.4*(1.0 - exp(-k/0.4)); return pow(c, vec3(1.0/2.2)); }
+    vec3 fk(vec2 u){ vec3 c = texture2D(tS, u).rgb; return c/(1.0 + c); }      // сглаживание краёв шаров (FXAA)
+    vec4 fxaa(vec2 u){ const vec3 L = vec3(0.3, 0.6, 0.1); vec3 m = fk(u), a = fk(u + uFx*vec2(-1.0)), b = fk(u + uFx*vec2(1.0, -1.0)), c = fk(u + uFx*vec2(-1.0, 1.0)), d = fk(u + uFx); float M = dot(m, L), A = dot(a, L), B = dot(b, L), C = dot(c, L), D = dot(d, L), mn = min(M, min(min(A, B), min(C, D))), mx = max(M, max(max(A, B), max(C, D)));
+      vec2 r = vec2(-((A + B) - (C + D)), (A + C) - (B + D)); float q = max((A + B + C + D)*0.03125, 0.0078); r = clamp(r/(min(abs(r.x), abs(r.y)) + q), vec2(-8.0), vec2(8.0))*uFx; vec3 e = 0.5*(fk(u - r/6.0) + fk(u + r/6.0)), f = e*0.5 + 0.25*(fk(u - r*0.5) + fk(u + r*0.5)); float F = dot(f, L); vec3 o = F < mn || F > mx ? e : f; return vec4(o/max(vec3(0.02), 1.0 - o), 1.0); }
     void main(){ vec2 g = (vUv - uG)*vec2(uAs, 1.0); float r = length(g), sh = exp(-r*r*22.0)*0.00045*uSh; vec2 u = vUv + sh*vec2(sin(vUv.y*90.0 - uT*2.3) + sin(vUv.y*47.0 + uT*1.7), cos(vUv.x*80.0 + uT*1.9));
-      vec4 hs = texture2D(tS, u); vec3 h = hs.rgb/max(hs.a, 1.0e-5)*(1.0 + uBl); h = mix(h, uEc, uEg); vec3 c = uTm > 0.5 ? soft(h) : agx(h); if (uV > 0.001){ vec3 v = texture2D(tV, uVm.xy + vUv*uVm.zw).rgb; c = mix(c, v, uV); }
+      vec4 hs = texture2D(tS, u); if (uFx.x > 0.0) hs = fxaa(u); vec3 h = hs.rgb/max(hs.a, 1.0e-5)*(1.0 + uBl); h = mix(h, uEc, uEg); vec3 c = uTm > 0.5 ? soft(h) : agx(h); if (uV > 0.001){ vec3 v = texture2D(tV, uVm.xy + vUv*uVm.zw).rgb; c = mix(c, v, uV); }
       vec2 q = vUv - 0.5; c *= 1.0 - 0.42*smoothstep(0.30, 0.80, length(q*vec2(1.0, 0.86))); c *= mix(1.0 - uTp, 1.0, smoothstep(1.02, 0.80, vUv.y)); c += (h21(gl_FragCoord.xy*0.31 + fract(uT)) - 0.5)*0.011; gl_FragColor = vec4(c, uA); }`;
 
   /* ---- общее для всех сцен ---- */
@@ -77,12 +81,12 @@ const NEDRA = (() => {
     const pu = { uT:U.time, uHk:u.uHk, uLk:u.uLk, uPx:{ value:900 }, uDn:{ value:1 }, uHot:{ value:1 }, uDs:{ value:new THREE.Vector3() }, uEye:{ value:new THREE.Vector3() }, uAx:{ value:new THREE.Vector3(0, 0, -1) } }, pts_ = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms:pu, vertexShader:PV, fragmentShader:PF, ...ADD })); pts_.frustumCulled = false;
     const s3 = new THREE.Scene(); s3.add(pts_);
     const rt = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:true, stencilBuffer:false });
-    const uQ = { tS:{ value:rt.texture }, tV:{ value:null }, uA:{ value:0 }, uT:U.time, uV:{ value:0 }, uAs:{ value:1 }, uBl:{ value:0 }, uTm:{ value:0 }, uSh:{ value:1 }, uTp:{ value:0 }, uEg:{ value:0 }, uEc:{ value:new THREE.Vector3() }, uG:{ value:new THREE.Vector2(.6, .4) }, uVm:{ value:new THREE.Vector4(0, 0, 1, 1) } };
+    const uQ = { tS:{ value:rt.texture }, tV:{ value:null }, uA:{ value:0 }, uT:U.time, uV:{ value:0 }, uAs:{ value:1 }, uBl:{ value:0 }, uTm:{ value:0 }, uFx:{ value:new THREE.Vector2() }, uSh:{ value:1 }, uTp:{ value:0 }, uEg:{ value:0 }, uEc:{ value:new THREE.Vector3() }, uG:{ value:new THREE.Vector2(.6, .4) }, uVm:{ value:new THREE.Vector4(0, 0, 1, 1) } };
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:uQ, transparent:true, depthTest:false, depthWrite:false, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader:SF })); quad.frustumCulled = false; quad.renderOrder = -98; quad.visible = false;
     return { J:SHC.job(renderer, [[s3, cam]]), u, pts:pts_, pu, s3, cam, rt, uQ, quad, GW:grid(gx, gy), GP:grid(gy, gx), LOW, set:null };
   }
   /* ---- своя часть каждой сцены: собирается, когда она рядом ---- */
-  function build(L){ if (G[L]) return G[L]; const F = SC[L], g = G[L] = { F }; if (F.kind === "water") g.W = NDWATER(st, DEC); else {
+  function build(L){ if (G[L]) return G[L]; const F = SC[L], g = G[L] = { F }; if (F.kind === "water") g.W = NDWATER(st, DEC); else if (F.live) g.W = NDIRON(st, DEC); else {
       const extra = F.kind === "dno" ? { uVn:{ value:[[.6875, .738, .10], [.731, .725, .075], [.620, .525, .075], [.507, .632, .06], [.847, .570, .05]].map(v => new THREE.Vector3(...v)) } } : {};
       const side = () => { const own = { t0:{ value:null }, t1:{ value:null }, t2:{ value:null }, tD:{ value:null }, uR:{ value:new THREE.Matrix3() }, uC:{ value:new THREE.Vector3() }, uF:{ value:new THREE.Vector4() }, uZ:{ value:new THREE.Vector2() }, uW:{ value:1 } };
         const mt = o => new THREE.ShaderMaterial(Object.assign({ uniforms:Object.assign({}, st.u, extra, own), vertexShader:VS, fragmentShader:FH + SH[F.kind] + FT, extensions:{ derivatives:true }, side:THREE.DoubleSide, blending:THREE.NoBlending }, o)); return { own, mt }; };
@@ -107,7 +111,7 @@ const NEDRA = (() => {
   function loadOne(nm, f){ get(nm, im => put(im, 0, 1, b => f(tex(b, false, true)))); }
   // глубины всех кадров сцены лежат одной стопкой: грузим раз, дальше режем
   const DP = {}; function deep(b, f){ const d = DP[b] || (DP[b] = { w:[] }); if (d.im) return f(d.im); d.w.push(f); if (d.w.length === 1) get(b + "-d", im => { d.im = im; d.w.splice(0).forEach(g => g(im)); }); }
-  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false, F }, b = F.id + V; let need = 0;
+  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; if (F.live) return TEX[id] = { n:0, ok:true, F }; const o = TEX[id] = { n:0, ok:false, F }, b = F.id + V; let need = 0;
     const slot = nm => { need++; return im => { if (o.gone){ if (im.close) im.close(); return; } o[nm] = tex(im, nm === "tD"); if (++o.n === need) o.ok = true; }; };
     if (F.f) for (const [nm, c] of Object.entries(F.f)){ const f = slot(nm); get(b + "-" + c, im => put(im, 0, 1, f)); }
     else if (F.solo) for (const [c, nm] of [["d", "tD"], ...F.t.map((c, i) => [c, "t" + i])]){ const f = slot(nm); get(b + "-" + c + k, im => put(im, 0, 1, f)); }
@@ -127,7 +131,7 @@ const NEDRA = (() => {
       V.tx = new THREE.VideoTexture(e); V.tx.minFilter = V.tx.magFilter = THREE.LinearFilter; e.addEventListener("playing", () => { V.ok = true; }); e.addEventListener("error", () => { S.film = 0; }, true); st.uQ.tV.value = V.tx; }
     S.film = 1; V.el.currentTime = 0; const pr = V.el.play(); if (pr) pr.catch(() => { S.film = 0; }); }
 
-  const pick = D => { let b = 0, bd = .62; for (const k in SC){ const d = Math.abs(D - k); if (d < bd){ bd = d; b = +k; } } return b; };
+  const pick = D => { if (D > 15 && D < 16.5) return 15; let b = 0, bd = .62; for (const k in SC){ const d = Math.abs(D - k); if (d < bd){ bd = d; b = +k; } } return b; };
   // картинки остановки — заранее, ещё на подходе и до того, как построен мир Земли
   const drop = far => { for (const id in TEX){ const o = TEX[id]; if (!far(o.F)) continue; o.gone = true; for (const k in o) if (o[k] && o[k].isTexture) o[k].dispose(); delete TEX[id]; } };
   const LV = F => { for (const k in SC) if (SC[k] === F) return +k; };
@@ -144,15 +148,15 @@ const NEDRA = (() => {
       for (const k in SC) if (Math.abs(D - k) < 1.3 && !G[k]){ build(+k); break; }                // по одной сцене за кадр
       const o0 = want(F, F.f ? "" : 0, C.p), g = G[L]; if (!o0.ok || !g || !g.J.step(5) || !st.J.step(5) || g.sea && !g.sea.ready()) return hide();
       if (!F.f && (Math.abs(D - L) < .6 || still > 1.2)) for (const k of F.keys) want(F, k, C.p); still += dt;
-      const dl = D - L, e = wD - L, o = (F.lo ? 1 : smooth(-.60, -.40, dl))*(F.hi ? 1 : 1 - smooth(.42, .60, dl)); vis += (o - vis)*Math.min(1, dt*9); S.a = Math.min(o, vis + .02)*a; S.on = S.a > .5 && Math.abs(dl) < .25;
+      const dl = D - L, e = wD - L, o = (F.lo ? 1 : smooth(-.60, -.40, dl))*(F.hi || L === 15 ? 1 : 1 - smooth(.42, .60, dl)); vis += (o - vis)*Math.min(1, dt*9); S.a = Math.min(o, vis + .02)*a; S.on = S.a > .5 && Math.abs(dl) < .25;
       const ed = dl < 0 ? F.lo ? smooth(-.36, -.50, dl) : 0 : F.hi ? smooth(.36, .50, dl) : 0, ec = dl < 0 ? F.lo : F.hi; st.uQ.uEg.value = ed; if (ec) st.uQ.uEc.value.set(...ec);
       if (S.film && (Math.abs(dl) > .10 || !F.film)) film(0);
       const lv = S.film && V.ok && V.el && V.el.readyState >= 2 ? 1 : 0; V.k += (lv - V.k)*(1 - Math.exp(-dt*2.6)); if (V.k < .002) V.k = 0; S.filmT = V.el && V.el.duration ? V.el.currentTime/V.el.duration : 0;
       const hold = 1 - smooth(0, .5, V.k + (S.film ? .25 : 0)), dr = (coarse ? .5 : 1)*hold; mx_ += (px*dr - mx_)*Math.min(1, dt*3); my_ += (py*dr - my_)*Math.min(1, dt*3);
-      if (Math.abs(dl) > .05) S.uv = 0; if (S.film && S.uv) S.uv = 0; if (Math.abs(dl) > .3){ S.stop = 0; S.lamp = 1; if (dl < 0 || L !== 7) S.dive = 0; }
+      if (Math.abs(dl) > .05) S.uv = 0; if (S.film && S.uv) S.uv = 0; if (Math.abs(dl) > .3){ S.stop = 0; S.free = 0; S.cold = 0; S.lamp = 1; if (dl < 0 || L !== 7) S.dive = 0; }
       S.dv += (Math.max(S.dive, L === 7 ? smooth(.04, .34, dl) : L === 14 ? smooth(.10, .42, dl) : 0) - S.dv)*(1 - Math.exp(-dt*(dl > .05 ? 4 : .75))); S.spin += ((S.stop ? 0 : 1) - S.spin)*(1 - Math.exp(-dt*.55));
       let s = 0;
-      if (F.kind !== "water"){ s = e < 0 ? e*F.k[0] : e*F.k[1]; s += (reduce || F.keys.length < 2 ? 0 : .10*(.5 - .5*Math.cos(U.time.value*.13)))*hold*(1 - smooth(.02, .2, Math.abs(e))); if (S.force != null) s = S.force; s = clamp(s, F.s0, F.s1);
+      if (!g.W){ s = e < 0 ? e*F.k[0] : e*F.k[1]; s += (reduce || F.keys.length < 2 ? 0 : .10*(.5 - .5*Math.cos(U.time.value*.13)))*hold*(1 - smooth(.02, .2, Math.abs(e))); if (S.force != null) s = S.force; s = clamp(s, F.s0, F.s1);
         // пока крайние кадры пути не пришли, камера не уходит дальше готовых
         if (F.keys.length > 1){ let a = 0, b = 0; for (const q of F.keys) if (TEX[F.id + C.p + q]?.ok){ a = Math.min(a, q); b = Math.max(b, q); } a = a <= F.s0 ? F.s0 : a - .3; b = b >= F.s1 ? F.s1 : b + .5; const e2 = 1 - Math.exp(-dt*2.4); g.b0 = g.b0 == null ? a : a > g.b0 ? a : g.b0 + (a - g.b0)*e2; g.b1 = g.b1 == null ? b : b < g.b1 ? b : g.b1 + (b - g.b1)*e2; s = clamp(s, g.b0, g.b1); }
         // какие кадры готовы: A — последний позади камеры, B — первый впереди
@@ -171,8 +175,8 @@ const NEDRA = (() => {
       const wl = set === "p" ? 1.2 : 1, wh = set === "p" && L === 10 ? .72 : 1; st.u.uUv.value = uv*(L === 11 ? .8 : .55)*(1 - smooth(.10, .35, Math.abs(s))); st.u.uLk.value = (F.lamp ?? 1)*lk*(C.pic ? 1 : wl); st.u.uHk.value = (F.heat || 0)*wh*(L === 10 ? 1 + .28*(1 - lk) : 1);   // без фонаря глаза привыкают к темноте
       st.pu.uDs.value.set(...(F.dust || [0, 0, 0])); st.pu.uHot.value = L === 9 ? .10 : 1; st.pu.uDn.value = L === 9 ? .35 : 1; g.dust = !!F.dust;
       { const w = st.u.uWv.value, f = q => q < 0 || q > 1.9 ? 0 : smooth(0, .12, q)*(1 - smooth(1.0, 1.9, q)), r = q => .5*Math.exp(Math.max(0, q)*2.9); w.set(r(S.qp), f(S.qp)*(reduce ? .4 : 1), r(S.qs), f(S.qs)*(reduce ? .4 : 1)); }      // S.qp, S.qs — секунды с прихода волн
-      if (g.W) g.W.step(dt, { s:S, T:U.time.value, win:st.win, tex:o0, lk, mx:mx_, my:my_, ptr:st.u.uPtr.value, port:set === "p" }); if (g.sea) g.sea.step(dt, S, TEX); if (g.snow) g.snow.step(dt, S);
-      Q.uBl.value = L === 10 || L === 13 ? 1.6*smooth(.30, .55, dl) : 0; Q.uV.value = V.k; Q.uA.value = S.a; st.quad.visible = S.a > .003; st.go = st.quad.visible && !(V.k > .997) && ed < .999; st.g = g; return S.a; },
+      if (g.W) g.W.step(dt, { e:Math.min(0, e), so:1 - (1 - S.soft)*(1 - .5*smooth(.04, .9, dl)), s:S, T:U.time.value, win:st.win, tex:o0, lk, mx:mx_, my:my_, ptr:st.u.uPtr.value, port:set === "p" }); if (g.sea) g.sea.step(dt, S, TEX); if (g.snow) g.snow.step(dt, S);
+      Q.uBl.value = L === 10 || L === 13 ? 1.6*smooth(.30, .55, dl) : 0; Q.uFx.value.set(L === 15 ? 1/st.rt.width : 0, 1/st.rt.height); Q.uV.value = V.k; Q.uA.value = S.a; st.quad.visible = S.a > .003; st.go = st.quad.visible && !(V.k > .997) && ed < .999; st.g = g; return S.a; },
     pre(){ if (!st || !st.go || !st.quad.visible) return; const v = renderer.getDrawingBufferSize(WAKE_SZ), k = Math.min(1, (st.LOW ? 1100 : 2200)/Math.max(v.x, v.y)), w = Math.max(8, Math.round(v.x*k)), h = Math.max(8, Math.round(v.y*k)), g = st.g; if (st.rt.width !== w || st.rt.height !== h) st.rt.setSize(w, h);
       st.u.uRes.value.set(w, h); st.pu.uPx.value = h; { const c = coarse && !touchOn, tx = c ? (st.set === "p" ? .55 : .68) : (mx + .5)/W, ty = c ? (st.set === "p" ? .74 : .5) : 1 - my/H; st.u.uPtr.value.x += (tx - st.u.uPtr.value.x)*.10; st.u.uPtr.value.y += (ty - st.u.uPtr.value.y)*.10; }
       const old = renderer.getRenderTarget(), ac = renderer.autoClear; renderer.autoClear = false; if (g.sea) g.sea.pre(); renderer.setRenderTarget(st.rt); renderer.setClearColor(0x000000, 0); renderer.clear();
