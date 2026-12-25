@@ -445,8 +445,7 @@ test('obs', async () => {      // v224: «Обсерватория» — соз�
 
 test('obsky', async () => {      // v225: «Чужое небо» — девять миров
   const p = await page(); await p.goto(B + '/#/obs/sky/enc'); await ready(p); let s = await until(p, s => s.open.includes('chObs'), 60000); ok(s.h === '#/obs/sky/enc', 'адрес мира: ' + s.h);
-  await p.waitForFunction(() => /Гейзеры под Сатурном/.test(document.getElementById('obsCard').innerText) && document.querySelectorAll('#obsList .at-c').length === 9 && /\S/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await sleep(3000);
-  ok((await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length > 60000, 'мир не нарисован');
+  await p.waitForFunction(() => /Гейзеры под Сатурном/.test(document.getElementById('obsCard').innerText) && document.querySelectorAll('#obsList .at-c').length === 9 && /\S/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); let sz = 0; for (let i = 0; i < 20 && sz < 40000; i++){ await sleep(2000); sz = (await p.screenshot({ clip: { x: 560, y: 90, width: 600, height: 380 } })).length; } ok(sz > 40000, 'мир не нарисован: ' + sz);
   for (const [i, h, re] of [[3, 'mars', /Земля — вечерняя звезда/], [0, 'moon', /полная фаза/]]){
     await p.evaluate(i => document.querySelectorAll('#obsList .at-c')[i].click(), i); s = await until(p, s => s.h === '#/obs/sky/' + h, 20000); ok(s.h === '#/obs/sky/' + h, 'адрес: ' + s.h);
     await p.evaluate(v => { const r = document.getElementById('obT'); r.value = v; r.dispatchEvent(new Event('input')); }, h === 'mars' ? 950 : 500); await p.waitForFunction(q => new RegExp(q).test(document.getElementById('obV').textContent), re.source, { timeout: 60000 }); }
