@@ -82,11 +82,15 @@ const NEDRA = (() => {
 
   /* ---- картинки: сперва место остановки, потом — путь ---- */
   const q = { run:0, l:[] }, TEX = {}, up_ = [];                       // up_ — готовые картинки ждут своей очереди в видеопамять: по одной за кадр
-  // вырезать i-ю полосу из n, разжать и перевернуть в фоне: тогда в видеопамять картинка уходит без заминки
+  // картинку берём файлом: из файла браузер разжимает, режет и переворачивает её в фоне, и в видеопамять она уходит без заминки
   const BO = { imageOrientation:"flipY", premultiplyAlpha:"none", colorSpaceConversion:"none" };
-  function cut(im, i, n){ const w = im.naturalWidth, h = im.naturalHeight/n, slow = () => { if (n < 2) return im; const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, -i*h); return c; };
-    return window.createImageBitmap ? createImageBitmap(im, 0, i*h, w, h, BO).catch(slow) : Promise.resolve(slow()); }
-  function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; im.onload = () => { q.run--; j.f(im); pump(); }; im.onerror = () => { q.run--; if (++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.src = j.u; } }
+  // размер WebP — из заголовка: VP8, VP8L или VP8X
+  const dims = v => { const t = v.getUint32(12); if (t === 0x56503820) return [v.getUint16(26, true) & 16383, v.getUint16(28, true) & 16383]; if (t === 0x5650384c){ const b = v.getUint32(21, true); return [(b & 16383) + 1, (b >> 14 & 16383) + 1]; } return [(v.getUint32(24, true) & 0xffffff) + 1, (v.getUint32(27, true) >>> 0 & 0xffffff) + 1]; };
+  const file = async u => { const r = await fetch(u); if (!r.ok) throw 0; const b = await r.blob(), [w, h] = dims(new DataView(await b.slice(0, 32).arrayBuffer())); return { b, w, h }; };
+  const plain = u => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ im, w:im.naturalWidth, h:im.naturalHeight }); im.onerror = no; im.src = u; });
+  function slow(o, i, n){ if (n < 2) return o.im; const c = document.createElement("canvas"); c.width = o.w; c.height = o.h/n; c.getContext("2d").drawImage(o.im, 0, -i*o.h/n); return c; }
+  const cut = (o, i, n) => o.b ? createImageBitmap(o.b, 0, i*o.h/n, o.w, o.h/n, BO).catch(() => (o.p = o.p || plain(o.u)).then(z => slow(z, i, n))) : Promise.resolve(slow(o, i, n));
+  function pump(){ while (q.run < 4 && q.l.length){ const j = q.l.shift(); q.run++; (window.createImageBitmap && window.fetch ? file(j.u).catch(() => plain(j.u)) : plain(j.u)).then(o => { q.run--; o.u = j.u; j.f(o); pump(); }, () => { q.run--; if (++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }); } }
   const put = (im, i, n, f) => cut(im, i, n).then(b => up_.push(() => f(b)));
   const tex = (im, near, wrap) => { const t = new THREE.Texture(im); t.premultiplyAlpha = false; if (window.ImageBitmap && im instanceof ImageBitmap) t.flipY = false; if (near){ t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } else { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } if (wrap) t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; renderer.initTexture(t); if (im.close) setTimeout(() => im.close(), 0); return t; };
   const get = (nm, f) => { q.l.push({ u:"maps/" + nm + ".webp", n:0, f }); pump(); };
