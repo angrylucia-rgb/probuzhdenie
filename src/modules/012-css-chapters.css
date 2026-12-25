@@ -271,3 +271,25 @@ body.bare .th-cap,.nv-on .th-cap{opacity:0!important}
 .ch-time.c3 .time-in::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-90px;bottom:-30px;left:calc(-1*var(--pad));right:-80px;background:linear-gradient(90deg,rgba(5,6,12,.92) 70%,rgba(5,6,12,0))}.ch-time.c3 .time-in{isolation:isolate}
 .cal-on :is(.ui,.intro,.shade,.portal,.bsc-cv,.bsc-ov,.vign,.routebar){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .35s,visibility .35s!important}
 @media (max-width:760px){.ch-time.c3 .time-in::before{top:-34px;bottom:-20px;right:calc(-1*var(--pad));background:linear-gradient(rgba(5,6,12,0),rgba(5,6,12,.92) 40px)}}
+
+/* v228: глубиномер «Погружения к ядру» */
+.ndg{position:fixed;right:var(--pad);top:calc(env(safe-area-inset-top,0px) + 92px);z-index:6;width:196px;display:grid;justify-items:center;gap:10px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s,visibility .8s}
+.ndg.on{opacity:1;visibility:visible}
+.nd-dial{width:138px;height:138px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.7))}
+.nd-rd{margin:0;width:100%;display:grid;gap:3px;padding:10px 14px;border-radius:12px;background:rgba(6,6,9,.58);border:1px solid rgba(214,172,94,.18)}
+.nd-rd div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nd-rd dt{font-size:13px;color:#b5b1a6}.nd-rd dd{margin:0;font:500 13px var(--mono);color:#f3e6c8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nd-rd .nd-k dd{font-size:17px;color:#ffdf9e}
+.nd-act{position:fixed;right:var(--pad);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:6;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;max-width:420px;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.nd-act.on{opacity:1;visibility:visible}.nd-act .btn{background:rgba(6,6,9,.62);color:#f3e6c8;font-size:14px;min-height:42px}.nd-act .btn:hover,.nd-act .btn[aria-pressed=true]{border-color:var(--brass);color:#ffe2a8}
+.nd-act p{flex-basis:100%;margin:0;text-align:right;font-size:13px;line-height:1.35;color:#d9d0bd;text-shadow:0 0 6px #000,0 1px 2px #000}
+.nd-cap{position:fixed;left:calc(50% + 60px);right:calc(var(--pad) + 210px);top:calc(env(safe-area-inset-top,0px) + 108px);z-index:6;pointer-events:none;opacity:0;transition:opacity .7s;text-shadow:0 0 10px #000,0 1px 3px #000}
+.nd-cap.on{opacity:1}.nd-cap{padding:12px 16px;border-radius:12px;background:rgba(6,6,9,.46);width:fit-content;max-width:330px}.nd-act .btn:disabled{opacity:0;pointer-events:none}.nd-cap b{color:#ffdf9e;font-size:15px;font-weight:500}.nd-cap p{margin:6px 0 0;font-size:16px;line-height:1.4;color:#fff4de;max-width:34ch}
+body.calm-on :is(.ndg,.nd-act,.nd-cap),body.bare :is(.nd-act,.nd-cap),.nv-on :is(.ndg,.nd-act,.nd-cap){opacity:0!important;visibility:hidden!important}
+@media (max-width:760px){
+ .ndg{top:calc(env(safe-area-inset-top,0px) + 62px);left:14px;right:auto;width:auto;grid-template-columns:auto auto;align-items:center;gap:8px}.nd-dial{width:66px;height:66px}
+ .nd-rd{padding:0;background:none;border:0;gap:1px;text-shadow:0 0 6px #000,0 1px 2px #000}.nd-rd dt{display:none}.nd-rd div:nth-child(2),.nd-rd div:nth-child(5){display:none}.nd-rd .nd-k dd{font-size:15px}.nd-rd div:nth-child(4)::before{content:"вес";font-size:12px;color:#cfc7b5}.nd-rd div{justify-content:flex-start;gap:6px}
+ .nd-act{right:14px;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:auto;flex-direction:column;align-items:flex-end;gap:8px;max-width:46vw}.nd-act .btn{font-size:13px;padding:7px 12px}.nd-act p{display:none}
+ .nd-cap{left:10px;right:10px;width:auto;max-width:none;padding:7px 12px;top:calc(env(safe-area-inset-top,0px) + 276px)}.nd-cap b{display:inline;font-size:12px;margin-right:8px}.nd-cap p{display:inline;font-size:13px;line-height:1.35}
+}
+@media (min-width:761px) and (max-height:720px){.ndg{top:calc(env(safe-area-inset-top,0px) + 76px);gap:6px}.nd-dial{width:104px;height:104px}.nd-rd{padding:7px 12px;gap:0}.nd-act{bottom:calc(env(safe-area-inset-bottom,0px) + 26px)}}

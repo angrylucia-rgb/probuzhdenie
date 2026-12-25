@@ -470,6 +470,14 @@ test('obslaw', async () => {      // v225: законы — линза, грав
   await p.evaluate(() => document.querySelector('#obsSubs [data-m=hor]').click()); await p.waitForFunction(() => /горизонт событий/.test(document.getElementById('obV').textContent), null, { timeout: 60000 }); await p.evaluate(() => document.querySelectorAll('#obsList .at-c')[1].click()); await p.waitForFunction(() => /горизонта событий нет/.test(document.getElementById('obV').textContent), null, { timeout: 60000 });
   clean(p); await p.done(); });
 
+test('nedra', async () => {      // v228: «Погружение к ядру» — верхняя мантия: сцена, фонарь, время, глубиномер
+  const p = await page(); await p.goto(B + '/#/j/earth/10?br=litho'); await ready(p); await p.waitForFunction(() => document.getElementById('ndg').classList.contains('on') && document.getElementById('ndAct').classList.contains('on'), null, { timeout: 90000 });
+  ok(/200/.test(await p.locator('#ndKm').textContent()) && /ГПа/.test(await p.locator('#ndPr').textContent()) && /жар камня/.test(await p.locator('#ndL').textContent()), 'глубиномер'); await sleep(2500);
+  const c = { x: 640, y: 90, width: 420, height: 380 }, a = (await p.screenshot({ clip: c })).length; ok(a > 110000, 'мантия не нарисована: ' + a);
+  await p.evaluate(() => document.getElementById('ndLamp').click()); ok(/Зажечь/.test(await p.locator('#ndLamp').textContent()), 'фонарь не гаснет'); await sleep(1500);
+  await p.evaluate(() => document.getElementById('ndTime').click()); await p.waitForFunction(() => document.getElementById('ndTime').textContent === 'Вернуть' && /млн лет/.test(document.querySelector('.nd-cap b').textContent), null, { timeout: 60000 }); await p.evaluate(() => document.getElementById('ndTime').click());
+  await p.goto(B + '/#/j/earth/3'); await p.waitForFunction(() => !document.getElementById('ndg').classList.contains('on'), null, { timeout: 60000 }); clean(p); await p.done(); });
+
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
   let s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас не открылся по адресу');

@@ -414,7 +414,7 @@ function loop(now){
   // в одно расплывчатое «пятно»/«цветок» вместо чёткого треугольника — на этом отрезке приглушаем bloom
   const triBloomCut = jKind === "a" ? smooth(1.25, 1.9, dPos)*hEa : 0;
   // v193: буфер HDR — яркие места несут настоящую энергию, поэтому свечения нужно меньше (BLOOM_K)
-  if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut);
+  if (bloom) bloom.strength = BLOOM_K*Math.max(0, -.45*bhBloomCut + (mobile ? .65 : .8) + k*.45 + dB*.9 - dE*.3 + .15*hH*(1 - smooth(3, 4, dPos)) - .38*hH*smooth(4.4, 5, dPos)*(1 - smooth(8.3, 9, dPos)) - .3*glowPeak - .12*(jKind === "e" ? hE : 0) - .4*triBloomCut - .55*NEDRA.S.a);
 
   // цвет фона
   const hNight = humanOpen || hE > .01 ? hE*(jId === "human" || jId === "dream" ? 1 : 0) : 0;      // v199: у Человека и сна — тёмно-синяя ночь вместо зелени
@@ -520,6 +520,7 @@ function loop(now){
   { const mb = $("moonBtn"), on = humanOpen && jKind === "e" && dPos < 6.3 && !tr && !zm && !menuOpen && hE > .5;
     if (on !== mb.classList.contains("on")){ mb.classList.toggle("on", on); mb.tabIndex = on ? 0 : -1; } }
   { const eb = EARTH.boundary(dPos, earthBranch === "bio"), el = $("eBound"); if (eb.o > .01 && el.dataset.t !== eb.text){ el.dataset.t = eb.text; el.textContent = eb.text; } el.style.opacity = String(jKind === "e" && humanOpen && !(typeof BSC !== "undefined" && BSC.active) ? eb.o : 0); }
+  NEDUI.update(dPos, humanOpen && jKind === "e" && earthBranch !== "bio" && !tr && !zm && !menuOpen && hE > .6);
   scene.visible = Mv < .995;
   const bscOn = humanOpen && jKind === "e" && earthBranch === "bio" && !tr && !zm;
   if (typeof BSC !== "undefined") BSC.update({ on: bscOn, d: dPos, dt, mx, my, portrait });
@@ -541,7 +542,7 @@ function loop(now){
     if (INS.hot){ SHC.sync(renderer, nscene, ncam); const un = INS.under; film.show(0, un); film.show(1, un && mscene.visible); film.show(2, un && k > .01); film.show(3, true); composer.passes[3].clear = !un; film.D.uniforms.uDof.value = 0; if (bloom) bloom.strength += (.26 - bloom.strength)*INS.k; filmQ.begin(); composer.render(dt); filmQ.end(); }
   }
   else if (coverT > .9){}
-  else if (composer){ if (ATOM) ATOM.pre(T); if (THEIA_S && THEIA_S.W > .004){ const b = renderer.getDrawingBufferSize(WAKE_SZ); THEIA_S.pre(camera, b.x, b.y); } film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }
-  else { renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
+  else if (composer){ if (ATOM) ATOM.pre(T); NEDRA.pre(); if (THEIA_S && THEIA_S.W > .004){ const b = renderer.getDrawingBufferSize(WAKE_SZ); THEIA_S.pre(camera, b.x, b.y); } film.show(1, mscene.visible); film.show(2, k > .01); WAKE.move((mx + .5)/W, 1 - my/H, (pointerIn || touchOn) && !GRAB.on && !menuOpen); WAKE.step(dt, now); { const d = film.D.uniforms, no = mobile || portrait || filmQ.level > 4; if (SHOT.w > 0) AIR.lens(d, SHOT.w, SHOT.tgt, SHOT.cur, dt, no); else { const on = mscene.visible && !no ? hE*smooth(8.9, 9.2, depth)*(tr ? 0 : 1) : 0; d.uDof.value += (.0085*on - d.uDof.value)*Math.min(1, dt*3); if (d.uDof.value < .0002) d.uDof.value = 0; if (on > 0){ d.uFc.value.set(.69, .5, W/H); d.uFr.value.set(.30, .78); } } } filmQ.begin(); composer.render(dt); filmQ.end(); }
+  else { NEDRA.pre(); renderer.clear(); renderer.render(scene, camera); if (mscene.visible){ renderer.clearDepth(); renderer.render(mscene, mcam); } if (k > .01){ renderer.clearDepth(); renderer.render(tscene, tcam); } }
   requestAnimationFrame(loop);
 }

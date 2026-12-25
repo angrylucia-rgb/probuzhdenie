@@ -405,26 +405,8 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
 
   // 9→10 · Мохо
   yield; sheet(10, 0xff7a3a, 0xffc07a, `a = 0.16 + 0.55*pow(0.5 + 0.5*sin(length(position.xy)*0.6 - uTime*1.2), 6.0);`);
-  // 10 · верхняя мантия: оливин, конвекционные валы, расплав
-  yield; { const g = LAY[10];
-    const ol = SHOW(10), oa = [], sx = .95, sy = .6, Lh = 2.4, oc = [[sx, sy*.45], [sx*.55, sy], [-sx*.55, sy], [-sx, sy*.45], [-sx, -sy*.45], [-sx*.55, -sy], [sx*.55, -sy], [sx, -sy*.45]];
-    const ring = (z, k) => oc.map(([x, y]) => [x*k, y*k, z]);
-    const R0 = ring(-Lh, 1), R1 = ring(Lh, 1), E0 = ring(-Lh - .9, .35), E1 = ring(Lh + .9, .35);
-    for (let j = 0; j < 8; j++){ if (LAZY.due()) yield; const j2 = (j + 1) % 8; for (const [a, b] of [[R0[j], R1[j]], [R0[j], R0[j2]], [R1[j], R1[j2]], [R0[j], E0[j]], [R1[j], E1[j]], [E0[j], E0[j2]], [E1[j], E1[j2]]]){ if (LAZY.due()) yield; seg(oa, a, b, .035, 0, 0); }
-      for (let q = 0; q < 160*Q; q++) oa.push([...lerp3(lerp3(R0[j], R1[j], Math.random()), lerp3(R0[j2], R1[j2], Math.random()), Math.random()), 0, 1]); }
-    const olv = A(oa, (o, v) => { o.rnd = [v[4], 0, 0]; o.c = mixc(C(0x9dff5a), C(0xe0ff9a), Math.random()*.5); o.s = v[4] ? .7 : 1; },
-      `a = (aRnd.x > 0.5 ? 0.16 : 0.75)*(0.7 + 0.3*sin(uTime*1.3 + position.z*1.5)) + pow(max(0.0, sin(uTime*2.0 + aSeed*80.0)), 30.0); ${FOG}`);
-    olv.rotation.set(.5, .6, .2); ol.add(olv); add(ol, olv, sf(10)); ol.userData.spin = .07;
-    add(g, P(14000*Q, (i, o) => { const k = i % 3; o.p = [-17 + k*16, 0, -12 + rn()*7]; o.rnd = [Math.random()*TAU, [2.2, 4, 5.8, 7.4][Math.floor(Math.random()*4)] + rn()*.2, k % 2 ? 1 : -1]; o.s = .8 + Math.random()*.5; },
-      `float an = aRnd.x + uTime*0.16*aRnd.z*(3.0/(1.0 + aRnd.y*0.3));
-       p.x = position.x + cos(an)*aRnd.y; p.y = sin(an)*aRnd.y*1.3;
-       float hot = smoothstep(-0.3, 0.7, aRnd.z*cos(an));
-       col = mix(vec3(0.5,0.8,0.35), vec3(1.0,0.55,0.18), hot); a = 0.3 + 0.35*hot; ${FOG}`), lf(10));
-    add(g, amb(1600*Q, [34, 18], o => { o.c = mixc(C(0xff7a2a), C(0xffc060), Math.random()); o.s = 1; },
-      `p.y = -18.0 + mod(position.y + 18.0 + uTime*0.8, 36.0); a = 0.5*sin(3.1416*(p.y + 18.0)/36.0);`), lf(10));
-    add(g, amb(5000*Q, [36, 20], o => { o.c = mixc(C(0x4a6030), C(0x8aa050), Math.random()); o.s = .6; }, `a = 0.18;`), lf(10));
-  }
-
+  // 10 · верхняя мантия — рассчитанная сцена: 180-nedra.js
+  root.add(NEDRA.quad);
   // 10→11 · 410 км
   yield; sheet(11, 0x7acc4a, 0x3ab8e0, `a = 0.18 + 0.4*pow(0.5 + 0.5*sin(position.x*0.25 + position.y*0.2 + uTime*0.6), 4.0);`);
   // 11 · переходная зона: рингвудит и вода, погружающаяся плита
@@ -715,7 +697,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       const dt = Math.min(.05, Math.max(0, T - lastT)); lastT = T;
       M = smooth(.3, .95, hE);
       root.visible = M > .003;
-      if (!root.visible){ bgM.uniforms.uA.value = 0; return 0; }
+      if (!root.visible){ bgM.uniforms.uA.value = 0; NEDRA.update(-9, -9, 0, 0, 0, portrait, dt); return 0; }
       bgM.uniforms.uA.value = M;
       const TT = bio ? TNT_BIO : TNT;
       let k = 0; while (k < TT.length - 2 && D > TT[k + 1][0]) k++;
@@ -743,6 +725,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       desc.rotation.z = Math.sin(T*.05)*.04;
       root.rotation.set(-py*.03, px*.05, 0);
       if (FLY) root.quaternion.premultiply(FLY);   // v183: полёт к Луне — мир Земли поворачивается, будто камера доворачивает на Луну
+      const nk = NEDRA.update(bio ? -9 : D, warp(D), M, px, py, portrait, dt);   // v228: сцены недр рисуются под точками
       // уровень 15 — бесконечное приближение
       const x15 = smooth(14.55, 15, D);
       L15.s = 1 + 4*x15; L15.lat.scale.setScalar(L15.s);
