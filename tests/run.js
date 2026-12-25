@@ -478,11 +478,12 @@ test('nedra', async () => {      // v228: «Погружение к ядру» �
   await act('film'); await p.waitForFunction(() => document.querySelector('.nd-act [data-k=film]').textContent === 'Вернуть' && /млн лет/.test(document.querySelector('.nd-cap b').textContent), null, { timeout: 60000 }); await act('film');
   await p.goto(B + '/#/j/earth/3'); await p.waitForFunction(() => !document.getElementById('ndg').classList.contains('on'), null, { timeout: 60000 }); clean(p); await p.done(); });
 
-test('nedra-all', async () => {      // v229: океан, дно, кора, ядро — сцена нарисована, жест работает
-  const p = await page(); for (const [d, k, re, min] of [[7, 'dive', /≈ 600 м/, 90000], [8, 'lamp', /тепловое свечение/, 90000], [9, 'uv', /свет, которого не видно/, 110000], [13, 'stop', /поле гаснет/, 90000]]){
+test('nedra-all', async () => {      // v229–230: океан, дно, кора, переходная зона, нижняя мантия, ядро — сцена нарисована, жест работает
+  const p = await page(); for (const [d, k, re, min] of [[7, 'dive', /≈ 600 м/, 90000], [8, 'lamp', /тепловое свечение/, 90000], [9, 'uv', /свет, которого не видно/, 110000], [11, 'uv', /вода без капель/, 110000], [12, 'film', /млн лет/, 70000], [13, 'stop', /поле гаснет/, 90000], [14, 'dive', /центр Земли/, 100000]]){
     await p.goto(B + '/#/j/earth/' + d + '?br=litho'); if (d > 7) await p.reload(); await ready(p); await p.waitForFunction(k => { const a = document.getElementById('ndAct'); return a.classList.contains('on') && a.querySelector('[data-k=' + k + ']'); }, k, { timeout: 120000 }); await sleep(2500);
     const z = (await p.screenshot({ clip: { x: 640, y: 90, width: 420, height: 380 } })).length; ok(z > min, 'слой ' + d + ' не нарисован: ' + z);
     await p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').click(), k); await p.waitForFunction(r => new RegExp(r, 'i').test(document.querySelector('.nd-cap.on')?.textContent || ''), re.source, { timeout: 90000 }); }
+  await p.evaluate(() => { const b = document.querySelector('.nd-act [data-k=dive]'); b.click(); document.getElementById('ndHit').click(); }); await p.waitForFunction(() => /Инге Леманн/.test(document.querySelector('.nd-cap.on')?.textContent || ''), null, { timeout: 90000 });      // «Удар»: волна дошла до внутреннего ядра
   clean(p); await p.done(); });
 
 test('atlas', async () => {
@@ -645,7 +646,7 @@ test('instruments', async () => {
 test('calm', async () => {
   const p = await page(); await p.goto(B + '/#/calm'); await ready(p); await p.waitForFunction(() => document.getElementById('chCalm').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500);
   const E = f => p.evaluate(f), cur = () => E(() => [...document.querySelectorAll('#calmDots i')].findIndex(x => x.className === 'c')), clear = () => p.waitForFunction(() => document.getElementById('calmVeil').style.opacity === '0', null, { timeout: 90000 });
-  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 8 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
+  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 9 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
   await tap(p, '#calmOpt [data-k="snd"]'); ok(await p.getAttribute('#calmOpt [data-k="snd"]', 'aria-pressed') === 'false', 'настройка музыки не переключилась');
   // кольцо: первая станция, стрелка — к следующей; истории браузера прогулка не засоряет
   const h0 = await E(() => history.length); await tap(p, '.cm-card[data-r="ring"]'); await p.waitForFunction(() => document.body.classList.contains('calm-on') && document.body.classList.contains('bare'), null, { timeout: 15000 });

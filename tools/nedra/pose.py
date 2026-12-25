@@ -8,7 +8,10 @@ def look(p,d):
     d=np.array(d,float); d/=np.linalg.norm(d); Z=-d; X=np.cross([0,0,1],Z); X/=np.linalg.norm(X); return np.array(p,float),np.stack([X,np.cross(Z,X),Z],1)
 def crust(s): return look((.35*math.sin(s*.7),-s*1.15,-s*3.0),(.15,-16,-4.6))
 def core(s): return look((.6*math.sin(s*.5),s*7.0,3.1-(.42*s if s>0 else .12*s)),(.10+.05*s,1,.075))
+def zone(s): return look((.5*math.sin(s*.6),-s*2.0,-s*2.7),(0,-16,-5.2))
+def icore(s): return look((.45*math.sin(s*.7),s*3.2,3.0+.12*math.sin(s*.9)),(.03,1,.045))
+def lower(s): return look((.5*math.sin(s*.8),1.15*s,5.0-(2.1 if s<0 else 1.38)*s),(0,1,(-.13 if s<0 else -.02)*min(1,abs(s))))
 O={}
-for n,f,K in (('mantle',aim,[-2,-1,0,1,2,3]),('crust',crust,[-2,-1.5,-1,-.5,0,.5,1,1.5,2,3]),('core',core,[-2,-1,0,1,2])): O[n]={'keys':K,'pose':[[k]+[round(float(x),4) for x in f(k)[0]]+[round(float(x),5) for x in f(k)[1].ravel()] for k in K]}
+for n,f,K in (('mantle',aim,[-2,-1,0,1,2,3]),('crust',crust,[-2,-1.5,-1,-.5,0,.5,1,1.5,2,3]),('zone',zone,[-2,-1,0,1,2,3]),('lower',lower,[-2,-1,0,1,2,3]),('icore',icore,[-2,-1,0,1,2,3]),('core',core,[-2,-1,0,1,2])): O[n]={'keys':K,'pose':[[k]+[round(float(x),4) for x in f(k)[0]]+[round(float(x),5) for x in f(k)[1].ravel()] for k in K]}
 print(O['crust']['pose'][3],O['core']['pose'][3])
 open('/home/claude/repo/src/modules/179-nedra-meta.js','w').write('/* позы опорных камер: tools/nedra/pose.py */\nconst NEDRA_META = '+json.dumps(O,separators=(',',':'))+';\n')
