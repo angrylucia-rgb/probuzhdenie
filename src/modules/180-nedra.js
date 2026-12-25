@@ -51,12 +51,12 @@ const NEDRA = (() => {
     const uQ = { tS:{ value:rt.texture }, tV:{ value:null }, uA:{ value:0 }, uT:U.time, uV:{ value:0 }, uAs:{ value:1 }, uBl:{ value:0 }, uG:{ value:new THREE.Vector2(.6, .4) }, uVm:{ value:new THREE.Vector4(0, 0, 1, 1) } };
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:uQ, transparent:true, depthTest:false, depthWrite:false, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader:SF })); quad.frustumCulled = false; quad.renderOrder = -98; quad.visible = false;
     const J = SHC.job(renderer, [[s1, cam], [s2, cam], [s3, cam]]);
-    return { J, u, A, B, mA, mZ, mB, pts:pts_, pu, s1, s2, s3, cam, rt, uQ, quad, GW, GP, LOW, tex:{}, F:null, set:null, sz:0 };
+    return { J, u, A, B, mA, mZ, mB, pts:pts_, pu, s1, s2, s3, cam, rt, uQ, quad, GW, GP, LOW, F:null, set:null, sz:0 };
   }
   /* ---- картинки: сперва место остановки, потом — путь ---- */
-  const q = { run:0, l:[] };
+  const q = { run:0, l:[] }, TEX = {};
   function pump(){ while (q.run < 3 && q.l.length){ const j = q.l.shift(); q.run++; const im = new Image(); im.decoding = "async"; const end = ok => { q.run--; if (ok) j.f(im); else if (++j.n < 3) setTimeout(() => { q.l.push(j); pump(); }, 900*j.n); pump(); }; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => end(1), () => end(1)); im.onerror = () => end(0); im.src = j.u; } }
-  function want(F, k, V){ const id = F.id + V + k; if (st.tex[id]) return st.tex[id]; const o = st.tex[id] = { n:0, ok:false }, base = "maps/" + F.id + V;
+  function want(F, k, V){ const id = F.id + V + k; if (TEX[id]) return TEX[id]; const o = TEX[id] = { n:0, ok:false }, base = "maps/" + F.id + V;
     for (const [c, nm] of [["d", "tD"], ["h", "tH"], ["l", "tL"]]) q.l.push({ u:base + "-" + c + k + ".webp", n:0, f:im => { const t = new THREE.Texture(im); t.premultiplyAlpha = false; if (c === "d"){ t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } else { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } t.needsUpdate = true; o[nm] = t; o.ar = im.width/im.height; if (++o.n === 3){ [o.tD, o.tH, o.tL].forEach(x => renderer.initTexture(x)); o.ok = true; } } });
     pump(); return o; }
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), up = new THREE.Vector3(), rt_ = new THREE.Vector3(), fw = new THREE.Vector3();
@@ -73,9 +73,11 @@ const NEDRA = (() => {
       V.tx = new THREE.VideoTexture(e); V.tx.minFilter = V.tx.magFilter = THREE.LinearFilter; e.addEventListener("playing", () => { V.ok = true; }); e.addEventListener("error", () => { S.film = 0; }, true); st.uQ.tV.value = V.tx; }
     S.film = 1; V.el.currentTime = 0; const pr = V.el.play(); if (pr) pr.catch(() => { S.film = 0; }); }
 
-  return { S, SC, get quad(){ if (!st) st = make(); return st.quad; }, film, get el(){ return V; },
+  // картинки остановки — заранее, ещё на подходе и до того, как построен мир Земли
+  const near = D => { for (const k in SC) if (Math.abs(D - k) < 2.6) want(SC[k], 0, W/H < .8 ? "p" : ""); };
+  return { S, SC, near, get quad(){ if (!st) st = make(); return st.quad; }, film, get el(){ return V; },
     lamp(on){ S.lamp = on ? 1 : 0; },
-    ready:L => !!(st && SC[L] && st.set && st.tex[SC[L].id + SET[st.set].p + 0] && st.tex[SC[L].id + SET[st.set].p + 0].ok),
+    ready:L => !!(st && SC[L] && st.set && TEX[SC[L].id + SET[st.set].p + 0] && TEX[SC[L].id + SET[st.set].p + 0].ok),
     // D — глубина слоя с «остановками» (warp), a — видимость мира Земли
     update(D, wD, a, px, py, portrait, dt){
       if (!st) return 0; let L = 0; for (const k in SC) if (Math.abs(D - k) < 1.15) L = +k; const F = SC[L]; S.L = L;
@@ -89,8 +91,8 @@ const NEDRA = (() => {
       const hold = 1 - smooth(0, .5, V.k + (S.film ? .25 : 0)), dr = (coarse ? .5 : 1)*hold; mx_ += (px*dr - mx_)*Math.min(1, dt*3); my_ += (py*dr - my_)*Math.min(1, dt*3);
       let s = e < 0 ? e*4.4 : e*4.7; s += (reduce ? 0 : .10*(.5 - .5*Math.cos(U.time.value*.13)))*hold*(1 - smooth(.02, .2, Math.abs(e))); if (S.force != null) s = S.force; s = clamp(s, F.s0, F.s1); ms = s;
       // какие кадры готовы: A — последний позади камеры, B — первый впереди
-      const K = F.keys; let ia = -1, ib = -1; for (let i = 0; i < K.length; i++){ const t = st.tex[F.id + C.p + K[i]]; if (!t || !t.ok) continue; if (K[i] <= s + 1e-4) ia = i; else { ib = i; break; } } if (ia < 0){ ia = ib; ib = -1; }
-      const sa = K[ia], w = ib >= 0 ? smooth(.30, .92, (s - sa)/(K[ib] - sa)) : 0; bind(st.A, F, ia, C.p, st.tex[F.id + C.p + K[ia]]); st.useB = w > .004; if (st.useB){ bind(st.B, F, ib, C.p, st.tex[F.id + C.p + K[ib]]); st.B.own.uW.value = Math.min(.9999, w); }
+      const K = F.keys; let ia = -1, ib = -1; for (let i = 0; i < K.length; i++){ const t = TEX[F.id + C.p + K[i]]; if (!t || !t.ok) continue; if (K[i] <= s + 1e-4) ia = i; else { ib = i; break; } } if (ia < 0){ ia = ib; ib = -1; }
+      const sa = K[ia], w = ib >= 0 ? smooth(.30, .92, (s - sa)/(K[ib] - sa)) : 0; bind(st.A, F, ia, C.p, TEX[F.id + C.p + K[ia]]); st.useB = w > .004; if (st.useB){ bind(st.B, F, ib, C.p, TEX[F.id + C.p + K[ib]]); st.B.own.uW.value = Math.min(.9999, w); }
       // камера: между опорными точками пути, с лёгким сдвигом за курсором
       const P = F.pose; let j = 0; while (j < K.length - 2 && s > K[j + 1]) j++; const f = clamp((s - K[j])/(K[j + 1] - K[j]), 0, 1), p0 = P[j], p1 = P[j + 1]; qa.setFromRotationMatrix(mat(p0, m4)); qb.setFromRotationMatrix(mat(p1, m4)); qa.slerp(qb, f);
       rt_.set(1, 0, 0).applyQuaternion(qa); up.set(0, 1, 0).applyQuaternion(qa); fw.set(0, 0, -1).applyQuaternion(qa); v3.set(p0[1] + (p1[1] - p0[1])*f, p0[2] + (p1[2] - p0[2])*f, p0[3] + (p1[3] - p0[3])*f).addScaledVector(rt_, mx_*.15).addScaledVector(up, -my_*.10);
@@ -103,5 +105,5 @@ const NEDRA = (() => {
     pre(){ if (!st || !st.go || !st.quad.visible) return; const v = renderer.getDrawingBufferSize(WAKE_SZ), k = Math.min(1, (st.LOW ? 1100 : 2200)/Math.max(v.x, v.y)), w = Math.max(8, Math.round(v.x*k)), h = Math.max(8, Math.round(v.y*k)); if (st.rt.width !== w || st.rt.height !== h) st.rt.setSize(w, h);
       st.u.uRes.value.set(w, h); st.pu.uPx.value = h; { const c = coarse && !touchOn; const tx = c ? .62 : (mx + .5)/W, ty = c ? .62 : 1 - my/H; st.u.uPtr.value.x += (tx - st.u.uPtr.value.x)*.10; st.u.uPtr.value.y += (ty - st.u.uPtr.value.y)*.10; }
       const old = renderer.getRenderTarget(), ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(st.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); st.A.own.uW.value = 1; renderer.render(st.s1, st.cam); if (st.useB){ renderer.clearDepth(); renderer.render(st.s2, st.cam); } renderer.render(st.s3, st.cam); renderer.setRenderTarget(old); renderer.setClearColor(0x05060c, 1); renderer.autoClear = ac; },
-    dbg:() => ({ s:ms, set:st && st.set, a:S.a, vk:V.k, tex:st && Object.keys(st.tex).filter(k => st.tex[k].ok) }) };
+    dbg:() => ({ s:ms, set:st && st.set, a:S.a, vk:V.k, tex:Object.keys(TEX).filter(k => TEX[k].ok) }) };
 })();

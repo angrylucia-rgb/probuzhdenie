@@ -27,7 +27,7 @@ const NEDUI = (() => {
   D_.time.onclick = () => NEDRA.film(!NEDRA.S.film);
   let last = -1, wasF = null, stage = "";
   return { at:D => at(KM, D), update(D, on){
-    const N = NEDRA.S, g = on && D > 6.72; el.classList.toggle("on", g); const a = on && N.on; bx.classList.toggle("on", a);
+    const N = NEDRA.S, g = on && D > 6.72; if (on) NEDRA.near(D); el.classList.toggle("on", g); const a = on && N.on; bx.classList.toggle("on", a);
     if (g && Math.abs(D - last) > .002){ last = D; const k = at(KM, D), y = -rr(k); D_.ln.setAttribute("y2", y.toFixed(2)); D_.pt.setAttribute("transform", `translate(0 ${y.toFixed(2)})`);
       put(D_.km, k < 1 ? nf(Math.round(k*100)*10) + " м" : nf(k > 12.2 && k < 12.4 ? 12.26 : r2(k)) + " км"); const p = at(PR, k); put(D_.pr, p < .05 ? nf(Math.max(1, Math.round(p*10000/10)*10)) + " атм" : "≈ " + nf(r2(p)) + " ГПа"); put(D_.t, "≈ " + nf(r2(at(TC, k))) + " °C"); put(D_.w, Math.round(at(GR, k)) + " %"); let s = LIT[0][1]; for (const [d, t] of LIT) if (D >= d) s = t; put(D_.l, s); }
     if (wasF !== N.film){ wasF = N.film; D_.lamp.disabled = !!N.film; D_.time.textContent = N.film ? "Вернуть" : "Ускорить время"; D_.time.setAttribute("aria-pressed", String(!!N.film)); }
