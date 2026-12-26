@@ -1407,7 +1407,7 @@ const BSC = (() => {
   let dive = null, tolOn = false, tolA = 0;
   let ov, sunEl, lab, dv, spc, spB = null, hb = null;
   let fromRoots = false, riseWait = false, pk = false, zq = 0, tree = false, base = 0, sunN = 0;      // pk — снимок под микроскопом поверх объёмных слоёв; zq — «уменьшение» к подстилке (v232)
-  const cb = { toStrata: () => { closeHuman(); openBio("now"); fromRoots = true; }, toHuman: () => { depthT = DMAX; lastDepthInput = performance.now(); } };
+  const cb = { toStrata: () => { closeHuman(); openBio("now"); fromRoots = true; }, toHuman: () => { depth = Math.max(depth, DMAX - .4); depthT = DMAX; lastDepthInput = performance.now(); } };
   const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
   const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;

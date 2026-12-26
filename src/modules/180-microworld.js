@@ -463,7 +463,8 @@ const MICRO = LAZY.make("micro", function*(){
     yield; { const gF = mbF.geo(), gT = mbT.geo(); gF.setAttribute("aP2", gT.attributes.position); gF.setAttribute("aN2", gT.attributes.normal);
       g.add(SOLID.mesh(gF, SOLID.mat({ ...NF, u:{ uDm, uMo, uTo }, attr:"attribute vec3 aP2, aN2;", decl:"uniform float uDm, uMo, uTo;", bump:[22, .010],
         vs:`float lm = smoothstep(0.0, 1.0, clamp(uMo*1.6 - 0.6*abs(x.w*2.0 - 1.0), 0.0, 1.0)); p = mix(p, aP2, lm); n = normalize(mix(n, aN2, lm) + 1e-4); p += vec3(sin(uTime*0.5 + x.x*0.8 + x.y), cos(uTime*0.43 + x.x*0.7), sin(uTime*0.37 + x.x*0.6))*0.03*(1.0 - lm);`,
-        fs:`if (abs(x.w - 0.5) < 0.000565) discard; c *= uDm; wet = 0.38; sss = 0.9; em = c*0.10; al *= uTo;` }), -2)); }
+        // v233: нить растворяется по зерну, а не прозрачностью: прозрачная, она продолжала писать глубину и невидимо закрывала хромосому
+        fs:`if (abs(x.w - 0.5) < 0.000565 || vn(vO*34.0)*0.96 + 0.02 > uTo) discard; c *= uDm; wet = 0.38; sss = 0.9; em = c*0.10;` }), -2)); }
     yield; g.add(fromArr(chr, (o, v) => { o.rnd = [v[3], v[4], 0]; o.c = [1, .95, .8]; o.s = .7; },
       `p += vec3(sin(uTime*0.5 + aRnd.x*0.8 + aRnd.y), cos(uTime*0.43 + aRnd.x*0.7), sin(uTime*0.37 + aRnd.x*0.6))*0.03; p += normalize(position)*0.06; float sp = step(0.93, fract(sin(floor(uTime*0.7 + aSeed*7.0)*12.9898 + aSeed*78.233)*43758.5453)); a = sp*0.9; s *= 1.0 + sp;`));
     // v204: копии генов — мРНК — уходят из ядра через поры ●. Вперёд идёт «шапочка» (5′-конец) ●; размеры и частота условны ○

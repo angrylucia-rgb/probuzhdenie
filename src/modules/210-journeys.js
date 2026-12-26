@@ -218,7 +218,7 @@ function renderLevel(L){
   jrMark("lv", jId + ":" + L, (JOURNEYS[jId].title || ST[jSt].short) + " · " + (v.kind === "kosha" ? DATA.koshas[v.k].name : (v.name || v.short || "")));
   // у веток станции свой заголовок: «Станция V · Юпитер и Европа», а не «… · Солнце»
   const stTag = `${ST[jSt].n} · ${JOURNEYS[jId].title || ST[jSt].short}`;
-  $("hdEye").textContent = jKind === "g" ? `Станция ${stTag} · ${DATA.ring[jSt].scale}` : jKind === "e" || jKind === "a" ? `${stTag} · слой ${L + 1} из ${JL.length} · ${v.cat}${v.scale ? " · " + v.scale : ""}` : `${stTag} · слой ${L + 1} из ${JL.length} · ${L < 4 ? "тонкие тела" : L === 4 ? "энергетическая ось" : L < 9 ? "плотное тело" : "микромир · " + v.scale}`;
+  $("hdEye").textContent = jKind === "g" ? `Станция ${stTag} · ${SCU(DATA.ring[jSt].scale)}` : jKind === "e" || jKind === "a" ? `${stTag} · слой ${L + 1} из ${JL.length} · ${v.cat}${v.scale ? " · " + SCU(v.scale) : ""}` : `${stTag} · слой ${L + 1} из ${JL.length} · ${L < 4 ? "тонкие тела" : L === 4 ? "энергетическая ось" : L < 9 ? "плотное тело" : "микромир · " + SCU(v.scale)}`;
   let name, sub, h = "";
   if (jKind === "g" && jId === "g4"){
     const sp = solarPanel(L); name = sp.name; sub = sp.sub; hSel = -1; h = sp.html;
@@ -228,12 +228,12 @@ function renderLevel(L){
     name = v.name; sub = v.sub; hSel = -1;
     $("hdEye").textContent = `${stTag} · к центру · слой ${L + 1} из ${JL.length} · ${v.cat}`;
     $("hdHint").textContent = L < JL.length - 1 ? "Листайте — ближе к горизонту" : "Листайте дальше — за горизонт";
-    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(v.scale)}</p>` + (v.hint ? `<p class="mono hd-try">${esc(coarse ? v.hint.replace("Наведите на", "Коснитесь").replace("и нажмите", "") : v.hint)}</p>` : "")
+    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(SCU(v.scale))}</p>` + (v.hint ? `<p class="mono hd-try">${esc(coarse ? v.hint.replace("Наведите на", "Коснитесь").replace("и нажмите", "") : v.hint)}</p>` : "")
       + listHTML("Наука", v.sci) + listHTML("Традиции и философия", v.trad) + `<section><h3>Параллель с человеком</h3><p class="hd-par">${esc(v.par)}</p></section>` + listHTML("Практики", v.prac, "d t")
       + `<p class="note">${mk("t")}<span>Чёрная дыра здесь не нарисована, а рассчитана: каждый пиксель — луч света, прослеженный по уравнениям Эйнштейна. Яркость диска завышена для глаза; традиции говорят о том же рубеже — о пустоте в центре — языком опыта.</span></p>`;
   } else if (jKind === "g" && v.kind === "cym"){
     name = v.name; sub = v.sub; hSel = -1;
-    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${v.scale}`;
+    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${SCU(v.scale)}`;
     $("hdHint").textContent = v.hint;
     const lf = f => (Math.log(f/CY_FMIN)/Math.log(CY_FMAX/CY_FMIN)*1000).toFixed(0);
     h = `<p class="hd-lead">${esc(v.lead)}</p>
@@ -246,7 +246,7 @@ function renderLevel(L){
       + `<section><h3>Практика</h3><p class="hd-par">${esc(v.prac)}</p></section>`;
   } else if (jKind === "g" && v.kind === "slit"){
     name = v.name; sub = v.sub; hSel = -1;
-    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${v.scale}`;
+    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${SCU(v.scale)}`;
     $("hdHint").textContent = v.hint;
     const on = SLIT && SLIT.det;
     h = `<p class="hd-lead">${esc(v.lead)}</p>
@@ -259,32 +259,32 @@ function renderLevel(L){
   } else if (jKind === "g" && (v.kind === "orb" || v.kind === "nuc" || v.kind === "qrk" || v.kind === "sm")){
     // слои станций «Атом» и «Кванты» с опытами: пульт опыта, затем наука, традиции, параллель, практика
     name = v.name; sub = v.sub; hSel = -1;
-    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${v.scale}`;
+    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${SCU(v.scale)}`;
     $("hdHint").textContent = v.hint;
-    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(v.scale)}</p><section class="slit-ctl"><h3>Опыт</h3>${atomCtl(v.kind)}</section>`
+    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(SCU(v.scale))}</p><section class="slit-ctl"><h3>Опыт</h3>${atomCtl(v.kind)}</section>`
       + listHTML("Наука", v.sci) + listHTML("Традиции", v.trad)
       + (v.par ? `<section><h3>Параллель с человеком</h3><p class="hd-par">${esc(v.par)}</p></section>` : "")
       + (v.prac ? `<section><h3>Практика</h3><p class="hd-par">${esc(v.prac)}</p></section>` : "")
       + (v.links ? `<section><h3>Связи</h3><div class="hd-fork">${v.links.map(([id, tx]) => `<button data-go="${id}" data-hover><b>${esc(tx)}</b></button>`).join("")}</div></section>` : "");
   } else if (jKind === "g" && (v.kind === "mol" || v.kind === "lan" || v.kind === "body" || v.kind === "dream")){
     name = v.name; sub = v.sub; hSel = -1;
-    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${v.scale}`;
+    $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${SCU(v.scale)}`;
     $("hdHint").textContent = v.hint;
     const pl = v.planet ? PLN.find(x => x.k === v.planet) : null;
-    h = (v.short === "Тейя" ? theiaCtl() : "") + `<p class="hd-lead">${esc(v.lead)}</p>` + (pl ? planetFacts(pl) : `<p class="mono hd-scale">${v.kind === "dream" ? "" : "Масштаб "}${esc(v.scale)}</p>`)
+    h = (v.short === "Тейя" ? theiaCtl() : "") + `<p class="hd-lead">${esc(v.lead)}</p>` + (pl ? planetFacts(pl) : `<p class="mono hd-scale">${v.kind === "dream" ? "" : "Масштаб "}${esc(SCU(v.scale))}</p>`)
       + listHTML("Наука", v.sci) + (v.short === "Тейя" ? theiaNote() : "") + listHTML("Традиции", v.trad)
       + (v.prac ? `<section><h3>Практика</h3><p class="hd-par">${esc(v.prac)}</p></section>` : "")
       + (pl ? `<p class="note">${mk("s")}<span>Голос планеты: ${esc(PLN_SND_TXT[pl.k])}. Это синтез по характеру сонификаций NASA, а не сама запись.</span></p>` : "");
   } else if (jKind === "g"){
     const r = DATA.ring[jSt]; name = r.name; sub = r.sub; hSel = -1;
     $("hdHint").textContent = JHINT.g;            // подсказка соседнего слоя (Ланиакея, Молекула) не должна залипать
-    if (JL.length > 1) $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${DATA.ring[jSt].scale}`;
+    if (JL.length > 1) $("hdEye").textContent = `Станция ${stTag} · слой ${L + 1} из ${JL.length} · ${SCU(DATA.ring[jSt].scale)}`;
     h = `<p class="hd-lead">${esc(LEDE[jSt])}</p>` + (jSt === 3 ? `<section class="hd-fork"><h3>Развилка пути</h3><button data-gb="sun" aria-pressed="${galBranch !== "bh"}" data-hover><b>Дальше по кольцу</b><span>Рукав Ориона → Солнце → Земля</span></button><button data-gb="bh" aria-pressed="${galBranch === "bh"}" data-hover><b>К центру — чёрная дыра</b><span>Стрелец A* → горизонт событий → Изнанка</span></button></section>` : "") + listHTML("Традиции", r.trad) + listHTML("Наука", r.sci) + `<section><h3>Практика</h3><p class="hd-par">${esc(r.prac)}</p></section><section><h3>Вопрос</h3><p class="quote" style="font:22px/1.3 var(--display);color:var(--brass);margin:0">${esc(r.q)}</p></section><button class="hd-open" id="hdOpen" data-hover>Таймер практики и дневник станции →</button>`;
   } else if (jKind === "a" && v.kind === "a0"){
     name = v.name; sub = v.sub; hSel = -1; h = "";
   } else if (jKind === "e" || jKind === "a"){
-    name = v.name; sub = v.sub; hSel = -1; if (jKind === "e") $("hdHint").textContent = v.bsc != null ? (v.bsc < 3 ? "Листайте — станете ещё меньше" : "Листайте — дальше, к Человеку") : JHINT.e;
-    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(v.scale)}</p>` + (v.hint ? `<p class="mono hd-try">${esc(v.hint)}</p>` : "") + (jKind === "e" && JOURNEYS.earth.fork === L ? `<section class="hd-fork"><h3>Развилка пути</h3><button data-br="litho" aria-pressed="${earthBranch === "litho"}" data-hover><b>Литосфера</b><span>Океан, кора, мантия, ядро, железо → станция «Атом»</span></button><button data-br="bio" aria-pressed="${earthBranch === "bio"}" data-hover><b>Биосфера</b><span>Древо жизни → «Человек» → «Клетка» → «Атом»</span></button></section>` : "") + (jKind === "e" && v.bsc != null ? bscPanel(v) : "") + listHTML("Наука", v.sci) + listHTML("Традиции и философия", v.trad) + `<section><h3>Параллель с человеком</h3><p class="hd-par">${esc(v.par)}</p></section>` + listHTML("Практики", v.prac, "d t")  + `<p class="note">${mk("t")}<span>${jKind === "a" ? "Суперсимметрия и великое объединение — теоретические модели; рождение пар и заряды — наблюдаемые факты. Традиции говорят о том же рубеже языком опыта." : "Традиционные и эзотерические «поля» — язык опыта и символа; физические поля измеряются приборами. На карте они показаны рядом, но различаются метками."}</span></p>`;
+    name = v.name; sub = v.sub; hSel = -1; if (jKind === "e") $("hdHint").textContent = v.bsc != null ? (v.bsc < 4 ? "Листайте — станете ещё меньше" : "Листайте — дальше, к Человеку") : JHINT.e;
+    h = `<p class="hd-lead">${esc(v.lead)}</p><p class="mono hd-scale">Масштаб ${esc(SCU(v.scale))}</p>` + (v.hint ? `<p class="mono hd-try">${esc(v.hint)}</p>` : "") + (jKind === "e" && JOURNEYS.earth.fork === L ? `<section class="hd-fork"><h3>Развилка пути</h3><button data-br="litho" aria-pressed="${earthBranch === "litho"}" data-hover><b>Литосфера</b><span>Океан, кора, мантия, ядро, железо → станция «Атом»</span></button><button data-br="bio" aria-pressed="${earthBranch === "bio"}" data-hover><b>Биосфера</b><span>Древо жизни → «Человек» → «Клетка» → «Атом»</span></button></section>` : "") + (jKind === "e" && v.bsc != null ? bscPanel(v) : "") + listHTML("Наука", v.sci) + listHTML("Традиции и философия", v.trad) + `<section><h3>Параллель с человеком</h3><p class="hd-par">${esc(v.par)}</p></section>` + listHTML("Практики", v.prac, "d t")  + `<p class="note">${mk("t")}<span>${jKind === "a" ? "Суперсимметрия и великое объединение — теоретические модели; рождение пар и заряды — наблюдаемые факты. Традиции говорят о том же рубеже языком опыта." : "Традиционные и эзотерические «поля» — язык опыта и символа; физические поля измеряются приборами. На карте они показаны рядом, но различаются метками."}</span></p>`;
   } else if (v.kind === "kosha"){
     const k = DATA.koshas[v.k]; name = k.name; sub = k.ru;
     h = `<p class="hd-lead">${esc(k.what)}</p>
@@ -299,7 +299,7 @@ function renderLevel(L){
       <p class="note">${mk("t")}<span>Серебряная и золотая нити — каналы Ида и Пингала, прямая между ними — Сушумна. Их вид и цвет здесь — художественный образ.</span></p>`;
   } else {
     name = v.name; sub = v.sub; hSel = -1;
-    h = `<p class="hd-lead">${esc(v.lead)}</p>` + (v.kind === "micro" ? `<p class="mono hd-scale">Масштаб ${esc(v.scale)}</p>` : "") + (v.hint ? `<p class="mono hd-try">${esc(coarse ? (v.hintT || v.hint) : v.hint)}</p>` : "") + listHTML("Наука", v.sci) + listHTML("Традиции", v.trad) + listHTML("Практики", v.prac, "d t") + listHTML("Упражнения", v.ex, "d t") + `<p class="note">${mk("h")}<span>${PHYS_NOTE}</span></p>`;
+    h = `<p class="hd-lead">${esc(v.lead)}</p>` + (v.kind === "micro" ? `<p class="mono hd-scale">Масштаб ${esc(SCU(v.scale))}</p>` : "") + (v.hint ? `<p class="mono hd-try">${esc(coarse ? (v.hintT || v.hint) : v.hint)}</p>` : "") + listHTML("Наука", v.sci) + listHTML("Традиции", v.trad) + listHTML("Практики", v.prac, "d t") + listHTML("Упражнения", v.ex, "d t") + `<p class="note">${mk("h")}<span>${PHYS_NOTE}</span></p>`;
   }
   // ответвление «Сон и сознание» — с тонких тел и центров
   if (jKind === "h" && L <= 4) h += `<section><h3>Ответвление</h3><div class="hd-fork"><button data-go="dream" data-hover><b>Сон и изменённые состояния</b><span>Засыпание · сновидения · осознанный сон · глубокий сон и турия</span></button></div></section>`;
@@ -378,7 +378,7 @@ function renderLevel(L){
   hdBody.querySelectorAll("button[data-strata]").forEach(bt => bt.onclick = () => RT.go({ t:"bio" }));
   if (typeof BSC !== "undefined"){
     hdBody.querySelectorAll("button[data-bsctree]").forEach(bt => bt.onclick = () => BSC.setTol(!BSC.tol));
-    hdBody.querySelectorAll("button[data-bscgo]").forEach(bt => bt.onclick = () => bt.dataset.bscgo === "strata" ? BSC.goStrata() : BSC.goHuman());
+    hdBody.querySelectorAll("button[data-bscgo]").forEach(bt => bt.onclick = () => bt.dataset.bscgo === "strata" ? BSC.goStrata() : bt.dataset.bscgo === "cell" ? RT.go({ t:"j", id:"human", d:12 }) : BSC.goHuman());
     hdBody.querySelectorAll("button[data-bscm]").forEach(bt => bt.onclick = () => bscMech(bt.dataset.bscm));
     BSC.setTol(BSC.tol); BSC.co2();
   }
@@ -402,18 +402,21 @@ $("hdDown").onclick = () => { if (solarOn() && SOLAR.sel >= 0) solarSelect(-1); 
 
 // слой «Биосфера» в фотореализме (bsc.js): дыхание леса, Древо жизни на кроне, развилка у корней
 const BSC_BRANCH = `<section class="hd-fork"><h3>Ответвление</h3><button data-tree="1" data-hover><b>Древо жизни</b><span>4 млрд лет родства: от LUCA через растения, грибы и животных — к человеку</span></button><button data-biob="1" data-hover><b>Биосфера — учебник жизни</b><span>Пласты камня: 20 эпох и больше 140 существ, механизмы эволюции, основы биологии и биомы Земли</span></button></section>`;
-function bscMech(x){ const [k, id] = x.split(":"), d = Math.round(Math.max(7, Math.min(10, depth))); closeHuman(); openBio(undefined, () => BIO.mechAt(id, k, { t:"bsc", d })); }
+function bscMech(x){ const [k, id] = x.split(":"), d = Math.round(Math.max(7, Math.min(11, depth))); closeHuman(); openBio(undefined, () => BIO.mechAt(id, k, { t:"bsc", d })); }
 function bscPanel(v){
   let h = "";
   if (v.bsc === 0) h += `<section class="bsc-co2" id="bscCO2"><h3>Дыхание леса · сейчас</h3><div class="bsc-co2-bars"><span class="mono">фотосинтез</span><i><b class="bsc-co2-p"></b></i><span class="mono">дыхание</span><i><b class="bsc-co2-r"></b></i></div><p class="hd-par bsc-co2-t"></p><p class="mono hd-try">Нажмите «Ночь» — дыхание изменится</p></section>`
     + `<section class="hd-fork"><h3>Знание поверх материи</h3><button data-bsctree="1" aria-pressed="false" data-hover><b>Показать Древо жизни на кроне</b><span>Золотая схема родства на ветвях: бактерии, археи, эукариоты → растения, грибы, животные → человек (упрощено ◐)</span></button></section>`;
   if (v.bioFork) h += `<section class="hd-fork"><h3>Развилка пути</h3><button data-bscgo="strata" data-hover><b>Вниз в прошлое</b><span>Почва темнеет до камня, зажигается фонарь геолога — и 20 пластов: 4,5 млрд лет истории жизни</span></button><button data-bscgo="human" data-hover><b>Хлорофилл → гем — к Человеку</b><span>Магний меняется на железо: молекула света становится молекулой крови. Дальше — станция «Человек»</span></button></section>`;
-  const HERE = [["mech:sex", "mech:symb", "basics:photo", "basics:cell"], ["mech:moth", "mech:coev", "mech:drift"], ["basics:pyr", "basics:cycle"], ["basics:cycle"]][v.bsc] || [];
+  const HERE = [["mech:sex", "mech:symb", "basics:photo", "basics:cell"], ["mech:moth", "mech:coev", "mech:drift"], ["basics:pyr", "basics:cycle"], ["basics:cycle"], ["mech:symb"]][v.bsc] || [];
   if (HERE.length) h += `<section class="hd-fork"><h3>⚙ Опыты здесь · журнал натуралиста</h3>${HERE.map(x => { const [k, id] = x.split(":"), M = (k === "basics" ? BIO_BASICS : BIO_MECH).find(m => m.id === id);
     return M ? `<button data-bscm="${x}" data-hover><b>${esc(M.nm)}</b><span>${esc(M.sub)}</span></button>` : ""; }).join("")}</section>`;
+  if (v.cellFork) h += `<section class="hd-fork"><h3>Тот же размер — внутри вас</h3><button data-bscgo="cell" data-hover><b>Войти в клетку человека</b><span>Митохондрии, потомки бактерий: масштаб почти не меняется, меняется мир вокруг</span></button></section>`;
   if (v.bsc === 0 || v.bioFork) h += BSC_BRANCH;
   return h;
 }
+// v233: заглавными буквами «µm» по-английски читается как «MM» — пишем словом
+function SCU(s){ return SITE_LANG === "en" && s ? s.replace(/(^|[^\d.,])1 µm/g, (m, a) => a + "1 micron").replace(/µm/g, "microns") : s; }
 function setBranch(b, L){ earthBranch = b; if (jKind === "e"){ JL = JOURNEYS.earth.levels(); DMAX = JL.length; drawDepth(); renderLevel(L ?? Math.max(0, Math.round(depth))); depthMark(); } }
 const JHINT = { h:"Листайте над фигурой — глубже", e:"Листайте над планетой — глубже", a:"Листайте или коснитесь света — глубже", g:"Листайте — вглубь, к следующей станции" };
 function setJourney(id){

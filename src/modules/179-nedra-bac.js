@@ -1,0 +1,28 @@
+/* ---------- v233: живые бактерии слоя «Бактерии» ----------
+   Палочки плывут и кувыркаются: прямой бег в секунду-две, рывок в случайную сторону, снова бег — так бактерия и ищет пищу ●.
+   Жгутики за телом свиты в общий пучок и вращаются; на кувырке пучок рассыпается. Скорости и обороты замедлены, чтобы их увидел глаз ○. */
+const NDBAC = st => {
+  const N = st.LOW ? 5 : 9, scene = new THREE.Scene(), P = [], X = [], I = [], add = (p, x) => { P.push(...p); X.push(...x); return P.length/3 - 1; };
+  // тело: полукруглые концы; X = [вид, t, угол, номер жгутика]
+  { const R = 20, S = 18; for (let i = 0; i <= R; i++) for (let j = 0; j <= S; j++) add([0, 0, 0], [0, i/R, j/S*TAU, 0]); for (let i = 0; i < R; i++) for (let j = 0; j < S; j++){ const a = i*(S + 1) + j, b = a + S + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } }
+  for (let k = 0; k < 4; k++){ const R = 72, S = 5, b0 = P.length/3; for (let i = 0; i <= R; i++) for (let j = 0; j <= S; j++) add([0, 0, 0], [1, i/R, j/S*TAU, k]); for (let i = 0; i < R; i++) for (let j = 0; j < S; j++){ const a = b0 + i*(S + 1) + j, b = a + S + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute("aK", new THREE.BufferAttribute(new Float32Array(X), 4)); g.setIndex(I); g.instanceCount = N; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  const mk = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N*k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }, aP = mk("aP", 4), aD = mk("aD", 4), aE = mk("aE", 4);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms:{ uT:U.time, uHk:st.u.uHk, uLk:st.u.uLk, uPtr:st.u.uPtr, uRes:st.u.uRes }, side:THREE.DoubleSide, blending:THREE.NoBlending,
+    vertexShader:`attribute vec4 aK, aP, aD, aE; uniform float uT; varying vec3 vN, vW; varying vec4 vC; varying float vF, vH, vZ; float fb(vec2 q){ return sin(q.x*7.0 + sin(q.y*3.0 + aE.w*9.0)*1.6)*0.5 + sin(q.y*13.0 + q.x*4.0 + aE.w*5.0)*0.35; }
+      void main(){ vec3 d = aD.xyz, u = normalize(cross(d, abs(d.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0))), v = cross(d, u); float ro = aE.x, t = aK.y; vec3 p, n; vF = aK.x; vH = aE.w; vZ = t;
+        if (aK.x < 0.5){ float L = 1.25, r0 = 0.34, th = t*3.14159, z = -cos(th), q = sin(th); float zz = sign(z)*(1.0 - pow(1.0 - abs(z), 1.0))*L, rr = r0*pow(q, 0.42)*(1.0 - 0.46*aE.z*exp(-zz*zz*14.0)); float a = aK.z + ro*0.5; vec3 e = u*cos(a) + v*sin(a); rr *= 1.0 + 0.045*fb(vec2(aK.z, zz*2.0)); p = d*zz + e*rr; n = normalize(e*(0.35 + q) + d*z*(1.0 - q*0.75)); }
+        else { float w = min(1.0, t*5.0), tm = aD.w, k = aK.w, a = t*19.5 - ro + k*0.30*(1.0 + tm*4.0), sp = tm*t*(1.6 + k*0.4), am = 0.23*w; vec3 dv = u*cos(k*1.57 + 0.4) + v*sin(k*1.57 + 0.4), c = -d*(1.12 + t*6.2*(1.0 - 0.35*tm)) + (u*cos(a) + v*sin(a))*am + dv*sp + u*0.35*sin(t*2.2 + uT*0.8 + aE.w*6.0)*t; vec3 e = u*cos(aK.z) + v*sin(aK.z); p = c + e*0.034*(1.0 - 0.45*t); n = e; }
+        vec4 w4 = vec4(aP.xyz + p*aP.w, 1.0); vW = w4.xyz; vN = n; vC = projectionMatrix*viewMatrix*w4; gl_Position = vC; }`,
+    fragmentShader:`uniform float uHk, uLk; uniform vec2 uPtr, uRes; varying vec3 vN, vW; varying vec4 vC; varying float vF, vH, vZ;
+      void main(){ vec3 V = normalize(cameraPosition - vW), n = normalize(vN); if (dot(n, V) < 0.0) n = -n; vec3 S = normalize(vec3(0.34, 1.0, 0.52)), H = normalize(S + V); float df = max(0.0, dot(n, S)), wr = max(0.0, dot(n, S)*0.6 + 0.4), bk = pow(max(0.0, dot(-V, S)), 3.0), fr = pow(1.0 - max(0.0, dot(n, V)), 2.4), up = 0.5 + 0.5*n.z;
+        vec3 a = mix(vec3(0.10, 0.36, 0.31), vec3(0.34, 0.54, 0.38), fract(vH*7.3)), b = mix(vec3(0.62, 0.17, 0.075), vec3(0.86, 0.36, 0.14), fract(vH*5.1)); vec3 c = vH < 0.6 ? a : b; if (vF > 0.5) c = vec3(0.70, 0.82, 0.66);
+        vec3 h = c*vec3(1.0, 0.80, 0.52)*(0.55*df + 0.42*wr*wr + 0.85*bk*(0.35 + 0.65*fr)) + vec3(1.0, 0.82, 0.56)*(pow(max(0.0, dot(n, H)), 60.0)*0.55 + fr*0.10); vec3 l = c*vec3(0.50, 0.78, 1.0)*(0.05 + 0.24*up) + vec3(0.36, 0.70, 1.0)*fr*0.05; if (vF > 0.5){ h *= 0.75; l *= 0.9; }
+        vec2 q = (vC.xy/vC.w*0.5 + 0.5 - uPtr)*vec2(uRes.x/uRes.y, 1.0); float s = exp(-dot(q, q)*5.0), D = length(cameraPosition - vW), f = 1.0 - exp(-max(0.0, D - 8.0)*0.020); vec3 o = h*uHk + l*uLk*(0.55 + 1.2*s); o = mix(o, vec3(0.055, 0.085, 0.10), f); gl_FragColor = vec4(o, 1.0); }` })); m.frustumCulled = false; scene.add(m);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random, dir = () => V3(R()*2 - 1, R()*1.4 - .7, R()*.7 - .35).normalize(), L = [], q = V3(), C = V3(3, 21, 7.6), home = V3();
+  for (let i = 0; i < N; i++) L.push({ p:V3(-9 + 24*R(), 13 + 17*R(), 5.4 + 6*R()), d:dir(), to:dir(), t:R()*3, tm:0, ro:R()*6, h:(i*.381 + .1) % 1, s:.85 + .3*R(), dv:i % 4 === 1 ? 1 : 0, v:3.0 + 2.0*R() });
+  return { scene, step(dt){ dt = Math.min(dt, .05)*(reduce ? .15 : 1); L.forEach((o, i) => {
+      if ((o.t -= dt) < 0){ o.t = 1.3 + 2.6*R(); o.tm = 1; o.to.copy(dir()); home.copy(C).sub(o.p); const far = Math.hypot(home.x/13, home.y/11, home.z/3.6); if (far > .8) o.to.lerp(home.normalize(), Math.min(.92, far*.6)).normalize(); }
+      o.tm = Math.max(0, o.tm - dt/.55); const run = 1 - o.tm; o.d.lerp(o.to, 1 - Math.exp(-dt*(o.tm > 0 ? 6 : .6))).normalize(); if (o.p.z < 4.6) o.to.z = Math.abs(o.to.z) + .2, o.to.normalize(); o.p.addScaledVector(o.d, o.v*run*run*dt); o.ro += dt*(5 + 9*run);
+      aP.setXYZW(i, o.p.x, o.p.y, o.p.z, o.s); aD.setXYZW(i, o.d.x, o.d.y, o.d.z, o.tm*o.tm*(3 - 2*o.tm)); aE.setXYZW(i, o.ro, 0, o.dv, o.h); }); aP.needsUpdate = aD.needsUpdate = aE.needsUpdate = true; } };
+};
