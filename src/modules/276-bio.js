@@ -1637,6 +1637,7 @@ void main(){
     const D = o.d, w0 = sm(6.3, 6.56, D)*(1 - sm(6.72, 6.90, D)), w1 = sm(7.14, 7.30, D)*(1 - sm(7.70, 7.87, D)), w2 = sm(8.13, 8.28, D)*(1 - sm(8.42, 8.66, D));
     base = tree ? sm(6.3, 6.6, D)*(1 - sm(8.42, 8.66, D)) : Math.max(w0, w1, w2); aim = o.on ? dive && !dive.closing ? 1 : base : 0; if (dive && !dive.closing) darkAim = 0;
     const lf = [.70, .105], br = [.555, .415]; let zt = [.46, .676]; if (tree) zq = sm(8.04, 8.66, D); else if (D < 7){ zq = sm(6.6, 6.92, D); zt = lf; } else if (D < 7.5){ zq = 1 - sm(7.08, 7.44, D); zt = lf; } else if (D < 8){ zq = sm(7.52, 7.90, D); zt = br; } else if (D < 8.3){ zq = 1 - sm(8.06, 8.30, D); zt = br; } else zq = sm(8.30, 8.66, D); if (pk) zq = 0;
+    if (!tree && D > 6.6 && D < 8.4 && NEDRA.S.a < .5 && o.on && !(dive && !dive.closing)){ aim = 1; if (D > 6.9 && D < 7.14 || D > 7.87 && D < 8.13) zq = 0; }      // мир ещё грузится — подождать можно, глядя на дерево
     { const s = NEDRA.S.uv ? 1 : 0; if (!tree && s !== sunN){ sunN = s; sunAim = s; sunEl && (sunEl.querySelector("input").value = s*100); co2(); } }
     if (!o.on && !holdBlack && A < .002 && !dive){ if (cv && cv.style.display !== "none"){ cv.style.display = "none"; ov.style.display = "none"; sunEl.classList.remove("on"); lab.classList.remove("on"); } A = 0; return; }
     if (o.on && o.d > 5.4) preload();
