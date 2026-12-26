@@ -520,7 +520,7 @@ function loop(now){
   { const mb = $("moonBtn"), on = humanOpen && jKind === "e" && dPos < 6.3 && !tr && !zm && !menuOpen && hE > .5;
     if (on !== mb.classList.contains("on")){ mb.classList.toggle("on", on); mb.tabIndex = on ? 0 : -1; } }
   { const eb = EARTH.boundary(dPos, earthBranch === "bio"), el = $("eBound"); if (eb.o > .01 && el.dataset.t !== eb.text){ el.dataset.t = eb.text; el.textContent = eb.text; } el.style.opacity = String(jKind === "e" && humanOpen && !(typeof BSC !== "undefined" && BSC.active) ? eb.o : 0); }
-  NEDUI.update(dPos, humanOpen && jKind === "e" && earthBranch !== "bio" && !tr && !zm && !menuOpen && hE > .6);
+  NEDUI.update(dPos, humanOpen && jKind === "e" && !tr && !zm && !menuOpen && hE > .6 && !(typeof BSC !== "undefined" && BSC.diving), earthBranch === "bio");
   scene.visible = Mv < .995;
   const bscOn = humanOpen && jKind === "e" && earthBranch === "bio" && !tr && !zm;
   if (typeof BSC !== "undefined") BSC.update({ on: bscOn, d: dPos, dt, mx, my, portrait });

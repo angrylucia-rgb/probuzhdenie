@@ -1406,7 +1406,7 @@ const BSC = (() => {
   let rect = [0, 0, 1, 1], free = [0, 0, 1, 1], W = 1, H = 1, DPR = 1, lv = 0;
   let dive = null, tolOn = false, tolA = 0;
   let ov, sunEl, lab, dv, spc, spB = null, hb = null;
-  let fromRoots = false, riseWait = false;
+  let fromRoots = false, riseWait = false, pk = false, zq = 0, tree = false, base = 0, sunN = 0;      // pk — снимок под микроскопом поверх объёмных слоёв; zq — «уменьшение» к подстилке (v232)
   const cb = { toStrata: () => { closeHuman(); openBio("now"); fromRoots = true; }, toHuman: () => { depthT = DMAX; lastDepthInput = performance.now(); } };
   const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
   const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -1424,7 +1424,7 @@ vec2 warp(vec2 uv){ vec4 m = texture2D(uM, clamp(uv, vec2(.001), vec2(.999)));
   uv.x += m.b*sin(uT*.07 + uv.y*3.)*.006;
   return uv; }
 vec3 dsamp(sampler2D t, vec2 q, float mol){ vec4 c = texture2D(t, clamp(q, vec2(.0), vec2(1.)));
-  float inb = step(0., q.x)*step(q.x, 1.)*step(0., q.y)*step(q.y, 1.);
+  float inb = smoothstep(0., .07, q.x)*smoothstep(1., .93, q.x)*step(0., q.y)*step(q.y, 1.);
   vec3 bg = vec3(.024, .027, .04)*(1.3 - .6*length(q - .5));
   return mol > .5 ? mix(bg, c.rgb, c.a*inb) : mix(bg, c.rgb, inb); }
 void main(){
@@ -1436,7 +1436,7 @@ void main(){
   c += day*vec3(1., .96, .85)*ray*ray*.07*smoothstep(.04, .14, uv.y)*(1. - smoothstep(.36, .62, uv.y))*(1. - texture2D(uM, clamp(uv, .001, .999)).b);
   float edge = smoothstep(-.06, .05, uv0.x)*smoothstep(1.06, .95, uv0.x);   // v171: мягче край
   c *= .06 + .94*edge;
-  c *= 1. - .5*(1. - smoothstep(0., 130.*uRes.y/900., px.y));
+  c *= 1. - .74*(1. - smoothstep(20.*uRes.y/900., 185.*uRes.y/900., px.y));
   c *= 1. - .55*smoothstep(.90, 1., uv0.y);
   if (uLens.z > 0.){
     vec2 q = (px - uLens.xy)/uLens.z; float r = length(q);
@@ -1502,7 +1502,7 @@ void main(){
     mob = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
     const sfx = mob ? "_m" : "";
     const b0 = blank(); ["d", "s", "n", "m", "l", "a", "b"].forEach(k => T[k] = mkTex(b0, false));
-    Promise.all([load(BASE + "master" + sfx + ".webp"), load(BASE + "maps.webp")]).then(([d, m]) => { T.d = mkTex(d, false); T.s = T.d; T.n = T.d; T.m = mkTex(m, false); loaded = 1; if (riseWait){ riseWait = false; A = 1; dark = 1; darkAim = 0; }
+    Promise.all([load(BASE + "master" + sfx + ".webp"), load(BASE + "maps.webp")]).then(([d, m]) => { T.d = mkTex(d, false); T.s = T.d; T.n = T.d; T.m = mkTex(m, false); loaded = 1; if (riseWait){ riseWait = false; A = 1; dark = 1; darkAim = 1; }
       return Promise.all([load(BASE + "sunset" + sfx + ".webp"), load(BASE + "night" + sfx + ".webp")]); })
       .then(([s, n]) => { T.s = mkTex(s, false); T.n = mkTex(n, false); loaded = 2; sunEl.classList.add("ok"); })
       .catch(e => console.warn("[bsc] load", e));
@@ -1542,7 +1542,7 @@ void main(){
     cv.addEventListener("pointerleave", () => { over = false; });
     cv.addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; over = e.pointerType !== "touch"; });
     cv.addEventListener("click", e => { if (dive){ if (!dive.closing && dive.t >= 1) step(1); return; } px = e.clientX; py = e.clientY;
-      const tch = e.pointerType === "touch" || mob, b = beingAt(px, py, tch ? 22 : 4); if (b){ openSp(b); return; } if (spB){ closeSp(); return; }
+      if (!tree) return; const tch = e.pointerType === "touch" || mob, b = beingAt(px, py, tch ? 22 : 4); if (b){ openSp(b); return; } if (spB){ closeSp(); return; }
       const h = hitAt(px, py, tch ? 46 : 0); if (h) act(h, true); });
     addEventListener("wheel", e => { if (!dive || dive.closing) return; e.preventDefault(); e.stopImmediatePropagation(); const t = performance.now(); if (t - (dive.wl || 0) < 650) return; dive.wl = t; step(e.deltaY > 0 ? 1 : -1); }, { capture:true, passive:false });
     addEventListener("keydown", e => { if (dive && e.key === "Escape"){ e.stopImmediatePropagation(); closeDive(); } else if (spB && e.key === "Escape"){ e.stopImmediatePropagation(); closeSp(); } }, true);
@@ -1612,25 +1612,32 @@ void main(){
   }
   function goStrata(){
     if (holdBlack) return;
-    darkAim = 1; holdBlack = performance.now() + 2600;
+    if (A < .2) dark = 1; darkAim = 1; holdBlack = performance.now() + 2600;
     setTimeout(() => { if (cb.toStrata) cb.toStrata(); }, 1150);
   }
+  // снимок под микроскопом: открывается прямо из объёмного слоя, без картины дерева под ним
+  function peek(id, i){ const h = HOT.find(x => x.id === id); preload(); if (failed || !h) return; pk = base < .5; if (pk) over = false; openDive(h, i || 0); }
   function goHuman(){
-    const h = HOT[0]; openDive(h, h.chain.length - 1);
+    const h = HOT[0]; peek(h.id, h.chain.length - 1);
     setTimeout(() => { if (dive && dive.h === h){ dive.molB = true; fill(); } }, 900);
     setTimeout(() => { closeDive(); if (cb.toHuman) cb.toHuman(); }, 4200);
   }
-  function setTol(on){ tolOn = on; if (ov) ov.classList.toggle("tol", on); document.querySelectorAll("[data-bsctree]").forEach(b => { b.setAttribute("aria-pressed", String(on)); b.querySelector("b").textContent = on ? "Скрыть Древо жизни" : "Показать Древо жизни на кроне"; }); }
+  function setTol(on){ tolOn = on; if (on && !NEDRA.S.tree && humanOpen && earthBranch === "bio") NEDRA.S.tree = 1; if (ov) ov.classList.toggle("tol", on); document.querySelectorAll("[data-bsctree]").forEach(b => { b.setAttribute("aria-pressed", String(on)); b.querySelector("b").textContent = on ? "Скрыть Древо жизни" : "Показать Древо жизни на кроне"; }); }
   // ---- кадр ----
   function vcAt(d, hf, hi){
-    const top = .5*hf/hi, bot = 1 - .5*hf/hi, K = [[7, top], [8, .45], [9, .70], [10, bot]];
-    if (d <= 7) return top; if (d >= 10) return bot;
-    for (let i = 0; i < 3; i++){ const [a, va] = K[i], [b, vb] = K[i + 1]; if (d <= b){ const t = sm(0, 1, (d - a)/(b - a)); return Math.min(bot, Math.max(top, va + (vb - va)*t)); } }
+    const top = .5*hf/hi, bot = 1 - .5*hf/hi, K = [[7, top], [8, .45], [8.4, .676]];
+    if (d <= 7) return top; if (d >= 8.4) return .676;
+    for (let i = 0; i < 2; i++){ const [a, va] = K[i], [b, vb] = K[i + 1]; if (d <= b){ const t = sm(0, 1, (d - a)/(b - a)); return Math.min(bot, Math.max(top, va + (vb - va)*t)); } }
     return bot;
   }
   function update(o){
     const now = performance.now();
-    aim = o.on ? sm(6.3, 6.95, o.d) : 0;
+    if (!o.on || o.d < 6.5 || o.d > 8.5) NEDRA.S.tree = 0; tree = !!NEDRA.S.tree;
+    // v232: сейба видна между мирами — на входе, по пути к стволу и к подстилке; остановиться на ней можно кнопкой «Увидеть всё дерево»
+    const D = o.d, w0 = sm(6.3, 6.56, D)*(1 - sm(6.72, 6.90, D)), w1 = sm(7.14, 7.30, D)*(1 - sm(7.70, 7.87, D)), w2 = sm(8.13, 8.28, D)*(1 - sm(8.42, 8.66, D));
+    base = tree ? sm(6.3, 6.6, D)*(1 - sm(8.42, 8.66, D)) : Math.max(w0, w1, w2); aim = o.on ? dive && !dive.closing ? 1 : base : 0; if (dive && !dive.closing) darkAim = 0;
+    const lf = [.70, .105], br = [.555, .415]; let zt = [.46, .676]; if (tree) zq = sm(8.04, 8.66, D); else if (D < 7){ zq = sm(6.6, 6.92, D); zt = lf; } else if (D < 7.5){ zq = 1 - sm(7.08, 7.44, D); zt = lf; } else if (D < 8){ zq = sm(7.52, 7.90, D); zt = br; } else if (D < 8.3){ zq = 1 - sm(8.06, 8.30, D); zt = br; } else zq = sm(8.30, 8.66, D); if (pk) zq = 0;
+    { const s = NEDRA.S.uv ? 1 : 0; if (!tree && s !== sunN){ sunN = s; sunAim = s; sunEl && (sunEl.querySelector("input").value = s*100); co2(); } }
     if (!o.on && !holdBlack && A < .002 && !dive){ if (cv && cv.style.display !== "none"){ cv.style.display = "none"; ov.style.display = "none"; sunEl.classList.remove("on"); lab.classList.remove("on"); } A = 0; return; }
     if (o.on && o.d > 5.4) preload();
     if (!built || failed) return;
@@ -1639,8 +1646,8 @@ void main(){
     A += ((holdBlack ? 1 : aim) - A)*Math.min(1, dt*(aim > A ? 3.2 : 5));
     if (!loaded) A = Math.min(A, .001);
     if (cv.style.display !== "block"){ cv.style.display = "block"; ov.style.display = "block"; }
-    cv.style.opacity = A.toFixed(3); ov.style.opacity = (A*(dive ? 0 : 1)).toFixed(3);
-    sunEl.classList.toggle("on", A > .6 && loaded > 1 && !dive && o.d > 6.8 && o.d < 9.6);
+    cv.style.opacity = A.toFixed(3); cv.classList.toggle("th", !tree && !dive); ov.style.opacity = (A*(dive ? 0 : 1)*(tree ? 1 - sm(.0, .12, zq) : 0)).toFixed(3); ov.style.visibility = !tree || zq > .12 || pk ? "hidden" : ""; if (A < .01 && !holdBlack && darkAim){ darkAim = 0; dark = 0; }
+    sunEl.classList.toggle("on", tree && A > .6 && loaded > 1 && !dive && o.d > 6.8 && o.d < 8.3);
     W = innerWidth; H = innerHeight; mob = o.portrait || W <= 760;
     DPR = Math.min(1.5, devicePixelRatio || 1);
     const cw = Math.round(W*DPR), ch = Math.round(H*DPR); if (cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
@@ -1649,20 +1656,21 @@ void main(){
     let x0, Wi, xc, yc, hf;
     if (!mob){ const pw = Math.min(640, W*.5); free = [pw, 0, W - pw, H]; xc = pw + (W - pw)/2; Wi = Math.max((W - pw)*1.3, (xc - .55*pw)/.515); yc = H/2; hf = H; }
     else { const y1 = SHEET.on ? Math.min(SHEET.y, H*.72) : H*.42; free = [0, 0, W, y1]; xc = W/2; Wi = Math.max(W*1.12, y1*1.0); yc = y1/2; hf = y1; }
-    const Hi = Wi*AR, vc = vcAt(o.d, hf, Hi);
+    const vb = vcAt(o.d, hf, Wi*AR), cu = .515 + (zt[0] - .515)*zq; Wi *= Math.exp(2.1*zq*zq);
+    const Hi = Wi*AR, vc = vb + (zt[1] - vb)*zq;
     vcS = vcS < 0 ? vc : vcS + (vc - vcS)*Math.min(1, dt*6);
     const pxn = o.mx/W - .5, pyn = o.my/H - .5;
-    x0 = xc - .515*Wi - (mob ? 0 : pxn*18); const y0 = yc - vcS*Hi - (mob ? 0 : pyn*10);
+    x0 = xc - cu*Wi - (mob ? 0 : pxn*18); const y0 = yc - vcS*Hi - (mob ? 0 : pyn*10);
     rect = [x0, y0, Wi, Hi];
-    ov.style.width = Wi + "px"; ov.style.height = Hi + "px"; ov.style.transform = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px)`; ov.style.setProperty("--px", (1000/Wi).toFixed(4));
+    if (tree && zq <= .12){ ov.style.width = Wi + "px"; ov.style.height = Hi + "px"; ov.style.transform = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px)`; } ov.style.setProperty("--px", (1000/Wi).toFixed(4));
     tolA += ((tolOn && !dive ? 1 : 0) - tolA)*Math.min(1, dt*3);
     sun += (sunAim - sun)*Math.min(1, dt*2.2);
     spd *= Math.exp(-dt*1.6); sway = .35 + spd*1.8;
     dark += (darkAim - dark)*Math.min(1, dt*2.6);
     // лупа
     // над обитателем лупа гаснет: рисунок поверх картины, увеличивать под ним нечего
-    hb = over && !mob && !dive && A > .5 && px > free[0] && now - lastMove < 6000 ? beingAt(px, py, 4) : null;
-    const lensOn = over && !mob && !dive && !hb && A > .5 && px > free[0] && now - lastMove < 6000;
+    hb = tree && over && !mob && !dive && A > .5 && px > free[0] && now - lastMove < 6000 ? beingAt(px, py, 4) : null;
+    const lensOn = tree && over && !mob && !dive && !hb && A > .5 && px > free[0] && now - lastMove < 6000;
     lensA += ((lensOn ? 1 : 0) - lensA)*Math.min(1, dt*8);
     document.body.classList.toggle("bsc-lens", lensA > .3);
     const h = lensOn && !hb ? hitAt(px, py, 30) : null;
@@ -1677,7 +1685,7 @@ void main(){
       lab.style.transform = `translate(${px.toFixed(0)}px,${(py + (hb ? 26 : 104)).toFixed(0)}px)`;
     } else lab.classList.remove("on");
     if (!ov._hs) ov._hs = [...ov.querySelectorAll(".bsc-hs")].map(c => [c, HOT.find(h => h.id === c.dataset.h)]);
-    ov._hs.forEach(([c, h]) => { const sy = rect[1] + h.v*rect[3], sx = rect[0] + h.u*rect[2], vis = sy > free[1] + 20 && sy < free[1] + free[3] - 20 && sx > free[0] + 10 && Math.abs(h.lv - lv) < 1.3 && !tolA;
+    ov._hs.forEach(([c, h]) => { const sy = rect[1] + h.v*rect[3], sx = rect[0] + h.u*rect[2], vis = sy > free[1] + 20 && sy < free[1] + free[3] - 20 && sx > free[0] + 10 && Math.abs(h.lv - lv) < 1.3 && !tolA && tree;
       c.classList.toggle("hot", !!hot && h === hot); c.classList.toggle("off", !vis); });
     ov.style.setProperty("--tol", tolA.toFixed(3));
     // обитатели: подсветка под курсором, ночью темнеют вместе с картиной; карточка закрывается при уходе со слоя
@@ -1689,13 +1697,13 @@ void main(){
     // нырок
     let dz = [1, 1], dmix = 0, dA = null, dB = null, molA = 0, molB = 0, dr = 0, dcx = 0, dcy = 0, dsz = 1;
     if (dive){
-      dive.o += (dive.oa - dive.o)*Math.min(1, dt*(dive.oa ? 3.4 : 4.5));
-      if (dive.closing && dive.o < .01){ dive = null; }
+      if (pk) dive.o = 1; else dive.o += (dive.oa - dive.o)*Math.min(1, dt*(dive.oa ? 3.4 : 4.5));
+      if (dive.closing && (pk ? A < .02 : dive.o < .01)){ dive = null; pk = false; }
       else {
         dive.t = Math.min(1, dive.t + dt/1.15);
         const it = dive.h.chain[dive.i], pv = dive.h.chain[dive.prev];
         dcx = free[0] + free[2]/2; dcy = free[1] + free[3]/2;
-        const big = Math.hypot(free[2], free[3])*.56, e = sm(0, 1, dive.o);
+        const big = pk ? Math.hypot(W, H)*1.1 : Math.hypot(free[2], free[3])*.56, e = sm(0, 1, dive.o);
         const cx = dive.cx + (dcx - dive.cx)*e, cy = dive.cy + (dcy - dive.cy)*e; dcx = cx; dcy = cy;
         const r0 = dive.closing ? 0 : 90; dr = r0 + (big - r0)*e; dsz = Math.max(free[2], free[3])*.92;
         const q = sm(0, 1, dive.t), z = 5.5;
@@ -1731,14 +1739,14 @@ void main(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   return {
-    update, preload, cb, goStrata, goHuman, setTol, co2,
+    update, preload, cb, goStrata, goHuman, peek, setTol, co2,
     get tol(){ return tolOn; },
     covers(){ return A > .995 && !failed; },
     get fromRoots(){ return fromRoots; }, set fromRoots(v){ fromRoots = !!v; },
     // подъём из пластов к корням: из темноты, обратным ходом спуска
-    rise(){ fromRoots = false; preload(); if (failed) return false; if (loaded){ A = 1; dark = 1; darkAim = 0; } else riseWait = true; vcS = -1; return true; },
-    get active(){ return A > .02; },
-    dbg: { sun: v => { sunAim = v; }, dive: (id, i) => { const h = HOT.find(x => x.id === id); if (h) openDive(h, i || 0); }, step, at: (x, y) => { px = x; py = y; over = true; lastMove = performance.now(); }, st: () => ({ A, loaded, lv, hot: hot && hot.id, dive: dive && { i: dive.i, t: dive.t, o: dive.o }, rect }) }
+    rise(){ fromRoots = false; preload(); if (failed) return false; if (loaded){ A = 1; dark = 1; darkAim = 1; } else riseWait = true; vcS = -1; return true; },
+    get active(){ return A > .02; }, get diving(){ return !!dive; },
+    dbg: { sun: v => { sunAim = v; }, dive: (id, i) => { const h = HOT.find(x => x.id === id); if (h) peek(id, i || 0); }, step, at: (x, y) => { px = x; py = y; over = true; lastMove = performance.now(); }, st: () => ({ A, loaded, lv, hot: hot && hot.id, dive: dive && { i: dive.i, t: dive.t, o: dive.o }, rect }) }
   };
 })();
 

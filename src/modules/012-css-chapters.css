@@ -297,3 +297,6 @@ body.calm-on :is(.ndg,.nd-act,.nd-cap),body.bare :is(.nd-act,.nd-cap),.nv-on :is
 .nd-act.say p{visibility:hidden}.nd-act .btn[hidden]{display:none}
 @media (min-width:761px) and (max-width:1240px){.nd-cap{left:auto;right:var(--pad);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 236px);max-width:320px}.nd-cap p{font-size:15px}}
 @media (min-width:761px) and (max-width:1240px) and (max-height:720px){.nd-cap{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px);right:calc(var(--pad) + 204px);max-width:min(268px,calc(100vw - 820px));min-width:176px;padding:8px 11px}.nd-cap p{font-size:14px}}
+/* v232: ростомер; время суток на кроне — под ним */
+.ndr .nd-rd dd{font-size:13px}.ndr .nd-rd .nd-k dd{font-size:17px}
+@media (max-width:760px){.ndr .nd-rd div:nth-child(4)::before{content:none}.ndr .nd-rd div:nth-child(4){display:none}.ndr .nd-rd div:nth-child(2){display:flex}.ndr .nd-rd div:nth-child(2)::before{content:"меньше в";font-size:12px;color:#cfc7b5}.ndr .nd-rd div:nth-child(3){display:none}}

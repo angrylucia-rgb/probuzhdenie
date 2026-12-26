@@ -486,6 +486,16 @@ test('nedra-all', async () => {      // v229–230: океан, дно, кора
   await p.evaluate(() => { const b = document.querySelector('.nd-act [data-k=dive]'); b.click(); document.getElementById('ndHit').click(); }); await p.waitForFunction(() => /Инге Леманн/.test(document.querySelector('.nd-cap.on')?.textContent || ''), null, { timeout: 90000 });      // «Удар»: волна дошла до внутреннего ядра
   clean(p); await p.done(); });
 
+test('les', async () => {      // v232: ветка «Биосфера» — ростомер, подстилка и корни в объёме, ночь, время, сигнал, срез корня
+  const p = await page(), act = k => p.evaluate(k => document.querySelector('.nd-act [data-k=' + k + ']').click(), k), cap = r => p.waitForFunction(r => new RegExp(r, 'i').test(document.querySelector('.nd-cap.on')?.textContent || ''), r.source, { timeout: 90000 });
+  await p.goto(B + '/#/j/earth/7?br=bio'); await ready(p); await p.waitForFunction(() => document.getElementById('rost').classList.contains('on') && !document.getElementById('ndg').classList.contains('on'), null, { timeout: 90000 }); ok(/^1 м$/.test(await p.locator('#roH').textContent()), 'рост на кроне'); await p.evaluate(() => document.getElementById('roHit').click()); await cap(/ростом с птицу/); await act('uv'); await p.evaluate(() => document.getElementById('roHit').click()); await cap(/лес только дышит/); await act('tree'); await p.waitForFunction(() => document.querySelector('.bsc-sun.on') && +document.querySelector('.bsc-cv').style.opacity > .95, null, { timeout: 60000 }); await act('tree'); await p.waitForFunction(() => +document.querySelector('.bsc-cv').style.opacity < .1, null, { timeout: 60000 });
+  for (const [d, h, k, re, min] of [[9, '3 мм', 'uv', /живой свет/, 110000], [10, '0,1 мм', 'sig', /сигнал бежит/, 110000]]){
+    await p.goto(B + '/#/j/earth/' + d + '?br=bio'); await p.reload(); await ready(p); await p.waitForFunction(k => { const a = document.getElementById('ndAct'); return a.classList.contains('on') && a.querySelector('[data-k=' + k + ']'); }, k, { timeout: 120000 }); await sleep(2500);
+    ok(await p.locator('#roH').textContent() === h, 'рост: ' + await p.locator('#roH').textContent()); const z = (await p.screenshot({ clip: { x: 640, y: 90, width: 420, height: 380 } })).length; ok(z > min, 'слой ' + d + ' не нарисован: ' + z);
+    await act(k); await cap(re); if (d === 9){ await act('uv'); await act('film'); await cap(/мес\./); } }
+  await act('cut'); await p.waitForFunction(() => document.querySelector('.bsc-dive.on .bsc-dv-t')?.textContent === 'Микориза внутри корня', null, { timeout: 60000 }); await p.keyboard.press('Escape'); await p.waitForFunction(() => document.getElementById('ndAct').classList.contains('on'), null, { timeout: 60000 });
+  clean(p); await p.done(); });
+
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
   let s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас не открылся по адресу');
@@ -646,7 +656,7 @@ test('instruments', async () => {
 test('calm', async () => {
   const p = await page(); await p.goto(B + '/#/calm'); await ready(p); await p.waitForFunction(() => document.getElementById('chCalm').classList.contains('open'), null, { timeout: 60000 }); await sleep(2500);
   const E = f => p.evaluate(f), cur = () => E(() => [...document.querySelectorAll('#calmDots i')].findIndex(x => x.className === 'c')), clear = () => p.waitForFunction(() => document.getElementById('calmVeil').style.opacity === '0', null, { timeout: 90000 });
-  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 9 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
+  const cd = await E(() => [...document.querySelectorAll('.cm-card')].map(b => [b.dataset.r, b.querySelector('img').naturalWidth > 100, /^≈ \d+ мин$/.test(b.lastChild.textContent)])); ok(cd.length === 10 && cd.every(c => c[2]), 'карточки прогулок: ' + JSON.stringify(cd)); ok(cd.slice(0, 3).every(c => c[1]), 'картинки прогулок не загрузились');
   await tap(p, '#calmOpt [data-k="snd"]'); ok(await p.getAttribute('#calmOpt [data-k="snd"]', 'aria-pressed') === 'false', 'настройка музыки не переключилась');
   // кольцо: первая станция, стрелка — к следующей; истории браузера прогулка не засоряет
   const h0 = await E(() => history.length); await tap(p, '.cm-card[data-r="ring"]'); await p.waitForFunction(() => document.body.classList.contains('calm-on') && document.body.classList.contains('bare'), null, { timeout: 15000 });

@@ -447,7 +447,7 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
   const BND = [[6.25, "Облака · тропосфера"], [6.5, "Поверхность океана"], [7.5, "Полночная зона · глубже 1000 м"], [8.5, "Дно океана → осадки и базальт"], [9.5, "Граница Мохоровичича · 5–70 км"],
     [10.5, "410 км · оливин → вадслеит"], [11.5, "660 км · рингвудит → бриджманит"], [12.5, "Слой D″ · граница ядра · 2890 км"], [13.5, "Граница внутреннего ядра · 5150 км"], [14.5, "Кристаллическая решётка железа"]];
   const BND_BIO = [[6.25, "Облака · тропосфера"], [6.5, "Кроны и почва · живое вещество"]];
-  const TNT_BIO = [[0, 0x0a0c20], [6, 0x0a1430], [6.5, 0x0c2a16], [7, 0x08200e], [8, 0x0a1a0c]].map(([d, h]) => [d, new THREE.Color(h)]);
+  const TNT_BIO = [[0, 0x0a0c20], [6, 0x0a1430], [6.5, 0x0c2a16], [7, 0x08200e], [8, 0x0a1a0c], [9, 0x0a1a0c], [9.5, 0x0a0604], [10.4, 0x080504], [11, 0x05060c]].map(([d, h]) => [d, new THREE.Color(h)]);
   const TNT = [[0, 0x0a0c20], [6, 0x0a1430], [6.5, 0x07304a], [7.4, 0x041630], [8, 0x050c1e], [9, 0x1a1008], [10, 0x121808], [11, 0x061426], [12, 0x1e0806], [13, 0x2a0e02], [14, 0x221a0a], [15, 0x140b20], [16, 0x0a2b31]].map(([d, h]) => [d, new THREE.Color(h)]);
   const bgM = new THREE.ShaderMaterial({
     uniforms:{ uA:{value:0}, uTint:{value:new THREE.Color()}, uC:{value:new THREE.Vector2(.6, .5)}, uAsp:{value:1} },
@@ -497,11 +497,11 @@ float nearK(vec3 q){ vec4 fv = modelViewMatrix*vec4(q, 1.0); return 1.0 - smooth
       desc.visible = D > 5.9;
       const wD = Math.min(warp(D), bio ? 7 : 15), zc = (wD - 7)*SPAN;
       for (let L = 6; L <= 15; L++){ LAY[L].position.z = -(L - 7)*SPAN + zc; LAY[L].visible = L === 6 || !bio; }
-      BIO.position.z = zc; BIO.visible = !!bio;
+      BIO.position.z = zc; BIO.visible = !!bio && D < 6.6;
       desc.rotation.z = Math.sin(T*.05)*.04;
       root.rotation.set(-py*.03, px*.05, 0);
       if (FLY) root.quaternion.premultiply(FLY);   // v183: полёт к Луне — мир Земли поворачивается, будто камера доворачивает на Луну
-      const nk = NEDRA.update(bio ? -9 : D, warp(D), M, px, py, portrait, dt);   // v228: сцены недр рисуются под точками
+      const nk = NEDRA.update(bio ? D < 6.36 ? -9 : D + 20 : D, warp(D) + (bio ? 20 : 0), M, px, py, portrait, dt);   // v228: сцены недр рисуются под точками
       // уровень 15 — бесконечное приближение
       const x15 = smooth(14.55, 15, D);
       NEDRA.S.soft = softK;

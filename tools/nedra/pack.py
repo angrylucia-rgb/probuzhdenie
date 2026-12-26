@@ -17,5 +17,5 @@ def scene(pre,out,keys,lay,uv=False):
     if uv: f=f'{O}nd-{out}-u0.webp'; Image.open(f'{R}{pre}uv0.png').convert('RGB').save(f,quality=86,method=6); T+=os.path.getsize(f)
     print(out,len(keys),T//1024,'KB',flush=True)
 A='-2,-1,0,1,2,3'.split(','); C='-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,3'.split(','); K='-2,-1,0,1,2'.split(',')
-ALL=dict(mantle=('k_',A,'hl'),mantlep=('p_',A,'hl'),crust=('cr_',C,'lh',True),crustp=('crp_',C,'lh',True),zone=('zo_',A,'hl',True),zonep=('zop_',A,'hl',True),icore=('io_',A,'h'),icorep=('iop_',A,'h'),lower=('lo_',A,'h'),lowerp=('lop_',A,'h'),core=('co_',K,'h'),corep=('cop_',K,'h'))
+ALL=dict(mantle=('k_',A,'hl'),mantlep=('p_',A,'hl'),crust=('cr_',C,'lh',True),crustp=('crp_',C,'lh',True),zone=('zo_',A,'hl',True),zonep=('zop_',A,'hl',True),icore=('io_',A,'h'),icorep=('iop_',A,'h'),lower=('lo_',A,'h'),lowerp=('lop_',A,'h'),core=('co_',K,'h'),corep=('cop_',K,'h'),litter=('li_',A,'hl',True),litterp=('lip_',A,'hl',True),roots=('ro_',A,'hl',True),rootsp=('rop_',A,'hl',True))
 for n in sys.argv[1:] or ALL: p,k,l,*u=ALL[n]; scene(p,n,k,l,bool(u))

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-G/0iIqGl4XxAn7R5ioFGaYIoCsSB/VcpcnD3bDyFuzY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="preload" as="script" href="/app/en.js?v=9da9135425">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0CGC8+9yxU3yPeP+7SgPKIEtiqO9nRTj+RwjXz7/WFA=' 'sha256-ipJ4h7hgHYLKE+2H8zcPgX5BEeSF6qwpG4jm0FzCQfY=' 'sha256-+PG9dZ9mky24MXcmtHYIsH7xZfUsTB+11pblroRRRUQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="preload" as="script" href="/app/en.js?v=ad8bd06c7c">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cosmolabe is an interactive atlas of awakening: a journey through 12 stations, from the Absolute to the quantum vacuum, where spiritual teachings meet science.">
@@ -216,7 +216,7 @@ body.intro-out .intro>p{animation-delay:.6s}body.intro-out .intro>.begin{animati
 .nv-dial .on{border-color:var(--brass)}
 .nv-dial button:hover{background:rgba(214,172,94,.12);color:var(--ink)}
 .nv-pic{display:block;flex:none;width:64px;height:64px;border-radius:50%;border:1px solid rgba(214,172,94,.45);background:radial-gradient(circle at 40% 35%,#26283f,#090a14 75%);box-shadow:inset 0 0 14px rgba(0,0,0,.55)}
-.nv-pics .nv-pic{background-image:url("v/9de336c8e3/maps/nav-atlas.webp");background-size:800% 700%}
+.nv-pics .nv-pic{background-image:url("v/30ec57eb2d/maps/nav-atlas.webp");background-size:800% 700%}
 .nv-pic.s{width:42px;height:42px}
 .nv-cs{display:grid;gap:8px}
 .nv-cs.g2{grid-template-columns:1fr 1fr}
@@ -767,6 +767,9 @@ body.calm-on :is(.ndg,.nd-act,.nd-cap),body.bare :is(.nd-act,.nd-cap),.nv-on :is
 .nd-act.say p{visibility:hidden}.nd-act .btn[hidden]{display:none}
 @media (min-width:761px) and (max-width:1240px){.nd-cap{left:auto;right:var(--pad);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 236px);max-width:320px}.nd-cap p{font-size:15px}}
 @media (min-width:761px) and (max-width:1240px) and (max-height:720px){.nd-cap{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px);right:calc(var(--pad) + 204px);max-width:min(268px,calc(100vw - 820px));min-width:176px;padding:8px 11px}.nd-cap p{font-size:14px}}
+/* v232: ростомер; время суток на кроне — под ним */
+.ndr .nd-rd dd{font-size:13px}.ndr .nd-rd .nd-k dd{font-size:17px}
+@media (max-width:760px){.ndr .nd-rd div:nth-child(4)::before{content:none}.ndr .nd-rd div:nth-child(4){display:none}.ndr .nd-rd div:nth-child(2){display:flex}.ndr .nd-rd div:nth-child(2)::before{content:"меньше в";font-size:12px;color:#cfc7b5}.ndr .nd-rd div:nth-child(3){display:none}}
 /* “Биосфера” */
 #bioCv,#bioLab,.bio-sky,.bio-rock{position:absolute;inset:0;width:100%;height:100%;display:block}
 #bioCv{pointer-events:auto;touch-action:pan-x}
@@ -1212,7 +1215,7 @@ body.grab{user-select:none}
   .stage dl{grid-template-columns:1fr}
 }
 .izc{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:none;opacity:0;z-index:80;cursor:none;background:#000;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.bsc-cv{position:fixed;inset:0;width:100%;height:100%;z-index:4;display:none;opacity:0;cursor:none;touch-action:pan-y}
+.bsc-cv.th{pointer-events:none}.bsc-cv{position:fixed;inset:0;width:100%;height:100%;z-index:4;display:none;opacity:0;cursor:none;touch-action:pan-y}
 .bsc-ov{position:fixed;left:0;top:0;z-index:4;pointer-events:none;transform-origin:0 0;overflow:visible;display:none;--tol:0}
 .bsc-ov .bsc-hs{fill:none;stroke:rgba(255,242,215,.42);stroke-width:1.4;stroke-dasharray:3 5;transition:stroke .4s}
 .bsc-ov .bsc-hs.hot{stroke:rgba(255,226,170,.9)}
@@ -1292,7 +1295,7 @@ body.bsc-lens .cur,body.bsc-lens .dot{opacity:0}
 .bio-jr-c div button:hover{background:rgba(214,172,94,.15)}
 @media (max-width:760px){.bio-jr{left:12px;right:12px;top:70px;bottom:auto;height:calc(42vh - 80px)}.bio-jr-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.bio-jr-c{flex:0 0 min(44vw,200px);scroll-snap-align:start}.bio-jr-c h5{font-size:15px}.bio-jr-c p{display:none}.bio-jr-c div{flex-wrap:nowrap}.bio-jr-c div button{padding:4px 7px;font-size:12px;letter-spacing:.05em}}
 .ch-bio.bio-rise{filter:brightness(0);transition:filter .6s ease-in}
-.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/9de336c8e3/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
+.bio-jrbg{position:absolute;left:0;top:0;z-index:0;display:none;pointer-events:none;background:url("v/30ec57eb2d/mbg/journal.webp") center/100% 100% no-repeat;filter:brightness(.92);transform-origin:0 0}
 .ch-bio.bio-mech.bio-jr-on .bio-jrbg{display:block}
 .ch-bio:not(.bio-mech) .bio-jrbg,.ch-bio:not(.bio-jr-on) .bio-jrbg,.ch-bio:not(.bio-mech) .bio-jr{display:none!important}
 .bio-jr.on-pages{left:0;right:0;top:0;bottom:0;overflow:visible;pointer-events:none}
@@ -1471,6 +1474,9 @@ body.bare .bare-ch{display:none}
 .ch-time>*{transition:opacity .7s}
 body.bare .ch-time.open>:not(canvas):not(svg):not(.bio-sky){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 @media(max-width:759px){.bare-ch{top:calc(env(safe-area-inset-top,0px) + 34px);font-size:12px}}
+/* v232: время суток — под ростомером */
+@media (min-width:761px){.bsc-sun{top:calc(env(safe-area-inset-top,0px) + 366px)}}
+@media (min-width:761px) and (max-height:720px){.bsc-sun{top:calc(env(safe-area-inset-top,0px) + 296px)}}
 /* ---------- v219: единая верхняя строка, выдвижная карточка на телефоне, размер текста, подсказки жестов ---------- */
 :root{--sat:env(safe-area-inset-top,0px);--sab0:env(safe-area-inset-bottom,0px);--sab:calc(var(--sab0) + var(--tb,0px));--tz:1;--sy:46vh}
 :root[data-tz="1"]{--tz:1.15}:root[data-tz="2"]{--tz:1.32}
@@ -2148,7 +2154,7 @@ body.calm-on :is(.moonbtn,.ebound,.ttip,.reticle,.grab-tip,.acts){opacity:0!impo
 })();
 </script>
 <script>window.__lib = new Promise(function(ok){ var n = 0; (function go(){ var s = document.createElement("script"), t; s.async = true; s.src = "/vendor/lib.75440d1b.js" + (n ? "?r=" + n : ""); function next(){ if (window.THREE || !t) return; clearTimeout(t); t = 0; if (++n < 4) setTimeout(go, 500*n); else ok(); } s.onload = function(){ if (window.THREE) ok(); else next(); }; s.onerror = next; t = setTimeout(next, 9000 + 6000*n); document.head.appendChild(s); })(); });</script>
-<script>(function go(n){ var s = document.createElement("script"); s.async = true; s.src = "/app/en.js?v=9da9135425" + (n ? "&r=" + n : ""); s.onerror = function(){ if (n < 4) setTimeout(function(){ go(n + 1); }, 600*(n + 1)); }; document.head.appendChild(s); })(0);</script>
+<script>(function go(n){ var s = document.createElement("script"); s.async = true; s.src = "/app/en.js?v=ad8bd06c7c" + (n ? "&r=" + n : ""); s.onerror = function(){ if (n < 4) setTimeout(function(){ go(n + 1); }, 600*(n + 1)); }; document.head.appendChild(s); })(0);</script>
 
 </body>
 </html>
