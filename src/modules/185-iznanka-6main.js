@@ -1,6 +1,7 @@
 /* ---------- v234: «Изнанка» — ход событий ----------
    Вход: спуск к горизонту чёрной дыры, без единой склейки. Небо сжимается в круг, круг становится стеклянным шаром, вокруг проступает решётка вселенных.
-   Решётка: взгляд поворачивается, нажатие на шар — войти. Мир: удержание, Esc или круг за спиной — обратно. Тёплый шар — наша вселенная, дорога домой.
+   Решётка: взгляд поворачивается, нажатие на шар — войти. В мире висит кротовая нора — через неё обратно. Тёплый шар — наша вселенная, дорога домой.
+   v237: движение одно на все переходы — path(k): k = 0 — мы снаружи (у дыры или в мире, перед устьем норы), k = 1 — в решётке. Вход и выход — один путь в разные стороны.
    Своё полотно WebGL2 поверх страницы и свой цикл кадров; создаётся при первом входе, между входами спит. */
 let canvas = null, exitBtn = null, dimsBtn = null, vis = null, running = false, raf = 0, onExit = null, unbind = null;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
@@ -8,7 +9,7 @@ const ws = createWorldState(), audio = createAudioEngine();
 const { L: LAT, nN: NB, R: RB, dot: dot3, crs: crs3, nrm: nrm3 } = IZL, LH = IZL.home;
 let entered = false, primed = false, fade = 0, fadeTo = 1, closing = 0, tBase = 0, lostAt = 0, pulse = 0, flashes = [], flareReq = false, dives = 0;
 let mode = 'dive', k = 0, s = 1, tg = LH, spd = 1, blink = 0, worldT = 0, arrived = 0, still = 0, riftAt = -9, side = 0, rv = 0, holeT = 0;
-let over = false, lift = 0, swayT = 0, wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
+let next = '', aimT = 0, out = false, woke = false, restC = null, restT = -1, over = false, lift = 0, swayT = 0, wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
 const ptr = { x: -1, y: -1, down: false, t0: 0, mv: 0, lx: 0, ly: 0, type: 'mouse', id: 0, at: 0, has: false, ui: false };
 let izcur = null, izring = null, izlab = null, cx = -100, cy = -100, holdArc = 0, labA = 0, labW = 0, seenHub = 0;
 audio.onFlare(() => { flareReq = true; });
@@ -19,14 +20,13 @@ const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); r
 const ORDER = ['mandala', 'iznanka', 'frost', 'nebula', 'flame', 'waterlights', 'corona', 'field', 'prism', 'light'], ADDR = {};
 { const hd = nrm3(LAT[LH]), Q = []; for (let i = 0; i < 90; i++) if (i !== LH && IZL.free(i)) Q.push([i, dot3(nrm3(LAT[i]), hd)]); Q.sort((a, b) => b[1] - a[1]); ORDER.forEach((id, j) => { if (Q[j]) ADDR[Q[j][0]] = id; }); ADDR[LH] = 'home'; }
 function worldAt(i){ if (ADDR[i]) return ADDR[i]; const id = 'u' + i; WORLDS[id] = generateWorld((i*2654435761) >>> 0); return ADDR[i] = id; }
-const keyOf = id => { const w = WORLDS[id]; return id === 'home' ? 'sky' : w.gen ? 'g' + w.family : w.idx ? 'w' + w.idx : 'h'; };
+const keyOf = id => { const w = WORLDS[id]; return id === 'home' ? 'hole' : w.gen ? 'g' + w.family : w.idx ? 'w' + w.idx : 'h'; };
 
 // далёкий свет стоит точно в конце коридора решётки, выше и левее нашего шара
 const LDIR = nrm3([-1, 0, -1]);
 const faceOf = (y, p) => { const c = Math.cos(p); return [Math.sin(y)*c, Math.sin(p), -Math.cos(y)*c]; };
 function lookTo(d, now){ const y = Math.atan2(d[0], -d[2]), p = Math.asin(clamp1(d[1], -1, 1)); yT = yaw + Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); pT = p; if (now){ yaw = yT; pit = pT; } }
 const FOV = () => innerWidth/innerHeight < .8 ? 1.22 : 1.0;
-const sMaxOf = i => 9/Math.tan(Math.asin(RB/LAT[i][3])/2);
 const holeF = a => { // высота над горизонтом, с которой небо видно под углом a (полуугол): обращение sin a = 3√3·√f·(1 − f)/2
   if (a >= Math.PI/2){ let lo = 1/3, hi = .999; for (let i = 0; i < 40; i++){ const m = (lo + hi)/2; if (Math.PI - Math.asin(Math.min(1, 2.598076*Math.sqrt(m)*(1 - m))) < a) lo = m; else hi = m; } return lo; }
   let lo = 1e-7, hi = 1/3; for (let i = 0; i < 40; i++){ const m = (lo + hi)/2; if (2.598076*Math.sqrt(m)*(1 - m) < Math.sin(a)) lo = m; else hi = m; } return lo; };
@@ -36,7 +36,7 @@ function mount(){
   canvas = document.createElement('canvas'); canvas.className = 'izc'; canvas.tabIndex = -1; canvas.setAttribute('aria-label', 'Изнанка: решётка вселенных');
   exitBtn = document.createElement('button'); exitBtn.type = 'button'; exitBtn.className = 'izexit'; exitBtn.setAttribute('aria-label', 'Выйти из Изнанки');
   exitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  exitBtn.addEventListener('click', e => { e.stopPropagation(); close(); });
+  exitBtn.addEventListener('click', e => { e.stopPropagation(); leave(); });
   // ступени выше нашего мира — отсюда вход в «Лестницу измерений» (4D–6D)
   dimsBtn = document.createElement('button'); dimsBtn.type = 'button'; dimsBtn.className = 'izdims'; dimsBtn.textContent = '4D · 5D · 6D →'; dimsBtn.setAttribute('aria-label', 'Высшие измерения: Лестница измерений');
   dimsBtn.addEventListener('click', e => { e.stopPropagation(); close(); setTimeout(() => { try { openDims(4); } catch (er) {} }, 1300); });
@@ -55,19 +55,24 @@ function prime(){ if (primed) return; primed = true; audio.start().catch(() => {
 function allowFlash(t){ flashes = flashes.filter(x => t - x < 1); if (flashes.length >= 2) return false; flashes.push(t); return true; }
 
 // ---- жесты ----
-function rayAt(x, y){ const f = faceOf(yaw, pit), r = nrm3(crs3(f, [0, 1, 0])), u = crs3(r, f), h = Math.tan(FOV()/2), a = (x/innerWidth*2 - 1)*h*innerWidth/innerHeight, b = (1 - y/innerHeight*2)*h; return nrm3([0, 1, 2].map(i => f[i] + r[i]*a + u[i]*b)); }
+let cam = { f: [0, 0, -1], up: [0, 1, 0], fov: 1 };
+function rayAt(x, y){ const f = cam.f, r = nrm3(crs3(f, cam.up)), u = crs3(r, f), h = Math.tan(cam.fov/2), a = (x/innerWidth*2 - 1)*h*innerWidth/innerHeight, b = (1 - y/innerHeight*2)*h; return nrm3([0, 1, 2].map(i => f[i] + r[i]*a + u[i]*b)); }
 function pickBall(x, y){ const r = rayAt(x, y); for (let i = 0; i < NB; i++) if (dot3(LAT[i], r) > 0 && Math.hypot(...crs3(LAT[i], r)) < RB*1.03) return i; return -1; }
-const backDisc = (x, y) => { const r = rayAt(x, y), A = nrm3(LAT[tg]); return dot3(r, A) < -Math.cos(.30); };
-function go(i){ if (mode !== 'hub' || i < 0) return; tg = i; const id = worldAt(i), w = WORLDS[id]; ws.setTarget(w.state); lookTo(nrm3(LAT[i])); k = 0; worldT = 0; side = 0; mode = 'going'; vis && vis.prefetch(keyOf(id)); if (vis) vis.reset(); if (!reduced) audio.micro(); }
-function back(){ if (mode !== 'in') return; mode = 'back'; k = 1; side = 1; lookTo(nrm3(LAT[tg])); ws.setTarget(WORLDS.lattice.state); }
-function esc(){ if (mode === 'in' && !closing) back(); else close(); }
+const onMouth = (x, y) => dot3(rayAt(x, y), nrm3(LAT[tg])) < -Math.cos(MOUTH*1.25);
+const path = () => mode === 'dive' || mode === 'exit' || mode === 'going' || mode === 'back';
+// шар выбран: сперва взгляд доворачивается к нему, потом начинается путь
+function go(i){ if (mode !== 'hub' || i < 0) return; tg = i; lookTo(nrm3(LAT[i])); const id = worldAt(i); next = id === 'home' ? 'exit' : 'going'; aimT = 0; mode = 'aim'; vis && vis.prefetch(keyOf(id)); if (vis) vis.reset(); if (!reduced) audio.micro(); }
+function back(){ if (mode !== 'in') return; mode = 'back'; k = 0; spd = 1; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yT = pT = 0; ws.setTarget(WORLDS.lattice.state); }
+// выход на сайт — тем же путём, каким вошли, до того же кадра. Повторная просьба выйти — сразу
+function leave(){ if (!running || closing) return; if (out || mode === 'exit'){ close(); return; } if (mode === 'dive'){ mode = 'exit'; spd = 1.6; return; } out = true; if (mode === 'hub') go(LH); else if (mode === 'in') back(); else if (mode === 'going') mode = 'back'; else if (mode === 'aim'){ mode = 'hub'; go(LH); } if (mode === 'back') spd = 1.5; }
+function esc(){ if (mode === 'in' && !out) back(); else leave(); }
 function bind(){
   const el = canvas, now = () => performance.now()/1000;
   const mv = e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = now(); ptr.type = e.pointerType; if (!ptr.has){ cx = ptr.x; cy = ptr.y; } ptr.has = e.pointerType !== 'touch'; ptr.ui = !!(e.target && e.target.closest && e.target.closest('.izexit,.izdims')); still = 0; if (!ptr.down || e.pointerId !== ptr.id) return;
     const dx = ptr.x - ptr.lx, dy = ptr.y - ptr.ly; ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.mv += Math.abs(dx) + Math.abs(dy); if (ptr.mv > 6 && (mode === 'hub' || mode === 'in')){ const c = FOV()/innerHeight*1.15; yT -= dx*c; pT = clamp1(pT + dy*c, -1.42, 1.42); } };
   const dn = e => { if (ptr.down) return; enter(); ptr.down = true; ptr.id = e.pointerId; ptr.t0 = now(); ptr.mv = 0; ptr.lx = e.clientX; ptr.ly = e.clientY; mv(e); try { el.setPointerCapture(e.pointerId); } catch (er) {} };
-  const up = e => { if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false; const tap = ptr.mv <= 8 && now() - ptr.t0 < .6 && e.type === 'pointerup'; if (!tap) return; if (mode === 'dive') spd = 3.2; else if (mode === 'hub') go(pickBall(e.clientX, e.clientY)); else if (mode === 'in' && backDisc(e.clientX, e.clientY)) back(); };
-  const key = e => { if (e.altKey || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; still = 0; if (e.key === 'Escape'){ e.preventDefault(); esc(); } else if (d && (mode === 'hub' || mode === 'in')){ e.preventDefault(); yT += d[0]*.22; pT = clamp1(pT + d[1]*.18, -1.42, 1.42); } else if ((e.key === 'Enter' || e.key === ' ') && !(e.target && e.target.closest && e.target.closest('button'))){ e.preventDefault(); if (mode === 'dive') spd = 3.2; else if (mode === 'hub') go(pickBall(innerWidth/2, innerHeight/2)); else if (mode === 'in') back(); } };
+  const up = e => { if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false; const tap = ptr.mv <= 8 && now() - ptr.t0 < .6 && e.type === 'pointerup'; if (!tap) return; if (path()) spd = Math.max(spd, 3.2); else if (mode === 'hub') go(pickBall(e.clientX, e.clientY)); else if (mode === 'in' && onMouth(e.clientX, e.clientY)) back(); };
+  const key = e => { if (e.altKey || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; still = 0; if (e.key === 'Escape'){ e.preventDefault(); esc(); } else if (d && (mode === 'hub' || mode === 'in')){ e.preventDefault(); yT += d[0]*.22; pT = clamp1(pT + d[1]*.18, -1.42, 1.42); } else if ((e.key === 'Enter' || e.key === ' ') && !(e.target && e.target.closest && e.target.closest('button'))){ e.preventDefault(); if (path()) spd = Math.max(spd, 3.2); else if (mode === 'hub') go(pickBall(innerWidth/2, innerHeight/2)); else if (mode === 'in') back(); } };
   const wh = e => { e.preventDefault(); still = 0; };
   el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wh, { passive: false }); addEventListener('pointermove', mv, true); addEventListener('keydown', key); el.style.touchAction = 'none';
   return () => { el.removeEventListener('pointerdown', dn); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wh); removeEventListener('pointermove', mv, true); removeEventListener('keydown', key); };
@@ -76,17 +81,21 @@ function bind(){
 function open(opts = {}){
   if (running) return; if (!mount()){ if (opts.onExit) opts.onExit(); return; }
   onExit = opts.onExit || null; running = true; closing = 0; fade = 0; fadeTo = 1; tBase = performance.now()/1000 - 3; lostAt = 0; if (vis && vis.lost) rebuild(); vis && vis.reset();
-  canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
-  vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); vis && vis.warm(['sky', 'w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
+  canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; out = false; woke = false; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
+  vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); vis && vis.warm(['w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
   izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = over ? 'opacity 2.6s ease-in-out' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
   unbind = bind(); entered = false; if (primed) enter(); let last = performance.now()/1000;
   // не чаще 60 кадров/с на быстрых экранах; когда решётка просто плывёт перед неподвижным человеком — 30, чтобы компьютер остывал
   const frame = () => { if (!running) return; raf = requestAnimationFrame(frame); const t = performance.now()/1000, g = t - last; if (g < (mode === 'hub' && still > 14 && hv < .02 ? .030 : .0125)) return; last = t; step(t, Math.min(.1, g)); }; raf = requestAnimationFrame(frame);
 }
+// страница под полотном просыпается: дальше оно тает, а на его месте — тот же кадр
+function wake(){ if (woke) return; woke = true; if (onExit) onExit(); }
+function dissolve(){ if (closing) return; closing = 2; audio.fadeOut(); wake(); canvas.style.transition = 'opacity 2.2s ease-in-out'; canvas.style.opacity = '0'; [exitBtn, dimsBtn, izlab].forEach(e => { e.style.display = 'none'; }); setTimeout(stop, 2250); }
+function stop(){ running = false; cancelAnimationFrame(raf); [canvas, exitBtn, dimsBtn, izcur, izlab].forEach(e => { e.style.display = 'none'; }); audio.suspend(); if (unbind) unbind(); unbind = null; }
 function close(){
   if (!running || closing) return; closing = 1; fadeTo = 0; audio.fadeOut();
-  setTimeout(() => { if (onExit) onExit(); canvas.style.transition = 'opacity 1.1s ease'; canvas.style.opacity = '0';
-    setTimeout(() => { running = false; cancelAnimationFrame(raf); [canvas, exitBtn, dimsBtn, izcur, izlab].forEach(e => { e.style.display = 'none'; }); audio.suspend(); if (unbind) unbind(); unbind = null; }, 1150); }, 1200);
+  setTimeout(() => { wake(); canvas.style.transition = 'opacity 1.1s ease'; canvas.style.opacity = '0';
+    setTimeout(stop, 1150); }, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (!running) return; document.hidden ? audio.suspend() : audio.resume(); });
 
@@ -94,7 +103,7 @@ document.addEventListener('visibilitychange', () => { if (!running) return; docu
 /* погружение — одна непрерывная съёмка у настоящей дыры (точное решение Шварцшильда, как в «Зависнуть у края»). Наблюдатель висит на двигателе и
    опускается от слоя «Горизонт» почти до самого края; взгляд сначала на дыре, потом скользит вдоль её края вверх, вслед за остатком неба.
    Рамка решётки: A — «наверх», от дыры; ось U — верх кадра в начале, в конце он сам становится верхом решётки */
-const HA = nrm3(LAT[LH]), HX = nrm3(crs3([.03, 1, .02], HA)), HY = crs3(HA, HX), HU = HY.map(x => -x), HV = HX.map(x => -x);
+const HA = nrm3(LAT[LH]), HX = nrm3(crs3([.03, 1, .02], HA)), HY = crs3(HA, HX);
 // небо: tilt — наклон пояса галактики к плоскости горизонта, az — куда наклонён, gc — где на поясе её центр (0 — самая низкая точка). Возвращает экваториальные образы осей (наверх, X, Y)
 function skyM(tilt, az, gc){ const D = Math.PI/180, q = (ra, de) => [Math.cos(de*D)*Math.cos(ra*D), Math.cos(de*D)*Math.sin(ra*D), Math.sin(de*D)], G = q(266.4, -28.94), n = q(192.86, 27.13), N = nrm3([0, 1, 2].map(i => n[i] - G[i]*dot3(n, G))), W = crs3(N, G);
   const sd = Math.sin(tilt), pole = [Math.cos(tilt), sd*Math.cos(az), sd*Math.sin(az)], low = [-sd, Math.cos(tilt)*Math.cos(az), Math.cos(tilt)*Math.sin(az)], sid = crs3(pole, low), g = low.map((x, i) => x*Math.cos(gc) + sid[i]*Math.sin(gc)), w = crs3(pole, g);   // в осях (наверх, X, Y)
@@ -106,70 +115,79 @@ function holeB(el, az){ // поворот «решётка → рамка дыр
   return { P, sd, up, m, M }; }
 const EL1 = .24, HB = holeB(EL1, .5), CAM0 = { R: 8.6, el: .10, roll: -.17, tan: .42, off: [0, 0] }; let cam0 = CAM0;
 const holeU = (f, B, e) => { const r = 2/(1 - f), dil = 1/Math.sqrt(f); return { uB: B.m, uP: B.P, uM: B.M, uR: r, uBt: Math.sqrt(2/r), uT: 40 + holeT, uOr: 1, uSky: .42 + .53*e, uDk: [5.4 + .6*e, 27 - 6*e, 1.45 - .83*e, 1], uEx: (1.15 + .05*e)/(1 + .10*Math.log2(dil)), uMin: -2 }; };
-const A0 = () => { const R3 = Math.pow(cam0.R, 3), h = Math.sqrt(6.75/(1 + 6.75/R3)); return Math.PI - Math.asin(Math.min(1, h/cam0.R)); };   // насколько тень велика в кадре, с которого уходим
-const HK = .46;
-function diveA(k, al){ if (k < HK){ const w = Math.PI - A0(); return Math.PI - w*Math.pow(Math.PI/2/w, Math.pow(k/HK, 1.86)); } return Math.PI/2*Math.pow(al/(Math.PI/2), 1 - Math.pow(1 - (k - HK)/(1 - HK), 1.72)); }
+const HOLEW = () => { const R3 = Math.pow(cam0.R, 3), h = Math.sqrt(6.75/(1 + 6.75/R3)); return Math.asin(Math.min(1, h/cam0.R)); };   // насколько велика тень дыры в кадре, с которого уходим
+const HK = .46, MOUTH = .17;                                            // MOUTH — угловой радиус устья кротовой норы
+// полуугол неба: сначала устье (или тень) w растёт до половины неба, потом остаток неба сжимается до размера шара
+function pathA(k, al, w){ return k < HK ? Math.PI - w*Math.pow(Math.PI/2/w, Math.pow(k/HK, 1.86)) : Math.PI/2*Math.pow(al/(Math.PI/2), 1 - Math.pow(1 - (k - HK)/(1 - HK), 1.72)); }
+function pathCam(i, k, a, c0){ // взгляд, верх и поле зрения на пути к шару i: от устья — вдоль его края — к сжавшемуся небу
+  const A = nrm3(LAT[i]), X = nrm3(crs3([.03, 1, .02], A)), U = crs3(A, X).map(x => -x), q = 1 - sm(0, .44, k), th0 = (Math.PI - a) - .16*sm(1.2, 2.3, a) + .30*(1 - sm(1.2, 2.3, a))*sm(.25, 1.1, a) + a*(1 - sm(.25, 1.1, a)), th = th0*(1 - q), c = Math.cos(th), s0 = Math.sin(th), F = FOV(), fov = 2*Math.atan(c0.tan)*(1 - sm(0, .46, k)) + (F + (Math.max(F, 1.32) - F)*sm(.25, 1.0, a))*sm(0, .46, k);
+  let f = [0, 1, 2].map(i => -A[i]*c + U[i]*s0), u = [0, 1, 2].map(i => A[i]*s0 + U[i]*c), r = crs3(f, u); const rl = c0.roll*q + (reduced ? 0 : .05*Math.sin(Math.PI*k)), cr = Math.cos(rl), sr = Math.sin(rl); const r2 = r.map((x, i) => x*cr + u[i]*sr); u = u.map((x, i) => x*cr - r[i]*sr);
+  const ox = c0.off[0]*c0.tan*innerWidth/innerHeight*q, oy = c0.off[1]*c0.tan*q; f = nrm3(f.map((x, i) => x - r2[i]*ox - u[i]*oy)); r = nrm3(crs3(f, u)); return { f, r, u: crs3(r, f), fov }; }
+// поворот головы относительно пути
+function turn(c, y, p){ const cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p), h = c.f.map((x, i) => x*cy + c.r[i]*sy); return { f: h.map((x, i) => x*cp + c.u[i]*sp), up: c.u.map((x, i) => x*cp - h[i]*sp), fov: c.fov }; }
+const camW = () => ({ tan: Math.tan(FOV()/2), roll: 0, off: innerWidth/innerHeight > .8 ? [-.46, .30] : [-.10, .44] });   // где в кадре висит нора, когда вошли в мир
 // двенадцать вселенных: у каждой своё небо (где центр её галактики), свой наклон диска. Центр галактики чаще у края круга — там он и горит кольцом
 function IZUNI(l){ const h = n => { const x = Math.sin((l + 1)*12.9898 + n*78.233)*43758.5453; return x - Math.floor(x); }, own = l === IZG.NU - 1, a = own ? .40 : .30, f = holeF(a), B = own ? HB : holeB(.10 + 1.15*Math.pow(h(1), 1.4), h(2)*6.283), neg = v => v.map(x => -x), u = { ...holeU(f, B, 1), uTn: Math.tan(a), uWd: [4.9, 6.4], uSt: 120, uE1: own ? neg(B.sd) : B.sd, uE2: own ? neg(B.up) : B.up }; if (own) return u;
   // центр галактики — почти за дырой: её тяжесть растягивает его свет в яркое кольцо вдоль края (кольцо Эйнштейна), а сам пояс дугой пересекает круг
   const S = skyM([1.32, 1.46, 1.18, 1.50, 1.02, 1.38, .80, 1.26, 1.43, 1.12, 1.48, .62][l], h(3)*6.283, (h(4) - .5)*.8), M = new Float32Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) M[c*3 + r] = S[0][r]*B.P[c] + S[1][r]*B.sd[c] + S[2][r]*B.up[c];
   u.uM = M; u.uT = 40 + l*37; u.uDk = [6, 21, .50 + .35*h(5), 1]; return u; }
-function diveCam(k, a){ // взгляд, верх и поле зрения
-  const q = 1 - sm(0, .44, k), th0 = (Math.PI - a) - .16*sm(1.2, 2.3, a) + .30*(1 - sm(1.2, 2.3, a))*sm(.25, 1.1, a) + a*(1 - sm(.25, 1.1, a)), th = th0*(1 - q), c = Math.cos(th), s0 = Math.sin(th), F = FOV(), fov = 2*Math.atan(cam0.tan)*(1 - sm(0, .46, k)) + (F + (Math.max(F, 1.32) - F)*sm(.25, 1.0, a))*sm(0, .46, k);
-  let f = [0, 1, 2].map(i => -HA[i]*c + HU[i]*s0), u = [0, 1, 2].map(i => HA[i]*s0 + HU[i]*c), r = crs3(f, u); const rl = cam0.roll*q + (reduced ? 0 : .05*Math.sin(Math.PI*k)), cr = Math.cos(rl), sr = Math.sin(rl); const r2 = r.map((x, i) => x*cr + u[i]*sr); u = u.map((x, i) => x*cr - r[i]*sr);
-  const ox = cam0.off[0]*cam0.tan*innerWidth/innerHeight*q, oy = cam0.off[1]*cam0.tan*q; f = nrm3(f.map((x, i) => x - r2[i]*ox - u[i]*oy)); return { f, up: u, fov }; }
+function arrive(t){ mode = 'hub'; s = 1; k = 1; arrived = t; swayT = t; still = 0; lookTo(nrm3(LAT[tg]), true); }
 function step(t, dt){
   const T = (t - tBase) % 2400, cur = worldAt(tg); if (vis && vis.lost){ if (!lostAt) lostAt = t; else if (t - lostAt > 2) rebuild(); }
-  still = ptr.down ? 0 : still + dt; const al = Math.asin(RB/LAT[tg][3]), ta = Math.tan(al/2), sM = sMaxOf(tg); let ct = null, wk = 0, wl = 1, fold = 0, dc = null, sL = 0, fw = null, ln = 0, wbk = 1;
-  const hold = ptr.down && ptr.mv <= 8 ? t - ptr.t0 : 0;
-  if (mode === 'dive'){
+  still = ptr.down ? 0 : still + dt; const al = Math.asin(RB/LAT[tg][3]), ta = Math.tan(al/2); let ct = null, wk = 0, wl = 1, fold = 0, pc = null, sL = 0, fw = null, ln = 0, wbk = 1, a = 0;
+  const hold = ptr.down && ptr.mv <= 8 ? t - ptr.t0 : 0, home = mode === 'dive' || mode === 'exit', inW = mode === 'going' || mode === 'back' || mode === 'in', slow = reduced ? .25 : 1;
+  if (home){
     // время стоит, пока шейдер дыры и карта неба готовятся и пока полотно не начало проступать
-    const ok = !vis || vis.shown === 'hole' || t - tBase > 18; if (ok && !lift){ lift = t; canvas.style.opacity = '1'; } const D = reduced ? 3 : dives > 1 ? 13 : 21; if (ok && (fade > .02 || over)) k = Math.min(vis && !vis.full && k <= .66 ? .66 : 1, k + dt*spd/D*(over ? .35 + .65*sm(0, 2.6, t - lift) : 1)); const a = diveA(k, al), e = sm(.05, .56, k), B = holeB(cam0.el + (EL1 - cam0.el)*e, .5);
-    s = Math.tan(a/2)/ta; const f = holeF(a); holeT += dt*Math.min(16, .8/Math.sqrt(f)); ct = { k: 'hole', u: holeU(f, B, e) }; if (a < 1.1) ct.u.uMin = Math.cos(a) - .02; wk = sm(.391, .409, a); wl = sm(1.05, .28, a);   // дальше живой расчёт уступает снимку того же неба: звёзды в маленьком круге остаются видны
-     
+    if (mode === 'dive'){ const ok = !vis || vis.shown === 'hole' || t - tBase > 18; if (ok && !lift){ lift = t; canvas.style.opacity = '1'; } if (ok && (fade > .02 || over)) k = Math.min(vis && !vis.full && k <= .66 ? .66 : 1, k + dt*spd/((dives > 1 ? 13 : 21)*slow)*(over ? .35 + .65*sm(0, 2.6, t - lift) : 1)); }
+    else { k = Math.max(0, k - dt*spd/(14*slow)); if (k < .16) wake(); if (k <= 0) dissolve(); }
+    a = pathA(k, al, HOLEW()); const e = sm(.05, .56, k), B = holeB(cam0.el + (EL1 - cam0.el)*e, .5), f = holeF(a); s = Math.tan(a/2)/ta;
+    holeT += dt*Math.min(16, .8/Math.sqrt(f)); ct = { k: 'hole', u: holeU(f, B, e) }; if (a < 1.1) ct.u.uMin = Math.cos(a) - .02; wk = sm(.391, .409, a); wl = sm(1.05, .28, a);   // в маленьком круге живой расчёт уступает снимку того же неба: звёзды остаются видны
     /* решётка сначала вся сжата в точку за спиной: её небо растянуто сильнее нашего (sL > s). sL убывает — шары выходят из-за спины, огибают нас со всех
-       сторон, вытягиваясь у края кадра, как в линзе. Передний край этого потока (угол F от нашего шара) смыкается вокруг него последним */
-    { const p = clamp1((k - .47)/.53, 0, 1); rv = sm(.20, .29, p); wbk = 1 - sm(.1, .3, p); if (p > 0 && p < 1){ sL = Math.max(s, Math.exp(4.1*Math.pow(1 - p, 1.7))); const F = 2.3*Math.pow(1 - sm(-.12, .86, p), 1.25); fw = [2*Math.atan(Math.tan(F/2)/sL), reduced ? 0 : .9*Math.pow(1 - p, 1.8)]; ln = reduced ? 0 : .30*Math.sin(Math.PI*p)*sm(.62, .25, a); } } if (a < Math.PI/2 && side){ side = 0; riftAt = t; audio.rift(); } dc = diveCam(k, a);
-    if (k >= 1){ mode = 'hub'; s = 1; arrived = t; swayT = t; }
-  } else if (mode === 'hub'){ s = 1; rv = Math.min(1, rv + dt); const w = !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); }
-    if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
-  } else if (mode === 'going' || mode === 'back'){
-    const D = reduced ? .9 : 7.2, rdy = !vis || cur === 'home' ? !vis || vis.ready('sky') : vis.ready(keyOf(cur)); if (mode === 'going'){ k = Math.min(rdy ? 1 : .30, k + dt/D); worldT += dt; } else k = Math.max(0, k - dt/D);
-    const e = reduced ? (k > .5 ? 1 : 0) : ez(k); if (reduced) blink = 1 - Math.abs(k*2 - 1); s = Math.exp(Math.log(sM)*e); const K = s*ta, sd = K > 1 ? 1 : 0; if (sd !== side){ side = sd; riftAt = t; audio.rift(); if (sd) ws.setTarget(WORLDS[cur].state); }
-    wk = sm(.10, 1.05, K); wl = 1 - sm(1.4, 5, K); fold = .55*Math.sin(Math.PI*clamp1((e - .25)/.75, 0, 1)); if (cur === 'home' && mode === 'going' && k > .90) close(); if (k >= 1 && mode === 'going'){ mode = 'in'; arrived = t; } if (k <= 0 && mode === 'back'){ mode = 'hub'; arrived = t; }
-  } else if (mode === 'in'){ s = sM; wk = 1; wl = 0; if (hold > 1.7){ ptr.down = false; back(); } else if (still > 240){ still = 0; back(); } }
-  if (mode === 'in' || mode === 'back') worldT += dt; if (mode !== 'going' && mode !== 'back') blink = Math.max(0, blink - dt*3);
-  // взгляд: тяжёлая плавная камера; в покое решётка чуть плывёт
-  const ek = 1 - Math.exp(-dt*(mode === 'going' || mode === 'back' ? 2.3 : 4.2)); if (still > 5 && mode === 'hub' && !reduced) yT += dt*.010*Math.min(1, (still - 5)/6); yaw += (yT - yaw)*ek; pit += (pT - pit)*ek;
-  const sw = reduced || mode === 'dive' ? 0 : sm(0, 5, t - swayT), f = dc ? dc.f : faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*(.012*Math.sin(T*.13 + .6) + (mode === 'going' || mode === 'back' ? .09*Math.sin(Math.PI*ez(k)) : 0));
-  const rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f), up = dc ? dc.up : [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl));
+       сторон, вытягиваясь у края кадра, как в линзе. Передний край этого потока (угол F от нашего шара) смыкается вокруг него последним. На выходе — наоборот */
+    const p = clamp1((k - .47)/.53, 0, 1); rv = sm(.20, .29, p); wbk = 1 - sm(.1, .3, p); if (p > 0 && p < 1){ sL = Math.max(s, Math.exp(4.1*Math.pow(1 - p, 1.7))); const F = 2.3*Math.pow(1 - sm(-.12, .86, p), 1.25); fw = [2*Math.atan(Math.tan(F/2)/sL), reduced ? 0 : .9*Math.pow(1 - p, 1.8)]; ln = reduced ? 0 : .30*Math.sin(Math.PI*p)*sm(.62, .25, a); }
+    pc = pathCam(tg, k, a, cam0); if (k >= 1 && mode === 'dive') arrive(t);
+  } else if (mode === 'hub' || mode === 'aim'){ s = 1; rv = Math.min(1, rv + dt); const w = mode === 'hub' && !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); }
+    if (mode === 'aim'){ aimT += dt; if (Math.hypot(yT - yaw, pT - pit) < .006 || aimT > 2.6){ mode = next; k = 1; spd = out ? 1.5 : 1; worldT = 0; side = 0; yaw = pit = yT = pT = 0; if (mode === 'going'){ restC = pathCam(tg, 0, Math.PI - MOUTH, camW()); ws.setTarget(WORLDS[cur].state); } } }
+    else if (out) go(LH);
+    else if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
+  } else { rv = 1; worldT += dt; const D = 10.5*slow;
+    if (mode === 'going'){ k = Math.max(!vis || vis.ready(keyOf(cur)) || k > .74 ? 0 : Math.min(k, .74), k - dt*spd/D); if (k <= 0){ mode = 'in'; arrived = t; still = 0; } }
+    else if (mode === 'back') k = Math.min(1, k + dt*spd/D);
+    else { k = 0; if (hold > 1.7){ ptr.down = false; back(); } else if (still > 240){ still = 0; back(); } }
+    a = pathA(k, al, MOUTH); s = Math.tan(a/2)/ta; const K = s*ta; wk = sm(.10, .60, K); wl = 1 - sm(1.4, 5, K); fold = .30*Math.sin(Math.PI*clamp1(k*1.15, 0, 1)); fw = [0, reduced ? 0 : 1.1*(1 - sm(0, 1, k))]; ln = reduced ? 0 : .26*Math.sin(Math.PI*k);
+    pc = pathCam(tg, k, a, camW()); if (k >= 1 && mode === 'back') arrive(t); }
+  if (home || inW){ const sd = a > Math.PI/2 ? 1 : 0; if (sd !== side){ side = sd; if (k > .02){ riftAt = t; audio.rift(); } } }
+  // взгляд: тяжёлая плавная камера; в покое решётка чуть плывёт. На пути yaw и pit — поворот головы относительно пути
+  const ek = 1 - Math.exp(-dt*(mode === 'aim' ? 3.4 : path() ? 2.3 : 4.2)); if (still > 5 && mode === 'hub' && !reduced) yT += dt*.010*Math.min(1, (still - 5)/6); yaw += (yT - yaw)*ek; pit += (pT - pit)*ek;
   const jt = reduced ? .003 : .0105, A = nrm3(IZL.jit(tg, T, jt));
-  wm += ((mode === 'dive' ? 0 : 1) - wm)*Math.min(1, dt*.5);
+  if (pc && mode !== 'dive' && mode !== 'exit' || pc && (home && k < 1)){ const w = mode === 'in' && !reduced ? sm(0, 6, t - arrived) : 0; cam = turn(pc, yaw + w*.010*Math.sin(T*.21), pit + w*.008*Math.sin(T*.17 + 1)); }
+  else { const sw = reduced ? 0 : sm(0, 5, t - swayT)*(mode === 'aim' ? Math.max(0, 1 - aimT*1.6) : 1), f = faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*.012*Math.sin(T*.13 + .6), rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f); cam = { f, up: [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl)), fov: FOV() }; }
+  wm += ((home ? 0 : 1) - wm)*Math.min(1, dt*(mode === 'exit' ? 1.5 : .5));
   // подсветка шара под рукой
-  if (hov >= 0 && mode === 'hub' && hov !== hvI && hv < .05) hvI = hov; const hw = mode === 'hub' && hov === hvI && hov >= 0 ? 1 : mode === 'going' ? 1 - ez(k) : 0; if (mode === 'going') hvI = tg; hv += (hw - hv)*Math.min(1, dt*(hw > hv ? 5 : 6));
+  if (hov >= 0 && mode === 'hub' && hov !== hvI && hv < .05) hvI = hov; const hw = mode === 'hub' && hov === hvI && hov >= 0 ? 1 : mode === 'aim' ? 1 : mode === 'going' ? k : 0; if (mode === 'going' || mode === 'aim') hvI = tg; hv += (hw - hv)*Math.min(1, dt*(hw > hv ? 5 : 6));
   // звук: переход между голосами решётки и мира; в миг, когда стенка проходит сквозь нас, закладывает уши
-  const rp = (t - riftAt)/.35, ap = (t - riftAt - .35)/1.6, inW = mode === 'going' || mode === 'back' || mode === 'in', to = inW ? cur : null, g = { from: 'lattice', to, mix: mode === 'in' ? 1 : inW ? sm(.15, .9, ez(k)) : 0, tear: inW && mode !== 'in' ? .8*Math.sin(Math.PI*ez(k)) : mode === 'dive' ? .7*Math.sin(Math.PI*k) : 0, phase: rp < 1 && rp >= 0 ? 'rift' : ap >= 0 && ap < 1 ? 'reassembly' : (mode === 'going' && k < .55) ? 'call' : 'idle', p: rp < 1 && rp >= 0 ? rp : ap >= 0 && ap < 1 ? ap : clamp1(k/.55, 0, 1) };
-  ws.update(dt, t); const a = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
-  if (inW){ const id = cur, w = WORLDS[id], q = ws.current; if (id === 'home') ct = { k: 'sky', u: { uB: HB.m, uM: HB.M, uEx: 1.2 } }; else ct = { k: keyOf(id), u: { uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: a.low, uMid: a.mid, uHigh: a.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3 } }; }
+  const rp = (t - riftAt)/.35, ap = (t - riftAt - .35)/1.6, to = inW ? cur : null, g = { from: 'lattice', to, mix: inW ? 1 - sm(.12, .85, k) : 0, tear: path() ? .75*Math.sin(Math.PI*k) : 0, phase: rp < 1 && rp >= 0 ? 'rift' : ap >= 0 && ap < 1 ? 'reassembly' : mode === 'going' && k > .45 || mode === 'back' && k < .45 && k > .02 ? 'call' : 'idle', p: rp < 1 && rp >= 0 ? rp : ap >= 0 && ap < 1 ? ap : clamp1(mode === 'going' ? (1 - k)/.55 : k/.45, 0, 1) };
+  ws.update(dt, t); const au = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
+  if (inW){ const id = cur, w = WORLDS[id], q = ws.current; ct = { k: keyOf(id), u: { uC: restC.f, uCx: restC.r, uCy: restC.u, uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: au.low, uMid: au.mid, uHigh: au.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3 } }; }
   cursorFx(t, dt, hold); canvas.dataset.mode = mode;
-  vis && vis.render({ f, up, fov: dc ? dc.fov : FOV()*(1 + (reduced ? 0 : .10*Math.sin(Math.PI*(inW && mode !== 'in' ? ez(k) : 0)))), s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, sL, fw, ln, wb: wbk, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: .004*fold + (mode === 'dive' ? .002*Math.sin(Math.PI*k) : 0), bl: .30, flash: .05*pulse }, dt);
+  vis && vis.render({ f: cam.f, up: cam.up, fov: cam.fov, s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, sL, fw, ln, wb: wbk, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: path() ? .002*Math.sin(Math.PI*k) : 0, bl: .30, flash: .05*pulse }, dt);
 }
 const ZERO8 = new Float32Array(8), ZERO3 = new Float32Array(3);
 function cursorFx(t, dt, hold){
-  const c = Math.min(1, dt*18), busy = mode === 'going' || mode === 'back', want = mode === 'in' ? Math.min(1, hold/1.7) : mode === 'hub' ? Math.min(1, hold/.9) : 0; cx += (ptr.x - cx)*c; cy += (ptr.y - cy)*c; holdArc += (want - holdArc)*Math.min(1, dt*(want > holdArc ? 12 : 4));
-  if (!coarse && izcur){ izcur.style.transform = `translate(${cx}px, ${cy}px) scale(${ptr.ui ? .55 : (hov >= 0 && mode === 'hub' ? 1.28 : 1) + .15*holdArc})`; izcur.style.opacity = ptr.has ? String(busy || mode === 'dive' ? .18 : ptr.ui ? .5 : .55 + .35*holdArc) : '0'; izring.setAttribute('stroke-dasharray', `${(holdArc*100).toFixed(1)} 100`); }
+  const c = Math.min(1, dt*18), busy = path() || mode === 'aim', om = mode === 'in' && ptr.has && onMouth(ptr.x, ptr.y), want = mode === 'in' ? Math.min(1, hold/1.7) : mode === 'hub' ? Math.min(1, hold/.9) : 0; cx += (ptr.x - cx)*c; cy += (ptr.y - cy)*c; holdArc += (want - holdArc)*Math.min(1, dt*(want > holdArc ? 12 : 4));
+  if (!coarse && izcur){ izcur.style.transform = `translate(${cx}px, ${cy}px) scale(${ptr.ui ? .55 : (hov >= 0 && mode === 'hub' || om ? 1.28 : 1) + .15*holdArc})`; izcur.style.opacity = ptr.has ? String(busy ? .18 : ptr.ui ? .5 : .55 + .35*holdArc) : '0'; izring.setAttribute('stroke-dasharray', `${(holdArc*100).toFixed(1)} 100`); }
   // подсказка — только когда рука отдыхает; после трёх входов тише
-  const hm = mode === 'hub' && hov === LH, txt = !entered ? 'нажмите — включить звук' : mode === 'in' ? 'удерживайте — обратно к решётке' : hm ? 'наша вселенная — дорога домой' : 'нажмите на шар — войти', on = !busy && mode !== 'dive' && !ptr.down && !ptr.ui && t - arrived > (mode === 'in' ? 5 : 2) && (t - ptr.at > (hm ? .25 : 1.2) || coarse) && (ptr.has || coarse); if (mode === 'hub' && t - arrived < .1) seenHub++;
+  const hm = mode === 'hub' && hov === LH, txt = !entered ? 'нажмите — включить звук' : mode === 'in' ? 'кротовая нора — обратно к решётке' : hm ? 'наша вселенная — дорога домой' : 'нажмите на шар — войти', on = !busy && !ptr.down && !ptr.ui && t - arrived > (mode === 'in' && !om ? 4 : 1.5) && (t - ptr.at > (hm || om ? .25 : 1.2) || coarse) && (ptr.has || coarse); if (mode === 'hub' && t - arrived < .1) seenHub++;
   if (izlab.textContent !== txt && labA < .02){ izlab.textContent = txt; labW = 0; } const aim = on && izlab.textContent === txt ? (seenHub > 60*3 ? .34 : .6) : 0; labA += (aim - labA)*Math.min(1, dt*(aim > labA ? 1.4 : 6)); izlab.style.opacity = labA.toFixed(3); if (!labW && labA > .01) labW = izlab.offsetWidth;
   if (!coarse){ const lw = labW || 220, lx = cx + 28 + lw > innerWidth - 12 ? cx - 28 - lw : cx + 28; izlab.style.transform = `translate(${lx}px, ${cy - 7}px)`; }
 }
 const IZAPI = {
-  open, close, prime,
+  open, close, leave, prime,
   get active(){ return running; },
   // полотно полностью закрыло страницу — её можно не рисовать
   get opaque(){ return running && !closing && canvas && canvas.style.opacity === '1' && getComputedStyle(canvas).opacity === '1'; },
   // для проверок: поставить сцену в нужное место
-  see(m, kk, i, dy){ if (i != null) tg = i; lookTo(nrm3(LAT[tg]), true); if (dy === 9) lookTo(nrm3(LAT[tg]).map(x => -x), true); else if (dy) yaw = yT = yaw + dy; mode = m; k = kk; fade = fadeTo; worldT = 20; }, get state(){ return { mode, k, s, tg, world: worldAt(tg), addr: ADDR, lv: vis && vis.lv, ms: vis && vis.ms }; }, get vis(){ return vis; }
+  see(m, kk, i, dy){ if (i != null) tg = i; mode = m; k = kk; fade = fadeTo; worldT = 20; if (m === 'hub') lookTo(nrm3(LAT[tg]), true); else { yaw = yT = dy || 0; pit = pT = 0; } if (m === 'going' || m === 'back' || m === 'in') restC = pathCam(tg, 0, Math.PI - MOUTH, camW()); }, get state(){ return { mode, k, s, tg, world: worldAt(tg), addr: ADDR, lv: vis && vis.lv, ms: vis && vis.ms }; }, get vis(){ return vis; }
 };
 
 return IZAPI;

@@ -429,12 +429,15 @@ vec2 bend(vec2 p, float amt, float t){
 
 /* v234: мир — не плоская картинка, а всё небо вокруг. uK мал — мир сжат в круг внутри шара; uK велик — развёрнут до горизонта.
    Направление взгляда → место в мире: центр мира на оси uAx, край рисунка приходится за спину, где висит круг выхода. */
-uniform mat3 uI, uPI; uniform vec3 uAx, uX, uY; uniform vec2 uFv; uniform float uS, uTa, uK;
+uniform mat3 uI, uPI; uniform vec3 uAx, uX, uY, uC, uCx, uCy; uniform vec2 uFv; uniform float uS, uTa, uK;
+// кротовая нора: луч рядом с устьем огибает его тем сильнее, чем ближе прошёл, — небо вокруг стянуто в дуги, у самого края повторяется
+float worm(float wu, float K, out float dim){ float be = atan(1. / K), u = min(.99999, be / max(1e-5, atan(1. / max(wu, 1e-5)))), u2 = u * u, d = smoothstep(.7, 3., K) * (.55 * u2 - .80 * log(max(1e-5, 1. - u2 * u2 * u2))); dim = 1. - smoothstep(4.6, 7.5, d); return d; }
 void main(){
   vec3 v = normalize(uI * vec3((vUv * 2. - 1.) * uFv, -1.)); float ct = clamp(dot(v, uAx), -1., 1.); vec3 e = v - uAx * ct; float l = length(e); e = l > 1e-6 ? e / l : uX;
   float W = l / (1. + ct) / uS, q = 2. * W / max(1e-4, 1. - W * W) / uTa; if (W >= 1. || q >= 1.){ outColor = vec4(0.); return; }
-  float x = max(uK, 1.15) * q / max(1e-3, 1. - q * q);                       // tan(половины угла внутри мира)
-  vec2 p = vec2(dot(e, uX), dot(e, uY)) * (2.4 * x / (1. + 1.5 * x));
+  float dim, ps = 2. * atan(max(uK, 1.15) * q / max(1e-3, 1. - q * q)) + worm(W * uS, uK, dim);   // угол от оси внутри мира
+  // v237: середина рисунка — там, куда смотришь, войдя; за спиной — его отражение, поэтому пустой стороны у мира нет
+  vec3 d = uAx * cos(ps) + e * sin(ps); float cc = abs(dot(d, uC)), x = sqrt(max(0., 1. - cc) / (1. + cc)); vec2 p = vec2(dot(d, uCx), dot(d, uCy)); p *= (2.4 * x / (1. + 1.5 * x)) / max(1e-5, length(p));
   vec2 pw = bend(p, uFold, uTime);
 #if WID == 0 && GEN == 0
   vec3 col = plasma(pw, uTime) * 1.5;
@@ -447,7 +450,7 @@ void main(){
   vec3 b = v * uPI; vec2 u0 = b.xy / (-b.z * uFv) * .5 + .5, m = vec2(dot(e, uX), dot(e, uY)); u0 -= m * .0011 * uTrail;
   vec3 prev = b.z < 0. && all(greaterThan(u0, vec2(0.))) && all(lessThan(u0, vec2(1.))) ? fin(texture(uPrev, u0).rgb) : vec3(0.);
   col = max(fin(col), prev * uTrail);
-  outColor = vec4(clamp(col, 0., 6.), 1.);
+  outColor = vec4(clamp(col * dim, 0., 6.), 1.);
 }`;
 
 // вариант сцены: h — плазма; w1…w9 — авторские миры; g1…g8 — семейства процедурных

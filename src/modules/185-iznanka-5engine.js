@@ -11,7 +11,7 @@ function createVisualEngine(canvas) {
   const LV = [1, .86, .72, .6, .5, .42];
   // ---- программы ----
   function prog(vs, fs){ const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); if (vs === VERT) gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p); return { p, a, b, st: 0, u: null }; }
-  const SRC = { ball: () => [IZG.VB, IZG.FB], quad: () => [IZG.VQ, IZG.FQ], down: () => [IZG.VQ, IZG.DOWN], up: () => [IZG.VQ, IZG.UP], film: () => [IZG.VQ, IZG.FILM], map: () => [IZG.VQ, IZG.MAP()], hole: () => [IZG.VQ, IZG.HOLE()], uni: () => [IZG.VQ, IZG.UNI()], sky: () => [IZG.VQ, IZG.SKY()] };
+  const SRC = { ball: () => [IZG.VB, IZG.FB], quad: () => [IZG.VQ, IZG.FQ], down: () => [IZG.VQ, IZG.DOWN], up: () => [IZG.VQ, IZG.UP], film: () => [IZG.VQ, IZG.FILM], map: () => [IZG.VQ, IZG.MAP()], hole: () => [IZG.VQ, IZG.HOLE()], uni: () => [IZG.VQ, IZG.UNI()] };
   const want = k => P[k] || (P[k] = prog(...(SRC[k] ? SRC[k]() : [VERT, sceneVariant(k)])));
   function ok(k){ const q = want(k); if (q.st) return q.st > 0; if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false;
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)){ if (!lost) console.error('[iznanka] shader ' + k + ' not compiled: ' + (gl.getShaderInfoLog(q.b) || gl.getShaderInfoLog(q.a) || gl.getProgramInfoLog(q.p))); q.st = -1; return false; }
@@ -80,14 +80,14 @@ function createVisualEngine(canvas) {
     const common = { uT: c.t, uI: B.I, uFv: fv, uA: c.A, uAx: c.A, uX: Xa, uY: Ya, uS: c.s, uTa: ta, uK: K };
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bind(1, X.dust); bind(3, X.env, gl.TEXTURE_CUBE_MAP); bind(4, X.far, gl.TEXTURE_CUBE_MAP); bind(8, X.uni, gl.TEXTURE_2D_ARRAY);
     let wk = 0, live = true;
-    if (c.ct){ const k = c.ct.k, w = X.w[1 - ping], src = X.w[ping]; live = ok(k) && (k !== 'hole' && k !== 'sky' || milky()); if (X.map) bind(7, X.map.t);
+    if (c.ct){ const k = c.ct.k, w = X.w[1 - ping], src = X.w[ping]; live = ok(k) && (k !== 'hole' || milky()); if (X.map) bind(7, X.map.t);
       gl.bindFramebuffer(gl.FRAMEBUFFER, w.fb); gl.viewport(0, 0, w.w, w.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (live && scis(w.w, w.h)){ bind(0, src.t);
-        if (k === 'hole'){ quad('hole', { ...common, uWd: [4.9, 6.4], ...c.ct.u, uSt: lv < 2 ? 110 : lv < 4 ? 90 : 74 }); } else if (k === 'sky') quad('sky', { ...common, ...c.ct.u }); else { use(k, { ...common, uPI: prevI || B.I, uRes: [w.w, w.h], uTime: c.t, ...c.ct.u }); gl.bindVertexArray(X.tv); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
+        if (k === 'hole'){ quad('hole', { ...common, uWd: [4.9, 6.4], ...c.ct.u, uSt: lv < 2 ? 110 : lv < 4 ? 90 : 74 }); } else { use(k, { ...common, uPI: prevI || B.I, uRes: [w.w, w.h], uTime: c.t, ...c.ct.u }); gl.bindVertexArray(X.tv); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
       gl.disable(gl.SCISSOR_TEST); ping = 1 - ping; if (live){ wk = c.wk; shown = k; } }
     bind(5, X.w[ping].t); prevI = B.I;
     gl.bindFramebuffer(gl.FRAMEBUFFER, X.main.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
     const sL = c.sL || c.s, bu = { ...fogU, uT: c.t, uS: sL, uFw: c.fw || [0, 0], uA: c.A, uRv: c.rv, uJ: c.jit, uNr: [c.D, c.nr || 0], uPx: px, uLo: baked > 5 ? 1 : 0, uHm: c.home + 1, uPl: 1, uWm: c.wm || 0, uUr: X.un, uHv: c.hv }; if (c.rv > .001) balls({ ...bu, uVP: VP, uNo: dome ? c.tg + 1 : -1 }, 0, nN);
-    gl.depthFunc(gl.LEQUAL); if (dome && scis(W, H)){ quad('quad', { ...bu, ...common, uSd: c.tg + 1, uDm: 1, uWk: wk, uWl: c.wl, uSf: c.ct && c.ct.k !== 'hole' && c.ct.k !== 'sky' ? 1 : 0 }, c.D/(FAR + 2)*2 - 1); gl.disable(gl.SCISSOR_TEST); }
+    gl.depthFunc(gl.LEQUAL); if (dome && scis(W, H)){ quad('quad', { ...bu, ...common, uSd: c.tg + 1, uDm: 1, uWk: wk, uWl: c.wl, uSf: c.ct && c.ct.k !== 'hole' ? 1 : 0 }, c.D/(FAR + 2)*2 - 1); gl.disable(gl.SCISSOR_TEST); }
     const wb = c.ct && c.ct.k === 'hole' && wk > 0 ? c.wb : 0; if (c.rv > .3 || wb > 0) quad('quad', { ...bu, ...common, uS: sL, uDm: 0, uWb: wb }, .99999);
     // свечение
     gl.disable(gl.DEPTH_TEST); let s = X.main; X.bl.forEach((b, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); bind(0, s.t); quad('down', { uP: [.75/s.w, .75/s.h], uTh: i ? 0 : .30 }); s = b; }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = X.bl.length - 2; i >= 0; i--){ const b = X.bl[i], f = X.bl[i + 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); bind(0, f.t); quad('up', { uP: [1.1/f.w, 1.1/f.h], uG: .82 }); } gl.disable(gl.BLEND);
