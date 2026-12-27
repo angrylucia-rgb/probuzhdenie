@@ -11,12 +11,14 @@ function createVisualEngine(canvas) {
   const LV = [1, .86, .72, .6, .5, .42];
   // ---- программы ----
   function prog(vs, fs){ const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); if (vs === VERT) gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p); return { p, a, b, st: 0, u: null }; }
-  const SRC = { ball: () => [IZG.VB, IZG.FB], quad: () => [IZG.VQ, IZG.FQ], down: () => [IZG.VQ, IZG.DOWN], up: () => [IZG.VQ, IZG.UP], film: () => [IZG.VQ, IZG.FILM], map: () => [IZG.VQ, IZG.MAP()], hole: () => [IZG.VQ, IZG.HOLE()], uni: () => [IZG.VQ, IZG.UNI()] };
+  const SRC = { ball: () => [IZG.VB, IZG.FB], quad: () => [IZG.VQ, IZG.FQ], down: () => [IZG.VQ, IZG.DOWN], up: () => [IZG.VQ, IZG.UP], film: () => [IZG.VQ, IZG.FILM], map: () => [IZG.VQ, IZG.MAP()], hole: () => [IZG.VQ, IZG.HOLE()], uni: () => [IZG.VQ, IZG.UNI()], v1: () => [VERT, VOLFS] };
+  // снимки объёмных миров: живут в видеопамяти, пока человек в «Изнанке» рядом с ними
+  const PN = {}, pano = k => VOL[k] ? PN[k] || (PN[k] = createPano(gl, k)) : null;
   const want = k => P[k] || (P[k] = prog(...(SRC[k] ? SRC[k]() : [VERT, sceneVariant(k)])));
   function ok(k){ const q = want(k); if (q.st) return q.st > 0; if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false;
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)){ if (!lost) console.error('[iznanka] shader ' + k + ' not compiled: ' + (gl.getShaderInfoLog(q.b) || gl.getShaderInfoLog(q.a) || gl.getProgramInfoLog(q.p))); q.st = -1; return false; }
     q.u = {}; for (let i = 0, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i < n; i++){ const a = gl.getActiveUniform(q.p, i), nm = a.name.replace('[0]', ''); q.u[nm] = [gl.getUniformLocation(q.p, a.name), a.type, a.size]; } q.st = 1; gl.deleteShader(q.a); gl.deleteShader(q.b); return true; }
-  const T0 = { tV: 0, tD: 1, tE: 3, tC: 4, tW: 5, tB: 6, tM: 7, tU: 8, uPrev: 0 };
+  const T0 = { tV: 0, tD: 1, tE: 3, tC: 4, tW: 5, tB: 6, tM: 7, tU: 8, uPrev: 0, tPa: 9, tPl: 10, tPz: 11 };
   function use(k, u){ const q = P[k]; gl.useProgram(q.p); for (const n in T0) if (q.u[n]) gl.uniform1i(q.u[n][0], T0[n]); set(q, u); return q; }
   function set(q, u){ for (const n in u){ const l = q.u[n]; if (!l) continue; const v = u[n], t = l[1], a = l[0];
       if (t === gl.FLOAT) l[2] > 1 ? gl.uniform1fv(a, v) : gl.uniform1f(a, v); else if (t === gl.FLOAT_VEC2) gl.uniform2fv(a, v); else if (t === gl.FLOAT_VEC3) gl.uniform3fv(a, v); else if (t === gl.FLOAT_VEC4) gl.uniform4fv(a, v); else if (t === gl.FLOAT_MAT3) gl.uniformMatrix3fv(a, false, v); else if (t === gl.FLOAT_MAT4) gl.uniformMatrix4fv(a, false, v); else gl.uniform1i(a, v); } }
@@ -29,7 +31,7 @@ function createVisualEngine(canvas) {
   function size(){ const pr = Math.min(devicePixelRatio || 1, 2), cw = Math.max(8, Math.round(innerWidth*pr)), ch = Math.max(8, Math.round(innerHeight*pr)); if (canvas.width !== cw || canvas.height !== ch){ canvas.width = cw; canvas.height = ch; }
     // бюджет пикселей: на 4K-экранах сцена считается чуть мельче, зерно и свет остаются в полном размере
     const k = LV[lv]*Math.min(1, Math.sqrt(4.2e6/(cw*ch))), w = Math.max(64, Math.round(cw*k)), h = Math.max(64, Math.round(ch*k)); if (w === W && h === H && X.main) return; W = w; H = h;
-    [X.main, ...(X.w || []), ...(X.bl || [])].forEach(drop); X.main = target(W, H, true); const q = .72; X.w = [0, 1].map(() => target(Math.max(32, Math.round(W*q)), Math.max(32, Math.round(H*q)))); X.bl = []; for (let i = 1; i <= 6; i++) X.bl.push(target(Math.max(2, W >> i), Math.max(2, H >> i))); }
+    [X.main, ...(X.w || []), ...(X.bl || [])].forEach(drop); X.main = target(W, H, true); const q = .72; X.w = [0, 1].map(() => target(Math.max(32, Math.round(W*q)), Math.max(32, Math.round(H*q)))); drop(X.wv); X.wv = X.seen = null; X.bl = []; for (let i = 1; i <= 6; i++) X.bl.push(target(Math.max(2, W >> i), Math.max(2, H >> i))); }
   // ---- то, что считается один раз ----
   function geometry(){
     X.vao = gl.createVertexArray(); gl.bindVertexArray(X.vao); const o = []; for (let i = 0; i < 8; i++) o.push(Math.cos((i + .5)*TAU2/8), Math.sin((i + .5)*TAU2/8)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -80,11 +82,11 @@ function createVisualEngine(canvas) {
     const common = { uT: c.t, uI: B.I, uFv: fv, uA: c.A, uAx: c.A, uX: Xa, uY: Ya, uS: c.s, uTa: ta, uK: K };
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bind(1, X.dust); bind(3, X.env, gl.TEXTURE_CUBE_MAP); bind(4, X.far, gl.TEXTURE_CUBE_MAP); bind(8, X.uni, gl.TEXTURE_2D_ARRAY);
     let wk = 0, live = true;
-    if (c.ct){ const k = c.ct.k, w = X.w[1 - ping], src = X.w[ping]; live = ok(k) && (k !== 'hole' || milky()); if (X.map) bind(7, X.map.t);
+    if (c.ct){ const k = c.ct.k, vol = pano(k), src = X.w[ping]; live = ok(k) && (k !== 'hole' || milky()) && (!vol || vol.ok); if (vol && live && !X.wv) X.wv = target(W, H); const w = vol && live ? X.wv : X.w[1 - ping]; if (vol && live) ['a', 'l', 'z'].forEach((s, i) => bind(9 + i, vol.t[s])); if (X.map) bind(7, X.map.t);
       gl.bindFramebuffer(gl.FRAMEBUFFER, w.fb); gl.viewport(0, 0, w.w, w.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (live && scis(w.w, w.h)){ bind(0, src.t);
-        if (k === 'hole'){ quad('hole', { ...common, uWd: [4.9, 6.4], ...c.ct.u, uSt: lv < 2 ? 110 : lv < 4 ? 90 : 74 }); } else { use(k, { ...common, uPI: prevI || B.I, uRes: [w.w, w.h], uTime: c.t, ...c.ct.u }); gl.bindVertexArray(X.tv); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
-      gl.disable(gl.SCISSOR_TEST); ping = 1 - ping; if (live){ wk = c.wk; shown = k; } }
-    bind(5, X.w[ping].t); prevI = B.I;
+        if (k === 'hole'){ quad('hole', { ...common, uWd: [4.9, 6.4], ...c.ct.u, uSt: lv < 2 ? 110 : lv < 4 ? 90 : 74 }); } else { use(k, { ...common, uPI: prevI || B.I, uRes: [w.w, w.h], uTime: c.t, uPxS: 1, ...c.ct.u }); gl.bindVertexArray(X.tv); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
+      gl.disable(gl.SCISSOR_TEST); if (w !== X.wv) ping = 1 - ping; X.seen = w.t; if (live){ wk = c.wk; shown = k; } }
+    bind(5, X.seen || X.w[ping].t); prevI = B.I;
     gl.bindFramebuffer(gl.FRAMEBUFFER, X.main.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
     const sL = c.sL || c.s, bu = { ...fogU, uT: c.t, uS: sL, uFw: c.fw || [0, 0], uA: c.A, uRv: c.rv, uJ: c.jit, uNr: [c.D, c.nr || 0], uPx: px, uLo: baked > 5 ? 1 : 0, uHm: c.home + 1, uPl: 1, uWm: c.wm || 0, uUr: X.un, uHv: c.hv }; if (c.rv > .001) balls({ ...bu, uVP: VP, uNo: dome ? c.tg + 1 : -1 }, 0, nN);
     gl.depthFunc(gl.LEQUAL); if (dome && scis(W, H)){ quad('quad', { ...bu, ...common, uSd: c.tg + 1, uDm: 1, uWk: wk, uWl: c.wl, uSf: c.ct && c.ct.k !== 'hole' ? 1 : 0 }, c.D/(FAR + 2)*2 - 1); gl.disable(gl.SCISSOR_TEST); }
@@ -93,12 +95,12 @@ function createVisualEngine(canvas) {
     gl.disable(gl.DEPTH_TEST); let s = X.main; X.bl.forEach((b, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); bind(0, s.t); quad('down', { uP: [.75/s.w, .75/s.h], uTh: i ? 0 : .30 }); s = b; }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = X.bl.length - 2; i >= 0; i--){ const b = X.bl[i], f = X.bl[i + 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); bind(0, f.t); quad('up', { uP: [1.1/f.w, 1.1/f.h], uG: .82 }); } gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); bind(0, X.main.t); bind(6, X.bl[0].t); quad('film', { uRs: [canvas.width, canvas.height], uT: c.t, uFd: c.fade, uCa: c.ca, uBl: c.bl, uFlash: c.flash, uLn: c.ln || 0 });
     if (q){ gl.endQuery(tq.TIME_ELAPSED_EXT); qs.push(q); } pump(); return true; }
-  function pump(){ if (!par || !queue.length) return; for (const k in P) if (!P[k].st){ ok(k); return; } want(queue.shift()); }
-  function boot(){ P = {}; X = {}; W = H = 0; broken = false; qs = []; ms = []; prevI = null; ['ball', 'quad', 'down', 'up', 'film'].forEach(want); geometry(); size(); }
+  function pump(){ for (const k in PN) PN[k].pump(); if (!par || !queue.length) return; for (const k in P) if (!P[k].st){ ok(k); return; } want(queue.shift()); }
+  function boot(){ P = {}; for (const k in PN){ PN[k].drop(); delete PN[k]; } X = {}; W = H = 0; broken = false; qs = []; ms = []; prevI = null; ['ball', 'quad', 'down', 'up', 'film'].forEach(want); geometry(); size(); }
   boot();
   // контекст потерян (сон ноутбука, сброс драйвера): браузер обычно возвращает его сам, тогда всё собирается заново
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; console.warn('[iznanka] webgl context lost'); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; boot(); });
   const onSize = () => { if (!lost) size(); }; addEventListener('resize', onSize);
-  return { render, prefetch: k => { if (k && !lost) want(k); }, ready: k => !lost && ok(k), warm: list => { queue = list.filter(k => !P[k]); }, get shown(){ return shown; }, get full(){ return baked >= 12; }, reset(){ if (lost) return; shown = ''; (X.w || []).forEach(b => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); prevI = null; },
+  return { render, prefetch: k => { if (k && !lost){ want(k); pano(k); } }, ready: k => !lost && ok(k) && (!VOL[k] || pano(k).ok), pano: k => PN[k], free(){ for (const k in PN){ PN[k].drop(); delete PN[k]; } }, warm: list => { queue = list.filter(k => !P[k]); }, get shown(){ return shown; }, get full(){ return baked >= 12; }, reset(){ if (lost) return; shown = ''; X.seen = null; (X.w || []).forEach(b => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); prevI = null; },
     dispose(){ removeEventListener('resize', onSize); }, get lost(){ return lost; }, get broken(){ return broken; }, set lv(v){ lv = v; cool = 1e9; size(); }, get lv(){ return lv; }, get ms(){ return med; }, gl };
 }

@@ -11,6 +11,9 @@ const WORLDS = {
   // наша вселенная: дорога домой
   home:        { idx: -2, color: [1, .86, .62], state: { energy: .2, density: .3, dispersion: .2 }, trail: 0,
     audio: { root: 55.00, harm: [1, .5, .33, .2, .1], pulse: [5, .15], tex: 'wind', texGain: .03, event: 'chord', rate: 7 } },
+  // v238: первый объёмный мир — лес кристаллов, где свет идёт медленно (185-iznanka-3vol.js)
+  slow:        { vol: 'v1', color: [.55, .8, 1], state: { energy: .2, density: .3, dispersion: .2 }, trail: 0,
+    audio: { root: 41.20, harm: [1, .5, .3, .12, .06], pulse: [9, .2], tex: 'wind', texGain: .035, event: 'glass', rate: 9 } },
   // Изнанка: звук снят со спектра референса — плотный турбулентный гул 29–58 Гц (широкая стереобаза)
   // и воздушные «выдохи» 1–8 кГц, которые приходят вместе со вспышками плазмы
   iznanka:     { idx: 0, color: [1, .9, .88], rim: [1, .95, .9],  state: { energy: .5, density: .5, dispersion: .35 }, trail: .9,

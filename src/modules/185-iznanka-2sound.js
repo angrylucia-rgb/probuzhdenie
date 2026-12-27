@@ -242,6 +242,8 @@ function createAudioEngine() {
     fadeIn() { if (ctx) master.gain.setTargetAtTime(1, ctx.currentTime, 1); },
     onFlare(cb) { flare = cb; },
     micro() { if (ctx) crackles(bus, 4, 0.3, 2000, 7000, 0.2); },
+    // v238: волна света дошла до кристалла — он звенит. list: { t — через сколько секунд, f — тон, g — громкость, p — слева или справа }
+    ring(list) { if (!ctx) return; const t0 = ctx.currentTime; for (const n of list) { const t = t0 + n.t, d = 2.2 + 5 * Math.min(1, 220 / n.f), o = out(bus, n.p); o.gain.value = 1; [[1, 1, 1], [2.756, .28, .45], [5.404, .10, .22]].forEach(([m, a, k]) => { const g = gain(0); osc(n.f * m, t, t + d + .1).connect(g).connect(o); env(g, t, .006, 0, d * k, n.g * a); }); } },
     update, rift,
   };
 }
