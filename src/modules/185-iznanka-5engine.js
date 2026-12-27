@@ -18,7 +18,7 @@ function createVisualEngine(canvas) {
   function ok(k){ const q = want(k); if (q.st) return q.st > 0; if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false;
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)){ if (!lost) console.error('[iznanka] shader ' + k + ' not compiled: ' + (gl.getShaderInfoLog(q.b) || gl.getShaderInfoLog(q.a) || gl.getProgramInfoLog(q.p))); q.st = -1; return false; }
     q.u = {}; for (let i = 0, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i < n; i++){ const a = gl.getActiveUniform(q.p, i), nm = a.name.replace('[0]', ''); q.u[nm] = [gl.getUniformLocation(q.p, a.name), a.type, a.size]; } q.st = 1; gl.deleteShader(q.a); gl.deleteShader(q.b); return true; }
-  const T0 = { tV: 0, tD: 1, tE: 3, tC: 4, tW: 5, tB: 6, tM: 7, tU: 8, uPrev: 0, tPa: 9, tPl: 10, tPz: 11 };
+  const T0 = { tV: 0, tD: 1, tE: 3, tC: 4, tW: 5, tB: 6, tM: 7, tU: 8, uPrev: 0, tPa: 9, tPl: 10, tPz: 11, tG: 13 };
   function use(k, u){ const q = P[k]; gl.useProgram(q.p); for (const n in T0) if (q.u[n]) gl.uniform1i(q.u[n][0], T0[n]); set(q, u); return q; }
   function set(q, u){ for (const n in u){ const l = q.u[n]; if (!l) continue; const v = u[n], t = l[1], a = l[0];
       if (t === gl.FLOAT) l[2] > 1 ? gl.uniform1fv(a, v) : gl.uniform1f(a, v); else if (t === gl.FLOAT_VEC2) gl.uniform2fv(a, v); else if (t === gl.FLOAT_VEC3) gl.uniform3fv(a, v); else if (t === gl.FLOAT_VEC4) gl.uniform4fv(a, v); else if (t === gl.FLOAT_MAT3) gl.uniformMatrix3fv(a, false, v); else if (t === gl.FLOAT_MAT4) gl.uniformMatrix4fv(a, false, v); else gl.uniform1i(a, v); } }
@@ -51,6 +51,10 @@ function createVisualEngine(canvas) {
   const basis = (f, up) => { const x = nrm(crs(f, up)), y = crs(x, f); return { I: new Float32Array([...x, ...y, -f[0], -f[1], -f[2]]), V: [x[0], y[0], -f[0], 0, x[1], y[1], -f[1], 0, x[2], y[2], -f[2], 0, 0, 0, 0, 1] }; };
   function balls(u, a, n){ use('ball', u); gl.bindVertexArray(X.vao); gl.bindBuffer(gl.ARRAY_BUFFER, X.ib); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 20, a*20); gl.vertexAttribDivisor(1, 1); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 20, a*20 + 16); gl.vertexAttribDivisor(2, 1); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 8, n); }
   const FACES = [[[1, 0, 0], [0, -1, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, -1]], [[0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, -1, 0]]];
+  const NON = new Float32Array(44);
+  // портреты миров — одной картинкой 4 × 3, по одному слою за кадр; без неё шары остаются обычными
+  function tiles(){ const n = 11, S = 512, Z = coarse ? 256 : 512, t = X.gl = gl.createTexture(), own = X, u = 'maps/iz-worlds.webp', J = X.gj = []; bind(13, t, gl.TEXTURE_2D_ARRAY); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(Z) + 1, gl.RGBA8, Z, Z, n); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, a, b);
+    const im = new Image(); im.decoding = 'async'; im.onload = async () => { try { if (im.decode) await im.decode(); } catch (e) {} for (let i = 0; i < n; i++){ const c = document.createElement('canvas'); c.width = c.height = Z; const g = c.getContext('2d'); g.translate(0, Z); g.scale(1, -1); g.drawImage(im, i % 4*S, Math.floor(i/4)*S, S, S, 0, 0, Z, Z); J.push(() => { bind(13, t, gl.TEXTURE_2D_ARRAY); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, Z, Z, 1, gl.RGBA, gl.UNSIGNED_BYTE, c); }); await new Promise(r => setTimeout(r, 30)); if (own !== X) return; } J.push(() => { bind(13, t, gl.TEXTURE_2D_ARRAY); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); X.gok = true; }); }; im.src = u; }
   const fogU = { uL: [0, 0, -1] };
   // портреты вселенных: по полосе за кадр, пока идёт погружение
   const STRIPS = 5;
@@ -59,7 +63,7 @@ function createVisualEngine(canvas) {
   // карты неба: по две грани за кадр, чтобы вход не споткнулся. Сначала маленькая — для отражений, потом большая — дальние шары
   function bake(){ if (baked >= 12) return true; if (!paint()) return false; const env = baked < 6, f = baked % 6, n = env ? 256 : X.cs, tex = env ? X.env : X.far; if (!X.bf){ X.bf = gl.createFramebuffer(); X.bd = gl.createRenderbuffer(); } bind(3, null, gl.TEXTURE_CUBE_MAP); bind(4, null, gl.TEXTURE_CUBE_MAP); gl.bindFramebuffer(gl.FRAMEBUFFER, X.bf); if (!f){ gl.bindRenderbuffer(gl.RENDERBUFFER, X.bd); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, n, n); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, X.bd); }
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, tex, 0); gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); if (!env) bind(3, X.env, gl.TEXTURE_CUBE_MAP);
-    const [d, up] = FACES[f]; balls({ ...fogU, uVP: mul(persp(Math.PI/2, 1), basis(d, up).V), uT: 0, uS: 1, uA: [0, 0, -1], uNo: -1, uNr: [0, 0], uFw: [0, 0], uRv: 9, uJ: 0, uPx: 2/n, uLo: env ? 0 : 1, uHm: IZL.home + 1, uPl: 1, uWm: 1, uUr: X.un, uHv: [-9, 0] }, env ? 0 : nN, env ? Math.min(L.length, 5200) : L.length - nN);
+    const [d, up] = FACES[f]; balls({ ...fogU, uVP: mul(persp(Math.PI/2, 1), basis(d, up).V), uGl: 0, uNm: NON, uT: 0, uS: 1, uA: [0, 0, -1], uNo: -1, uNr: [0, 0], uFw: [0, 0], uRv: 9, uJ: 0, uPx: 2/n, uLo: env ? 0 : 1, uHm: IZL.home + 1, uPl: 1, uWm: 1, uUr: X.un, uHv: [-9, 0] }, env ? 0 : nN, env ? Math.min(L.length, 5200) : L.length - nN);
     if (baked === 5){ bind(3, X.env, gl.TEXTURE_CUBE_MAP); gl.generateMipmap(gl.TEXTURE_CUBE_MAP); } baked++; gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (baked === 12){ gl.deleteFramebuffer(X.bf); gl.deleteRenderbuffer(X.bd); X.bf = null; } return baked >= 12; }
   function milky(){ if (X.map) return true; if (!ok('map')) return false; const w = coarse ? 2048 : 3072; X.map = target(w, w/2); gl.bindTexture(gl.TEXTURE_2D, X.map.t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.bindFramebuffer(gl.FRAMEBUFFER, X.map.fb); gl.viewport(0, 0, w, w/2); gl.disable(gl.DEPTH_TEST); quad('map', {}); return true; }
   function quad(k, u, z){ use(k, u); if (P[k].u.uZ) gl.uniform1f(P[k].u.uZ[0], z || 0); gl.bindVertexArray(X.ev); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -72,7 +76,7 @@ function createVisualEngine(canvas) {
      ct — чем заполнен выбранный шар: null | {k:'hole', fz} | {k:'sky'} | {k:ключ мира, u:{…}}, wk — сколько его видно, wl — сила стенки } */
   function render(c, dt){
     if (lost || broken) return false; if (!ok('ball') | !ok('quad') | !ok('down') | !ok('up') | !ok('film')){ if (['ball', 'quad', 'film'].some(k => P[k] && P[k].st < 0)) broken = true; return false; }
-    fogU.uL = c.L; if (baked < 12 && c.go){ bake(); if (baked) bake(); }
+    fogU.uL = c.L; if (X.gj.length) X.gj.shift()(); X.gw = X.gok ? Math.min(1, (X.gw || 0) + dt*.5) : 0; if (baked < 12 && c.go){ bake(); if (baked) bake(); }
     ladder(dt); size(); let q = null; if (tq && qs.length < 4){ q = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, q); }
     const as = W/H, B = basis(c.f, c.up || [0, 1, 0]), ty = Math.tan(c.fov/2), fv = [ty*as, ty], VP = mul(persp(c.fov, as), B.V), px = 2*ty/H, al = Math.asin(R/c.D), ta = Math.tan(al), K = c.s*Math.tan(al/2), Xa = nrm(crs([.03, 1, .02], c.A)), Ya = crs(c.A, Xa), dome = c.s > 1.0005 || !!c.ct;
     // где на экране выбранный шар: всё тяжёлое считается только внутри этой рамки
@@ -80,7 +84,7 @@ function createVisualEngine(canvas) {
     if (half < 1.2 && Math.acos(Math.max(-1, Math.min(1, fz))) + half < 1.5){ const cx = fx/fz, cy = fy/fz, r = Math.tan(Math.min(1.5, half + Math.acos(Math.min(1, fz)))) - Math.tan(Math.acos(Math.min(1, fz))) + .01; box = [(cx - r)/fv[0]*.5 + .5, (cy - r)/fv[1]*.5 + .5, 2*r/fv[0]*.5, 2*r/fv[1]*.5]; }
     const scis = (w, h) => { if (!box) return true; const x0 = Math.max(0, Math.floor(box[0]*w) - 2), y0 = Math.max(0, Math.floor(box[1]*h) - 2), x1 = Math.min(w, Math.ceil((box[0] + box[2])*w) + 2), y1 = Math.min(h, Math.ceil((box[1] + box[3])*h) + 2); if (x1 <= x0 || y1 <= y0) return false; gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0); return true; };
     const common = { uT: c.t, uI: B.I, uFv: fv, uA: c.A, uAx: c.A, uX: Xa, uY: Ya, uS: c.s, uTa: ta, uK: K };
-    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bind(1, X.dust); bind(3, X.env, gl.TEXTURE_CUBE_MAP); bind(4, X.far, gl.TEXTURE_CUBE_MAP); bind(8, X.uni, gl.TEXTURE_2D_ARRAY);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bind(1, X.dust); bind(3, X.env, gl.TEXTURE_CUBE_MAP); bind(4, X.far, gl.TEXTURE_CUBE_MAP); bind(8, X.uni, gl.TEXTURE_2D_ARRAY); bind(13, X.gl, gl.TEXTURE_2D_ARRAY);
     let wk = 0, live = true;
     if (c.ct){ const k = c.ct.k, vol = pano(k), src = X.w[ping]; live = ok(k) && (k !== 'hole' || milky()) && (!vol || vol.ok); if (vol && live && !X.wv) X.wv = target(W, H); const w = vol && live ? X.wv : X.w[1 - ping]; if (vol && live) ['a', 'l', 'z'].forEach((s, i) => bind(9 + i, vol.t[s])); if (X.map) bind(7, X.map.t);
       gl.bindFramebuffer(gl.FRAMEBUFFER, w.fb); gl.viewport(0, 0, w.w, w.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (live && scis(w.w, w.h)){ bind(0, src.t);
@@ -88,7 +92,7 @@ function createVisualEngine(canvas) {
       gl.disable(gl.SCISSOR_TEST); if (w !== X.wv) ping = 1 - ping; X.seen = w.t; if (live){ wk = c.wk; shown = k; } }
     bind(5, X.seen || X.w[ping].t); prevI = B.I;
     gl.bindFramebuffer(gl.FRAMEBUFFER, X.main.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
-    const sL = c.sL || c.s, bu = { ...fogU, uT: c.t, uS: sL, uFw: c.fw || [0, 0], uA: c.A, uRv: c.rv, uJ: c.jit, uNr: [c.D, c.nr || 0], uPx: px, uLo: baked > 5 ? 1 : 0, uHm: c.home + 1, uPl: 1, uWm: c.wm || 0, uUr: X.un, uHv: c.hv }; if (c.rv > .001) balls({ ...bu, uVP: VP, uNo: dome ? c.tg + 1 : -1 }, 0, nN);
+    const sL = c.sL || c.s, bu = { ...fogU, uT: c.t, uS: sL, uFw: c.fw || [0, 0], uA: c.A, uRv: c.rv, uJ: c.jit, uNr: [c.D, c.nr || 0], uPx: px, uLo: baked > 5 ? 1 : 0, uHm: c.home + 1, uGl: X.gw || 0, uNm: c.nm, uSn: c.sn, uPl: 1, uWm: c.wm || 0, uUr: X.un, uHv: c.hv }; if (c.rv > .001) balls({ ...bu, uVP: VP, uNo: dome ? c.tg + 1 : -1 }, 0, nN);
     gl.depthFunc(gl.LEQUAL); if (dome && scis(W, H)){ quad('quad', { ...bu, ...common, uSd: c.tg + 1, uDm: 1, uWk: wk, uWl: c.wl, uSf: c.ct && c.ct.k !== 'hole' ? 1 : 0 }, c.D/(FAR + 2)*2 - 1); gl.disable(gl.SCISSOR_TEST); }
     const wb = c.ct && c.ct.k === 'hole' && wk > 0 ? c.wb : 0; if (c.rv > .3 || wb > 0) quad('quad', { ...bu, ...common, uS: sL, uDm: 0, uWb: wb }, .99999);
     // свечение
@@ -96,7 +100,7 @@ function createVisualEngine(canvas) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); bind(0, X.main.t); bind(6, X.bl[0].t); quad('film', { uRs: [canvas.width, canvas.height], uT: c.t, uFd: c.fade, uCa: c.ca, uBl: c.bl, uFlash: c.flash, uLn: c.ln || 0 });
     if (q){ gl.endQuery(tq.TIME_ELAPSED_EXT); qs.push(q); } pump(); return true; }
   function pump(){ for (const k in PN) PN[k].pump(); if (!par || !queue.length) return; for (const k in P) if (!P[k].st){ ok(k); return; } want(queue.shift()); }
-  function boot(){ P = {}; for (const k in PN){ PN[k].drop(); delete PN[k]; } X = {}; W = H = 0; broken = false; qs = []; ms = []; prevI = null; ['ball', 'quad', 'down', 'up', 'film'].forEach(want); geometry(); size(); }
+  function boot(){ P = {}; for (const k in PN){ PN[k].drop(); delete PN[k]; } X = {}; W = H = 0; broken = false; qs = []; ms = []; prevI = null; ['ball', 'quad', 'down', 'up', 'film'].forEach(want); geometry(); tiles(); size(); }
   boot();
   // контекст потерян (сон ноутбука, сброс драйвера): браузер обычно возвращает его сам, тогда всё собирается заново
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; console.warn('[iznanka] webgl context lost'); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; boot(); });
