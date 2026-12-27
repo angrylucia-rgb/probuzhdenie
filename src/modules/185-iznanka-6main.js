@@ -170,7 +170,7 @@ function step(t, dt){
   ws.update(dt, t); const au = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
   if (inW){ const id = cur, w = WORLDS[id], q = ws.current; ct = { k: keyOf(id), u: { uC: restC.f, uCx: restC.r, uCy: restC.u, uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: au.low, uMid: au.mid, uHigh: au.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3 } }; }
   cursorFx(t, dt, hold); canvas.dataset.mode = mode;
-  vis && vis.render({ f: cam.f, up: cam.up, fov: cam.fov, s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, sL, fw, ln, wb: wbk, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: path() ? .002*Math.sin(Math.PI*k) : 0, bl: .30, flash: .05*pulse }, dt);
+  vis && vis.render({ f: cam.f, up: cam.up, fov: cam.fov, s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, sL, fw, ln, wb: wbk, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.13, .60, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: path() ? .002*Math.sin(Math.PI*k) : 0, bl: .30, flash: .05*pulse }, dt);
 }
 const ZERO8 = new Float32Array(8), ZERO3 = new Float32Array(3);
 function cursorFx(t, dt, hold){
