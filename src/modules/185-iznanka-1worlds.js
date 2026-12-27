@@ -14,6 +14,9 @@ const WORLDS = {
   // v238: первый объёмный мир — лес кристаллов, где свет идёт медленно (185-iznanka-3vol.js)
   slow:        { vol: 'v1', color: [.55, .8, 1], state: { energy: .2, density: .3, dispersion: .2 }, trail: 0,
     audio: { root: 41.20, harm: [1, .5, .3, .12, .06], pulse: [9, .2], tex: 'wind', texGain: .035, event: 'glass', rate: 9 } },
+  // v241: второй объёмный мир — вода без тяготения: моря висят каплями в облаках
+  drops:       { vol: 'v2', color: [.5, .85, .95], state: { energy: .25, density: .3, dispersion: .2 }, trail: 0,
+    audio: { root: 49.00, harm: [1, .45, .3, .18, .08], pulse: [8, .2], tex: 'water', texGain: .05, event: 'drop', rate: 5 } },
   // Изнанка: звук снят со спектра референса — плотный турбулентный гул 29–58 Гц (широкая стереобаза)
   // и воздушные «выдохи» 1–8 кГц, которые приходят вместе со вспышками плазмы
   iznanka:     { idx: 0, color: [1, .9, .88], rim: [1, .95, .9],  state: { energy: .5, density: .5, dispersion: .35 }, trail: .9,

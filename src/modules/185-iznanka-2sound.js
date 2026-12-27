@@ -244,6 +244,8 @@ function createAudioEngine() {
     micro() { if (ctx) crackles(bus, 4, 0.3, 2000, 7000, 0.2); },
     // v238: волна света дошла до кристалла — он звенит. list: { t — через сколько секунд, f — тон, g — громкость, p — слева или справа }
     ring(list) { if (!ctx) return; const t0 = ctx.currentTime; for (const n of list) { const t = t0 + n.t, d = 2.2 + 5 * Math.min(1, 220 / n.f), o = out(bus, n.p); o.gain.value = 1; [[1, 1, 1], [2.756, .28, .45], [5.404, .10, .22]].forEach(([m, a, k]) => { const g = gain(0); osc(n.f * m, t, t + d + .1).connect(g).connect(o); env(g, t, .006, 0, d * k, n.g * a); }); } },
+    // v241: море коснулось моря — низкий «глоток»: тон падает, чем больше вода, тем он ниже
+    glug(R, g, p) { if (!ctx) return; const t = ctx.currentTime, f = Math.max(38, Math.min(620, 210 / Math.max(.3, R))), o = out(bus, p); o.gain.value = 1; [[1, 1, 3.4], [1.52, .45, 1.6], [2.4, .18, .8]].forEach(([m, a, d], i) => { const t0 = t + i * .06, s = osc(f * m * 1.7, t0, t0 + d + .3), e = gain(0); s.frequency.setValueAtTime(f * m * 1.7, t0); s.frequency.exponentialRampToValueAtTime(f * m, t0 + .28 + R * .05); s.connect(e).connect(o); env(e, t0, .05, .02, d, .20 * g * a); }); for (let i = 0; i < 5; i++) burst(t + .05 + i * rnd(.05, .16), rnd(.05, .16), o, rnd(500, 1500), 3, .05 * g * rnd(.3, 1)); },
     update, rift,
   };
 }

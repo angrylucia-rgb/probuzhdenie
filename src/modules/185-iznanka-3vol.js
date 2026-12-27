@@ -3,18 +3,27 @@
    «Медленный свет»: точка видна тогда, когда вспышка дошла до неё и вернулась к глазу: |точка − рука| + |точка| − |рука| = скорость × время.
    Отсюда же световое эхо в дымке (как у вспышек звёзд) — место на луче, где это равенство выполнено, находится формулой, без шагов.
    Отражения в воде считаются по отражённой точке, поэтому загораются вместе со своим кристаллом. */
+// t — снимки: [блок текстуры, файл, данные ли это]; первыми — цветные
 const VOL = {
-  v1: { a: 'slow-a', l: 'slow-l', z: 'slow-z', eye: 1.7, far: 300, band: 93.75 }
+  v1: { t: { a: [9, 'slow-a'], l: [10, 'slow-l'], z: [11, 'slow-z', true] }, far: 300, band: 93.75 },
+  v2: { t: { a: [9, 'drops-a'] }, far: 300, band: 180 }
 };
-const VOLFS = `#version 300 es
+// общее начало: луч из глаза → направление внутри мира, с искажением у кротовой норы. x — вправо, y — вперёд, z — вверх
+const VOLH = `#version 300 es
 precision highp float; precision highp int;
 in vec2 vUv; out vec4 outColor;
-uniform sampler2D tPa, tPl, tPz; uniform mat3 uI; uniform vec3 uAx, uX, uY, uC, uCx, uCy, uEy; uniform vec2 uFv; uniform float uS, uTa, uK, uYw, uTime, uPxS; uniform vec4 uWv[3], uWg[3], uHd;
-const float LF = 5.70378247, BD = 1.63624617, PI = 3.14159265;
+uniform mat3 uI; uniform vec3 uAx, uX, uY, uC, uCx, uCy, uEy; uniform vec2 uFv; uniform float uS, uTa, uK, uYw, uTime, uPxS;
+const float PI = 3.14159265;
 float worm(float wu, float K, out float dim){ float be = atan(1. / K), u = min(.99999, be / max(1e-5, atan(1. / max(wu, 1e-5)))), u2 = u * u, d = smoothstep(.7, 3., K) * (.10 * u2 - .36 * log(max(1e-5, 1. - u2 * u2 * u2))); dim = 1. - smoothstep(3., 5.5, d); return d; }
-vec2 at(vec3 d){ return vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / BD); }
+bool ray(out vec3 d, out float dim){ vec3 v = normalize(uI * vec3((vUv * 2. - 1.) * uFv, -1.)); float ct = clamp(dot(v, uAx), -1., 1.); vec3 e = v - uAx * ct; float l = length(e); e = l > 1e-6 ? e / l : uX;
+  float W = l / (1. + ct) / uS, q = 2. * W / max(1e-4, 1. - W * W) / uTa; dim = 0.; d = v; if (W >= 1. || q >= 1.) return false;
+  float ps = 2. * atan(max(uK, 1.15) * q / max(1e-3, 1. - q * q)) + worm(W * uS, uK, dim); d = uAx * cos(ps) + e * sin(ps); d = vec3(dot(d, uCx), dot(d, uC), dot(d, uCy)); float cy = cos(uYw), sy = sin(uYw); d = normalize(vec3(d.x * cy + d.y * sy, d.y * cy - d.x * sy, d.z)); return true; }
 float hs(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hs(i), hs(i + vec3(1, 0, 0)), f.x), mix(hs(i + vec3(0, 1, 0)), hs(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hs(i + vec3(0, 0, 1)), hs(i + vec3(1, 0, 1)), f.x), mix(hs(i + vec3(0, 1, 1)), hs(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+`;
+const VOLFS = VOLH + `uniform sampler2D tPa, tPl, tPz; uniform vec4 uWv[3], uWg[3], uHd;
+const float LF = 5.70378247, BD = 1.63624617;
+vec2 at(vec3 d){ return vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / BD); }
 float far(ivec2 i, ivec2 n){ i.x = (i.x + n.x) % n.x; i.y = clamp(i.y, 0, n.y - 1); vec2 c = texelFetch(tPz, i, 0).rg; return exp((c.r * 65280. + c.g * 255.) / 65535. * LF); }
 vec3 dirOf(vec2 u){ float a = (u.x - .5) * 2. * PI, e = (.5 - u.y) * BD, c = cos(e); return vec3(sin(a) * c, cos(a) * c, sin(e)); }
 // свет всех волн в точке P, видимой с пути длиной T: x — ровное послесвечение, yzw — передний край (синий впереди, янтарный позади)
@@ -24,10 +33,7 @@ vec4 lit(vec3 P, float T){ vec4 o = vec4(0.);
     o += vec4(tl * 1.15, exp(-q * q) * vec3(1.25, .92, 1.) * 3. / (1. + pow(s / 9., 1.3)) + exp(-f * f) * .5 / (1. + pow(s / 9., 1.3))) * g; }
   return o; }
 void main(){
-  vec3 v = normalize(uI * vec3((vUv * 2. - 1.) * uFv, -1.)); float ct = clamp(dot(v, uAx), -1., 1.); vec3 e = v - uAx * ct; float l = length(e); e = l > 1e-6 ? e / l : uX;
-  float W = l / (1. + ct) / uS, q = 2. * W / max(1e-4, 1. - W * W) / uTa; if (W >= 1. || q >= 1.){ outColor = vec4(0.); return; }
-  float dim, ps = 2. * atan(max(uK, 1.15) * q / max(1e-3, 1. - q * q)) + worm(W * uS, uK, dim);
-  vec3 d = uAx * cos(ps) + e * sin(ps); d = vec3(dot(d, uCx), dot(d, uC), dot(d, uCy)); float cy = cos(uYw), sy = sin(uYw); d = normalize(vec3(d.x * cy + d.y * sy, d.y * cy - d.x * sy, d.z));
+  vec3 d; float dim; if (!ray(d, dim)){ outColor = vec4(0.); return; }
   float lod = log2(max(1., max(length(dFdx(d)), length(dFdy(d))) * float(textureSize(tPa, 0).x) / 6.2832 * uPxS));
   // голова чуть смещается — ближнее сдвигается сильнее дальнего
   vec3 r = d; for (int i = 0; i < 3; i++){ float T = exp(textureLod(tPz, at(r), 0.).b * LF); r = normalize(uEy + d * T); }
@@ -48,9 +54,38 @@ void main(){
   float up = abs(r.z); vec3 N = A * mix(1.3, .85, smoothstep(.05, .6, up)); N += vec3(.0135, .0310, .0590) * ((1. - exp(-Tm / 30.)) * exp(-up * 1.7) + .30 * smoothstep(.02, .35, -r.z)) * dim;
   vec3 col = N + o * 1.25 + L * hv * .30 + E * .42; outColor = vec4(clamp(col * dim, 0., 8.), 1.); }`;
 
+/* «Мир капель»: тяготения нет, вода держится только натяжением поверхности. Моря висят в облаках (tools/nedra/drops.py), ближние — живые.
+   Капля — поле расстояний: одна или две сферы, слитые мостиком; луч преломляется на входе и на выходе и видит сквозь неё перевёрнутое небо ●.
+   Чем толще вода на пути луча, тем она синее (закон Бугера) ●. uDa, uDb — центры и радиусы двух половин, uDk — мостик, сжатие вдоль оси, высота волн, сдвиг фазы */
+const VOLFS2 = VOLH + `uniform sampler2D tPa; uniform vec4 uDa[12], uDb[12], uDk[12]; uniform vec3 uSun; uniform int uDn;
+vec3 sky(vec3 d, float lod){ vec3 e = textureLod(tPa, vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / PI), lod).rgb; e *= e; e /= max(1. - e, .004); float s = max(0., dot(d, uSun)); e = pow(e, vec3(1.32)) * vec3(.80, .78, .84); return e + vec3(1., .66, .36) * (26. * smoothstep(.99985, .99995, s) + .9 * pow(s, 2600.) + .22 * pow(s, 260.)); }
+float sdf(vec3 p, int i){ vec4 A = uDa[i], B = uDb[i], K = uDk[i]; vec3 ax = B.w > 0. ? normalize(B.xyz - A.xyz + 1e-5) : B.xyz, c = B.w > 0. ? mix(A.xyz, B.xyz, B.w * B.w * B.w / (A.w * A.w * A.w + B.w * B.w * B.w)) : A.xyz, q = p - c; float al = dot(q, ax), z = 1. + K.y; q = (q - ax * al) * sqrt(z) + ax * al / z; vec3 w = q + c;
+  float d = length(w - A.xyz) - A.w; if (B.w > 0.){ float e = length(w - B.xyz) - B.w, h = max(K.x - abs(d - e), 0.) / max(K.x, 1e-4); d = min(d, e) - h * h * h * K.x / 6.; }
+  if (K.z > 0.){ vec3 n = normalize(q); d -= A.w * K.z * (.6 * sin(3.1 * n.x + 1.7 * n.z + K.w) * cos(2.6 * n.y - 1.9 * n.x + K.w * 1.3) + .4 * sin(5.3 * n.z + 3.7 * n.y - K.w * 1.7)); } return d; }
+vec3 nrm(vec3 p, int i, float h){ vec2 e = vec2(1., -1.) * h; return normalize(e.xyy * sdf(p + e.xyy, i) + e.yyx * sdf(p + e.yyx, i) + e.yxy * sdf(p + e.yxy, i) + e.xxx * sdf(p + e.xxx, i)); }
+// мелкие волны: по ним видно, что это море, а не стеклянный шар
+vec3 chop(vec3 p, vec3 n, float R, float t){ vec3 g = vec3(0.), k = vec3(.62, .31, -.72); float f = 2.6 / sqrt(R), a = 1.; for (int j = 0; j < 7; j++){ float w = .75 * sqrt(f * f * f) * .28; g += k * a * cos(dot(p, k) * f + uTime * w + float(j) * 1.7); k = normalize(vec3(k.y * 1.13 - k.z * .41, k.z + k.x * .57, k.x - k.y * .83)); f *= 1.37; a *= .80; }
+  g -= n * dot(g, n); return normalize(n - g * .030 * smoothstep(46., 10., t / sqrt(R))); }
+void main(){
+  vec3 d; float dim; if (!ray(d, dim)){ outColor = vec4(0.); return; }
+  float lod = log2(max(1., max(length(dFdx(d)), length(dFdy(d))) * float(textureSize(tPa, 0).x) / 6.2832 * uPxS)), px = max(length(dFdx(d)), length(dFdy(d)));
+  vec3 col = sky(d, lod), ro = uEy; float best = 1e9, cov = 0.; int hit = -1;
+  for (int i = 0; i < 12; i++){ if (i >= uDn) break; vec4 A = uDa[i], B = uDb[i]; vec3 c = A.xyz; float R = A.w * 1.12 + .02; if (B.w > 0.){ float L = length(B.xyz - A.xyz); R = (L + A.w + B.w) * .5 * 1.12; c = A.xyz + (B.xyz - A.xyz) / max(L, 1e-4) * (R / 1.12 - A.w); } R *= 1. + abs(uDk[i].y) + uDk[i].z;
+    vec3 oc = ro - c; float b = dot(oc, d), h = b * b - dot(oc, oc) + R * R; if (h < 0.) continue; h = sqrt(h); float t = max(.01, -b - h), te = -b + h, mn = 1e9; if (te < 0. || t > best) continue; bool ok = false;
+    for (int k = 0; k < 40; k++){ float s = sdf(ro + d * t, i); mn = min(mn, s / t); if (s < min(.0006 * t, .002 * A.w)){ ok = true; break; } t += s * .92; if (t > te) break; }
+    float cv = ok ? 1. : smoothstep(px * 1.1, 0., mn) * .0; if (ok && t < best){ best = t; hit = i; cov = cv; } }
+  if (hit >= 0){ vec4 A = uDa[hit], B = uDb[hit]; float R = max(A.w, B.w); vec3 p = ro + d * best, n0 = nrm(p, hit, .004 * best * .1 + .002 * R), n = chop(p, n0, R, best); float c = max(0., -dot(d, n)), F = .02 + .98 * pow(1. - c, 5.);
+    vec3 rf = sky(reflect(d, n), lod + 1.), r = refract(d, n, 1. / 1.333), q = p - n0 * .006 * R; float s = 0.; for (int k = 0; k < 26; k++){ float e = -sdf(q + r * s, hit); if (e < .001 * R && k > 0) break; s += max(e, .004 * R); }
+    q += r * s; vec3 m = -nrm(q, hit, .004 * R), o = refract(r, m, 1.333); float tir = dot(o, o) < .01 ? 1. : 0.; if (tir > .5){ vec3 r2 = reflect(r, m); o = r2; s *= 1.7; } float c2 = max(0., -dot(r, m)), F2 = tir > .5 ? 0. : .02 + .98 * pow(1. - min(1., c2 * 1.05), 5.);
+    float len = s / 3.2; vec3 T = exp(-len * vec3(1.35, .60, .235)); vec3 thr = sky(o, lod + 1.2) * (1. - F2) + sky(reflect(r, m), lod + 3.) * F2;
+    // рассеянный в воде свет: со стороны солнца бирюза, в глубине синева
+    float sun = .5 + .5 * dot(n0, uSun), back = pow(max(0., dot(d, uSun)), 3.); vec3 sc = (vec3(.002, .030, .088) * (.25 + 1.1 * sun) + vec3(.006, .085, .165) * back * .7) * (1. - T);
+    vec3 w = thr * T + sc; w = mix(w, rf, F); float fg = 1. - exp(-best / 210.); col = mix(w, col, fg); }
+  { float m = dot(col, vec3(.3, .5, .2)); col = max(vec3(0.), mix(vec3(m), col, 1.18)) * .82 / (1. + clamp(m - .55, 0., 2.2) * .55); } outColor = vec4(clamp(col * dim, 0., 6.), 1.); }`;
+
 /* загрузка: файл раскодируется в стороне, в видеопамять уходит полосами — по одной за кадр */
 function createPano(gl, key){
-  const V = VOL[key], small = matchMedia('(pointer: coarse)').matches || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 6144, q = [], BO = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let left = 3, dead = false; const o = { ok: false, bad: false, t: {}, px: null };
+  const V = VOL[key], small = matchMedia('(pointer: coarse)').matches || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 6144, q = [], BO = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let left = Object.keys(V.t).length, dead = false; const o = { ok: false, bad: false, t: {}, px: null };
   const dims = v => { const c = String.fromCharCode(v.getUint8(12), v.getUint8(13), v.getUint8(14), v.getUint8(15)); if (c === 'VP8X') return [1 + v.getUint8(24) + (v.getUint8(25) << 8) + (v.getUint8(26) << 16), 1 + v.getUint8(27) + (v.getUint8(28) << 8) + (v.getUint8(29) << 16)]; if (c === 'VP8L'){ const b = v.getUint32(21, true); return [1 + (b & 16383), 1 + ((b >> 14) & 16383)]; } return [v.getUint16(26, true) & 16383, v.getUint16(28, true) & 16383]; };
   const plain = u => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ im, w: im.naturalWidth, h: im.naturalHeight }); im.onerror = no; im.src = u; });
   const file = async u => { const r = await fetch(u); if (!r.ok) throw 0; const b = await r.blob(), [w, h] = dims(new DataView(await b.slice(0, 32).arrayBuffer())); return { b, w, h }; };
@@ -62,6 +97,6 @@ function createPano(gl, key){
       if (!--left) o.ok = true; }).catch(() => { o.bad = true; }); };
   // маленькая копия глубины для руки: куда попал взгляд
   let cv = null; const look = (src, f, y, h) => { try { if (!cv){ cv = document.createElement('canvas'); cv.width = 768; cv.height = 200; } const g = cv.getContext('2d', { willReadFrequently: true }), k = cv.height/f.h; g.imageSmoothingEnabled = false; f.b ? g.drawImage(src, 0, Math.round(y*k), cv.width, Math.round((y + h)*k) - Math.round(y*k)) : g.drawImage(src, 0, 0, cv.width, cv.height); if (!f.b || y + h >= f.h) o.px = { d: g.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height }; } catch (e) {} };
-  const p = small ? 'p' : ''; load('a', V.a + p); load('l', V.l + p); load('z', V.z + p, true);
+  for (const k in V.t) load(k, V.t[k][1] + (small ? 'p' : ''), V.t[k][2]);
   o.pump = () => { const j = q.shift(); if (j) j(); }; o.far = d => { if (!o.px) return 14; const X = o.px, x = Math.floor((.5 + Math.atan2(d[0], d[1])/(2*Math.PI))*X.w + X.w) % X.w, y = clamp1(Math.floor((.5 - Math.asin(clamp1(d[2], -1, 1))/(V.band*Math.PI/180))*X.h), 0, X.h - 1), i = (y*X.w + x)*4; return Math.exp((X.d[i]*256 + X.d[i + 1])/65535*Math.log(V.far)); };
   o.drop = () => { dead = true; q.length = 0; Object.values(o.t).forEach(t => gl.deleteTexture(t)); }; return o; }
