@@ -38,11 +38,12 @@ float h1(float n){ return fract(sin(n*91.17)*43758.5); }`;
       if (isH(sd) > 0.5 && uPl > 0.0){ c = dec(textureLod(tU, vec3(q*0.4925 + 0.5, ${F1(NU - 1)}), max(0.0, log2(px*uUr*0.5) - 0.25)).rgb); float l = dot(c, vec3(0.25, 0.40, 0.35)); c = mix(c, vec3(1.30, 0.66, 0.20)*l*0.72 + c*vec3(0.10, 0.05, 0.02), uWm); } else c = uni(q, sd, px)*mix(0.70, 1.0, smoothstep(0.0015, 0.007, px));
       return c*(1.0 + 0.55*hv) + tint(sd)*hv*0.10*(1.0 - r*r) + wall(q, r, z, N, v, lo); }`;
   const VB = HEAD + `
-    layout(location=0) in vec2 aP; layout(location=1) in vec4 aB; layout(location=2) in float aSd; uniform mat4 uVP; uniform float uT, uS, uNo, uRv, uJ; uniform vec2 uNr; uniform vec3 uA; out vec3 vD; flat out vec3 vC, vX, vY; flat out float vTa, vSd, vF, vR;
-    void main(){ vec3 j = vec3(sin(uT*0.9 + aSd*7.0) + 0.5*sin(uT*1.7 + aSd*3.0), sin(uT*0.8 + aSd*5.0) + 0.5*sin(uT*1.5 + aSd*11.0), 1.5*sin(uT*1.1 + aSd*13.0))*uJ, c = aB.xyz + j; float D = length(c); vec3 d = c/D; float R = aB.w*(D < uNr.x - 0.02 && dot(d, uA) > 0.45 ? 1.0 - uNr.y : 1.0), al = asin(min(0.999, R/D));   // шары, стоявшие перед выбранным, складываются в точку
+    layout(location=0) in vec2 aP; layout(location=1) in vec4 aB; layout(location=2) in float aSd; uniform mat4 uVP; uniform float uT, uS, uNo, uRv, uJ; uniform vec2 uNr, uFw; uniform vec3 uA; out vec3 vD; flat out vec3 vC, vX, vY; flat out float vTa, vSd, vF, vR;
+    void main(){ vec3 j = vec3(sin(uT*0.9 + aSd*7.0) + 0.5*sin(uT*1.7 + aSd*3.0), sin(uT*0.8 + aSd*5.0) + 0.5*sin(uT*1.5 + aSd*11.0), 1.5*sin(uT*1.1 + aSd*13.0))*uJ, c = aB.xyz + j; float D = length(c); vec3 d = c/D; { float cw = cos(uFw.y), sw = sin(uFw.y); d = d*cw + cross(uA, d)*sw + uA*dot(uA, d)*(1.0 - cw); }   // разворот пространства идёт с лёгким закручиванием вокруг нашего шара
+      float R = aB.w*(D < uNr.x - 0.02 && dot(d, uA) > 0.45 ? 1.0 - uNr.y : 1.0), al = asin(min(0.999, R/D));   // шары, стоявшие перед выбранным, складываются в точку
      
       float th = acos(clamp(dot(d, uA), -1.0, 1.0)); vec3 e = d - uA*dot(d, uA); float le = length(e); e = le > 1e-5 ? e/le : vec3(0.0); float a = (th - al)*0.5, b = (th + al)*0.5, t1 = 2.0*atan(uS*sin(a), cos(a)), t2 = 2.0*atan(uS*sin(b), cos(b)), tc = (t1 + t2)*0.5, ta = (t2 - t1)*0.5; vec3 n = uA*cos(tc) + e*sin(tc);
-      vC = n; vTa = tan(min(ta, 1.45)); vSd = aSd; vF = D; vR = clamp(uRv*1.7 - D/${F1(FAR0())}*0.7, 0.0, 1.0); vX = normalize(cross(vec3(0.03, 1.0, 0.02), n)); vY = cross(n, vX); vec3 w = n + (vX*aP.x + vY*aP.y)*vTa*1.083; vD = w;
+      vC = n; vTa = tan(min(ta, 1.45)); vSd = aSd; vF = D; vR = clamp(uRv*1.7 - D/${F1(FAR0())}*0.7, 0.0, 1.0)*(uFw.x > 0.0 ? smoothstep(uFw.x*0.86, uFw.x*1.12, th)*(1.0 - smoothstep(0.60, 0.98, ta)) : 1.0); vX = normalize(cross(vec3(0.03, 1.0, 0.02), n)); vY = cross(n, vX); vec3 w = n + (vX*aP.x + vY*aP.y)*vTa*1.083; vD = w;
       gl_Position = uVP*vec4(w, 1.0); gl_Position.z = (D/${F1(FAR0() + 2)}*2.0 - 1.0)*gl_Position.w; if (ta > 1.4 || R < 0.004 || aSd == uNo || vR <= 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`;
   function FAR0(){ return IZL.FAR; }
   const FB = HEAD + FOG + BALL + `
@@ -53,7 +54,7 @@ float h1(float n){ return fract(sin(n*91.17)*43758.5); }`;
     uniform float uZ; out vec2 vUv; void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2)*2.0 - 1.0; vUv = p*0.5 + 0.5; gl_Position = vec4(p, uZ, 1.0); }`;
   // выбранный шар (когда он растёт вокруг нас) и фон из карты дальних шаров
   const FQ = HEAD + FOG + BALL + `
-    in vec2 vUv; uniform sampler2D tW; uniform samplerCube tC; uniform mat3 uI; uniform vec2 uFv; uniform vec3 uA, uX, uY; uniform float uS, uTa, uK, uSd, uPx, uDm, uRv, uWk, uWl, uLo, uSf, uWb; out vec4 o;
+    in vec2 vUv; uniform sampler2D tW; uniform samplerCube tC; uniform mat3 uI; uniform vec2 uFv; uniform vec3 uA, uX, uY; uniform float uS, uTa, uK, uSd, uPx, uDm, uRv, uWk, uWl, uLo, uSf, uWb; uniform vec2 uFw; out vec4 o;
     void main(){ vec3 v = normalize(uI*vec3((vUv*2.0 - 1.0)*uFv, -1.0)); float ct = clamp(dot(v, uA), -1.0, 1.0); vec3 e = v - uA*ct; float l = length(e); e = l > 1e-6 ? e/l : uX; float W = l/(1.0 + ct)/uS, tt = 2.0*W/max(1e-4, 1.0 - W*W), q = tt/uTa;
       if (uDm > 0.5){ if (W >= 1.0 || q > 1.0) discard; vec2 Q = vec2(dot(e, uX), dot(e, uY))*q; float px = uPx*0.5*(1.0 + W*W*uS*uS)/uS/uTa*(1.0 + tt*tt); float z = sqrt(max(0.0, 1.0 - q*q)); vec3 N = uX*Q.x + uY*Q.y - uA*z;
         vec3 w = uWk > 0.0 ? texture(tW, vUv).rgb : vec3(0.0);
@@ -62,7 +63,7 @@ float h1(float n){ return fract(sin(n*91.17)*43758.5); }`;
           float eg = exp(-(1.0 - q)*uK*0.55); w += tint(uSd)*0.55*pow(eg, 1.0)*b + vec3(0.62, 0.80, 1.0)*0.8*exp(-(1.0 - q)*uK*3.2)*b;                 // край входа в решётку: свет собирается в нить
           w += b*(mix(tint(uSd), vec3(0.75, 0.86, 1.0), 0.55)*st*0.85 + tint(uSd)*0.16*nb*nb*nb); } }
         vec3 wl = wall(Q, q, z, N, v, uLo)*uWl, c = uWk < 1.0 ? ball(Q, N, v, uSd, px, uLo) : vec3(0.0); o = vec4(mix(c, w + wl, uWk)*mix(1.0, smoothstep(1.0, 1.0 - px*1.5, q), min(1.0, uWl)), 1.0); return; }
-      float th = 2.0*atan(W); vec3 d = uA*cos(th) + e*sin(th); vec4 t = texture(tC, d); float rv = smoothstep(0.35, 1.0, uRv); o = vec4((t.a > 0.5 ? t.rgb : fogc(d))*rv + (uWb > 0.0 ? texture(tW, vUv).rgb*uWb : vec3(0.0)), 1.0); }`;
+      float th = 2.0*atan(W); vec3 d = uA*cos(th) + e*sin(th); { float cw = cos(uFw.y), sw = -sin(uFw.y); d = d*cw + cross(uA, d)*sw + uA*dot(uA, d)*(1.0 - cw); } vec4 t = texture(tC, d); float rv = smoothstep(0.35, 1.0, uRv)*(uFw.x > 0.0 ? smoothstep(uFw.x*0.55, uFw.x*1.1, th) : 1.0); o = vec4((t.a > 0.5 ? t.rgb : fogc(d))*rv + (uWb > 0.0 ? texture(tW, vUv).rgb*uWb : vec3(0.0)), 1.0); }`;
   // небо у чёрной дыры: тот же точный расчёт, что в «Зависнуть у края» (Обсерватория); вместе с ним — карта Млечного Пути
   const G3 = s => s.replace(/varying/g, "in").replace(/texture2D\(/g, "texture(").replace(/gl_FragColor/g, "oC");
   // свет, обернувшийся вокруг дыры больше чем раз, — нить тоньше пикселя: на экране она рвётся в пунктир. Гасим её плавно
@@ -86,8 +87,8 @@ float h1(float n){ return fract(sin(n*91.17)*43758.5); }`;
   const DOWN = HEAD + `in vec2 vUv; uniform sampler2D tV; uniform vec2 uP; uniform float uTh; out vec4 o; bool bad(float x){ return (floatBitsToUint(x) & 0x7f800000u) == 0x7f800000u; } vec3 g(vec2 d){ vec3 c = texture(tV, vUv + d*uP).rgb; return min(c, vec3(6.0)); }
     void main(){ vec3 c = g(vec2(0.0))*0.25 + (g(vec2(1.0, 1.0)) + g(vec2(-1.0, 1.0)) + g(vec2(1.0, -1.0)) + g(vec2(-1.0, -1.0)))*0.1875; if (uTh > 0.0){ float m = max(c.r, max(c.g, c.b)); c *= smoothstep(uTh*0.4, uTh*2.2, m); } if (bad(c.x + c.y + c.z)) c = vec3(0.0); o = vec4(c, 1.0); }`;
   const UP = HEAD + `in vec2 vUv; uniform sampler2D tV; uniform vec2 uP; uniform float uG; out vec4 o; vec3 g(vec2 d){ return texture(tV, vUv + d*uP).rgb; } void main(){ o = vec4((g(vec2(1.0, 0.0)) + g(vec2(-1.0, 0.0)) + g(vec2(0.0, 1.0)) + g(vec2(0.0, -1.0)) + 0.6*(g(vec2(0.8, 0.8)) + g(vec2(-0.8, 0.8)) + g(vec2(0.8, -0.8)) + g(vec2(-0.8, -0.8))))/6.4*uG, 1.0); }`;
-  const FILM = HEAD + `in vec2 vUv; uniform sampler2D tV, tB; uniform vec2 uRs; uniform float uT, uFd, uCa, uBl, uFlash; out vec4 o; float hs(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
-    void main(){ vec2 c = vUv - 0.5, d = c*(0.0007 + uCa)*dot(c, c)*4.0; vec3 a = vec3(texture(tV, vUv + d).r, texture(tV, vUv).g, texture(tV, vUv - d).b), b = texture(tB, vUv).rgb; vec3 x = a + b*uBl; x *= 1.0 + uFlash;
+  const FILM = HEAD + `in vec2 vUv; uniform sampler2D tV, tB; uniform vec2 uRs; uniform float uT, uFd, uCa, uBl, uFlash, uLn; out vec4 o; float hs(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+    void main(){ vec2 c = vUv - 0.5; float r2 = dot(c, c)*2.0; vec2 uv = 0.5 + c*(1.0 - uLn*r2*(1.6 - 0.6*r2)); vec2 d = c*(0.0007 + uCa)*dot(c, c)*4.0; vec3 a = vec3(texture(tV, uv + d).r, texture(tV, uv).g, texture(tV, uv - d).b), b = texture(tB, uv).rgb; vec3 x = a + b*uBl; x *= 1.0 + uFlash;
       x = 1.0 - exp(-x*1.30); float l = dot(x, vec3(0.30, 0.55, 0.15)); x = mix(vec3(l), x, 1.06); x = mix(x*vec3(0.95, 0.98, 1.04), x*vec3(1.0, 1.0, 1.0), smoothstep(0.25, 0.95, l)); x *= 1.0 - 0.28*smoothstep(0.35, 1.05, length(c*vec2(min(1.25, uRs.x/uRs.y), 1.0))*1.35); x += (hs(gl_FragCoord.xy + fract(uT)*91.0) - 0.5)*0.014; o = vec4(max(x, 0.0)*uFd, 1.0); }`;
   return { NU, VB, FB, VQ, FQ, HOLE, UNI, SKY, MAP, DOWN, UP, FILM };
 })();
