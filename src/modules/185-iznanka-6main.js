@@ -9,7 +9,7 @@ const ws = createWorldState(), audio = createAudioEngine();
 const { L: LAT, nN: NB, R: RB, dot: dot3, crs: crs3, nrm: nrm3 } = IZL, LH = IZL.home;
 let entered = false, primed = false, fade = 0, fadeTo = 1, closing = 0, tBase = 0, lostAt = 0, pulse = 0, flashes = [], flareReq = false, dives = 0;
 let mode = 'dive', k = 0, s = 1, tg = LH, spd = 1, blink = 0, worldT = 0, arrived = 0, still = 0, riftAt = -9, side = 0, rv = 0, holeT = 0;
-let toneAt = -9, next = '', aimT = 0, out = false, woke = false, restC = null, restT = -1, over = false, lift = 0, swayT = 0, wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
+let ahead = false, toneAt = -9, next = '', aimT = 0, out = false, woke = false, restC = null, restT = -1, over = false, lift = 0, swayT = 0, wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
 const ptr = { x: -1, y: -1, down: false, t0: 0, mv: 0, lx: 0, ly: 0, type: 'mouse', id: 0, at: 0, has: false, ui: false };
 let izcur = null, izring = null, izlab = null, cx = -100, cy = -100, holdArc = 0, labA = 0, labW = 0, seenHub = 0;
 audio.onFlare(() => { flareReq = true; });
@@ -87,7 +87,7 @@ function open(opts = {}){
   if (running) return; if (!mount()){ if (opts.onExit) opts.onExit(); return; }
   onExit = opts.onExit || null; running = true; closing = 0; fade = 0; fadeTo = 1; tBase = performance.now()/1000 - 3; lostAt = 0; if (vis && vis.lost) rebuild(); vis && vis.reset();
   canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; out = false; woke = false; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; yaw = pit = yT = pT = 0; camP = null; jump = 0; s = 1; ws.set(WORLDS.lattice.state); dives++;
-  vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); vis && vis.warm(['w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
+  vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); ahead = false; vis && vis.warm(['v2', 'v1', 'w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
   izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = over ? 'opacity 2.6s ease-in-out' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
   unbind = bind(); entered = false; if (primed) enter(); let last = performance.now()/1000;
   // не чаще 60 кадров/с на быстрых экранах; когда решётка просто плывёт перед неподвижным человеком — 30, чтобы компьютер остывал
@@ -151,7 +151,10 @@ function step(t, dt){
        сторон, вытягиваясь у края кадра, как в линзе. Передний край этого потока (угол F от нашего шара) смыкается вокруг него последним. На выходе — наоборот */
     const p = clamp1((k - .47)/.53, 0, 1); rv = sm(.20, .29, p); wbk = 1 - sm(.1, .3, p); if (p > 0 && p < 1){ sL = Math.max(s, Math.exp(4.1*Math.pow(1 - p, 1.7))); const F = 2.3*Math.pow(1 - sm(-.12, .86, p), 1.25); fw = [2*Math.atan(Math.tan(F/2)/sL), reduced ? 0 : .9*Math.pow(1 - p, 1.8)]; ln = reduced ? 0 : .30*Math.sin(Math.PI*p)*sm(.62, .25, a); }
     pc = pathCam(tg, k, a, cam0); if (k >= 1 && mode === 'dive') arrive(t);
-  } else if (mode === 'hub' || mode === 'aim'){ s = 1; rv = Math.min(1, rv + dt); const w = mode === 'hub' && !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); if (w >= 0 && entered && t - toneAt > .5 && ORDER.includes(ADDR[w])){ toneAt = t; let q = WORLDS[ADDR[w]].audio.root; while (q < 190) q *= 2; audio.ring([{ t: 0, f: q, g: .030, p: clamp1((ptr.x/innerWidth - .5)*1.6, -.8, .8) }, { t: .05, f: q*1.5, g: .014, p: 0 }]); } }
+  } else if (mode === 'hub' || mode === 'aim'){ s = 1;
+    // объёмные миры стоят рядом с нашим шаром, в них заходят первыми: их снимки приходят заранее, пока человек осматривается
+    if (!ahead && t - arrived > 1.5){ ahead = true; const c = navigator.connection; if (window.fetch && !(c && c.saveData)){ const p = coarse ? 'p' : '', L = []; for (const k in VOL) for (const j in VOL[k].t) L.push(VOL[k].t[j][1]); (async () => { for (const n of L.reverse()) try { await (await fetch('maps/' + n + p + '.webp', { priority: 'low' })).blob(); } catch (e) {} })(); } }
+    rv = Math.min(1, rv + dt); const w = mode === 'hub' && !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); if (w >= 0 && entered && t - toneAt > .5 && ORDER.includes(ADDR[w])){ toneAt = t; let q = WORLDS[ADDR[w]].audio.root; while (q < 190) q *= 2; audio.ring([{ t: 0, f: q, g: .030, p: clamp1((ptr.x/innerWidth - .5)*1.6, -.8, .8) }, { t: .05, f: q*1.5, g: .014, p: 0 }]); } }
     if (mode === 'aim'){ aimT += dt; if (Math.hypot(yT - yaw, pT - pit) < .006 || aimT > 2.6){ mode = next; k = 1; spd = out ? 1.5 : 1; worldT = 0; side = 0; yaw = pit = yT = pT = 0; pc = pathCam(tg, 1, al, next === 'exit' ? cam0 : camW()); if (mode === 'going'){ restC = pathCam(tg, 0, Math.PI - MOUTH, camW()); ws.setTarget(WORLDS[cur].state); waves.length = 0; if (WORLDS[cur].vol) pT = .085; } } }
     else if (out) go(LH);
     else if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
