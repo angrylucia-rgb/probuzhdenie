@@ -497,6 +497,14 @@ test('les', async () => {      // v232: ветка «Биосфера» — ро
   await act('cut'); await p.waitForFunction(() => document.querySelector('.bsc-dive.on .bsc-dv-t')?.textContent === 'Микориза внутри корня', null, { timeout: 60000 }); await p.keyboard.press('Escape'); await p.waitForFunction(() => document.getElementById('ndAct').classList.contains('on'), null, { timeout: 60000 });
   clean(p); await p.done(); });
 
+test('iznanka', async () => {      // v234: «Изнанка» — погружение, решётка вселенных, вход в шар и обратно
+  const p = await page(); await p.goto(B + '/#/obs/fall/in'); await ready(p); await until(p, s => s.open.includes('chObs'), 60000); await p.evaluate(() => { const r = document.getElementById('obT'); r.value = 1000; r.dispatchEvent(new Event('input')); }); await p.waitForFunction(() => !document.getElementById('obI').hidden, null, { timeout: 60000 });
+  await p.evaluate(() => document.getElementById('obI').click()); const md = (m, ms) => p.waitForFunction(m => { const c = document.querySelector('.izc'); return c && c.style.display !== 'none' && c.dataset.mode === m; }, m, { timeout: ms }); await md('dive', 60000); await sleep(6000); await p.keyboard.press('Enter'); await md('hub', 200000); await sleep(4000);
+  const sz = (await p.screenshot()).length; ok(sz > 500000, 'решётка не нарисована: ' + sz);
+  let inside = false; for (let i = 0; i < 14 && !inside; i++){ await p.keyboard.press(i % 3 === 2 ? 'ArrowDown' : 'ArrowLeft'); await sleep(2500); await p.keyboard.press('Enter'); await sleep(700); inside = await p.evaluate(() => document.querySelector('.izc').dataset.mode !== 'hub'); } ok(inside, 'в шар не войти');
+  await md('in', 200000); await sleep(2500); ok((await p.screenshot()).length > 60000, 'мир пуст'); await p.keyboard.press('Escape'); await md('hub', 200000); await p.keyboard.press('Escape'); await p.waitForFunction(() => document.querySelector('.izc').style.display === 'none', null, { timeout: 60000 });
+  clean(p); await p.done(); });
+
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
   let s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас не открылся по адресу');

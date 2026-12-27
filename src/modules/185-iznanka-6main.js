@@ -1,0 +1,156 @@
+/* ---------- v234: «Изнанка» — ход событий ----------
+   Вход: последние метры над горизонтом чёрной дыры. Небо сжимается в круг, круг становится стеклянным шаром, вокруг проступает решётка вселенных.
+   Решётка: взгляд поворачивается, нажатие на шар — войти. Мир: удержание, Esc или круг за спиной — обратно. Тёплый шар — наша вселенная, дорога домой.
+   Своё полотно WebGL2 поверх страницы и свой цикл кадров; создаётся при первом входе, между входами спит. */
+let canvas = null, exitBtn = null, dimsBtn = null, vis = null, running = false, raf = 0, onExit = null, unbind = null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
+const ws = createWorldState(), audio = createAudioEngine();
+const { L: LAT, nN: NB, R: RB, dot: dot3, crs: crs3, nrm: nrm3 } = IZL, LH = IZL.home;
+let entered = false, primed = false, fade = 0, fadeTo = 1, closing = 0, tBase = 0, lostAt = 0, pulse = 0, flashes = [], flareReq = false, dives = 0;
+let mode = 'dive', k = 0, s = 1, tg = LH, spd = 1, blink = 0, worldT = 0, arrived = 0, still = 0, riftAt = -9, side = 0, rv = 0, holeT = 0;
+let wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
+const ptr = { x: -1, y: -1, down: false, t0: 0, mv: 0, lx: 0, ly: 0, type: 'mouse', id: 0, at: 0, has: false, ui: false };
+let izcur = null, izring = null, izlab = null, cx = -100, cy = -100, holdArc = 0, labA = 0, labW = 0, seenHub = 0;
+audio.onFlare(() => { flareReq = true; });
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); }, ez = x => x*x*x*(x*(6*x - 15) + 10), clamp1 = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* у каждой вселенной постоянный адрес — место в решётке: вернулись к тому же шару — нашли тот же мир.
+   Авторские миры достались ближним шарам, которых ничто не закрывает, остальные рождаются из номера места */
+const ORDER = ['mandala', 'iznanka', 'frost', 'nebula', 'flame', 'waterlights', 'corona', 'field', 'prism', 'light'], ADDR = {};
+{ const hd = nrm3(LAT[LH]), Q = []; for (let i = 0; i < 90; i++) if (i !== LH && IZL.free(i)) Q.push([i, dot3(nrm3(LAT[i]), hd)]); Q.sort((a, b) => b[1] - a[1]); ORDER.forEach((id, j) => { if (Q[j]) ADDR[Q[j][0]] = id; }); ADDR[LH] = 'home'; }
+function worldAt(i){ if (ADDR[i]) return ADDR[i]; const id = 'u' + i; WORLDS[id] = generateWorld((i*2654435761) >>> 0); return ADDR[i] = id; }
+const keyOf = id => { const w = WORLDS[id]; return id === 'home' ? 'sky' : w.gen ? 'g' + w.family : w.idx ? 'w' + w.idx : 'h'; };
+
+// далёкий свет стоит точно в конце коридора решётки, выше и левее нашего шара
+const LDIR = nrm3([-1, 0, -1]);
+const faceOf = (y, p) => { const c = Math.cos(p); return [Math.sin(y)*c, Math.sin(p), -Math.cos(y)*c]; };
+function lookTo(d, now){ const y = Math.atan2(d[0], -d[2]), p = Math.asin(clamp1(d[1], -1, 1)); yT = yaw + Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); pT = p; if (now){ yaw = yT; pit = pT; } }
+const FOV = () => innerWidth/innerHeight < .8 ? 1.22 : 1.0;
+const sMaxOf = i => 9/Math.tan(Math.asin(RB/LAT[i][3])/2);
+const holeF = a => { // высота над горизонтом, с которой небо видно под углом a (полуугол): обращение sin a = 3√3·√f·(1 − f)/2
+  if (a >= Math.PI/2){ let lo = 1/3, hi = .999; for (let i = 0; i < 40; i++){ const m = (lo + hi)/2; if (Math.PI - Math.asin(Math.min(1, 2.598076*Math.sqrt(m)*(1 - m))) < a) lo = m; else hi = m; } return lo; }
+  let lo = 1e-7, hi = 1/3; for (let i = 0; i < 40; i++){ const m = (lo + hi)/2; if (2.598076*Math.sqrt(m)*(1 - m) < Math.sin(a)) lo = m; else hi = m; } return lo; };
+
+function mount(){
+  if (canvas) return !!vis;
+  canvas = document.createElement('canvas'); canvas.className = 'izc'; canvas.tabIndex = -1; canvas.setAttribute('aria-label', 'Изнанка: решётка вселенных');
+  exitBtn = document.createElement('button'); exitBtn.type = 'button'; exitBtn.className = 'izexit'; exitBtn.setAttribute('aria-label', 'Выйти из Изнанки');
+  exitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  exitBtn.addEventListener('click', e => { e.stopPropagation(); close(); });
+  // ступени выше нашего мира — отсюда вход в «Лестницу измерений» (4D–6D)
+  dimsBtn = document.createElement('button'); dimsBtn.type = 'button'; dimsBtn.className = 'izdims'; dimsBtn.textContent = '4D · 5D · 6D →'; dimsBtn.setAttribute('aria-label', 'Высшие измерения: Лестница измерений');
+  dimsBtn.addEventListener('click', e => { e.stopPropagation(); close(); setTimeout(() => { try { openDims(4); } catch (er) {} }, 1300); });
+  izcur = document.createElement('div'); izcur.className = 'izcur'; izcur.setAttribute('aria-hidden', 'true');
+  izcur.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle class="r0" cx="20" cy="20" r="14"/><circle class="r1" cx="20" cy="20" r="14" pathLength="100" stroke-dasharray="0 100"/><circle class="c" cx="20" cy="20" r="1.6"/></svg>';
+  izlab = document.createElement('div'); izlab.className = 'izlab' + (coarse ? ' tc' : ''); izlab.setAttribute('aria-live', 'polite'); izring = izcur.querySelector('.r1');
+  document.body.append(canvas, exitBtn, dimsBtn, izcur, izlab);
+  try { vis = createVisualEngine(canvas); } catch (e) { vis = null; }
+  return !!vis;
+}
+// контекст WebGL потерян, и браузер его не вернул — новое полотно вместо ожидания
+function rebuild(){ const old = canvas, nc = document.createElement('canvas'); nc.className = old.className; nc.setAttribute('aria-label', old.getAttribute('aria-label')); nc.style.cssText = old.style.cssText; nc.style.transition = 'none'; old.replaceWith(nc); canvas = nc; if (vis) vis.dispose(); try { vis = createVisualEngine(canvas); } catch (e) { vis = null; } if (unbind){ unbind(); unbind = bind(); } lostAt = 0; }
+async function enter(){ if (entered) return; entered = true; try { await audio.start(); audio.fadeIn(); } catch (e) { /* без звука */ } }
+// звук можно завести только внутри жеста — поэтому сайт зовёт prime() прямо в клике, до показа Изнанки
+function prime(){ if (primed) return; primed = true; audio.start().catch(() => { primed = false; }); }
+function allowFlash(t){ flashes = flashes.filter(x => t - x < 1); if (flashes.length >= 2) return false; flashes.push(t); return true; }
+
+// ---- жесты ----
+function rayAt(x, y){ const f = faceOf(yaw, pit), r = nrm3(crs3(f, [0, 1, 0])), u = crs3(r, f), h = Math.tan(FOV()/2), a = (x/innerWidth*2 - 1)*h*innerWidth/innerHeight, b = (1 - y/innerHeight*2)*h; return nrm3([0, 1, 2].map(i => f[i] + r[i]*a + u[i]*b)); }
+function pickBall(x, y){ const r = rayAt(x, y); for (let i = 0; i < NB; i++) if (dot3(LAT[i], r) > 0 && Math.hypot(...crs3(LAT[i], r)) < RB*1.03) return i; return -1; }
+const backDisc = (x, y) => { const r = rayAt(x, y), A = nrm3(LAT[tg]); return dot3(r, A) < -Math.cos(.30); };
+function go(i){ if (mode !== 'hub' || i < 0) return; tg = i; const id = worldAt(i), w = WORLDS[id]; ws.setTarget(w.state); lookTo(nrm3(LAT[i])); k = 0; worldT = 0; side = 0; mode = 'going'; vis && vis.prefetch(keyOf(id)); if (vis && vis.port) vis.reset(); if (!reduced) audio.micro(); }
+function back(){ if (mode !== 'in') return; mode = 'back'; k = 1; side = 1; lookTo(nrm3(LAT[tg])); ws.setTarget(WORLDS.lattice.state); }
+function esc(){ if (mode === 'in' && !closing) back(); else close(); }
+function bind(){
+  const el = canvas, now = () => performance.now()/1000;
+  const mv = e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = now(); ptr.type = e.pointerType; if (!ptr.has){ cx = ptr.x; cy = ptr.y; } ptr.has = e.pointerType !== 'touch'; ptr.ui = !!(e.target && e.target.closest && e.target.closest('.izexit,.izdims')); still = 0; if (!ptr.down || e.pointerId !== ptr.id) return;
+    const dx = ptr.x - ptr.lx, dy = ptr.y - ptr.ly; ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.mv += Math.abs(dx) + Math.abs(dy); if (ptr.mv > 6 && (mode === 'hub' || mode === 'in')){ const c = FOV()/innerHeight*1.15; yT -= dx*c; pT = clamp1(pT + dy*c, -1.42, 1.42); } };
+  const dn = e => { if (ptr.down) return; enter(); ptr.down = true; ptr.id = e.pointerId; ptr.t0 = now(); ptr.mv = 0; ptr.lx = e.clientX; ptr.ly = e.clientY; mv(e); try { el.setPointerCapture(e.pointerId); } catch (er) {} };
+  const up = e => { if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false; const tap = ptr.mv <= 8 && now() - ptr.t0 < .6 && e.type === 'pointerup'; if (!tap) return; if (mode === 'dive') spd = 3.2; else if (mode === 'hub') go(pickBall(e.clientX, e.clientY)); else if (mode === 'in' && backDisc(e.clientX, e.clientY)) back(); };
+  const key = e => { if (e.altKey || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; still = 0; if (e.key === 'Escape'){ e.preventDefault(); esc(); } else if (d && (mode === 'hub' || mode === 'in')){ e.preventDefault(); yT += d[0]*.22; pT = clamp1(pT + d[1]*.18, -1.42, 1.42); } else if ((e.key === 'Enter' || e.key === ' ') && !(e.target && e.target.closest && e.target.closest('button'))){ e.preventDefault(); if (mode === 'dive') spd = 3.2; else if (mode === 'hub') go(pickBall(innerWidth/2, innerHeight/2)); else if (mode === 'in') back(); } };
+  const wh = e => { e.preventDefault(); still = 0; };
+  el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wh, { passive: false }); addEventListener('pointermove', mv, true); addEventListener('keydown', key); el.style.touchAction = 'none';
+  return () => { el.removeEventListener('pointerdown', dn); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wh); removeEventListener('pointermove', mv, true); removeEventListener('keydown', key); };
+}
+
+function open(opts = {}){
+  if (running) return; if (!mount()){ if (opts.onExit) opts.onExit(); return; }
+  onExit = opts.onExit || null; running = true; closing = 0; fade = 0; fadeTo = 1; tBase = performance.now()/1000 - 3; lostAt = 0; if (vis && vis.lost) rebuild(); vis && vis.reset();
+  mode = 'dive'; tg = LH; k = opts.fromBlack ? .27 : 0; spd = 1; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
+  vis && ['map', 'hole', 'port'].forEach(vis.prefetch); vis && vis.warm(['sky', 'w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
+  izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = opts.fromBlack ? 'none' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
+  if (opts.fromBlack) canvas.style.opacity = '1'; else requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+  unbind = bind(); entered = false; if (primed) enter(); let last = performance.now()/1000;
+  // не чаще 60 кадров/с на быстрых экранах; когда решётка просто плывёт перед неподвижным человеком — 30, чтобы компьютер остывал
+  const frame = () => { if (!running) return; raf = requestAnimationFrame(frame); const t = performance.now()/1000, g = t - last; if (g < (mode === 'hub' && still > 14 && hv < .02 ? .030 : .0125)) return; last = t; step(t, Math.min(.1, g)); }; raf = requestAnimationFrame(frame);
+}
+function close(){
+  if (!running || closing) return; closing = 1; fadeTo = 0; audio.fadeOut();
+  setTimeout(() => { if (onExit) onExit(); canvas.style.transition = 'opacity 1.1s ease'; canvas.style.opacity = '0';
+    setTimeout(() => { running = false; cancelAnimationFrame(raf); [canvas, exitBtn, dimsBtn, izcur, izlab].forEach(e => { e.style.display = 'none'; }); audio.suspend(); if (unbind) unbind(); unbind = null; }, 1150); }, 1200);
+}
+document.addEventListener('visibilitychange', () => { if (!running) return; document.hidden ? audio.suspend() : audio.resume(); });
+
+// ---- кадр ----
+const HB = (() => { // поворот «решётка → рамка чёрной дыры»: над головой — наша точка неба, рядом с ней Млечный Путь
+  const A = nrm3(LAT[LH]), X = nrm3(crs3([.03, 1, .02], A)), Y = crs3(A, X), el = .24, az = .5, P = [Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)], sd = nrm3(crs3([0, 1, 0], P)), up = crs3(P, sd), m = new Float32Array(9);
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) m[c*3 + r] = P[r]*A[c] + sd[r]*X[c] + up[r]*Y[c];
+  // небо: в середину круга — звёздные облака у центра Галактики
+  const D = Math.PI/180, q = (ra, de) => [Math.cos(de*D)*Math.cos(ra*D), Math.cos(de*D)*Math.sin(ra*D), Math.sin(de*D)], g = q(272, -20), n = q(192.86, 27.13), u = nrm3([0, 1, 2].map(i => n[i] - g[i]*dot3(n, g))), w = crs3(u, g), ro = .5, u2 = u.map((x, i) => x*Math.cos(ro) + w[i]*Math.sin(ro)), w2 = crs3(u2, g), M = new Float32Array(9); // uM: рамка дыры → экваториальные
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) M[c*3 + r] = g[r]*P[c] + u2[r]*up[c] + w2[r]*sd[c];
+  return { P, m, M }; })();
+const holeU = f => { const r = 2/(1 - f), dil = 1/Math.sqrt(f); return { uB: HB.m, uP: HB.P, uM: HB.M, uR: r, uBt: Math.sqrt(2/r), uT: 40 + holeT, uOr: 1, uSky: .95, uDk: [6, 21, .62, 1], uEx: 1.2/(1 + .10*Math.log2(dil)), uMin: -2 }; };
+function step(t, dt){
+  const T = (t - tBase) % 2400, cur = worldAt(tg); if (vis && vis.lost){ if (!lostAt) lostAt = t; else if (t - lostAt > 2) rebuild(); }
+  still = ptr.down ? 0 : still + dt; const al = Math.asin(RB/LAT[tg][3]), ta = Math.tan(al/2), sM = sMaxOf(tg); let ct = null, wk = 0, wl = 1, fold = 0;
+  const hold = ptr.down && ptr.mv <= 8 ? t - ptr.t0 : 0;
+  if (mode === 'dive'){
+    // погружение: полуугол неба от 160° до размера шара. Пока шейдер дыры и карта неба готовятся, время стоит
+    const ok = !vis || vis.ready('hole') && vis.ready('map') || t - tBase > 15; if (ok && fade > .02) k = Math.min(1, k + dt*spd/(reduced ? 3 : dives > 1 ? 11 : 17)); const e = k < .12 ? 2.2*k*k : .03168 + (k - .12)/.88*.96832, q = 1 - Math.pow(1 - e, 1.65), a0 = 2.75, a = Math.exp(Math.log(a0) + (Math.log(al) - Math.log(a0))*q);
+    s = Math.tan(a/2)/ta; const f = holeF(a); holeT += dt*Math.min(16, .8/Math.sqrt(f)); ct = { k: 'hole', u: holeU(f) }; ct.u.uMin = a < 1.5 ? Math.cos(a) - .02 : -2; wk = 1; wl = sm(1.15, .30, a); rv = sm(.90, .27, a); if (a < Math.PI/2 && side){ side = 0; riftAt = t; audio.rift(); }
+    if (k > .96 || (vis && !vis.port && a < .45)) ct.snap = true; if (k >= 1){ mode = 'hub'; s = 1; arrived = t; ct.snap = true; }
+  } else if (mode === 'hub'){ s = 1; rv = Math.min(1, rv + dt); const w = !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); }
+    if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
+  } else if (mode === 'going' || mode === 'back'){
+    const D = reduced ? .9 : 7.2, rdy = !vis || cur === 'home' ? !vis || vis.ready('sky') : vis.ready(keyOf(cur)); if (mode === 'going'){ k = Math.min(rdy ? 1 : .30, k + dt/D); worldT += dt; } else k = Math.max(0, k - dt/D);
+    const e = reduced ? (k > .5 ? 1 : 0) : ez(k); if (reduced) blink = 1 - Math.abs(k*2 - 1); s = Math.exp(Math.log(sM)*e); const K = s*ta, sd = K > 1 ? 1 : 0; if (sd !== side){ side = sd; riftAt = t; audio.rift(); if (sd) ws.setTarget(WORLDS[cur].state); }
+    wk = sm(.10, 1.05, K); wl = 1 - sm(1.4, 5, K); fold = .55*Math.sin(Math.PI*clamp1((e - .25)/.75, 0, 1)); if (cur === 'home' && mode === 'going' && k > .90) close(); if (k >= 1 && mode === 'going'){ mode = 'in'; arrived = t; } if (k <= 0 && mode === 'back'){ mode = 'hub'; arrived = t; }
+  } else if (mode === 'in'){ s = sM; wk = 1; wl = 0; if (hold > 1.7){ ptr.down = false; back(); } else if (still > 240){ still = 0; back(); } }
+  if (mode === 'in' || mode === 'back') worldT += dt; if (mode !== 'going' && mode !== 'back') blink = Math.max(0, blink - dt*3);
+  // взгляд: тяжёлая плавная камера; в покое решётка чуть плывёт
+  const ek = 1 - Math.exp(-dt*(mode === 'going' || mode === 'back' ? 2.3 : 4.2)); if (still > 5 && mode === 'hub' && !reduced) yT += dt*.010*Math.min(1, (still - 5)/6); yaw += (yT - yaw)*ek; pit += (pT - pit)*ek;
+  const sw = reduced ? 0 : 1, f = faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*(.012*Math.sin(T*.13 + .6) + (mode === 'dive' ? .10*(1 - ez(k)) : 0) + (mode === 'going' || mode === 'back' ? .09*Math.sin(Math.PI*ez(k)) : 0));
+  const rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f), up = [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl));
+  const jt = reduced ? .003 : .0105, A = nrm3(IZL.jit(tg, T, jt));
+  wm += ((mode === 'dive' ? 0 : 1) - wm)*Math.min(1, dt*.5);
+  // подсветка шара под рукой
+  if (hov >= 0 && mode === 'hub' && hov !== hvI && hv < .05) hvI = hov; const hw = mode === 'hub' && hov === hvI && hov >= 0 ? 1 : mode === 'going' ? 1 - ez(k) : 0; if (mode === 'going') hvI = tg; hv += (hw - hv)*Math.min(1, dt*(hw > hv ? 5 : 6));
+  // звук: переход между голосами решётки и мира; в миг, когда стенка проходит сквозь нас, закладывает уши
+  const rp = (t - riftAt)/.35, ap = (t - riftAt - .35)/1.6, inW = mode === 'going' || mode === 'back' || mode === 'in', to = inW ? cur : null, g = { from: 'lattice', to, mix: mode === 'in' ? 1 : inW ? sm(.15, .9, ez(k)) : 0, tear: inW && mode !== 'in' ? .8*Math.sin(Math.PI*ez(k)) : mode === 'dive' ? .7*Math.sin(Math.PI*k) : 0, phase: rp < 1 && rp >= 0 ? 'rift' : ap >= 0 && ap < 1 ? 'reassembly' : (mode === 'going' && k < .55) ? 'call' : 'idle', p: rp < 1 && rp >= 0 ? rp : ap >= 0 && ap < 1 ? ap : clamp1(k/.55, 0, 1) };
+  ws.update(dt, t); const a = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
+  if (inW){ const id = cur, w = WORLDS[id], q = ws.current; if (id === 'home') ct = { k: 'sky', u: { uB: HB.m, uM: HB.M, uEx: 1.2 } }; else ct = { k: keyOf(id), u: { uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: a.low, uMid: a.mid, uHigh: a.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3 } }; }
+  cursorFx(t, dt, hold); canvas.dataset.mode = mode;
+  vis && vis.render({ f, up, fov: FOV()*(1 + (reduced ? 0 : .10*Math.sin(Math.PI*(inW && mode !== 'in' ? ez(k) : 0)))), s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: .004*fold + (mode === 'dive' ? .003*Math.sin(Math.PI*k) : 0), bl: .30, flash: .05*pulse }, dt);
+}
+const ZERO8 = new Float32Array(8), ZERO3 = new Float32Array(3);
+function cursorFx(t, dt, hold){
+  const c = Math.min(1, dt*18), busy = mode === 'going' || mode === 'back', want = mode === 'in' ? Math.min(1, hold/1.7) : mode === 'hub' ? Math.min(1, hold/.9) : 0; cx += (ptr.x - cx)*c; cy += (ptr.y - cy)*c; holdArc += (want - holdArc)*Math.min(1, dt*(want > holdArc ? 12 : 4));
+  if (!coarse && izcur){ izcur.style.transform = `translate(${cx}px, ${cy}px) scale(${ptr.ui ? .55 : (hov >= 0 && mode === 'hub' ? 1.28 : 1) + .15*holdArc})`; izcur.style.opacity = ptr.has ? String(busy || mode === 'dive' ? .18 : ptr.ui ? .5 : .55 + .35*holdArc) : '0'; izring.setAttribute('stroke-dasharray', `${(holdArc*100).toFixed(1)} 100`); }
+  // подсказка — только когда рука отдыхает; после трёх входов тише
+  const hm = mode === 'hub' && hov === LH, txt = !entered ? 'нажмите — включить звук' : mode === 'in' ? 'удерживайте — обратно к решётке' : hm ? 'наша вселенная — дорога домой' : 'нажмите на шар — войти', on = !busy && mode !== 'dive' && !ptr.down && !ptr.ui && t - arrived > (mode === 'in' ? 5 : 2) && (t - ptr.at > (hm ? .25 : 1.2) || coarse) && (ptr.has || coarse); if (mode === 'hub' && t - arrived < .1) seenHub++;
+  if (izlab.textContent !== txt && labA < .02){ izlab.textContent = txt; labW = 0; } const aim = on && izlab.textContent === txt ? (seenHub > 60*3 ? .34 : .6) : 0; labA += (aim - labA)*Math.min(1, dt*(aim > labA ? 1.4 : 6)); izlab.style.opacity = labA.toFixed(3); if (!labW && labA > .01) labW = izlab.offsetWidth;
+  if (!coarse){ const lw = labW || 220, lx = cx + 28 + lw > innerWidth - 12 ? cx - 28 - lw : cx + 28; izlab.style.transform = `translate(${lx}px, ${cy - 7}px)`; }
+}
+const IZAPI = {
+  open, close, prime,
+  get active(){ return running; },
+  // полотно полностью закрыло страницу — её можно не рисовать
+  get opaque(){ return running && !closing && canvas && canvas.style.opacity === '1' && getComputedStyle(canvas).opacity === '1'; },
+  // для проверок: поставить сцену в нужное место
+  see(m, kk, i, dy){ if (i != null) tg = i; lookTo(nrm3(LAT[tg]), true); if (dy === 9) lookTo(nrm3(LAT[tg]).map(x => -x), true); else if (dy) yaw = yT = yaw + dy; mode = m; k = kk; fade = fadeTo; worldT = 20; }, get state(){ return { mode, k, s, tg, world: worldAt(tg), addr: ADDR, lv: vis && vis.lv, ms: vis && vis.ms }; }, get vis(){ return vis; }
+};
+
+return IZAPI;
+})();
+
+

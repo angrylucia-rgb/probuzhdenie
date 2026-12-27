@@ -90,7 +90,7 @@ const NAVH = (() => {
   }
   function apply(o){
     hold = performance.now() + 1500; softNext = true; cand = null;
-    if (IZ.active){ dispatchEvent(new KeyboardEvent("keydown", { key:"Escape" })); return; }   // «Назад» в Изнанке — выход, как по Esc
+    if (IZ.active){ IZ.close(); return; }   // «Назад» в Изнанке — выход на сайт из любого её места
     NAV_SKIP = true;
     if (!o || o.t !== "in") pendingDive = null;   // отложенный «нырок» к станции из прежнего места больше не нужен
     try {

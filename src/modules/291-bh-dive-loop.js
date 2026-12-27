@@ -2,7 +2,7 @@
    bhDv.t — секунды погружения. 0–4,6 с камера падает к горизонту (радиус по экспоненте, чтобы скорость
    падения воспринималась растущей), поле зрения расширяется, крен уходит. Тень заполняет кадр сама —
    это настоящая оптика: изнутри фотонной сферы тень занимает больше половины неба. С 4,2 с последние
-   полоски света гаснут, в 4,6 с — полная темнота, и в ней проявляется плазма Изнанки. */
+   полоски света гаснут, в 4,6 с — полная темнота, и в ней проступает сжатое в круг небо: дальше ведёт Изнанка (185-iznanka-6main.js). */
 let bhDv = null, bhR = 34, izMusic = false, bhHotWas = false, bhBloomCut = 0;
 const bhCanPoint = () => humanOpen && jId === "bh" && !tr && !zm && !bhDv && !menuOpen && hm > .9;
 function izMusicOff(){ izMusic = $("sound").getAttribute("aria-pressed") === "true"; if (izMusic) Music.toggle(false); }
@@ -16,7 +16,7 @@ function bhDiveStart(){
   Music.portal(true);
 }
 function bhReturn(){
-  // выход из Изнанки — обратно к дыре, на первый слой ветки: Астролябия проступает под гаснущей плазмой
+  // выход из Изнанки — обратно к дыре, на первый слой ветки: Астролябия проступает под гаснущим полотном
   document.body.classList.remove("bh-dive");
   bhDv = null; izMusicBack();
   galBranch = "bh"; openJourney("bh");

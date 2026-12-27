@@ -100,5 +100,5 @@ const OSKY = (() => {
     return { mesh:o, begin(){ n = 0; }, add(p, L, c, a){ if (n >= cap) return; k.iP.setXYZW(n, p.x, p.y, p.z, L); k.iC.setXYZW(n, c[0], c[1], c[2], a == null ? 1 : a); n++; },
       end(w, h, pr, t, tw){ const u = m.uniforms; u.uR.value.set(w*pr/2, h*pr/2); u.uH.value = h*pr/2; u.uT.value = t; u.uTw.value = tw; for (const q in k) k[q].needsUpdate = true; g.instanceCount = n; o.visible = n > 0; } };
   }
-  return { bake, make, frame, dirOf, bv, lines, stars, GRAIN, MAPV, HN };
+  return { bake, make, frame, dirOf, bv, lines, stars, GRAIN, MAPV, HN, MW };
 })();
