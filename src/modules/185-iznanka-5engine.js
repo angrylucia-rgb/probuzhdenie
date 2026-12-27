@@ -31,7 +31,7 @@ function createVisualEngine(canvas) {
   function size(){ const pr = Math.min(devicePixelRatio || 1, 2), cw = Math.max(8, Math.round(innerWidth*pr)), ch = Math.max(8, Math.round(innerHeight*pr)); if (canvas.width !== cw || canvas.height !== ch){ canvas.width = cw; canvas.height = ch; }
     // бюджет пикселей: на 4K-экранах сцена считается чуть мельче, зерно и свет остаются в полном размере
     const k = LV[lv]*Math.min(1, Math.sqrt(4.2e6/(cw*ch))), w = Math.max(64, Math.round(cw*k)), h = Math.max(64, Math.round(ch*k)); if (w === W && h === H && X.main) return; W = w; H = h;
-    [X.main, ...(X.w || []), ...(X.bl || [])].forEach(drop); X.main = target(W, H, true); const q = .72; X.w = [0, 1].map(() => target(Math.max(32, Math.round(W*q)), Math.max(32, Math.round(H*q)))); drop(X.wv); X.wv = X.seen = null; X.bl = []; for (let i = 1; i <= 6; i++) X.bl.push(target(Math.max(2, W >> i), Math.max(2, H >> i))); }
+    [X.main, ...(X.w || []), ...(X.bl || [])].forEach(drop); X.main = target(W, H, true); const q = lv ? .72 : 1; X.w = [0, 1].map(() => target(Math.max(32, Math.round(W*q)), Math.max(32, Math.round(H*q)))); drop(X.wv); X.wv = X.seen = null; X.bl = []; for (let i = 1; i <= 6; i++) X.bl.push(target(Math.max(2, W >> i), Math.max(2, H >> i))); }
   // ---- то, что считается один раз ----
   function geometry(){
     X.vao = gl.createVertexArray(); gl.bindVertexArray(X.vao); const o = []; for (let i = 0; i < 8; i++) o.push(Math.cos((i + .5)*TAU2/8), Math.sin((i + .5)*TAU2/8)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -76,7 +76,7 @@ function createVisualEngine(canvas) {
   function ladder(dt, lazy){ let t = null; pace += ((lazy ? .016 : dt) - pace)*.06; even = pace < .0178 && dt < .03 ? even + dt : 0;
     // кадры идут ровно, а счётчик завышен — пробуем вернуть полную резкость; не вытянет — спустится сам
     if (tq && even > 5 && ups < 3 && lv > (coarse ? 1 : 0) && cool <= 0 && med > 8.5){ lv--; ups++; even = 0; cool = 2; } while (qs.length && gl.getQueryParameter(qs[0], gl.QUERY_RESULT_AVAILABLE)){ const q = qs.shift(); if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT)/1e6); gl.deleteQuery(q); } if (ms.length >= 24) med = [...ms].sort((a, b) => a - b)[12]; if (cool > 0){ cool -= dt; if (ms.length >= 24) ms.length = 0; else if (cool < 1e6) ms.length = 0; return; }
-    if (tq){ if (ms.length < 24) return; ms.sort((a, b) => a - b); t = ms[12]; ms.length = 0; if (t > 13.5 && pace > .0195 && lv < LV.length - 1){ lv++; cool = 1; } else if (lv > (coarse ? 1 : 0) && t*Math.pow(LV[lv - 1]/LV[lv], 2) < 8.5){ lv--; cool = 3; } }
+    if (tq){ if (ms.length < 24) return; ms.sort((a, b) => a - b); t = ms[12]; ms.length = 0; if (t > 13.5 && pace > .0195 && lv < LV.length - 1){ lv++; cool = 1; } else if (lv > (coarse ? 1 : 0) && (lv === 1 ? t < 4.6 : t*Math.pow(LV[lv - 1]/LV[lv], 2) < 8.5)){ lv--; cool = 3; } }
     else { slow = dt > .030 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && lv < LV.length - 1){ lv++; slow = 0; cool = 1; } } }
 
   /* кадр. c: { f — взгляд, up, fov, s, tg — выбранный шар, A — его направление, rv — проявленность решётки, jit, t, hv:[шар, сила], home, fade, ca, bl, flash,

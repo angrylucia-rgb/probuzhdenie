@@ -158,7 +158,7 @@ void main(){
   // Трассировка дорогая, поэтому считается в уменьшенном буфере (v193: размер подбирается по времени видеокарты),
   // а чёткость набирается за несколько кадров: луч каждый раз чуть сдвигается внутри пикселя, и кадры
   // складываются в буфер покрупнее. Пока камера летит, складываем меньше — иначе картинка «поплывёт».
-  const SMAX = mobile ? .42 : .6, SMIN = .2;
+  const SMAX = mobile ? .42 : .88, SMIN = .2; let pace = .016, ups = 0;      // v240: на сильной карте дыра считается почти в полный размер экрана (было .6)
   let rt = null, rw = 0, rh = 0, scale = 0, gasT = 0, hA = null, hB = null, fresh = true, fr = 0, BT = null, ms = [], tCh = 0, forcedScale = 0;
   const dbs = new THREE.Vector2(), pCam = new THREE.Vector3(), pUp = new THREE.Vector3(); let pTan = 0, pOx = 0, pOy = 0, still = 0;
   const AU = { uNew:{value:null}, uOld:{value:null}, uJ:{value:new THREE.Vector2()}, uSz:{value:new THREE.Vector2()}, uK:{value:1}, uMv:{value:1} };
@@ -189,8 +189,9 @@ void main(){
     ms.push(v); if (ms.length > 7) ms.shift(); const now = performance.now();
     const g = ms.slice().sort((a, b) => a - b)[ms.length >> 1]; bhMs = g;
     if (ms.length < 5 || now - tCh < 900 || forcedScale) return;
-    if (g > 24 && scale > SMIN){ scale = Math.max(SMIN, scale*Math.sqrt(19/g)); ms = []; tCh = now; }
-    else if (g < 9 && scale < SMAX){ scale = Math.min(SMAX, scale*Math.min(1.3, Math.sqrt(12/Math.max(1, g)))); ms = []; tCh = now; }
+    if (g > 24 && pace > .0195 && scale > SMIN){ scale = Math.max(SMIN, scale*Math.sqrt(19/g)); ms = []; tCh = now; }
+    else if (g < 7 && scale < SMAX){ scale = Math.min(SMAX, scale*Math.min(1.3, Math.sqrt(12/Math.max(1, g)))); ms = []; tCh = now; }
+    else if (pace < .0178 && now - tCh > 3500 && ups < 4 && scale < SMAX){ ups++; scale = Math.min(SMAX, scale*1.16); ms = []; tCh = now; }      // кадры ровные, а счётчик завышен: карта спит на низкой частоте
   }
   let slow = 0;
   // камера: сферические координаты вокруг дыры, небольшой крен — диск ложится по диагонали кадра
@@ -244,7 +245,7 @@ void main(){
     if (!on){ U.uHotA.value = 0; fresh = true; return { hole:false, disk:false, on:false }; }
     if (!BT) BT = KADR.timer(renderer);
     // где время видеокарты узнать нельзя — судим по долгим кадрам подряд
-    if (!BT.ok){ slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && scale > .3){ scale *= .82; slow = 0; } }
+    pace += (Math.min(.06, o.dt) - pace)*.05; if (!BT.ok){ slow = o.dt > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && scale > .3){ scale *= .82; slow = 0; } }
     ensureRT();
     gasT += o.dt;
     setCam(o.R, o.el, o.az, o.roll, o.aim || 0);
