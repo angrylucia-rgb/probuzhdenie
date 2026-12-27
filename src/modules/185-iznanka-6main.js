@@ -85,7 +85,7 @@ function bind(){
 function open(opts = {}){
   if (running) return; if (!mount()){ if (opts.onExit) opts.onExit(); return; }
   onExit = opts.onExit || null; running = true; closing = 0; fade = 0; fadeTo = 1; tBase = performance.now()/1000 - 3; lostAt = 0; if (vis && vis.lost) rebuild(); vis && vis.reset();
-  canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; out = false; woke = false; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
+  canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; out = false; woke = false; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; yaw = pit = yT = pT = 0; camP = null; jump = 0; s = 1; ws.set(WORLDS.lattice.state); dives++;
   vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); vis && vis.warm(['w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
   izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = over ? 'opacity 2.6s ease-in-out' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
   unbind = bind(); entered = false; if (primed) enter(); let last = performance.now()/1000;
@@ -151,7 +151,7 @@ function step(t, dt){
     const p = clamp1((k - .47)/.53, 0, 1); rv = sm(.20, .29, p); wbk = 1 - sm(.1, .3, p); if (p > 0 && p < 1){ sL = Math.max(s, Math.exp(4.1*Math.pow(1 - p, 1.7))); const F = 2.3*Math.pow(1 - sm(-.12, .86, p), 1.25); fw = [2*Math.atan(Math.tan(F/2)/sL), reduced ? 0 : .9*Math.pow(1 - p, 1.8)]; ln = reduced ? 0 : .30*Math.sin(Math.PI*p)*sm(.62, .25, a); }
     pc = pathCam(tg, k, a, cam0); if (k >= 1 && mode === 'dive') arrive(t);
   } else if (mode === 'hub' || mode === 'aim'){ s = 1; rv = Math.min(1, rv + dt); const w = mode === 'hub' && !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); if (w >= 0 && entered && t - toneAt > .5 && ORDER.includes(ADDR[w])){ toneAt = t; let q = WORLDS[ADDR[w]].audio.root; while (q < 190) q *= 2; audio.ring([{ t: 0, f: q, g: .030, p: clamp1((ptr.x/innerWidth - .5)*1.6, -.8, .8) }, { t: .05, f: q*1.5, g: .014, p: 0 }]); } }
-    if (mode === 'aim'){ aimT += dt; if (Math.hypot(yT - yaw, pT - pit) < .006 || aimT > 2.6){ mode = next; k = 1; spd = out ? 1.5 : 1; worldT = 0; side = 0; yaw = pit = yT = pT = 0; if (mode === 'going'){ restC = pathCam(tg, 0, Math.PI - MOUTH, camW()); ws.setTarget(WORLDS[cur].state); waves.length = 0; if (WORLDS[cur].vol) pT = .085; } } }
+    if (mode === 'aim'){ aimT += dt; if (Math.hypot(yT - yaw, pT - pit) < .006 || aimT > 2.6){ mode = next; k = 1; spd = out ? 1.5 : 1; worldT = 0; side = 0; yaw = pit = yT = pT = 0; pc = pathCam(tg, 1, al, next === 'exit' ? cam0 : camW()); if (mode === 'going'){ restC = pathCam(tg, 0, Math.PI - MOUTH, camW()); ws.setTarget(WORLDS[cur].state); waves.length = 0; if (WORLDS[cur].vol) pT = .085; } } }
     else if (out) go(LH);
     else if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
   } else { rv = 1; worldT += dt; const D = 10.5*slow;
@@ -164,8 +164,9 @@ function step(t, dt){
   // взгляд: тяжёлая плавная камера; в покое решётка чуть плывёт. На пути yaw и pit — поворот головы относительно пути
   const ek = 1 - Math.exp(-dt*(mode === 'aim' ? 3.4 : path() ? 2.3 : 4.2)); if (still > 5 && mode === 'hub' && !reduced) yT += dt*.010*Math.min(1, (still - 5)/6); yaw += (yT - yaw)*ek; pit += (pT - pit)*ek;
   const jt = reduced ? .003 : .0105, A = nrm3(IZL.jit(tg, T, jt));
-  if (pc && mode !== 'dive' && mode !== 'exit' || pc && (home && k < 1)){ const w = mode === 'in' && !reduced ? sm(0, 6, t - arrived) : 0; cam = turn(pc, yaw + w*.010*Math.sin(T*.21), pit + w*.008*Math.sin(T*.17 + 1)); }
-  else { const sw = reduced ? 0 : sm(0, 5, t - swayT)*(mode === 'aim' ? Math.max(0, 1 - aimT*1.6) : 1), f = faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*.012*Math.sin(T*.13 + .6), rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f); cam = { f, up: [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl)), fov: FOV() }; }
+  // v240: кадр смены хода считается тем же способом, что и соседний: в «решётке» взгляд — от yaw и pit, в пути — от самого пути
+  if (pc && mode !== 'hub'){ const w = mode === 'in' && !reduced ? sm(0, 6, t - arrived) : 0; cam = turn(pc, yaw + w*.010*Math.sin(T*.21), pit + w*.008*Math.sin(T*.17 + 1)); }
+  else { const sw = reduced ? 0 : sm(0, 5, t - swayT)*(mode === 'aim' ? Math.max(0, 1 - aimT*1.6) : 1), f = faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*.012*Math.sin(T*.13 + .6), rx = nrm3(crs3(f, [.03, 1, .02])), ru = crs3(rx, f); cam = { f, up: [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl)), fov: FOV() }; }
   wm += ((home ? 0 : 1) - wm)*Math.min(1, dt*(mode === 'exit' ? 1.5 : .5));
   // подсветка шара под рукой
   if (hov >= 0 && mode === 'hub' && hov !== hvI && hv < .05) hvI = hov; const hw = mode === 'hub' && hov === hvI && hov >= 0 ? 1 : mode === 'aim' ? 1 : mode === 'going' ? k : 0; if (mode === 'going' || mode === 'aim') hvI = tg; hv += (hw - hv)*Math.min(1, dt*(hw > hv ? 5 : 6));
@@ -173,11 +174,14 @@ function step(t, dt){
   const rp = (t - riftAt)/.35, ap = (t - riftAt - .35)/1.6, to = inW ? cur : null, g = { from: 'lattice', to, mix: inW ? 1 - sm(.12, .85, k) : 0, tear: path() ? .75*Math.sin(Math.PI*k) : 0, phase: rp < 1 && rp >= 0 ? 'rift' : ap >= 0 && ap < 1 ? 'reassembly' : mode === 'going' && k > .45 || mode === 'back' && k < .45 && k > .02 ? 'call' : 'idle', p: rp < 1 && rp >= 0 ? rp : ap >= 0 && ap < 1 ? ap : clamp1(mode === 'going' ? (1 - k)/.55 : k/.45, 0, 1) };
   ws.update(dt, t); const au = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
   if (inW){ const id = cur, w = WORLDS[id], q = ws.current; ct = { k: keyOf(id), u: { uC: restC.f, uCx: restC.r, uCy: restC.u, uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: au.low, uMid: au.mid, uHigh: au.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3, ...(w.vol ? volU() : null) } }; }
+  // для теста: самый резкий поворот взгляда за вход, °/с (плавный путь — до 130; больше — склейка)
+  if (camP){ const v = Math.acos(Math.min(1, Math.max(-1, Math.min(dot3(camP.f, cam.f), dot3(camP.up, cam.up)))))*57.3/Math.max(.0125, dt); if (v > jump){ jump = v; canvas.dataset.jump = v.toFixed(0); } } camP = cam;
   cursorFx(t, dt, hold); canvas.dataset.mode = mode;
   vis && vis.render({ f: cam.f, up: cam.up, fov: cam.fov, s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, lazy: mode === 'hub' && still > 13, nm: NM, sn: snOf(tg), sL, fw, ln, wb: wbk, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.13, .60, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: path() ? .002*Math.sin(Math.PI*k) : 0, bl: .30, flash: .05*pulse }, dt);
 }
 /* ---- «Медленный свет» ----
    Рамка снимка: x — вправо, y — вперёд, z — вверх, глаз в начале. Волн не больше трёх; каждая начинается медленно и разгоняется, чтобы дойти до дальних рощ */
+let camP = null, jump = 0;
 const waves = []; let frozen = false, touched = 0, autoAt = 0, eyeX = 0, eyeZ = 0, hdS = 0, hdP = [0, 9, 0], volR = 0;
 function volBad(){ const p = vis && vis.pano && vis.pano('v1'); return !!(p && p.bad); }
 function volIn(){ return mode === 'in' && !!WORLDS[worldAt(tg)].vol; }

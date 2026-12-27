@@ -52,20 +52,22 @@ const KADR = (() => {
   // лестница качества: вниз — когда кадр дольше 17 мс, вверх — когда по расчёту на ступень выше уложимся в 13,5
   function ladder(R, apply){
     const px = innerWidth*innerHeight*PR*PR, T = timer(R), LAST = LV.length - (isSoft(R) ? 1 : 2);   // без сглаживания — только на программной отрисовке
-    let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, off = false;
+    let l = forced >= 0 ? forced : isSoft(R) ? LV.length - 1 : mobile || px > 3.4e6 ? 2 : 1, ms = [], n = 0, tCh = performance.now(), last = 0, ups = 0, pace = 16, even = 0, off = false;
     const set = j => { if (j === l) return; l = j; ms = []; tCh = performance.now(); apply(LV[l]); };
     apply(LV[l]);
     return { T, soft:isSoft(R), get level(){ return l; }, get ms(){ return ms.length ? med(ms) : 0; }, set, hold(v){ off = v; },
       // время меряем раз в пять кадров
       begin(){ T.poll(); if (T.ok && n++ % 5 === 0) T.begin(v => { ms.push(v); if (ms.length > 9) ms.shift(); }); },
       end(){ T.end();
-        const now = performance.now(), d = now - last; last = now;
+        const now = performance.now(), d = now - last; last = now; pace += (Math.min(d, 60) - pace)*.05; even = d < 24 && pace < 18 ? even + d : 0;
         if (forced >= 0 || off) return;
         if (T.ok){
           if (ms.length < 7 || now - tCh < 1200) return;
           const g = med(ms);
-          if (g > 17 && l < LAST){ let j = l + 1; while (j < LAST && g*cost(j)/cost(l) > 15) j++; set(j); }
+          // v240: карта без нагрузки сбрасывает частоту, и её счётчик показывает 30 мс при ровных 60 кадрах/с. Мельчим, только если и сами кадры идут медленно
+          if (g > 17 && pace > 19.5 && l < LAST){ let j = l + 1; while (j < LAST && g*cost(j)/cost(l) > 15) j++; set(j); }
           else if (l > 0 && now - tCh > 4000 && g*cost(l - 1)/cost(l) < 13.5) set(l - 1);
+          else if (l > 0 && even > 6000 && now - tCh > 8000 && ups < 3){ ups++; set(l - 1); }           // кадры ровные, а счётчик завышен — возвращаем резкость
         } else {
           if (d > 400){ ms = []; return; }                                // вкладка была скрыта
           ms.push(d); if (ms.length > 45) ms.shift(); if (ms.length < 45 || now - tCh < 1500) return;

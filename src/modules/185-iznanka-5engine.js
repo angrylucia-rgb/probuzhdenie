@@ -72,8 +72,10 @@ function createVisualEngine(canvas) {
   function quad(k, u, z){ use(k, u); if (P[k].u.uZ) gl.uniform1f(P[k].u.uZ[0], z || 0); gl.bindVertexArray(X.ev); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   // ---- качество по времени видеокарты ----
   // v239: видеокарта без нагрузки сбрасывает частоту (RTX 4070 — до 210 МГц), и её счётчик показывает 30 мс при ровных 60 кадрах/с. Поэтому мельчим кадр, только если кадры и правда идут медленно
-  let pace = .016;
-  function ladder(dt, lazy){ let t = null; pace += ((lazy ? .016 : dt) - pace)*.06; while (qs.length && gl.getQueryParameter(qs[0], gl.QUERY_RESULT_AVAILABLE)){ const q = qs.shift(); if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT)/1e6); gl.deleteQuery(q); } if (ms.length >= 24) med = [...ms].sort((a, b) => a - b)[12]; if (cool > 0){ cool -= dt; if (ms.length >= 24) ms.length = 0; else if (cool < 1e6) ms.length = 0; return; }
+  let pace = .016, even = 0, ups = 0;
+  function ladder(dt, lazy){ let t = null; pace += ((lazy ? .016 : dt) - pace)*.06; even = pace < .0178 && dt < .03 ? even + dt : 0;
+    // кадры идут ровно, а счётчик завышен — пробуем вернуть полную резкость; не вытянет — спустится сам
+    if (tq && even > 5 && ups < 3 && lv > (coarse ? 1 : 0) && cool <= 0 && med > 8.5){ lv--; ups++; even = 0; cool = 2; } while (qs.length && gl.getQueryParameter(qs[0], gl.QUERY_RESULT_AVAILABLE)){ const q = qs.shift(); if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT)/1e6); gl.deleteQuery(q); } if (ms.length >= 24) med = [...ms].sort((a, b) => a - b)[12]; if (cool > 0){ cool -= dt; if (ms.length >= 24) ms.length = 0; else if (cool < 1e6) ms.length = 0; return; }
     if (tq){ if (ms.length < 24) return; ms.sort((a, b) => a - b); t = ms[12]; ms.length = 0; if (t > 13.5 && pace > .0195 && lv < LV.length - 1){ lv++; cool = 1; } else if (lv > (coarse ? 1 : 0) && t*Math.pow(LV[lv - 1]/LV[lv], 2) < 8.5){ lv--; cool = 3; } }
     else { slow = dt > .030 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && lv < LV.length - 1){ lv++; slow = 0; cool = 1; } } }
 
