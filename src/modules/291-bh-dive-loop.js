@@ -1,8 +1,6 @@
 /* ---------- за горизонт: погружение в чёрную дыру и вход в Изнанку ----------
-   bhDv.t — секунды погружения. 0–4,6 с камера падает к горизонту (радиус по экспоненте, чтобы скорость
-   падения воспринималась растущей), поле зрения расширяется, крен уходит. Тень заполняет кадр сама —
-   это настоящая оптика: изнутри фотонной сферы тень занимает больше половины неба. С 4,2 с последние
-   полоски света гаснут, в 4,6 с — полная темнота, и в ней проступает сжатое в круг небо: дальше ведёт Изнанка (185-iznanka-6main.js). */
+   v235: склейки и темноты больше нет. Сцена слоя замирает на месте камеры, поверх неё проступает та же дыра с той же точки — уже в полотне
+   Изнанки (185-iznanka-6main.js), и весь спуск к горизонту идёт там одной непрерывной съёмкой. */
 let bhDv = null, bhR = 34, izMusic = false, bhHotWas = false, bhBloomCut = 0;
 const bhCanPoint = () => humanOpen && jId === "bh" && !tr && !zm && !bhDv && !menuOpen && hm > .9;
 function izMusicOff(){ izMusic = $("sound").getAttribute("aria-pressed") === "true"; if (izMusic) Music.toggle(false); }
@@ -10,7 +8,7 @@ function izMusicBack(){ if (izMusic) Music.toggle(true); izMusic = false; }
 function bhDiveStart(){
   if (bhDv || !(humanOpen && jId === "bh")) return;
   IZ.prime();                                           // звук Изнанки можно завести только внутри жеста
-  bhDv = { t:0, R0: bhR, opened:false, done:false };
+  bhDv = { t:0, cam:null, opened:false, done:false };
   depthT = depth = Math.min(depth, DMAX - 1);
   document.body.classList.add("bh-dive");
   Music.portal(true);
@@ -21,22 +19,21 @@ function bhReturn(){
   bhDv = null; izMusicBack();
   galBranch = "bh"; openJourney("bh");
 }
-function izEnter(fromBH){
+function izEnter(fromBH, cam){
   IZ.prime();
   // v151: открытые главы (Биосфера, Древо, Календарь…) рисуют свои сцены в своих циклах кадров — под непрозрачной Изнанкой это двойная нагрузка на видеокарту. Закрываем их на входе.
   if (!fromBH){ toggleMenu(false); closeChapters(); izMusicOff(); IZ.open({ onExit: izMusicBack }); return; }
   izMusicOff();
-  IZ.open({ fromBlack:true, onExit: bhReturn });
+  IZ.open({ cam, onExit: bhReturn });
 }
 function bhTick(dt){
   if (!bhDv) return;
   bhDv.t += dt;
-  if (!bhDv.opened && bhDv.t > 4.6){
-    bhDv.opened = bhDv.done = true;
-    // экран уже чёрный: тихо сворачиваем панель, чтобы после выхода вернуться к дыре с чистого листа.
-    // Дальше Астролябия спит — пока полотно Изнанки непрозрачно, цикл кадров её не рисует
+  if (!bhDv.opened && bhDv.cam && bhDv.t > .35){ bhDv.opened = true; izEnter(true, bhDv.cam); }
+  if (bhDv.opened && !bhDv.done && IZ.opaque){
+    bhDv.done = true;
+    // полотно Изнанки закрыло экран: тихо сворачиваем панель, чтобы после выхода вернуться к дыре с чистого листа. Дальше сайт спит
     humanOpen = false; jHist = []; hm = 0; chHuman.classList.remove("open"); chHuman.setAttribute("aria-hidden", "true");
-    izEnter(true);
   }
 }
 
@@ -499,18 +496,10 @@ function loop(now){
   else if (bhDv && !bhDv.done){ bV = bC = 1; }
   else if (humanOpen && jId === "bh"){ bV = hE; bC = hE; }
   let bR = 34*Math.exp(-.48*clamp(dPos, 0, DMAX - 1))*Math.exp(2.6*(1 - zIn)), bEl = clamp(.14 - .018*clamp(dPos, 0, 3) + (bhDv ? 0 : GRAB.p*1.1), -1.35, 1.35), bRoll = -.17, bTan = portrait ? .5 : .36, bDark = 0;
-  if (bhDv){
-    // до 4,2 с падаем от слоя «Горизонт» до трёх с половиной радиусов: здесь тень уже почти заполняет
-    // широкий кадр, а свет неба и диска сжимается в кольцо у краёв. Последние полсекунды — сам горизонт,
-    // проходим его в темноте. Поле зрения расширяется — падение ускоряется в ощущении, а не только в цифрах
-    const p = smooth(0, 4.2, bhDv.t), pe = p*p*(1.7 - .7*p), q = smooth(4.2, 4.6, bhDv.t);
-    const lr = Math.log(bhDv.R0) + (Math.log(3.4) - Math.log(bhDv.R0))*pe;
-    bR = Math.exp(lr + (Math.log(1.015) - Math.log(3.4))*q);
-    bEl = bEl*(1 - p) + .015*p; bRoll = bRoll*(1 - p) + (reduce ? 0 : .025*Math.sin(bhDv.t*7.3)*p*p); bTan += .42*p*p;
-    bDark = smooth(4.0, 4.55, bhDv.t);
-  } else bhR = bR;
-  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl + (coarse ? 0 : py*.02), az:(coarse ? 0 : px*.05) - GRAB.y*(jId === "bh" ? 1 : 0), roll:bRoll, aim:0, tan:bTan, dark:bDark,
-    off:[-2*vox/W, 2*voy/H], ndc:[ndc.x, ndc.y], pointer: pointerIn && bhCanPoint(), dt, T });
+  let bAz = (coarse ? 0 : px*.05) - GRAB.y*(jId === "bh" ? 1 : 0), bOff = [-2*vox/W, 2*voy/H]; bEl += coarse ? 0 : py*.02;
+  if (bhDv){ if (!bhDv.cam) bhDv.cam = { R:bR, el:bEl, az:bAz, roll:bRoll, tan:bTan, off:bOff }; ({ R:bR, el:bEl, az:bAz, roll:bRoll, tan:bTan, off:bOff } = bhDv.cam); } else bhR = bR;
+  const bRes = BH.update({ vis:bV, cov:bC, R:bR, el:bEl, az:bAz, roll:bRoll, aim:0, tan:bTan, dark:bDark,
+    off:bOff, ndc:[ndc.x, ndc.y], pointer: pointerIn && bhCanPoint(), dt, T });
   bhBloomCut = bC;
   if (bRes.disk && !bhHotWas) Music.hover();
   bhHotWas = bRes.disk;

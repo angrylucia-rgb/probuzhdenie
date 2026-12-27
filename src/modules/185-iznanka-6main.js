@@ -1,5 +1,5 @@
 /* ---------- v234: «Изнанка» — ход событий ----------
-   Вход: последние метры над горизонтом чёрной дыры. Небо сжимается в круг, круг становится стеклянным шаром, вокруг проступает решётка вселенных.
+   Вход: спуск к горизонту чёрной дыры, без единой склейки. Небо сжимается в круг, круг становится стеклянным шаром, вокруг проступает решётка вселенных.
    Решётка: взгляд поворачивается, нажатие на шар — войти. Мир: удержание, Esc или круг за спиной — обратно. Тёплый шар — наша вселенная, дорога домой.
    Своё полотно WebGL2 поверх страницы и свой цикл кадров; создаётся при первом входе, между входами спит. */
 let canvas = null, exitBtn = null, dimsBtn = null, vis = null, running = false, raf = 0, onExit = null, unbind = null;
@@ -8,7 +8,7 @@ const ws = createWorldState(), audio = createAudioEngine();
 const { L: LAT, nN: NB, R: RB, dot: dot3, crs: crs3, nrm: nrm3 } = IZL, LH = IZL.home;
 let entered = false, primed = false, fade = 0, fadeTo = 1, closing = 0, tBase = 0, lostAt = 0, pulse = 0, flashes = [], flareReq = false, dives = 0;
 let mode = 'dive', k = 0, s = 1, tg = LH, spd = 1, blink = 0, worldT = 0, arrived = 0, still = 0, riftAt = -9, side = 0, rv = 0, holeT = 0;
-let wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
+let over = false, lift = 0, swayT = 0, wm = 0, yaw = 0, pit = 0, yT = 0, pT = 0, hov = -1, hv = 0, hvI = -9;
 const ptr = { x: -1, y: -1, down: false, t0: 0, mv: 0, lx: 0, ly: 0, type: 'mouse', id: 0, at: 0, has: false, ui: false };
 let izcur = null, izring = null, izlab = null, cx = -100, cy = -100, holdArc = 0, labA = 0, labW = 0, seenHub = 0;
 audio.onFlare(() => { flareReq = true; });
@@ -58,7 +58,7 @@ function allowFlash(t){ flashes = flashes.filter(x => t - x < 1); if (flashes.le
 function rayAt(x, y){ const f = faceOf(yaw, pit), r = nrm3(crs3(f, [0, 1, 0])), u = crs3(r, f), h = Math.tan(FOV()/2), a = (x/innerWidth*2 - 1)*h*innerWidth/innerHeight, b = (1 - y/innerHeight*2)*h; return nrm3([0, 1, 2].map(i => f[i] + r[i]*a + u[i]*b)); }
 function pickBall(x, y){ const r = rayAt(x, y); for (let i = 0; i < NB; i++) if (dot3(LAT[i], r) > 0 && Math.hypot(...crs3(LAT[i], r)) < RB*1.03) return i; return -1; }
 const backDisc = (x, y) => { const r = rayAt(x, y), A = nrm3(LAT[tg]); return dot3(r, A) < -Math.cos(.30); };
-function go(i){ if (mode !== 'hub' || i < 0) return; tg = i; const id = worldAt(i), w = WORLDS[id]; ws.setTarget(w.state); lookTo(nrm3(LAT[i])); k = 0; worldT = 0; side = 0; mode = 'going'; vis && vis.prefetch(keyOf(id)); if (vis && vis.port) vis.reset(); if (!reduced) audio.micro(); }
+function go(i){ if (mode !== 'hub' || i < 0) return; tg = i; const id = worldAt(i), w = WORLDS[id]; ws.setTarget(w.state); lookTo(nrm3(LAT[i])); k = 0; worldT = 0; side = 0; mode = 'going'; vis && vis.prefetch(keyOf(id)); if (vis) vis.reset(); if (!reduced) audio.micro(); }
 function back(){ if (mode !== 'in') return; mode = 'back'; k = 1; side = 1; lookTo(nrm3(LAT[tg])); ws.setTarget(WORLDS.lattice.state); }
 function esc(){ if (mode === 'in' && !closing) back(); else close(); }
 function bind(){
@@ -76,10 +76,9 @@ function bind(){
 function open(opts = {}){
   if (running) return; if (!mount()){ if (opts.onExit) opts.onExit(); return; }
   onExit = opts.onExit || null; running = true; closing = 0; fade = 0; fadeTo = 1; tBase = performance.now()/1000 - 3; lostAt = 0; if (vis && vis.lost) rebuild(); vis && vis.reset();
-  mode = 'dive'; tg = LH; k = opts.fromBlack ? .27 : 0; spd = 1; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
-  vis && ['map', 'hole', 'port'].forEach(vis.prefetch); vis && vis.warm(['sky', 'w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
-  izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = opts.fromBlack ? 'none' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
-  if (opts.fromBlack) canvas.style.opacity = '1'; else requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+  canvas.style.opacity = '0'; mode = 'dive'; tg = LH; k = 0; cam0 = opts.cam || CAM0; over = !!opts.cam; lift = 0; if (over) fade = 1; spd = 1; still = 0; hov = -1; hv = 0; rv = 0; blink = 0; side = 1; riftAt = -9; ptr.down = false; lookTo(nrm3(LAT[LH]), true); s = 1; ws.set(WORLDS.lattice.state); dives++;
+  vis && ['map', 'hole', 'uni'].forEach(vis.prefetch); vis && vis.warm(['sky', 'w9', 'h', ...VARIANTS.filter(v => v !== 'w9')]);
+  izcur.style.display = coarse ? 'none' : 'block'; izlab.style.display = 'block'; izlab.style.opacity = '0'; labA = 0; holdArc = 0; canvas.style.transition = over ? 'opacity 2.6s ease-in-out' : 'opacity 1.1s ease'; canvas.style.display = 'block'; exitBtn.style.display = 'flex'; dimsBtn.style.display = 'block';
   unbind = bind(); entered = false; if (primed) enter(); let last = performance.now()/1000;
   // не чаще 60 кадров/с на быстрых экранах; когда решётка просто плывёт перед неподвижным человеком — 30, чтобы компьютер остывал
   const frame = () => { if (!running) return; raf = requestAnimationFrame(frame); const t = performance.now()/1000, g = t - last; if (g < (mode === 'hub' && still > 14 && hv < .02 ? .030 : .0125)) return; last = t; step(t, Math.min(.1, g)); }; raf = requestAnimationFrame(frame);
@@ -92,23 +91,43 @@ function close(){
 document.addEventListener('visibilitychange', () => { if (!running) return; document.hidden ? audio.suspend() : audio.resume(); });
 
 // ---- кадр ----
-const HB = (() => { // поворот «решётка → рамка чёрной дыры»: над головой — наша точка неба, рядом с ней Млечный Путь
-  const A = nrm3(LAT[LH]), X = nrm3(crs3([.03, 1, .02], A)), Y = crs3(A, X), el = .24, az = .5, P = [Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)], sd = nrm3(crs3([0, 1, 0], P)), up = crs3(P, sd), m = new Float32Array(9);
-  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) m[c*3 + r] = P[r]*A[c] + sd[r]*X[c] + up[r]*Y[c];
-  // небо: в середину круга — звёздные облака у центра Галактики
-  const D = Math.PI/180, q = (ra, de) => [Math.cos(de*D)*Math.cos(ra*D), Math.cos(de*D)*Math.sin(ra*D), Math.sin(de*D)], g = q(272, -20), n = q(192.86, 27.13), u = nrm3([0, 1, 2].map(i => n[i] - g[i]*dot3(n, g))), w = crs3(u, g), ro = .5, u2 = u.map((x, i) => x*Math.cos(ro) + w[i]*Math.sin(ro)), w2 = crs3(u2, g), M = new Float32Array(9); // uM: рамка дыры → экваториальные
-  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) M[c*3 + r] = g[r]*P[c] + u2[r]*up[c] + w2[r]*sd[c];
-  return { P, m, M }; })();
-const holeU = f => { const r = 2/(1 - f), dil = 1/Math.sqrt(f); return { uB: HB.m, uP: HB.P, uM: HB.M, uR: r, uBt: Math.sqrt(2/r), uT: 40 + holeT, uOr: 1, uSky: .95, uDk: [6, 21, .62, 1], uEx: 1.2/(1 + .10*Math.log2(dil)), uMin: -2 }; };
+/* погружение — одна непрерывная съёмка у настоящей дыры (точное решение Шварцшильда, как в «Зависнуть у края»). Наблюдатель висит на двигателе и
+   опускается от слоя «Горизонт» почти до самого края; взгляд сначала на дыре, потом скользит вдоль её края вверх, вслед за остатком неба.
+   Рамка решётки: A — «наверх», от дыры; ось U — верх кадра в начале, в конце он сам становится верхом решётки */
+const HA = nrm3(LAT[LH]), HX = nrm3(crs3([.03, 1, .02], HA)), HY = crs3(HA, HX), HU = HY.map(x => -x), HV = HX.map(x => -x);
+// небо: tilt — наклон пояса галактики к плоскости горизонта, az — куда наклонён, gc — где на поясе её центр (0 — самая низкая точка). Возвращает экваториальные образы осей (наверх, X, Y)
+function skyM(tilt, az, gc){ const D = Math.PI/180, q = (ra, de) => [Math.cos(de*D)*Math.cos(ra*D), Math.cos(de*D)*Math.sin(ra*D), Math.sin(de*D)], G = q(266.4, -28.94), n = q(192.86, 27.13), N = nrm3([0, 1, 2].map(i => n[i] - G[i]*dot3(n, G))), W = crs3(N, G);
+  const sd = Math.sin(tilt), pole = [Math.cos(tilt), sd*Math.cos(az), sd*Math.sin(az)], low = [-sd, Math.cos(tilt)*Math.cos(az), Math.cos(tilt)*Math.sin(az)], sid = crs3(pole, low), g = low.map((x, i) => x*Math.cos(gc) + sid[i]*Math.sin(gc)), w = crs3(pole, g);   // в осях (наверх, X, Y)
+  return [0, 1, 2].map(k => [0, 1, 2].map(i => G[i]*g[k] + N[i]*pole[k] + W[i]*w[k])); }
+const SKYM = (() => { const S = skyM(1.30, 2.5, .22); return { g: S[0], w2: S[1], u2: S[2] }; })();
+function holeB(el, az){ // поворот «решётка → рамка дыры» (m) и «рамка дыры → небо» (M) при высоте el над плоскостью диска
+  const P = [Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)], sd = nrm3(crs3([0, 1, 0], P)), up = crs3(P, sd), m = new Float32Array(9), M = new Float32Array(9), { g, u2, w2 } = SKYM;
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++){ m[c*3 + r] = P[r]*HA[c] - sd[r]*HX[c] - up[r]*HY[c]; M[c*3 + r] = g[r]*P[c] - u2[r]*up[c] - w2[r]*sd[c]; }
+  return { P, sd, up, m, M }; }
+const EL1 = .24, HB = holeB(EL1, .5), CAM0 = { R: 8.6, el: .10, roll: -.17, tan: .42, off: [0, 0] }; let cam0 = CAM0;
+const holeU = (f, B, e) => { const r = 2/(1 - f), dil = 1/Math.sqrt(f); return { uB: B.m, uP: B.P, uM: B.M, uR: r, uBt: Math.sqrt(2/r), uT: 40 + holeT, uOr: 1, uSky: .42 + .53*e, uDk: [5.4 + .6*e, 27 - 6*e, 1.45 - .83*e, 1], uEx: (1.15 + .05*e)/(1 + .10*Math.log2(dil)), uMin: -2 }; };
+const A0 = () => { const R3 = Math.pow(cam0.R, 3), h = Math.sqrt(6.75/(1 + 6.75/R3)); return Math.PI - Math.asin(Math.min(1, h/cam0.R)); };   // насколько тень велика в кадре, с которого уходим
+const HK = .46;
+function diveA(k, al){ if (k < HK){ const w = Math.PI - A0(); return Math.PI - w*Math.pow(Math.PI/2/w, Math.pow(k/HK, 1.86)); } return Math.PI/2*Math.pow(al/(Math.PI/2), 1 - Math.pow(1 - (k - HK)/(1 - HK), 1.72)); }
+// двенадцать вселенных: у каждой своё небо (где центр её галактики), свой наклон диска. Центр галактики чаще у края круга — там он и горит кольцом
+function IZUNI(l){ const h = n => { const x = Math.sin((l + 1)*12.9898 + n*78.233)*43758.5453; return x - Math.floor(x); }, own = l === IZG.NU - 1, a = own ? .40 : .30, f = holeF(a), B = own ? HB : holeB(.10 + 1.15*Math.pow(h(1), 1.4), h(2)*6.283), neg = v => v.map(x => -x), u = { ...holeU(f, B, 1), uTn: Math.tan(a), uWd: [4.9, 6.4], uSt: 120, uE1: own ? neg(B.sd) : B.sd, uE2: own ? neg(B.up) : B.up }; if (own) return u;
+  // центр галактики — почти за дырой: её тяжесть растягивает его свет в яркое кольцо вдоль края (кольцо Эйнштейна), а сам пояс дугой пересекает круг
+  const S = skyM([1.32, 1.46, 1.18, 1.50, 1.02, 1.38, .80, 1.26, 1.43, 1.12, 1.48, .62][l], h(3)*6.283, (h(4) - .5)*.8), M = new Float32Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) M[c*3 + r] = S[0][r]*B.P[c] + S[1][r]*B.sd[c] + S[2][r]*B.up[c];
+  u.uM = M; u.uT = 40 + l*37; u.uDk = [6, 21, .50 + .35*h(5), 1]; return u; }
+function diveCam(k, a){ // взгляд, верх и поле зрения
+  const q = 1 - sm(0, .44, k), th0 = (Math.PI - a) - .16*sm(1.2, 2.3, a) + .30*(1 - sm(1.2, 2.3, a))*sm(.25, 1.1, a) + a*(1 - sm(.25, 1.1, a)), th = th0*(1 - q), c = Math.cos(th), s0 = Math.sin(th), F = FOV(), fov = 2*Math.atan(cam0.tan)*(1 - sm(0, .46, k)) + (F + (Math.max(F, 1.32) - F)*sm(.25, 1.0, a))*sm(0, .46, k);
+  let f = [0, 1, 2].map(i => -HA[i]*c + HU[i]*s0), u = [0, 1, 2].map(i => HA[i]*s0 + HU[i]*c), r = crs3(f, u); const rl = cam0.roll*q + (reduced ? 0 : .05*Math.sin(Math.PI*k)), cr = Math.cos(rl), sr = Math.sin(rl); const r2 = r.map((x, i) => x*cr + u[i]*sr); u = u.map((x, i) => x*cr - r[i]*sr);
+  const ox = cam0.off[0]*cam0.tan*innerWidth/innerHeight*q, oy = cam0.off[1]*cam0.tan*q; f = nrm3(f.map((x, i) => x - r2[i]*ox - u[i]*oy)); return { f, up: u, fov }; }
 function step(t, dt){
   const T = (t - tBase) % 2400, cur = worldAt(tg); if (vis && vis.lost){ if (!lostAt) lostAt = t; else if (t - lostAt > 2) rebuild(); }
-  still = ptr.down ? 0 : still + dt; const al = Math.asin(RB/LAT[tg][3]), ta = Math.tan(al/2), sM = sMaxOf(tg); let ct = null, wk = 0, wl = 1, fold = 0;
+  still = ptr.down ? 0 : still + dt; const al = Math.asin(RB/LAT[tg][3]), ta = Math.tan(al/2), sM = sMaxOf(tg); let ct = null, wk = 0, wl = 1, fold = 0, dc = null;
   const hold = ptr.down && ptr.mv <= 8 ? t - ptr.t0 : 0;
   if (mode === 'dive'){
-    // погружение: полуугол неба от 160° до размера шара. Пока шейдер дыры и карта неба готовятся, время стоит
-    const ok = !vis || vis.ready('hole') && vis.ready('map') || t - tBase > 15; if (ok && fade > .02) k = Math.min(1, k + dt*spd/(reduced ? 3 : dives > 1 ? 11 : 17)); const e = k < .12 ? 2.2*k*k : .03168 + (k - .12)/.88*.96832, q = 1 - Math.pow(1 - e, 1.65), a0 = 2.75, a = Math.exp(Math.log(a0) + (Math.log(al) - Math.log(a0))*q);
-    s = Math.tan(a/2)/ta; const f = holeF(a); holeT += dt*Math.min(16, .8/Math.sqrt(f)); ct = { k: 'hole', u: holeU(f) }; ct.u.uMin = a < 1.5 ? Math.cos(a) - .02 : -2; wk = 1; wl = sm(1.15, .30, a); rv = sm(.90, .27, a); if (a < Math.PI/2 && side){ side = 0; riftAt = t; audio.rift(); }
-    if (k > .96 || (vis && !vis.port && a < .45)) ct.snap = true; if (k >= 1){ mode = 'hub'; s = 1; arrived = t; ct.snap = true; }
+    // время стоит, пока шейдер дыры и карта неба готовятся и пока полотно не начало проступать
+    const ok = !vis || vis.shown === 'hole' || t - tBase > 18; if (ok && !lift){ lift = t; canvas.style.opacity = '1'; } const D = reduced ? 3 : dives > 1 ? 13 : 21; if (ok && (fade > .02 || over)) k = Math.min(vis && !vis.full && k <= .66 ? .66 : 1, k + dt*spd/D*(over ? .35 + .65*sm(0, 2.6, t - lift) : 1)); const a = diveA(k, al), e = sm(.05, .56, k), B = holeB(cam0.el + (EL1 - cam0.el)*e, .5);
+    s = Math.tan(a/2)/ta; const f = holeF(a); holeT += dt*Math.min(16, .8/Math.sqrt(f)); ct = { k: 'hole', u: holeU(f, B, e) }; if (a < 1.1) ct.u.uMin = Math.cos(a) - .02; wk = sm(.40, .58, a); wl = sm(1.05, .28, a);   // дальше живой расчёт уступает снимку того же неба: звёзды в маленьком круге остаются видны
+     rv = sm(.86, .26, a); if (a < Math.PI/2 && side){ side = 0; riftAt = t; audio.rift(); } dc = diveCam(k, a);
+    if (k >= 1){ mode = 'hub'; s = 1; arrived = t; swayT = t; }
   } else if (mode === 'hub'){ s = 1; rv = Math.min(1, rv + dt); const w = !ptr.down && !ptr.ui && ptr.has && ptr.x >= 0 ? pickBall(ptr.x, ptr.y) : -1; if (w !== hov){ hov = w; if (w >= 0 && vis) vis.prefetch(keyOf(worldAt(w))); }
     if (ptr.down && hold > .9){ const i = pickBall(ptr.x, ptr.y); ptr.down = false; go(i); } else if (still > 240){ const i = pickBall(innerWidth/2, innerHeight/2); still = 0; if (i >= 0 && i !== LH) go(i); }
   } else if (mode === 'going' || mode === 'back'){
@@ -119,8 +138,8 @@ function step(t, dt){
   if (mode === 'in' || mode === 'back') worldT += dt; if (mode !== 'going' && mode !== 'back') blink = Math.max(0, blink - dt*3);
   // взгляд: тяжёлая плавная камера; в покое решётка чуть плывёт
   const ek = 1 - Math.exp(-dt*(mode === 'going' || mode === 'back' ? 2.3 : 4.2)); if (still > 5 && mode === 'hub' && !reduced) yT += dt*.010*Math.min(1, (still - 5)/6); yaw += (yT - yaw)*ek; pit += (pT - pit)*ek;
-  const sw = reduced ? 0 : 1, f = faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*(.012*Math.sin(T*.13 + .6) + (mode === 'dive' ? .10*(1 - ez(k)) : 0) + (mode === 'going' || mode === 'back' ? .09*Math.sin(Math.PI*ez(k)) : 0));
-  const rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f), up = [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl));
+  const sw = reduced || mode === 'dive' ? 0 : sm(0, 5, t - swayT), f = dc ? dc.f : faceOf(yaw + sw*(.010*Math.sin(T*.21) + .004*Math.sin(T*.53)), pit + sw*(.008*Math.sin(T*.17 + 1) + .003*Math.sin(T*.47))), rl = sw*(.012*Math.sin(T*.13 + .6) + (mode === 'going' || mode === 'back' ? .09*Math.sin(Math.PI*ez(k)) : 0));
+  const rx = nrm3(crs3(f, [0, 1, 0])), ru = crs3(rx, f), up = dc ? dc.up : [0, 1, 2].map(i => ru[i]*Math.cos(rl) + rx[i]*Math.sin(rl));
   const jt = reduced ? .003 : .0105, A = nrm3(IZL.jit(tg, T, jt));
   wm += ((mode === 'dive' ? 0 : 1) - wm)*Math.min(1, dt*.5);
   // подсветка шара под рукой
@@ -130,7 +149,7 @@ function step(t, dt){
   ws.update(dt, t); const a = audio.update(ws.current, g, t, dt); if (flareReq && allowFlash(t)) pulse = 1; flareReq = false; pulse *= Math.exp(-dt/.45); fade += (fadeTo - fade)*Math.min(1, dt*(fadeTo > fade ? .9 : 1.8));
   if (inW){ const id = cur, w = WORLDS[id], q = ws.current; if (id === 'home') ct = { k: 'sky', u: { uB: HB.m, uM: HB.M, uEx: 1.2 } }; else ct = { k: keyOf(id), u: { uTimeA: worldT, uTimeB: worldT, uSeed: (tg*.618) % 1, uFold: fold*(reduced ? .3 : 1), uBreath: q.breath, uEnergy: q.energy, uDensity: q.density, uDisp: q.dispersion, uLow: a.low, uMid: a.mid, uHigh: a.high, uPulse: pulse, uHold: 0, uStill: Math.min(1, still/25), uTrail: w.trail*(mode === 'in' ? 1 : .8), uP: w.params || ZERO8, uColA: w.colA || ZERO3, uColB: w.colB || ZERO3 } }; }
   cursorFx(t, dt, hold); canvas.dataset.mode = mode;
-  vis && vis.render({ f, up, fov: FOV()*(1 + (reduced ? 0 : .10*Math.sin(Math.PI*(inW && mode !== 'in' ? ez(k) : 0)))), s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: .004*fold + (mode === 'dive' ? .003*Math.sin(Math.PI*k) : 0), bl: .30, flash: .05*pulse }, dt);
+  vis && vis.render({ f, up, fov: dc ? dc.fov : FOV()*(1 + (reduced ? 0 : .10*Math.sin(Math.PI*(inW && mode !== 'in' ? ez(k) : 0)))), s, tg, A, D: LAT[tg][3], L: LDIR, rv, jit: jt, t: T, hv: [hvI + 1, hv], home: LH, go: k > .02 || mode !== 'dive', wm, nr: inW ? sm(.22, .95, s*ta) : 0, ct, wk, wl, fade: fade*(1 - .97*blink), ca: .004*fold + (mode === 'dive' ? .002*Math.sin(Math.PI*k) : 0), bl: .30, flash: .05*pulse }, dt);
 }
 const ZERO8 = new Float32Array(8), ZERO3 = new Float32Array(3);
 function cursorFx(t, dt, hold){

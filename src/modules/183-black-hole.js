@@ -132,7 +132,12 @@ void main(){
   if (hole < 0.5) acc += trans*sky(normalize(dir));
   acc *= uExp;
   vec3 col = acc/(1.0 + 0.28*acc);
-  gl_FragColor = vec4(col*(1.0 - uDark), 1.0);
+  // v235: не-число (на некоторых видеокартах) помечаем прозрачностью: при накоплении такую точку возьмём у соседей, иначе она расползается чёрным квадратом
+  float ok = 1.0;
+#if __VERSION__ >= 300
+  uvec3 bt = floatBitsToUint(col) & 0x7f800000u; if (bt.x == 0x7f800000u || bt.y == 0x7f800000u || bt.z == 0x7f800000u) ok = 0.0;
+#endif
+  gl_FragColor = ok > 0.5 ? vec4(col*(1.0 - uDark), 1.0) : vec4(0.0);
 }`.replace(/RIN_/g, RIN.toFixed(2)).replace(/ROUT_/g, ROUT.toFixed(2)).replace(/RB_/g, RB.toFixed(2));
 
   const U = { uOff:{value:new THREE.Vector2()}, uJit:{value:new THREE.Vector2()}, uSk:{value:1}, uTq:{value:1}, uTime:{value:0}, uGasT:{value:0}, uTan:{value:.36}, uAsp:{value:1},
@@ -160,7 +165,8 @@ void main(){
   const ascene = new THREE.Scene(), aq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms:AU, vertexShader:VS, depthTest:false, depthWrite:false,
     fragmentShader:`uniform sampler2D uNew, uOld; uniform vec2 uJ, uSz; uniform float uK, uMv; varying vec2 vUv;
       void main(){ vec2 p = vUv*uSz - uJ, i = floor(p) + 0.5, d = p - i;
-        vec3 near = texture2D(uNew, i/uSz).rgb, soft = texture2D(uNew, p/uSz).rgb;
+        vec4 a = texture2D(uNew, i/uSz), b = texture2D(uNew, p/uSz); if (min(a.a, b.a) < 0.999){ vec4 s = vec4(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++){ vec4 t = texture2D(uNew, (i + vec2(float(x), float(y)))/uSz); if (t.a > 0.999) s += t; } a = b = s.a > 0.0 ? s/s.a : vec4(0.0); }
+        vec3 near = a.rgb, soft = b.rgb;
         float k = mix(uK*exp(-dot(d, d)*8.0), uK, uMv);
         gl_FragColor = vec4(mix(texture2D(uOld, vUv).rgb, mix(near, soft, uMv), k), 1.0); }` }));
   aq.frustumCulled = false; ascene.add(aq);
