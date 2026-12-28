@@ -3,7 +3,7 @@
 import sys, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
-O=['drops','slow','storm','twilight','flame','waterlights','corona','field','prism','light','iznanka','mandala','frost','nebula']; G=dict(storm=1.5,twilight=.95,drops=.80,mandala=1.15,slow=1.35,frost=.62,nebula=1.7,flame=1.25,waterlights=3.4,corona=1.9,field=2.4,prism=.75,light=1.,iznanka=1.5)
+O=['drops','slow','storm','twilight','flame','waterlights','corona','field','prism','light','iznanka','mandala','frost','nebula']; G=dict(storm=1.5,twilight=.40,drops=.80,mandala=1.15,slow=1.35,frost=.62,nebula=1.7,flame=1.25,waterlights=3.4,corona=1.9,field=2.4,prism=.75,light=1.,iznanka=1.5)
 N=512; A=np.zeros((N*4,N*4,3),np.float32); y,x=np.mgrid[:N,:N]; r=np.hypot((x+.5)/N*2-1,(y+.5)/N*2-1)[...,None]
 for i,k in enumerate(O):
     e=np.asarray(Image.open(f'{sys.argv[1]}/tile_{k}.png').convert('RGB')).astype(np.float32)/255; v=np.minimum(e*e,.99); v=v/(1-v)
