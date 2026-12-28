@@ -6,7 +6,8 @@
 // t — снимки: [блок текстуры, файл, данные ли это]; первыми — цветные
 const VOL = {
   v1: { t: { a: [9, 'slow-a'], l: [10, 'slow-l'], z: [11, 'slow-z', true] }, far: 300, band: 93.75 },
-  v2: { t: { a: [9, 'drops-a'] }, far: 300, band: 180 }
+  v2: { t: { a: [9, 'drops-a'] }, far: 300, band: 180 },
+  v3: { t: { a: [9, 'storm-a'], l: [10, 'storm-f'], z: [11, 'storm-g'] }, far: 300, band: 180 }
 };
 // общее начало: луч из глаза → направление внутри мира, с искажением у кротовой норы. x — вправо, y — вперёд, z — вверх
 const VOLH = `#version 300 es
@@ -82,6 +83,35 @@ void main(){
     float sun = .5 + .5 * dot(n0, uSun), back = pow(max(0., dot(d, uSun)), 3.); vec3 sc = (vec3(.002, .030, .088) * (.25 + 1.1 * sun) + vec3(.006, .085, .165) * back * .7) * (1. - T);
     vec3 w = thr * T + sc; w = mix(w, rf, F); float fg = 1. - exp(-best / 210.); col = mix(w, col, fg); }
   { float m = dot(col, vec3(.3, .5, .2)); col = max(vec3(0.), mix(vec3(m), col, 1.18)) * .82 / (1. + clamp(m - .55, 0., 2.2) * .55); } outColor = vec4(clamp(col * dim, 0., 6.), 1.); }`;
+
+/* «Сердце бури»: гроза на Юпитере около 50° северной широты. Облака посчитаны по лучам света (tools/nedra/jupray.py): свет низкого солнца, рассеяние в водороде и гелии, тени башен.
+   Здесь живут только движение и молнии: у каждой из восьми бурь свой снимок света изнутри, uFl — его сила. storm-f: R — бури 0 и 4, G — 2 и 5, B — 3 и 1 (они по разные стороны неба, их делит азимут); storm-g: R — 6, G — 7, B — даль.
+   uEl — вспышка в верхней атмосфере, ~260 км над облаками: x, y — над какой бурей, z — радиус кольца в км, w — сила */
+const VOLFS3 = VOLH + `uniform sampler2D tPa, tPl, tPz; uniform float uFl[8]; uniform vec4 uEl; uniform vec2 uSt[8];
+vec2 at(vec3 d){ return vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / PI); }
+vec3 lin(vec3 e){ e *= e; return e / max(1. - e, .004); }
+vec3 agx(vec3 x){ x = mat3(.842479, .0784336, .0792237, .0423282, .878469, .0791661, .0423757, .0784336, .879143) * x; x = clamp((log2(max(x, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 a = x * x, b = a * a; x = 15.5 * b * a - 40.14 * b * x + 31.96 * b - 6.868 * a * x + .4298 * a + .1191 * x - .00232;
+  x = pow(max(x, 0.), vec3(1.25)); x = mix(vec3(dot(x, vec3(.2126, .7152, .0722))), x, 1.25); return clamp(mat3(1.196879, -.0980209, -.0990297, -.0528969, 1.151903, -.0989612, -.0529716, -.0980435, 1.151074) * x, 0., .985); }
+float side(vec3 d, int i, int j){ return smoothstep(-.25, .25, dot(d.xy, uSt[i] - uSt[j])); }
+vec3 look(vec3 d, float lod){ vec2 u = at(d); vec3 A = lin(textureLod(tPa, u, max(0., lod - .4)).rgb), F = lin(textureLod(tPl, u, max(0., lod - 1.)).rgb), G = lin(textureLod(tPz, u, max(0., lod - 1.)).rgb);
+  float a = side(d, 0, 4), b = side(d, 2, 5), c = side(d, 3, 1), L = F.r * mix(uFl[4], uFl[0], a) + F.g * mix(uFl[5], uFl[2], b) + F.b * mix(uFl[1], uFl[3], c) + G.r * uFl[6] + G.g * uFl[7];
+  // водород и гелий светят розовато-белым; у самого канала — белым
+  return A * .92 + L * vec3(1., .70, 1.02) + max(L - .5, 0.) * vec3(.2, .5, .3); }
+void main(){
+  vec3 d; float dim; if (!ray(d, dim)){ outColor = vec4(0.); return; }
+  float lod = log2(max(1., max(length(dFdx(d)), length(dFdy(d))) * float(textureSize(tPa, 0).x) / 6.2832 * uPxS));
+  // ближние облака сдвигаются сильнее дальних
+  vec3 r = d; float T = 1000.; for (int i = 0; i < 3; i++){ T = exp(textureLod(tPz, at(r), 1.).b * 6.2146 + 1.6094); r = normalize(uEy + d * T); }
+  // дыхание облаков: клубы поднимаются и плывут по кругу циклона; две фазы сменяют друг друга — шва нет
+  float g = smoothstep(420., 60., T) * smoothstep(-1.2, -.5, r.z), n1 = ns(r * 5. + 3.), n2 = ns(r * 11. + 9.); vec3 e = normalize(vec3(r.y, -r.x, 0.) + 1e-5), q = cross(e, r); float up = (.35 + 1.3 * n1) * smoothstep(-.35, .05, r.z);
+  vec3 fl = (e * (.0022 * (.4 + n2)) + (q.z > 0. ? -q : q) * .0030 * up + e * (n2 - .5) * .0022) * g; float ph = uTime / 11. + n1 * .7, p1 = fract(ph), p2 = fract(ph + .5), w = abs(2. * p1 - 1.);
+  vec3 c = mix(look(normalize(r + fl * (p1 - .5) * 1.9), lod), look(normalize(r + fl * (p2 - .5) * 1.9), lod), w);
+  // вспышка над бурей: кольцо расходится по нижней ионосфере
+  if (uEl.w > 0. && d.z > .08){ vec2 P = d.xy * (260. / d.z) - uEl.xy; float R = length(P), k = (R - uEl.z) / (22. + uEl.z * .10); c += vec3(.36, .30, 1.) * uEl.w * (exp(-k * k) + .20 * smoothstep(uEl.z, 0., R)) * smoothstep(.08, .3, d.z) * smoothstep(600., 2000., T); }
+  // рваная дымка у самого лица
+  { vec3 h = d * vec3(3., 3., 5.) + vec3(uTime * .10, uTime * .035, -uTime * .02); float m = ns(h) * .6 + ns(h * 2.7 + 7.) * .4; m = smoothstep(.52, .95, m) * .16 * smoothstep(.55, -.25, d.z); float fs = 0.; for (int i = 0; i < 8; i++) fs += uFl[i]; c = mix(c, vec3(.075, .066, .088) + vec3(1., .74, 1.) * min(fs, 2.) * .05, m); }
+  // проявка: то, что увидит глаз, пересчитано обратно под плёнку «Изнанки»
+  c = -log(1. - agx(c * dim)) / 1.42; outColor = vec4(clamp(c, 0., 6.) * smoothstep(0., .25, dim), 1.); }`;
 
 /* загрузка: файл раскодируется в стороне, в видеопамять уходит полосами — по одной за кадр */
 function createPano(gl, key){

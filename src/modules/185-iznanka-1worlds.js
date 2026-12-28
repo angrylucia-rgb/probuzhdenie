@@ -17,6 +17,9 @@ const WORLDS = {
   // v241: второй объёмный мир — вода без тяготения: моря висят каплями в облаках
   drops:       { vol: 'v2', color: [.5, .85, .95], state: { energy: .25, density: .3, dispersion: .2 }, trail: 0,
     audio: { root: 49.00, harm: [1, .45, .3, .18, .08], pulse: [8, .2], tex: 'water', texGain: .05, event: 'drop', rate: 5 } },
+  // v242: третий объёмный мир — гроза на Юпитере: ровный гул глубокой атмосферы и ветер; гром приходит от молний
+  storm:       { vol: 'v3', color: [1, .72, .58], state: { energy: .3, density: .4, dispersion: .2 }, trail: 0,
+    audio: { root: 32.70, harm: [1, .55, .30, .14, .05], pulse: [11, .25], tex: 'wind', texGain: .075, event: 'swell', rate: 13 } },
   // Изнанка: звук снят со спектра референса — плотный турбулентный гул 29–58 Гц (широкая стереобаза)
   // и воздушные «выдохи» 1–8 кГц, которые приходят вместе со вспышками плазмы
   iznanka:     { idx: 0, color: [1, .9, .88], rim: [1, .95, .9],  state: { energy: .5, density: .5, dispersion: .35 }, trail: .9,
