@@ -321,6 +321,11 @@ function renderLevel(L){
     const k = h.indexOf('<p class="mono hd-scale">'), e = k < 0 ? -1 : h.indexOf("</p>", k);
     h = e < 0 ? h + st : h.slice(0, e + 4) + st + h.slice(e + 4);
   }
+  // v243: со страницы Юпитера — спуск в грозу (291-storm-dive.js)
+  if (v && v.storm){
+    const st = `<section><h3>Спуск</h3><div class="hd-fork"><button data-storm="1" data-hover><b>Сердце бури</b><span>С орбиты — к грозе у 50-й широты: сквозь облака, на закат, к молниям</span></button></div></section>`;
+    const k = h.indexOf('</p>'); h = h.slice(0, k + 4) + st + h.slice(k + 4);
+  }
   // голос станции
   { const lk = lvVoiceKey(jId, L), vi = lk ? LV_VOICE[lk] : VOICE_INFO[jSt]; if (vi) h += `<section class="hd-snd"><h3>Что вы слышите${lk ? " · голос слоя" : ""}</h3><p class="hd-par">${mk(vi.m)} <b>${esc(vi.h)}.</b> ${esc(vi.tx)}${$("sound").getAttribute("aria-pressed") === "true" ? "" : " <span class=\"hd-snd-off\">Включите «Музыку», чтобы услышать.</span>"}</p></section>`; }
   { const lk = lvVoiceKey(jId, L); Music.voice(lk ? "lv:" + (lk === "bh" ? "bh:0" : lk) : "st:" + jSt, false); }
@@ -382,6 +387,7 @@ function renderLevel(L){
     hdBody.querySelectorAll("button[data-bscm]").forEach(bt => bt.onclick = () => bscMech(bt.dataset.bscm));
     BSC.setTol(BSC.tol); BSC.co2();
   }
+  hdBody.querySelectorAll("button[data-storm]").forEach(bt => { bt.onclick = () => STORM.go(); STORM.near(); });
   const up = $("hdUp"), dn = $("hdDown");
   up.disabled = false; dn.disabled = false;
   up.textContent = SOLAR && SOLAR.sel >= 0 && jId === "g4" ? "↑ Вся система"

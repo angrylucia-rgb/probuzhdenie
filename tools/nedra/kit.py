@@ -70,12 +70,14 @@ def shoot(name):
 
 # линейный свет → 8 бит: e = sqrt(x/(1+x)); на сайте x = e²/(1−e²)
 import numpy as np
-def shootL(name,mul=1.0):
-    sc=bpy.context.scene; r=sc.render; old=(r.image_settings.file_format,r.image_settings.color_depth); r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'
+def shootL(name,mul=1.0,alpha=False):
+    sc=bpy.context.scene; r=sc.render; r.image_settings.color_mode='RGBA' if alpha else 'RGB'; old=(r.image_settings.file_format,r.image_settings.color_depth); r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'
     f=os.path.join(OUT,name+'_t.exr'); r.filepath=f; t=time.time(); bpy.ops.render.render(write_still=True); t=time.time()-t
     im=bpy.data.images.load(f); w,h=im.size; a=np.empty(w*h*4,np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); a=a.reshape(h,w,4); a[...,:3]=np.maximum(a[...,:3],0)*mul
+    if alpha: a[...,:3]/=np.maximum(a[...,3:],1e-3)
     x=a[...,:3]; e=np.sqrt(x/(1+x)); e=np.clip(e+(np.random.rand(h,w,1)-.5)/255*.9,0,1); o=np.ones((h,w,4),np.float32); o[...,:3]=e
-    g=bpy.data.images.new('e',w,h,alpha=False); g.colorspace_settings.name='Non-Color'; g.pixels.foreach_set(o.ravel()); g.filepath_raw=os.path.join(OUT,name+'.png'); g.file_format='PNG'; g.save(); bpy.data.images.remove(g); os.remove(f)
+    if alpha: o[...,3]=np.clip(a[...,3],0,1)
+    g=bpy.data.images.new('e',w,h,alpha=alpha); g.colorspace_settings.name='Non-Color'; g.pixels.foreach_set(o.ravel()); g.filepath_raw=os.path.join(OUT,name+'.png'); g.file_format='PNG'; g.save(); bpy.data.images.remove(g); os.remove(f)
     r.image_settings.file_format,r.image_settings.color_depth=old; q=x.max(2); print('SHOT',name,round(t,1),'p50 %.3f p90 %.3f p99 %.2f max %.1f'%(np.percentile(q,50),np.percentile(q,90),np.percentile(q,99),q.max()),flush=True)
 def only(kind):
     for o in bpy.context.scene.objects:

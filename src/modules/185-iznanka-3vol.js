@@ -7,7 +7,10 @@
 const VOL = {
   v1: { t: { a: [9, 'slow-a'], l: [10, 'slow-l'], z: [11, 'slow-z', true] }, far: 300, band: 93.75 },
   v2: { t: { a: [9, 'drops-a'] }, far: 300, band: 180 },
-  v3: { t: { a: [9, 'storm-a'], l: [10, 'storm-f'], z: [11, 'storm-g'] }, far: 300, band: 180 }
+  // четвёртое поле — «один файл на все экраны» (без мелкой копии для телефона)
+  v3: { t: { a: [9, 'storm-a'], l: [10, 'storm-f', false, 1], z: [11, 'storm-g', false, 1] }, far: 300, band: 180 },
+  v4: { t: { a: [9, 'twilight-a'] }, far: 300, band: 180 },
+  jf: { t: { a: [9, 'storm-m', false, 1] }, far: 300, band: 180, own: 1 }
 };
 // общее начало: луч из глаза → направление внутри мира, с искажением у кротовой норы. x — вправо, y — вперёд, z — вверх
 const VOLH = `#version 300 es
@@ -87,12 +90,16 @@ void main(){
 /* «Сердце бури»: гроза на Юпитере около 50° северной широты. Облака посчитаны по лучам света (tools/nedra/jupray.py): свет низкого солнца, рассеяние в водороде и гелии, тени башен.
    Здесь живут только движение и молнии: у каждой из восьми бурь свой снимок света изнутри, uFl — его сила. storm-f: R — бури 0 и 4, G — 2 и 5, B — 3 и 1 (они по разные стороны неба, их делит азимут); storm-g: R — 6, G — 7, B — даль.
    uEl — вспышка в верхней атмосфере, ~260 км над облаками: x, y — над какой бурей, z — радиус кольца в км, w — сила */
-const VOLFS3 = VOLH + `uniform sampler2D tPa, tPl, tPz; uniform float uFl[8]; uniform vec4 uEl; uniform vec2 uSt[8];
-vec2 at(vec3 d){ return vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / PI); }
-vec3 lin(vec3 e){ e *= e; return e / max(1. - e, .004); }
+const VOLAGX = `vec3 lin(vec3 e){ e *= e; return e / max(1. - e, .004); }
 vec3 agx(vec3 x){ x = mat3(.842479, .0784336, .0792237, .0423282, .878469, .0791661, .0423757, .0784336, .879143) * x; x = clamp((log2(max(x, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 a = x * x, b = a * a; x = 15.5 * b * a - 40.14 * b * x + 31.96 * b - 6.868 * a * x + .4298 * a + .1191 * x - .00232;
   x = pow(max(x, 0.), vec3(1.25)); x = mix(vec3(dot(x, vec3(.2126, .7152, .0722))), x, 1.25); return clamp(mat3(1.196879, -.0980209, -.0990297, -.0528969, 1.151903, -.0989612, -.0529716, -.0980435, 1.151074) * x, 0., .985); }
-float side(vec3 d, int i, int j){ return smoothstep(-.25, .25, dot(d.xy, uSt[i] - uSt[j])); }
+// кадр пролёта (съёмка film/storm): b — вправо, вверх, вперёд
+vec4 fly(sampler2D t, mat3 b, vec3 d){ vec3 q = d * b; vec2 u = q.xy / max(q.z, .05) / vec2(1.12, .62); vec2 e = smoothstep(vec2(1.02), vec2(.985), abs(u)); return vec4(lin(textureLod(t, vec2(.5 + .5 * u.x, .5 - .5 * u.y), 0.).rgb), q.z > .05 ? e.x * e.y : 0.); }
+vec3 mist(vec3 d, float t){ return vec3(.30, .245, .235) * (.70 + .5 * ns(d * 3. + vec3(0., t * .9, 0.)) + .25 * ns(d * 7. + vec3(t * 1.3, 0., 2.))); }
+`;
+const VOLFS3 = VOLH + `uniform sampler2D tPa, tPl, tPz; uniform sampler2D tFv; uniform float uFl[8], uVm, uFg; uniform vec4 uEl; uniform vec2 uSt[8]; uniform mat3 uVb;
+vec2 at(vec3 d){ return vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / PI); }
+` + VOLAGX + `float side(vec3 d, int i, int j){ return smoothstep(-.25, .25, dot(d.xy, uSt[i] - uSt[j])); }
 vec3 look(vec3 d, float lod){ vec2 u = at(d); vec3 A = lin(textureLod(tPa, u, max(0., lod - .4)).rgb), F = lin(textureLod(tPl, u, max(0., lod - 1.)).rgb), G = lin(textureLod(tPz, u, max(0., lod - 1.)).rgb);
   float a = side(d, 0, 4), b = side(d, 2, 5), c = side(d, 3, 1), L = F.r * mix(uFl[4], uFl[0], a) + F.g * mix(uFl[5], uFl[2], b) + F.b * mix(uFl[1], uFl[3], c) + G.r * uFl[6] + G.g * uFl[7];
   // водород и гелий светят розовато-белым; у самого канала — белым
@@ -110,8 +117,82 @@ void main(){
   if (uEl.w > 0. && d.z > .08){ vec2 P = d.xy * (260. / d.z) - uEl.xy; float R = length(P), k = (R - uEl.z) / (22. + uEl.z * .10); c += vec3(.36, .30, 1.) * uEl.w * (exp(-k * k) + .20 * smoothstep(uEl.z, 0., R)) * smoothstep(.08, .3, d.z) * smoothstep(600., 2000., T); }
   // рваная дымка у самого лица
   { vec3 h = d * vec3(3., 3., 5.) + vec3(uTime * .10, uTime * .035, -uTime * .02); float m = ns(h) * .6 + ns(h * 2.7 + 7.) * .4; m = smoothstep(.52, .95, m) * .16 * smoothstep(.55, -.25, d.z); float fs = 0.; for (int i = 0; i < 8; i++) fs += uFl[i]; c = mix(c, vec3(.075, .066, .088) + vec3(1., .74, 1.) * min(fs, 2.) * .05, m); }
+  if (uVm > 0.){ vec4 v = fly(tFv, uVb, d); c = mix(c, v.rgb * .92, uVm * v.a); } if (uFg > 0.) c = mix(c, mist(d, uTime), uFg);
   // проявка: то, что увидит глаз, пересчитано обратно под плёнку «Изнанки»
   c = -log(1. - agx(c * dim)) / 1.42; outColor = vec4(clamp(c, 0., 6.) * smoothstep(0., .25, dim), 1.); }`;
+
+/* «Пояс вечных сумерек»: планета, всегда повёрнутая к красному карлику одной стороной; мы на границе дня и ночи, и звезда здесь не заходит никогда.
+   Замысел — мир twilight, сделанный другим ИИ; берег переснят (tools/nedra/twilight.py), а небо, звезда, вода и сияние — живые, считаются здесь.
+   Непрозрачность снимка несёт сразу два числа: есть ли берег и сколько воздуха перед ним. uFa — вспышка: сила, возраст, где на краю диска, сила сияния; uRp — круги на воде: x, y, возраст, сила */
+const VOLFS4 = VOLH + VOLAGX + `uniform sampler2D tPa; uniform vec4 uFa, uRp[6];
+const vec3 S = vec3(0., .998135, .061049); const float RS = .122;
+float fb(vec3 p){ return ns(p) * .5 + ns(p * 2.03 + 5.) * .27 + ns(p * 4.1 + 11.) * .15 + ns(p * 8.3 + 17.) * .08; }
+vec3 haze(vec3 d){ float mu = dot(d, S), e = max(d.z, 0.); vec3 c = mix(vec3(.030, .044, .105), vec3(.006, .012, .042), smoothstep(0., .65, e)); float k = .5 + .5 * mu;
+  c += vec3(.42, .135, .085) * exp(-e * 4.2) * k * k * k + vec3(1.25, .36, .12) * pow(max(mu, 0.), 12.) * exp(-e * 2.6) * .42 + vec3(.115, .062, .120) * exp(-pow((e - .13) / .10, 2.)) * (1. - k) * .8; return c; }
+vec3 land(vec3 L, vec3 d){ return L * (1. + uFa.x * vec3(.85, .55, .35)); }
+vec3 star(vec3 d, float w, out float inside){ vec2 q = vec2(d.x, (d.z - S.z) * 1.06) / RS; float r = length(q), sz = sqrt(max(0., 1. - min(r * r, 1.))); inside = smoothstep(1. + w, 1. - w, r); vec3 c = vec3(0.); float an = atan(q.y, q.x);
+  if (inside > 0.){ vec2 g = q / (.55 + .6 * sz); float a = fb(vec3(g * 5.5, uTime * .05)), b = ns(vec3(g * 19., uTime * .12)), sp = smoothstep(.58, .74, fb(vec3(g * 2.6 + 9.3, uTime * .012))); c = vec3(2.15, .50, .105) * (.26 + .80 * pow(sz, .62)) * (.45 + .95 * a + .20 * b) * mix(1., .42, sp * smoothstep(0., .4, sz)); c *= mix(vec3(.92, .60, .42), vec3(1.), smoothstep(-.9, .5, q.y)); c += vec3(2.4, 1.3, .7) * uFa.x * exp(-pow(length(q - .82 * vec2(cos(uFa.z), sin(uFa.z))) * 3.2, 2.)); }
+  // корона и протуберанцы: языки растут у края и опадают
+  float o = max(r - 1., 0.), f1 = fb(vec3(an * 3.2, o * 5. - uTime * .10, uTime * .04)), dl = atan(sin(an - uFa.z), cos(an - uFa.z)), fl = exp(-dl * dl * 9.) * uFa.x, h = .05 + .10 * smoothstep(.5, .8, f1) + .62 * fl * (.55 + .9 * f1);
+  c += (1. - inside) * vec3(2.2, .50, .15) * (exp(-o / h) * (.26 + 1.6 * fl) * (.55 + .9 * f1) + .17 * exp(-o * 2.6)) * (1. + .5 * uFa.x); return c; }
+vec3 sky(vec3 d, float w){ vec3 c = haze(d); float mu = dot(d, S), e = max(d.z, 0.), dark = smoothstep(.75, .15, mu) * smoothstep(.02, .25, e);
+  if (dark > 0. && w < .2){ vec3 g = d * 190., f = floor(g); float s = hs(f + 3.); if (s > .982){ vec3 o = fract(g) - .5; c += mix(vec3(.7, .8, 1.), vec3(1., .8, .6), hs(f)) * pow((s - .982) * 55., 2.) * .55 * exp(-dot(o, o) * 42.) * dark; } }
+  // перистые облака: ветер с дневной стороны на ночную, полосы сходятся к звезде
+  { vec2 p = d.xy / (e + .10); p.y -= uTime * .010; float wv = fb(vec3(p * vec2(.55, .22), 1.)); float n = fb(vec3(p.x * 1.5 + wv * 2.2, p.y * .34 + wv, uTime * .008)), m = fb(vec3(p * vec2(5.5, 1.5) + wv * 3., 7.)); float a = smoothstep(.47, .78, n * .74 + m * .30) * smoothstep(.0, .10, e) * smoothstep(1., .5, e); vec3 lit = vec3(1.7, .56, .24) * pow(.5 + .5 * mu, 5.) + vec3(.16, .085, .135) * (.4 + .6 * (.5 - .5 * mu)); c = mix(c, lit * (.65 + .7 * m) * (1. + .5 * uFa.x), a * .80); }
+  // сияние над ночной стороной: занавеси
+  if (uFa.w > .003 && e > .02){ vec2 p = d.xy / (e + .16); float bk = smoothstep(.72, -.35, mu), a = 0.; for (int i = 0; i < 3; i++){ float k = float(i); vec2 q = p * (.55 + .22 * k) + k * 3.7; q.x += 1.1 * (ns(vec3(q * .8, uTime * .06 + k)) - .5); float l = abs(ns(vec3(q.x * 1.1, q.y * .55, uTime * .035 + k * 9.)) - .5); a += exp(-l * 34.) * (.45 + .9 * ns(vec3(q.x * 9., q.y * 9., uTime * .5 + k))) * (1. - .22 * k); }
+    float hg = smoothstep(.02, .16, e) * smoothstep(1., .35, e); c += mix(vec3(.10, .95, .52), vec3(.62, .18, .62), smoothstep(.16, .62, e)) * a * hg * bk * uFa.w * .44; }
+  float in1; vec3 st = star(d, w, in1); if (mu < 0.) st *= 0., in1 = 0.; return mix(c, vec3(0.), in1) + st; }
+vec4 shore(vec3 d, float lod){ vec4 t = textureLod(tPa, vec2(.5 + atan(d.x, d.y) / (2. * PI), .5 - asin(clamp(d.z, -1., 1.)) / PI), lod); return vec4(lin(t.rgb), t.a); }
+vec3 over(vec3 back, vec3 d, float lod){ vec4 t = shore(d, lod); float cov = smoothstep(.02, .28, t.a), h = clamp((t.a - .30) / .70, 0., 1.); return mix(back, mix(haze(vec3(d.xy, max(d.z, .02))) * .85, land(t.rgb, d), mix(1., h, step(.3, t.a))), cov); }
+void main(){
+  vec3 d; float dim; if (!ray(d, dim)){ outColor = vec4(0.); return; }
+  float px = max(length(dFdx(d)), length(dFdy(d))), lod = max(0., log2(max(1., px * float(textureSize(tPa, 0).x) / 6.2832 * uPxS)) - .4); vec3 c;
+  if (d.z > -.0006) c = sky(d, px * 1.5 / RS);
+  else { float hh = 2.4 + uEy.z, t = hh / -d.z; vec2 p = uEy.xy + d.xy * t; vec3 g = vec3(0.); float fp = t * px / max(.05, -d.z), rs = 0.;
+    // волны: длинная зыбь и рябь; то, что мельче пикселя, уходит в размытие отражения
+    float an = .35; for (int i = 0; i < 9; i++){ float L = 9. * pow(.62, float(i)), k = 6.2832 / L, a = .0072 * L * (i < 2 ? .55 : i < 5 ? .95 : .60), kp = smoothstep(L * .75, L * .16, fp * .5); vec2 u = vec2(cos(an), sin(an)); float ph = dot(p, u) * k + uTime * sqrt(9.8 * k) * .42 + float(i) * 2.1; g.xy += u * cos(ph) * a * k * kp * (.4 + 1.2 * ns(vec3(p / (L * 5.), float(i)))); rs += a * k * (1. - kp); an += 1.9; }
+    for (int i = 0; i < 6; i++){ vec4 r = uRp[i]; if (r.w <= 0.) continue; vec2 v = p - r.xy; float l = length(v), o = l - r.z * 2.6, e = exp(-o * o * .55 / (1. + r.z * .35)) * r.w / (1. + l * .10); g.xy += v / max(l, .01) * cos(o * 4.2) * e * .24; }
+    vec3 N = normalize(vec3(-g.xy, 1.)), r = reflect(d, N); r.z = abs(r.z) + .0008; r = normalize(r); float F = .02 + .98 * pow(1. - max(0., dot(-d, N)), 5.); F = mix(F, .55, smoothstep(.0, .25, rs) * .35);
+    vec3 rf = over(sky(r, .10 + rs * 1.6), r, lod + 1. + rs * 14.); c = mix(vec3(.0045, .0085, .017), rf, F * .96); c = mix(c, haze(vec3(d.xy, .004)), smoothstep(900., 9000., t) * .6); }
+  c = over(c, d, lod); c = -log(1. - agx(c * dim * 1.05)) / 1.42; outColor = vec4(clamp(c, 0., 6.) * smoothstep(0., .25, dim), 1.); }`;
+
+/* Спуск к буре с орбиты Юпитера. Три уровня приближения переходят один в другой: карта планеты (та же, что на странице) → 24 000 км вокруг, посчитанная турбулентность (tools/nedra/jupturb.py) → 2 500 км, наши облака сверху;
+   последние 800 км — съёмка пролёта. uP — глаз относительно точки прибытия, км (x, y — по касательной, z — вверх); uPc = |глаз|² − R²; uL — Солнце; uM — касательная рамка → карта */
+const VOLJF = `#version 300 es
+precision highp float; precision highp int;
+in vec2 vUv; out vec4 outColor;
+uniform mat3 uB, uM, uVb; uniform vec2 uFv, uOf; uniform vec3 uP, uL; uniform float uPc, uAl, uVm, uFg, uTime, uSite; uniform sampler2D tPa, tJm, tFv;
+const float PI = 3.14159265, RJ = 71492.;
+float hs(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hs(i), hs(i + vec3(1, 0, 0)), f.x), mix(hs(i + vec3(0, 1, 0)), hs(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hs(i + vec3(0, 0, 1)), hs(i + vec3(1, 0, 1)), f.x), mix(hs(i + vec3(0, 1, 1)), hs(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float h31(vec3 p){ p = fract(p*0.3183099 + vec3(0.11, 0.17, 0.23)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.55; for (int k = 0; k < 3; k++){ s += a*vn(p); p *= 2.07; a *= 0.5; } return s/0.96; }
+` + VOLAGX + `
+// цвет планеты — как у шара на странице (137-body-mesh.js)
+vec3 jup(vec3 n){ vec2 uv = vec2(atan(n.x, n.z)/6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0))/3.1415927 + 0.5); uv.y += 0.010*(fbm(n*vec3(5.0, 26.0, 5.0)) - 0.5); uv.x += 0.016*(fbm(n*vec3(9.0, 40.0, 9.0) + vec3(7.0)) - 0.5);
+  vec4 m = textureLod(tJm, uv, 0.); m.r *= 0.90 + 0.10*fbm(n*14.0 + vec3(2.0)) + 0.08*(fbm(n*48.0) - 0.5); vec3 c = mix(vec3(0.92,0.85,0.72), vec3(0.62,0.40,0.24), m.g); c = mix(c, vec3(0.80,0.34,0.20), m.b*0.9); c = mix(c, vec3(1.0,0.98,0.94), m.a*0.85); c = mix(c, vec3(0.55,0.60,0.68), smoothstep(0.72, 0.95, abs(n.y))*0.6); return c * clamp(0.70 + 1.0*(m.r - 0.7), 0.35, 1.1); }
+void main(){
+  vec3 d = normalize(uB * vec3((vUv * 2. - 1. - uOf) * uFv, 1.)), U = uP + vec3(0., 0., RJ), c = vec3(0.); float b = dot(U, d), D = b * b - uPc, px = length(fwidth(d));
+  float sr = max(28., uAl * px * 1.6);
+  if (D > 0. && b < 0.){ float t = uPc / (-b + sqrt(D)); vec3 q = uP + d * t, n = (q + vec3(0., 0., RJ)) / RJ; n = normalize(n); float mu = dot(n, uL), r = atan(length(q.xy), RJ + q.z) * RJ; vec2 w = q.xy / max(length(q.xy), 1e-3) * r;
+    // страница: мягкий свет с терминатором и светящимся краем
+    float lam = max(mu, 0.), lit = mix(lam, lam / (lam + .35) * 1.12, .35) * smoothstep(-.10, .06, mu), fr = pow(1. - max(dot(n, -d), 0.), 3.); vec3 cj = jup(uM * n), P = cj * (.05 + 1.2 * lit) + vec3(.95, .85, .70) * .30 * fr * smoothstep(-.3, .4, mu) * 1.4;
+    // с высоты зерно и плёнка те же, что внутри бури
+    c = P;
+    float wm = smoothstep(62000., 21000., r + 9000. * ns(vec3(w / 9000., 3.))) * smoothstep(150000., 30000., uAl) * mix(.72, 1., smoothstep(60000., 9000., uAl)); float day = smoothstep(-.055, .045, mu) * (1. + 3. * clamp(mu - .05, 0., .4));
+    vec3 G = cj * vec3(.36, .27, .21) * day; c = mix(c, G, smoothstep(120000., 25000., uAl));
+    float l0 = log2(max(1., t * px / 11.7 / max(.25, dot(n, -d)))), l1 = log2(max(1., t * px / 1.22 / max(.25, dot(n, -d))));
+    if (wm > 0.){ // рисунок периодичен: дальше от бури — он же, сдвинутый, чтобы не узнавался
+      vec2 u = w / 24000. + .5; u.y = 1. - u.y; vec2 u2 = fract(w.yx / 31000. * vec2(1., -1.) + vec2(.37, .81)), u1 = clamp(u, .003, .997); vec3 M = mix(lin(textureLod(tPa, vec2(clamp(u2.x, .002 + .0004 * exp2(l0), .998 - .0004 * exp2(l0)) * .5, u2.y), l0).rgb), lin(textureLod(tPa, vec2(u1.x * .5, u1.y), l0).rgb), smoothstep(11200., 7600., r + 1600. * ns(vec3(w / 2600., 5.)))); { float m = dot(M, vec3(.33)); M = mix(M, M * (cj / max(dot(cj, vec3(.33)), .05)), .55) * mix(.62, 1.12, smoothstep(.02, .30, m)); } float ws = smoothstep(1220., 850., r + 160. * ns(vec3(w / 170., 1.))) * smoothstep(16000., 6000., uAl);
+      if (ws > 0.){ vec2 v = w / 2500. + .5; v.y = 1. - v.y; v = clamp(v, .002, .998); v.x = .5 + v.x * .5; M = mix(M, lin(textureLod(tPa, v, l1).rgb), ws); } c = mix(c, M * mix(day, 1., smoothstep(3000., 900., r)) * 1.05, wm); }
+    // воздух вдоль луча: у края синеет
+    float air = 1. - exp(-.10 / max(.03, dot(n, -d))); c = mix(c, vec3(.070, .125, .245) * (.25 + day * .6), air * .55 * smoothstep(120000., 25000., uAl)); }
+  else { float tm = max(0., -b), h = length(U + d * tm) - RJ, mu = dot(normalize(U + d * tm), uL); c = vec3(.10, .20, .44) * mix(1., .45, smoothstep(20000., 90000., uAl)) * exp(-h / sr) * smoothstep(-.12, .10, mu) * 1.1 * step(b, 0.);
+    vec3 g = d * 260., f = floor(g); float s = hs(f + 5.); if (s > .985){ vec3 o = fract(g) - .5; c += vec3(.9, .95, 1.) * (s - .985) * 40. * exp(-dot(o, o) * 60.) * smoothstep(2000., 60000., uAl); } }
+  if (uVm > 0.){ vec4 v = fly(tFv, uVb, d); c = mix(c, v.rgb * .92, uVm * v.a); } if (uFg > 0.) c = mix(c, mist(d, uTime), uFg);
+  vec3 x = -log(1. - agx(c)) / 1.42; outColor = vec4(clamp(mix(x, -log(1. - min(c, .97)) / 1.42, uSite), 0., 6.), 1.); }`;
 
 /* загрузка: файл раскодируется в стороне, в видеопамять уходит полосами — по одной за кадр */
 function createPano(gl, key){
@@ -127,6 +208,6 @@ function createPano(gl, key){
       if (!--left) o.ok = true; }).catch(() => { o.bad = true; }); };
   // маленькая копия глубины для руки: куда попал взгляд
   let cv = null; const look = (src, f, y, h) => { try { if (!cv){ cv = document.createElement('canvas'); cv.width = 768; cv.height = 200; } const g = cv.getContext('2d', { willReadFrequently: true }), k = cv.height/f.h; g.imageSmoothingEnabled = false; f.b ? g.drawImage(src, 0, Math.round(y*k), cv.width, Math.round((y + h)*k) - Math.round(y*k)) : g.drawImage(src, 0, 0, cv.width, cv.height); if (!f.b || y + h >= f.h) o.px = { d: g.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height }; } catch (e) {} };
-  for (const k in V.t) load(k, V.t[k][1] + (small ? 'p' : ''), V.t[k][2]);
+  for (const k in V.t) load(k, V.t[k][1] + (small && !V.t[k][3] ? 'p' : ''), V.t[k][2]);
   o.pump = () => { const j = q.shift(); if (j) j(); }; o.far = d => { if (!o.px) return 14; const X = o.px, x = Math.floor((.5 + Math.atan2(d[0], d[1])/(2*Math.PI))*X.w + X.w) % X.w, y = clamp1(Math.floor((.5 - Math.asin(clamp1(d[2], -1, 1))/(V.band*Math.PI/180))*X.h), 0, X.h - 1), i = (y*X.w + x)*4; return Math.exp((X.d[i]*256 + X.d[i + 1])/65535*Math.log(V.far)); };
   o.drop = () => { dead = true; q.length = 0; Object.values(o.t).forEach(t => gl.deleteTexture(t)); }; return o; }

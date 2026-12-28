@@ -41,7 +41,7 @@ const HNIGHT = new THREE.Color("#091020");
 let last = performance.now(), T = 0, stepK = 0; const WAKE_SZ = new THREE.Vector2();
 let INS = null;
 function loop(now){
-  if (IZ.opaque || FILM.opaque){ last = now; requestAnimationFrame(loop); return; }
+  if (IZ.opaque || FILM.opaque || STORM.hold){ last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; U.time.value = T;
   if (now - lastInput > 420){
     if (target > -.5){ target += (Math.round(target) - target)*Math.min(1, dt*3); if (Math.abs(target - Math.round(target)) < 1e-3) target = Math.round(target) + 0; }

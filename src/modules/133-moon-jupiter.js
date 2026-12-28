@@ -221,6 +221,10 @@ const makeBodyDive = g => {
   return {
     // v183: где Луна слоя 0 в мире и какого она радиуса — по ним полёт с Земли совмещает свой рисунок с настоящей Луной
     moonPt(v){ moon0.getWorldPosition(v); moon0.getWorldScale(ws); return ws.x; },   // шар — единичный, радиус 2,3 задан масштабом
+    // v243: Юпитер слоя 0 глазами камеры — с этого кадра начинается спуск в бурю (185-iznanka-6main.js, natSite)
+    jupView(){ if (!jupHD || !j0.visible || !(jupHD.userData.k > .9)) return null; const u = jupHD.material.uniforms, mv = new THREE.Matrix4(); jupHD.updateWorldMatrix(true, false); mv.multiplyMatrices(camera.matrixWorldInverse, jupHD.matrixWorld); const e = mv.elements, r = Math.hypot(e[0], e[1], e[2]);
+      const a = u.uSpin.value, R = new THREE.Matrix3().set(Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)), V = new THREE.Matrix3().setFromMatrix4(mv).multiplyScalar(1/r).transpose(), m = R.clone().multiply(V), L = new THREE.Vector3(Math.cos(u.uSolid.value), 0, Math.sin(u.uSolid.value)).applyMatrix3(u.uDq.value).applyMatrix3(R), p = camera.projectionMatrix.elements;
+      return { m: m.elements.slice(), c: [e[12], e[13], e[14]], r, L: [L.x, L.y, L.z], tan: 1/p[5], of: [-p[8], -p[9]], map: BMAP.get("jup").image }; },
     ext(){ if (!cur) return null;
       const E = EXT[cur], k = clamp(Math.round(curD), 0, E.length - 1); return E[k]; },
     update(kind, d, vis, t, dt){

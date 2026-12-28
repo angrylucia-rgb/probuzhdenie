@@ -4,14 +4,14 @@
 // Новое место (другая глава, станция-погружение, кольцо) — новая запись истории; смена слоя или события внутри — замена записи.
 // Адрес разбирается строго: только известные виды мест, ключи и значения из списков сайта — иначе адрес игнорируется.
 const NAVH = (() => {
-  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], calm:[], iz:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"], obs:["m","id"] };
+  const POS = { j:["id","d"], cal:["ago"], tree:["id"], th:["id"], dm:["n"], bio:[], path:[], s:["i"], po:["i"], in:["i"], ref:["tab"], compass:[], mine:[], routes:[], calm:[], iz:[], storm:[], fly:["d"], sky:["d"], atl:["id"], scl:["m"], lab:["id"], obs:["m","id"] };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ID = v => typeof v === "string" && /^[\w>.-]{1,48}$/.test(v) && !(v in Object.prototype);
   const INT = (v, a, b) => { const n = Number(v); return v !== "" && Number.isInteger(n) && n >= a && n <= b ? n : null; };
   let framed = true; try { framed = window.top !== window.self; } catch(e){}
   const tabs = () => [...document.querySelectorAll(".reftab[data-tab]")].map(b => b.dataset.tab);
   function here(){
-    if (IZ.active) return { t:"iz" };
+    if (IZ.active) return { t: IZ.storm ? "storm" : "iz" };
     if (CP.on) return { t:"compass" };
     if (MINE.on) return { t:"mine" };
     if (chRoutes.classList.contains("open")) return { t:"routes" };
@@ -58,7 +58,7 @@ const NAVH = (() => {
     else if (t === "scl"){ if (o.m != null){ if (!["size", "radio"].includes(o.m)) return null; r.m = o.m; } }
     else if (t === "atl"){ if (o.id != null){ if (!ID(o.id) || ATL.idx(o.id) < 0) return null; r.id = o.id; } }
     else if (t === "sky"){ if (o.d != null){ if (!ID(o.d) || o.d !== "born" && FLY.idx(o.d) < 0) return null; r.d = o.d; } }
-    else if (!["path", "compass", "mine", "routes", "calm", "iz"].includes(t)) return null;
+    else if (!["path", "compass", "mine", "routes", "calm", "iz", "storm"].includes(t)) return null;
     return r;
   }
   function dec(h){
@@ -106,6 +106,7 @@ const NAVH = (() => {
       else if (o.t === "routes") openRouteList();
       else if (o.t === "calm") CALM.open();
       else if (o.t === "iz") RT.go({ t:"j", id:"bh", d:0, now:true });   // в Изнанку по ссылке не бросаем: вспышки — только по собственному шагу
+      else if (o.t === "storm") RT.go({ t:"j", id:"jup", d:0, now:true });   // и в бурю — по собственному шагу: кнопка «Сердце бури» первая на странице
       else RT.go(Object.assign({ now:true }, o));
     } catch(e){ console.warn("[nav]", e); }
     finally { NAV_SKIP = false; }

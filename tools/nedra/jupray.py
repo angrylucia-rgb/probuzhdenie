@@ -64,28 +64,37 @@ def shade_grid(FN,FF,MN,MF,TL,SIG,WID,dx,half,cell,nz,cz,D,far):        # опт
 def hg(c,g): return (1-g*g)/(12.566*(1+g*g-2*g*c)**1.5)
 @njit(**J)
 def phase(c,k): return .72*hg(c,.80*k)+.28*hg(c,-.28*k)
+@njit(**J)
+def mir(x): return 1250.-abs((x+1250.)%5000.-2500.)          # дальше края поля облака отражаются, как в зеркале: шва не видно
 @njit(parallel=True,**J)
-def render(FN,FF,MN,MF,TL,SIG,WID,dx,SN,UN,SF,UF,S,BR,W,H,y0,y1,LP,LE,mode,jx,jy,sd):
+def render(FN,FF,MN,MF,TL,SIG,WID,dx,SN,UN,SF,UF,S,BR,W,H,y0,y1,LP,LE,mode,jx,jy,sd,E,DV,RM):
     out=np.zeros((y1-y0,W,3),np.float32); dep=np.zeros((y1-y0,W),np.float32); HS=26.
     for iy in prange(y0,y1):
         el=(.5-(iy+jy)/H)*math.pi; ce=math.cos(el); dz=math.sin(el)
         for ix in range(W):
-            az=((ix+jx)/W-.5)*2*math.pi; dx_=math.sin(az)*ce; dy=math.cos(az)*ce; cs=dx_*S[0]+dy*S[1]+dz*S[2]; ray=.0597*(1+cs*cs)
+            az=((ix+jx)/W-.5)*2*math.pi; dx_=math.sin(az)*ce; dy=math.cos(az)*ce; ex_,ey_,ez_=E[0],E[1],E[2]
+            if DV.shape[0]>1:                                  # своя камера: ряд 0 — вперёд, 1 — вправо, 2 — вверх, 3 — половинные углы (или, для вида сверху, полширины в км)
+                a_=((ix+jx)/W*2-1)*DV[3,0]; b_=(1-(iy+jy)/H*2)*DV[3,1]
+                if DV[3,2]>0: dx_,dy,dz=DV[0,0],DV[0,1],DV[0,2]; ex_+=DV[1,0]*a_+DV[2,0]*b_; ey_+=DV[1,1]*a_+DV[2,1]*b_
+                else:
+                    dx_=DV[0,0]+DV[1,0]*a_+DV[2,0]*b_; dy=DV[0,1]+DV[1,1]*a_+DV[2,1]*b_; dz=DV[0,2]+DV[1,2]*a_+DV[2,2]*b_; l_=1/math.sqrt(dx_*dx_+dy*dy+dz*dz); dx_*=l_; dy*=l_; dz*=l_
+            cs=dx_*S[0]+dy*S[1]+dz*S[2]; ray=.0597*(1+cs*cs)
             T0=T1=T2=1.; c0=c1=c2=0.; dp=0.; dw=0.; rn=ix*.75487766+iy*.56984029+sd*.61803399; rn-=math.floor(rn); t=.6*rn+.05
             for n in range(3000):
-                x=dx_*t; y=dy*t; r2=x*x+y*y; z=dz*t+r2/(2*71492.)
-                if z>330 or z<-75 or t>2400 or T1<.004: break
+                x=ex_+dx_*t; y=ey_+dy*t; r2=x*x+y*y; z=ez_+dz*t+r2/(2*71492.); x=mir(x); y=mir(y)
+                if z>max(330.,ez_+60) or z<-75 or t>(2400 if RM<2e6 else 7000) or T1<.004: break
                 f=-8.; b=0.; m=0
-                if -59<z<35.2 and r2<1.55e6: f,b,m=dens(FN,FF,MN,MF,TL,SIG,WID,x,y,z,dx,3 if t<170 else 2 if t<420 else 1)
+                if -59<z<35.2 and r2<RM: f,b,m=dens(FN,FF,MN,MF,TL,SIG,WID,x,y,z,dx,3 if t<170 else 2 if t<420 else 1)
                 pf=.0032*t                                                # размер пикселя на этой дали
                 st=max(.10+pf*.7,-f*.34) if f<0 else max(.09,pf*.8)
                 if z>35 or z<-59: st=max(st,2.+abs(z)*.05)
                 st=min(st,3.+t*.02)*(.8+.4*((rn+n*.61803399)%1.))
+                if z>36.5: st=min(max(st,(z-35.6)*.5),max(.4,(z-35.6)/max(.03,-(dz+math.sqrt(r2)/71492.)))) if dz<0 else st
                 h=math.exp(-z/HS); a0=BR[0]*h; a1=BR[1]*h; a2=BR[2]*h
                 # солнце, дошедшее сквозь воздух
                 near=abs(x)<238 and abs(y)<238; vis=1.; tu=1.; ts=0.
                 if mode==0:
-                    if -59<z<36 and r2<1.55e6:
+                    if -59<z<36 and r2<RM:
                         if near: ts=max(0.,tri(SN,(x+240)/1.5-.5,(y+240)/1.5-.5,(z+60)/1.5-.5)); tu=max(0.,tri(UN,(x+240)/1.5-.5,(y+240)/1.5-.5,(z+60)/1.5-.5))
                         else: ts=max(0.,tri(SF,(x+1260)/6.-.5,(y+1260)/6.-.5,(z+60)/3.-.5)); tu=max(0.,tri(UF,(x+1260)/6.-.5,(y+1260)/6.-.5,(z+60)/3.-.5))
                     q=h*HS/(S[2]+.06); s0=math.exp(-BR[0]*q); s1=math.exp(-BR[1]*q); s2=math.exp(-BR[2]*q)
@@ -100,7 +109,7 @@ def render(FN,FF,MN,MF,TL,SIG,WID,dx,SN,UN,SF,UF,S,BR,W,H,y0,y1,LP,LE,mode,jx,jy
                         l=0.; u=.09+.05*rn
                         if t<240:
                             for j in range(6): aa,bb,mm=dens(FN,FF,MN,MF,TL,SIG,WID,x+S[0]*u,y+S[1]*u,z+S[2]*u,dx,2); l+=bb*u*.62; u*=1.85
-                            xx=x+S[0]*u; yy=y+S[1]*u; zz=z+S[2]*u; ts=l+(max(0.,tri(SN,(xx+240)/1.5-.5,(yy+240)/1.5-.5,(zz+60)/1.5-.5)) if zz<34 and abs(xx)<238 and abs(yy)<238 else 0.)
+                            xx=x+S[0]*u; yy=y+S[1]*u; zz=z+S[2]*u; ts=l+(max(0.,tri(SN,(xx+240)/1.5-.5,(yy+240)/1.5-.5,(zz+60)/1.5-.5)) if zz<34 and abs(xx)<238 and abs(yy)<238 else max(0.,tri(SF,(xx+1260)/6.-.5,(yy+1260)/6.-.5,(zz+60)/3.-.5)) if zz<34 else 0.)
                         L=0.; aa=1.; bb=1.; gg=1.
                         for j in range(6): L+=aa*math.exp(-ts*bb)*phase(cs,gg); aa*=.62; bb*=.36; gg*=.55
                         fo,mm=surf(FN,FF,MN,MF,x-dx_*2.2,y-dy*2.2,z-dz*2.2+2.2,dx); ao=min(1.,max(.30,.42-fo*.24)); fo,mm=surf(FN,FF,MN,MF,x-dx_*.9,y-dy*.9,z-dz*.9+1.,dx); ao*=min(1.,max(.55,.72-fo*.3)); ao=.8+.2*ao if m==1 or m==2 else ao
@@ -129,7 +138,7 @@ def render(FN,FF,MN,MF,TL,SIG,WID,dx,SN,UN,SF,UF,S,BR,W,H,y0,y1,LP,LE,mode,jx,jy
             out[iy-y0,ix,0]=c0; out[iy-y0,ix,1]=c1; out[iy-y0,ix,2]=c2; dep[iy-y0,ix]=dp/dw if dw>.35 else 3000.
     return out,dep
 if __name__=='__main__':
-    o,W,what=P[0],int(P[1]),P[2]; H=W//2; t=time.time(); f=f'{TMP}/sh_{DX}_{SA:.2f}_{SE:.2f}.npz'
+    o,W,what=P[0],int(P[1]),P[2]; H=W//2; cut=what in('fly','top'); t=time.time(); f=f'{TMP}/sh_{DX}_{SA:.2f}_{SE:.2f}.npz'
     if not os.path.exists(f):
         SN=shade_grid(FN,FF,MN,MF,TL,SIG,WID,DX,240.,1.5,64,1.5,SUN,260.); SF=shade_grid(FN,FF,MN,MF,TL,SIG,WID,DX,1260.,6.,32,3.,SUN,260.)
         # сколько неба видит точка: среднее по семи направлениям, а не только вверх
@@ -140,10 +149,23 @@ if __name__=='__main__':
         UN=UN.astype(np.float32); UF=UF.astype(np.float32); np.savez(f,SN=SN,UN=UN,SF=SF,UF=UF); print('shade',round(time.time()-t),flush=True)
     z=np.load(f); SN,UN,SF,UF=z['SN'],z['UN'],z['SF'],z['UF']; BR=np.array([.0026,.0060,.0125],np.float32)*float(A.get('ray',1.))
     LP=np.zeros((1,3),np.float32); LE=np.zeros(1,np.float32); mode=0
+    if cut:
+        def shot(W,H,E,DV,seed,n=1,RM=2.5e7):
+            c=0.
+            for q in range(n): a,b=render(FN,FF,MN,MF,TL,SIG,WID,DX,SN,UN,SF,UF,SUN,BR,W,H,0,H,LP,LE,0,((seed+q+.5)*.7548777)%1,((seed+q+.5)*.5698403)%1,seed+q,E.astype(np.float32),DV.astype(np.float32),RM); c=c+a/n
+            return c
+        if what=='top': k=float(A.get('half',700)); c=shot(W,W,np.array([0,0,60.]),np.array([[0,0,-1.],[1,0,0],[0,1,0],[k,k,1]]),0,int(A.get('spp',1))); np.savez(f'{o}.npz',c=c.astype(np.float16)); print('top',round(time.time()-t))
+        else:
+            import jupfly; os.makedirs(o,exist_ok=True); H=int(W*jupfly.TV/jupfly.TH/2+.5)*2; n=int(A.get('n',jupfly.N))
+            for i in ([int(x) for x in A['fr'].split(',')] if 'fr' in A else range(n)):
+                g=f'{o}/{i:04d}.npy'
+                if os.path.exists(g): continue
+                E,DV=jupfly.cam(i/(n-1)); c=shot(W,H,E,DV,i*3,int(A.get('spp',1))); np.save(g,c.astype(np.float16)); print(i,round(time.time()-t),flush=True)
+        sys.exit()
     if what[0]=='f':
         mode=1; i=int(what[1:]); az,d,R0,top,an=JG.TW[i]; x0,y0=math.sin(rad(az))*d,math.cos(rad(az))*d; ux,uy=-x0/d,-y0/d; L=[(-7,.42,0,1.),(-17,.40,-.45,.7),(4,.30,.40,.6)]; LP=np.array([(x0+ux*R0*b-uy*R0*s,y0+uy*R0*b+ux*R0*s,h) for h,b,s,e in L],np.float32); LE=np.array([e*900 for h,b,s,e in L],np.float32)
-    N=int(A.get('spp',2)); c=0.; d=0.
-    for q in range(N): a,b=render(FN,FF,MN,MF,TL,SIG,WID,DX,SN,UN,SF,UF,SUN,BR,W,H,0,H,LP,LE,mode,((q+.5)*.7548777)%1,((q+.5)*.5698403)%1,q); c=c+a/N; d=d+b/N; print(q,round(time.time()-t),flush=True)
+    E0=np.zeros(3,np.float32); DV0=np.zeros((1,3),np.float32); N=int(A.get('spp',2)); c=0.; d=0.
+    for q in range(N): a,b=render(FN,FF,MN,MF,TL,SIG,WID,DX,SN,UN,SF,UF,SUN,BR,W,H,0,H,LP,LE,mode,((q+.5)*.7548777)%1,((q+.5)*.5698403)%1,q,E0,DV0,1.55e6); c=c+a/N; d=d+b/N; print(q,round(time.time()-t),flush=True)
     np.savez(f'{o}.npz',c=c.astype(np.float16),d=d.astype(np.float32)); print(what,round(time.time()-t),'s p50 %.3f p99 %.3f max %.2f'%(np.median(c),np.percentile(c,99),c.max()))
     from PIL import Image
     from look import agx

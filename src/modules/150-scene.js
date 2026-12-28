@@ -474,7 +474,7 @@ const SOLAR_BUILD = g => {
   };
 
   st.moonSp = moonSp;
-  st.moonPt = v => BODY.moonPt(v);
+  st.moonPt = v => BODY.moonPt(v); st.jupView = () => BODY.jupView();
   upd.api = st;
   st.pick = pick;
   st.bodies = bodies;

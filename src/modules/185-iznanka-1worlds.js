@@ -20,6 +20,9 @@ const WORLDS = {
   // v242: третий объёмный мир — гроза на Юпитере: ровный гул глубокой атмосферы и ветер; гром приходит от молний
   storm:       { vol: 'v3', color: [1, .72, .58], state: { energy: .3, density: .4, dispersion: .2 }, trail: 0,
     audio: { root: 32.70, harm: [1, .55, .30, .14, .05], pulse: [11, .25], tex: 'wind', texGain: .075, event: 'swell', rate: 13 } },
+  // v243: четвёртый объёмный мир — берег, где звезда не заходит; замысел и голос — из мира twilight, сделанного другим ИИ
+  twilight:    { vol: 'v4', color: [1, .42, .22], state: { energy: .3, density: .45, dispersion: .2 }, trail: 0,
+    audio: { root: 36.71, harm: [1, .55, .36, .22, .12, .06], pulse: [9, .2], tex: 'wind', texGain: .055, event: 'swell', rate: 11 } },
   // Изнанка: звук снят со спектра референса — плотный турбулентный гул 29–58 Гц (широкая стереобаза)
   // и воздушные «выдохи» 1–8 кГц, которые приходят вместе со вспышками плазмы
   iznanka:     { idx: 0, color: [1, .9, .88], rim: [1, .95, .9],  state: { energy: .5, density: .5, dispersion: .35 }, trail: .9,

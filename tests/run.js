@@ -505,6 +505,12 @@ test('iznanka', async () => {      // v234: «Изнанка» — погруж�
   await md('in', 200000); await sleep(2500); ok((await p.screenshot()).length > 60000, 'мир пуст'); await p.keyboard.press('Escape'); await md('hub', 200000); await p.keyboard.press('Escape'); await md('exit', 60000); await sleep(3000); const jp = +await p.evaluate(() => document.querySelector('.izc').dataset.jump); ok(jp > 0 && jp < 260, 'взгляд прыгнул на переходе: ' + jp + ' °/с'); await p.keyboard.press('Escape'); await p.waitForFunction(() => document.querySelector('.izc').style.display === 'none', null, { timeout: 60000 });
   clean(p); await p.done(); });
 
+test('storm', async () => {      // v243: «Сердце бури» — спуск со страницы Юпитера, касание, подпись, подъём к тому же кадру
+  const p = await page(); await p.goto(B + '/#/j/jup/0'); await ready(p); await until(p, s => s.open.includes('chHuman'), 60000); await p.waitForFunction(() => document.querySelector('[data-storm]'), null, { timeout: 60000 }); await sleep(6000);
+  await p.evaluate(() => document.querySelector('[data-storm]').click()); const md = (m, ms) => p.waitForFunction(m => { const c = document.querySelector('.izc'); return c && c.style.display !== 'none' && c.dataset.mode === m; }, m, { timeout: ms }); await md('fall', 60000); await md('in', 180000); await sleep(2500);
+  let s = await st(p); ok(s.h === '#/storm', 'адрес бури: ' + s.h); ok((await p.screenshot()).length > 150000, 'буря пуста'); await p.mouse.click(300, 300); await p.evaluate(() => document.querySelector('.stm-i').click()); await sleep(900); ok(await p.evaluate(() => document.querySelectorAll('.stm-card.on li').length) === 5, 'подпись не открылась');
+  const jp = +await p.evaluate(() => document.querySelector('.izc').dataset.jump); ok(jp > 0 && jp < 260, 'взгляд прыгнул: ' + jp); await p.keyboard.press('Escape'); await md('rise', 60000); await p.waitForFunction(() => document.querySelector('.izc').style.display === 'none', null, { timeout: 120000 }); await sleep(2500); s = await until(p, s => s.h === '#/j/jup/0', 20000); ok(s.h === '#/j/jup/0' && s.open.includes('chHuman'), 'после подъёма: ' + s.h); clean(p); await p.done(); });
+
 test('atlas', async () => {
   const p = await page(); await p.goto(B + '/#/atl/q3c'); await ready(p);
   let s = await until(p, s => s.open.includes('chAtl'), 60000); ok(s.open.includes('chAtl'), 'атлас не открылся по адресу');
